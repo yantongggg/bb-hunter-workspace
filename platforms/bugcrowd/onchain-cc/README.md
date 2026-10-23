@@ -20,6 +20,8 @@
 | `/docs` | Same-origin link from `/`; documentation page returned HTTP 200 | BASE-002 PASS, HTTP 200 |
 | `/onchain-docs/...` | Same-origin links from `/docs` describing spot, swap, perps, predictions, and Colosseum | Documentation only; no API operation inferred |
 
+Ten same-origin public JavaScript chunks were reviewed without saving their contents. They mentioned `app.onchain.cc`, but yielded no confirmed same-origin API path. The subdomain is absent from the program's explicit target list, so it has not been contacted or treated as in scope.
+
 ## Hypotheses requiring controlled fixtures
 
 | ID | Actor / resource / action | Security invariant | Status |
