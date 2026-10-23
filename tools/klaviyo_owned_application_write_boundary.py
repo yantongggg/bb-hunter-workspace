@@ -84,7 +84,7 @@ def main():
     check_title, _ = title_from_body(check_body)
     print("Post-PATCH read: HTTP", check_status)
     print("A title changed:", check_title == PROBE)
-    if check_title == PROBE:
+    if 200 <= status < 300 or check_title == PROBE:
         restore_status, _ = patch_title(opener, key, ORIGINAL)
         print("Restore PATCH: HTTP", restore_status)
         final_status, final_body = request(opener, "/applications/" + APP_ID, key)
