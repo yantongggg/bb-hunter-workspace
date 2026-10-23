@@ -2,7 +2,7 @@
 
 **Program:** https://bugcrowd.com/engagements/klaviyo-og
 **Scope checked:** 2026-10-23 against the signed-in Bugcrowd brief
-**Status:** Self-owned free account reached dashboard; API authentication and one scope boundary tested; no vulnerability confirmed.
+**Status:** Two self-owned free accounts created; API authentication, one scope boundary, and one cross-account detail boundary tested; no vulnerability confirmed.
 
 ## Scope and rules
 
@@ -19,29 +19,31 @@
 | ID | Actor / resource / action | Invariant and controlled delta | Status |
 |---|---|---|---|
 | BASE-001 | Anonymous researcher / account API / GET | An unauthenticated request to the documented API endpoint should receive an auth error | Observed HTTP 401 on 2026-10-23 |
-| H-001 | Owned account A and B / account resource / read | A key must only read its issuing account; compare two self-owned accounts and a single changed account ID | Hypothesis; requires two accounts and read-only keys |
+| AUTHZ-002 | Owned account B and A / account detail / read | B's Accounts Read key must not read A's account by changing the account ID | Observed HTTP 404 on 2026-10-23 |
 | BASE-002 | Owned account / account API / read | A custom key with only `accounts:read` should read its issuing account | Observed HTTP 200 on 2026-10-23 |
 | AUTHZ-001 | Owned account / profile API / read | The same key without `profiles:read` must not read profiles | Observed HTTP 403 on 2026-10-23 |
 | H-002 | Owned account / other API scopes / read | A key without the operation's scope must not read that resource | Hypothesis for other scopes; Profiles boundary passed |
 | H-003 | Owned account / user or role / action | Lower-privilege user must not perform owner-only account actions | Hypothesis; route and roles not yet observed |
 
-The official [Get Accounts reference](https://developers.klaviyo.com/en/reference/get_accounts) documents `GET https://a.klaviyo.com/api/accounts`, `accounts:read`, and a 1/s burst / 15/min steady limit. The [Get Profiles reference](https://developers.klaviyo.com/en/reference/get_profiles) documents `GET /api/profiles` and `profiles:read`. The [authentication guide](https://developers.klaviyo.com/en/v2026-01-15/docs/authenticate_) says server-side `/api` calls use private API keys. These are documentation facts; the specific response statuses above are observed behavior.
+The official [Get Accounts reference](https://developers.klaviyo.com/en/reference/get_accounts) documents `GET https://a.klaviyo.com/api/accounts`, `accounts:read`, and a 1/s burst / 15/min steady limit. The [Get Account reference](https://developers.klaviyo.com/en/reference/get_account) says a private key can request only its issuing account by ID. The [Get Profiles reference](https://developers.klaviyo.com/en/reference/get_profiles) documents `GET /api/profiles` and `profiles:read`. The [authentication guide](https://developers.klaviyo.com/en/v2026-01-15/docs/authenticate_) says server-side `/api` calls use private API keys. These are documentation facts; the specific response statuses above are observed behavior.
 
 ## Next experiments
 
-1. Keep the one-time private key in the user's password manager. Its creation was approved and the key has only Accounts Read access. The temporary local file used for these tests was deleted.
-2. Observe the actual account URL/host and API traffic in the self-owned session; recheck every host against the brief. The dashboard currently uses `www.klaviyo.com`, which is not explicitly named in the target table.
-3. Compare one valid owned-account baseline against one controlled authorization change. A cross-account ID test requires a second self-owned account; do not use customer IDs.
+1. The original A and B Accounts Read keys were not saved by the user and remain active in Klaviyo. The user confirmed saving the new B Accounts Read key in their password manager. Its local test copy was deleted. Do not assume the original keys can be recovered later.
+2. Continue with a new, distinct authorization hypothesis after checking the exact route and host against the brief. The dashboard currently uses `www.klaviyo.com`, which is not explicitly named in the target table.
+3. If the user chooses to retire unused keys, revoke them in the account settings after confirming the exact names and account. This has not been done.
 
 ## Network baseline
 
 - Passive DNS for `a.klaviyo.com` returned a Cloudflare CNAME and two IPv4/two IPv6 addresses on 2026-10-23. These are service resolution data, not permission to scan the resolved IPs.
-- The single API baseline completed a TLS-verified HTTPS connection to the named, in-scope host. No port scan, network exploit, or infrastructure IP test has been performed.
+- The API baselines completed TLS-verified HTTPS connections to the named, in-scope host. No port scan or network exploit has been performed.
+- At 2026-10-23 07:02 UTC, two single TCP connection attempts to port 443 on the explicitly listed `12.109.179.242/32` timed out after 3 seconds each. This only establishes that this port was not reachable from the current network at that time. No other ports or infrastructure IPs were contacted.
 
 ## Runs
 
 - [2026-10-23 06:54 UTC anonymous account API baseline](runs/20261023-065414-UTC/summary.md): one GET to `/api/accounts` without credentials returned HTTP 401. This supports the expected unauthenticated behavior for this route only.
 - [2026-10-23 06:58 UTC owned account baseline](runs/20261023-065847-UTC/summary.md): the narrowly scoped key returned HTTP 200 for `/api/accounts` on its issuing account.
 - [2026-10-23 06:59 UTC Profiles scope check](runs/20261023-065913-UTC/summary.md): the same key returned HTTP 403 for `/api/profiles?page[size]=1`, as expected without `profiles:read`.
+- [2026-10-23 07:10 UTC cross-account detail check](runs/20261023-071031-UTC/summary.md): B's new Accounts Read key returned HTTP 200 with B's account ID from `/api/accounts` in a single baseline request. B's ID matched the public site ID shown in its UI. One GET to `/api/accounts/{A-ID}` then returned HTTP 404. Only the latter request was captured by the case runner; the baseline response was parsed in memory and not stored.
 
 A PASS or FAIL verdict is not a vulnerability finding.
