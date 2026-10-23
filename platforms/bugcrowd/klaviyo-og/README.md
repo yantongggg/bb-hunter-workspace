@@ -30,6 +30,7 @@
 | HOSTED-001 | A and B / own Hosted Page / public read | Draft stays unavailable; a live page resolves only under its account's host | Four host/path checks: only B live page on B host returned HTTP 200; three others returned 404 |
 | HOSTED-002 | B / published page / status change | Unpublished page becomes unavailable and republishing restores it | 200 → 404 → 200, with matching UI Live → Draft → Live |
 | WEBAPP-001 | A and B / Landing Page editor / cross-account read | One account cannot open the other's page editor by replacing the page ID | B→A and A→B both displayed Not Found |
+| APP-001 | B / A's unpublished OAuth application / read | B may see only basic identifying fields; A-only saved settings, callback URLs, and credentials must stay private | A fixture created; B key without Applications Read returned HTTP 403 on list and detail; new B Applications Read key test pending |
 
 The official [Get Accounts reference](https://developers.klaviyo.com/en/reference/get_accounts) documents `GET https://a.klaviyo.com/api/accounts`, `accounts:read`, and a 1/s burst / 15/min steady limit. The [Get Account reference](https://developers.klaviyo.com/en/reference/get_account) says a private key can request only its issuing account by ID. The [Get Profiles reference](https://developers.klaviyo.com/en/reference/get_profiles) documents `GET /api/profiles` and `profiles:read`. The [authentication guide](https://developers.klaviyo.com/en/v2026-01-15/docs/authenticate_) says server-side `/api` calls use private API keys. These are documentation facts; the specific response statuses above are observed behavior.
 
@@ -56,5 +57,13 @@ The official [Get Accounts reference](https://developers.klaviyo.com/en/referenc
 - [2026-10-23 07:34 UTC beta scope check](runs/20261023-073420-UTC/summary.md): B's Accounts Read key matched B's own account, while four credentials and AI Agent routes returned HTTP 403.
 - [2026-10-23 07:36 UTC owned write and Hosted Page checks](runs/20261023-073648-UTC/summary.md): list read/create without list scope returned HTTP 403. The B live Hosted Page changed 200 → 404 → 200 through unpublish and republish. Cross-account page-editor navigation showed Not Found in both directions.
 - [2026-10-23 infrastructure sample](runs/20261023-074842-UTC/summary.md): limited reachability and one HTTP HEAD on listed infrastructure addresses; no finding.
+
+## OAuth application boundary in progress
+
+- A created an unpublished, uninstalled OAuth test application named `BC A OAuth Test 20261023`. Its public application ID is `OAUTH:b9cf1d32-3534-4782-9db5-e683213bd8b3`. The client secret was not copied into this workspace.
+- B's old `accounts:read`-only key returned HTTP 403 for the filtered application list and this application detail. This is a scope baseline, not an ownership result.
+- One anonymous GET to the A draft application detail with the required beta revision returned HTTP 403. This is an unauthenticated baseline, not a cross-account result.
+- B now has a newly saved key restricted to `accounts:read` and `applications:read`. The [Get Application](https://developers.klaviyo.com/en/reference/get_application_beta) documentation says non-owners may see only basic identifying fields for unpublished applications; the [Get Applications](https://developers.klaviyo.com/en/reference/get_applications_beta) documentation says private-key callers see their own applications regardless of status, while public listings include published applications. The pending test will compare those documented boundaries using only the two self-owned accounts.
+- The local helper `tools/klaviyo_owned_application_boundary.py` prompts for the B key with hidden input, verifies that it belongs to B, then makes two bounded read requests. It prints status codes and field names only and does not save the key or raw responses. The user must run this from their own Terminal; Codex cannot control the protected Terminal app, and the Codex in-app terminal was previously observed to show an ordinary shell rather than the helper's hidden input prompt.
 
 A PASS or FAIL verdict is not a vulnerability finding.

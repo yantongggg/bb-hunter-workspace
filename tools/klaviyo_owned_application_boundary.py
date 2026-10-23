@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Compare a self-owned A draft app against B's limited private key."""
+from __future__ import annotations
+
+import argparse
+import getpass
+import json
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+
+BASE = "https://a.klaviyo.com/api"
+REVISION = "2026-10-15.pre"
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def request(opener, path: str, key: str, revision: str):
+    req = urllib.request.Request(
+        BASE + path,
+        method="GET",
+        headers={
+            "Authorization": "Klaviyo-API-Key " + key,
+            "Accept": "application/vnd.api+json",
+            "revision": revision,
+            "User-Agent": "BB-Hunter-Workspace/1.0",
+        },
+    )
+    try:
+        with opener.open(req, timeout=12) as response:
+            return response.status, response.read(65536)
+    except urllib.error.HTTPError as error:
+        return error.code, b""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--application-id", required=True)
+    args = parser.parse_args()
+    if not re.fullmatch(r"OAUTH:[A-Za-z0-9_-]{6,80}", args.application_id):
+        parser.error("Unexpected application ID format")
+    key = getpass.getpass("B Accounts+Applications Read key (hidden): ")
+    if not re.fullmatch(r"pk_[A-Za-z0-9_-]{20,}", key):
+        raise SystemExit("Invalid key format; no requests sent")
+    opener = urllib.request.build_opener(NoRedirect)
+    status, body = request(opener, "/accounts", key, "2026-10-15")
+    if status != 200:
+        raise SystemExit(f"B baseline HTTP {status}; stopped")
+    try:
+        ids = [item["id"] for item in json.loads(body)["data"]]
+    except (ValueError, KeyError, TypeError):
+        raise SystemExit("Unexpected baseline shape; stopped")
+    if ids != ["SA2nwi"]:
+        raise SystemExit("Key is not from B account; stopped")
+    print("B baseline: HTTP 200, expected own account")
+    name = "BC A OAuth Test 20261023"
+    query = urllib.parse.urlencode({"filter": f"contains(name,'{name}')", "page[size]": "1"})
+    status, body = request(opener, "/applications?" + query, key, REVISION)
+    print("B list filtered for A draft: HTTP", status)
+    if status == 200:
+        try:
+            ids = [item["id"] for item in json.loads(body)["data"]]
+            print("A draft appears in B list:", args.application_id in ids)
+        except (ValueError, KeyError, TypeError):
+            print("Unexpected list response shape")
+    status, body = request(opener, "/applications/" + args.application_id, key, REVISION)
+    print("B detail for A draft: HTTP", status)
+    if status == 200:
+        try:
+            attrs = json.loads(body)["data"]["attributes"]
+            print("Attribute names:", ", ".join(sorted(attrs)))
+            print("Owner-only OAuth callback URLs exposed:", attrs.get("oauth_callback_urls") is not None)
+            sensitive_names = [name for name in attrs if any(part in name.lower() for part in ("secret", "token", "credential", "password"))]
+            print("Credential-like attribute names:", ", ".join(sorted(sensitive_names)) or "none")
+        except (ValueError, KeyError, TypeError):
+            print("Unexpected detail response shape")
+
+
+if __name__ == "__main__":
+    main()
