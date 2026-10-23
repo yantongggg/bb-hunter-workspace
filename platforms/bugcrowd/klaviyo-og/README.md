@@ -2,7 +2,7 @@
 
 **Program:** https://bugcrowd.com/engagements/klaviyo-og
 **Scope checked:** 2026-10-23 against the signed-in Bugcrowd brief
-**Status:** Two self-owned free accounts created; API authentication, one scope boundary, and one cross-account detail boundary tested; no vulnerability confirmed.
+**Status:** Two self-owned free accounts created; API authentication, one scope boundary, and both directions of the cross-account detail boundary tested; no vulnerability confirmed.
 
 ## Scope and rules
 
@@ -20,6 +20,7 @@
 |---|---|---|---|
 | BASE-001 | Anonymous researcher / account API / GET | An unauthenticated request to the documented API endpoint should receive an auth error | Observed HTTP 401 on 2026-10-23 |
 | AUTHZ-002 | Owned account B and A / account detail / read | B's Accounts Read key must not read A's account by changing the account ID | Observed HTTP 404 on 2026-10-23 |
+| AUTHZ-003 | Owned account A and B / account detail / read | A's Accounts Read key must not read B's account by changing the account ID | Observed HTTP 404 on 2026-10-23 |
 | BASE-002 | Owned account / account API / read | A custom key with only `accounts:read` should read its issuing account | Observed HTTP 200 on 2026-10-23 |
 | AUTHZ-001 | Owned account / profile API / read | The same key without `profiles:read` must not read profiles | Observed HTTP 403 on 2026-10-23 |
 | H-002 | Owned account / other API scopes / read | A key without the operation's scope must not read that resource | Hypothesis for other scopes; Profiles boundary passed |
@@ -29,9 +30,9 @@ The official [Get Accounts reference](https://developers.klaviyo.com/en/referenc
 
 ## Next experiments
 
-1. The original A and B Accounts Read keys were not saved by the user and remain active in Klaviyo. The user confirmed saving the new B Accounts Read key in their password manager. Its local test copy was deleted. Do not assume the original keys can be recovered later.
+1. The original A and B Accounts Read keys were not saved by the user. After both replacements were saved in the user's password manager, the original keys were revoked in their respective accounts and each replacement remained listed. Local test copies of both replacements were deleted. No private key value is stored in this workspace.
 2. Continue with a new, distinct authorization hypothesis after checking the exact route and host against the brief. The dashboard currently uses `www.klaviyo.com`, which is not explicitly named in the target table.
-3. If the user chooses to retire unused keys, revoke them in the account settings after confirming the exact names and account. This has not been done.
+3. Use the two saved, Accounts Read-only replacement keys for future self-owned experiments. Recheck account context and API scope before each request.
 
 ## Network baseline
 
@@ -45,5 +46,6 @@ The official [Get Accounts reference](https://developers.klaviyo.com/en/referenc
 - [2026-10-23 06:58 UTC owned account baseline](runs/20261023-065847-UTC/summary.md): the narrowly scoped key returned HTTP 200 for `/api/accounts` on its issuing account.
 - [2026-10-23 06:59 UTC Profiles scope check](runs/20261023-065913-UTC/summary.md): the same key returned HTTP 403 for `/api/profiles?page[size]=1`, as expected without `profiles:read`.
 - [2026-10-23 07:10 UTC cross-account detail check](runs/20261023-071031-UTC/summary.md): B's new Accounts Read key returned HTTP 200 with B's account ID from `/api/accounts` in a single baseline request. B's ID matched the public site ID shown in its UI. One GET to `/api/accounts/{A-ID}` then returned HTTP 404. Only the latter request was captured by the case runner; the baseline response was parsed in memory and not stored.
+- [2026-10-23 07:15 UTC reverse cross-account detail check](runs/20261023-071543-UTC/summary.md): A's replacement Accounts Read key returned HTTP 200 with A's account ID from `/api/accounts` in a single baseline request. A's ID matched the public site ID shown in its UI. One GET to `/api/accounts/{B-ID}` then returned HTTP 404. Only the latter request was captured by the case runner; the baseline response was parsed in memory and not stored.
 
 A PASS or FAIL verdict is not a vulnerability finding.
