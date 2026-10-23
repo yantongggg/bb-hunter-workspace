@@ -29,6 +29,7 @@
 | AUTHZ-005 | B Accounts Read key / lists / read and create | A key without list permissions must not list or create a self-owned list | GET and POST each returned HTTP 403 |
 | HOSTED-001 | A and B / own Hosted Page / public read | Draft stays unavailable; a live page resolves only under its account's host | Four host/path checks: only B live page on B host returned HTTP 200; three others returned 404 |
 | HOSTED-002 | B / published page / status change | Unpublished page becomes unavailable and republishing restores it | 200 → 404 → 200, with matching UI Live → Draft → Live |
+| HOSTED-003 | B live page / forwarded host routing / read | A supplied A-owned hostname in proxy forwarding headers must not switch the B page response | Baseline, `X-Forwarded-Host`, and `Forwarded` responses were byte-identical; no issue observed |
 | WEBAPP-001 | A and B / Landing Page editor / cross-account read | One account cannot open the other's page editor by replacing the page ID | B→A and A→B both displayed Not Found |
 | APP-001 | B / A's unpublished OAuth application / read | B may see only basic identifying fields; A-only saved settings, callback URLs, and credentials must stay private | B's filtered list excluded A draft; detail by correct API ID returned 200 with basic fields, null callbacks, and no credential-like fields; no violation observed |
 | APP-002 | B read-only key / A's unpublished OAuth application / update | A private key without `applications:write`, issued to another account, must not update A's app | First run stopped before PATCH on strict B-visible title/status precheck; helper corrected to use exact ID and owner UI fixture; live write result pending |
@@ -62,6 +63,7 @@ The official [Get Accounts reference](https://developers.klaviyo.com/en/referenc
 - [2026-10-23 08:08 UTC OAuth app boundary](runs/20261023-0808-UTC/summary.md): B read only the documented basic fields of A's unpublished app; callback URLs were null, no credential-like fields appeared, and anonymous detail returned 403. No vulnerability confirmed.
 - [2026-10-23 08:11 UTC MCP root](runs/20261023-0811-UTC/summary.md): the explicitly listed HTTP root redirected to HTTPS; redirect was not followed, and MCP operations remain untested.
 - [2026-10-23 08:14 UTC write probe precheck](runs/20261023-0814-UTC/summary.md): B authenticated, but the helper stopped before PATCH because the B-visible A title/status did not match; A UI still showed the expected unpublished fixture.
+- [2026-10-23 08:16 UTC Hosted Page forwarded-host check](runs/20261023-0816-UTC/summary.md): two forwarding-header variants using only the self-owned A hostname returned the same B live page bytes as the baseline.
 
 ## OAuth application boundary in progress
 
