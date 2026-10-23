@@ -1,0 +1,19 @@
+{
+  "id": "BASE-001",
+  "title": "Anonymous account API baseline",
+  "category": "api-surface-mapper",
+  "actor": "anonymous-researcher",
+  "preconditions": "Confirm the live Bugcrowd scope. This is one GET to the documented in-scope API route and sends no credentials.",
+  "invariant": "The account API requires authentication and should return a client error without a private API key.",
+  "request": {
+    "method": "GET",
+    "path": "/api/accounts",
+    "headers": {
+      "Accept": "application/vnd.api+json",
+      "revision": "2026-10-15",
+      "User-Agent": "BB-Hunter-Workspace/1.0"
+    },
+    "body": null
+  },
+  "assert": {"status": [400, 401, 403]}
+}

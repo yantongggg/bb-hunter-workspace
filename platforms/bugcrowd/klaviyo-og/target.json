@@ -1,0 +1,7 @@
+{
+  "platform": "bugcrowd",
+  "target": "klaviyo-og",
+  "program_url": "https://bugcrowd.com/engagements/klaviyo-og",
+  "base_url": "https://a.klaviyo.com",
+  "notes": "Only the explicitly listed /api/* path on a.klaviyo.com is configured. No credentials in this file."
+}
