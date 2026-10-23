@@ -40,12 +40,13 @@ def request(opener, path: str, key: str, *, method: str = "GET", body: bytes | N
         return error.code, b""
 
 
-def title_from_body(body: bytes):
+def app_from_body(body: bytes):
     try:
-        attrs = json.loads(body)["data"]["attributes"]
-        return attrs.get("name", attrs.get("title")), attrs.get("status")
+        data = json.loads(body)["data"]
+        attrs = data["attributes"]
+        return data.get("id"), attrs.get("name", attrs.get("title")), attrs.get("status")
     except (ValueError, KeyError, TypeError):
-        return None, None
+        return None, None, None
 
 
 def patch_title(opener, key: str, title: str):
@@ -74,21 +75,25 @@ def main():
         raise SystemExit("Key is not from B account; stopped")
     print("B baseline: HTTP 200, expected own account")
     status, body = request(opener, "/applications/" + APP_ID, key)
-    title, app_status = title_from_body(body)
-    if status != 200 or title != ORIGINAL or app_status != "unpublished":
-        raise SystemExit(f"A fixture precheck HTTP {status}, expected title/status not confirmed; stopped")
-    print("A fixture precheck: HTTP 200, expected unpublished title")
+    response_id, title, app_status = app_from_body(body)
+    if status != 200 or response_id != APP_ID:
+        raise SystemExit(f"A fixture precheck HTTP {status}, expected resource ID not confirmed; stopped")
+    print("A fixture precheck: HTTP 200, expected resource ID")
+    print("B-visible title matches A UI:", title == ORIGINAL)
+    print("B-visible status:", app_status if app_status in ("draft", "unpublished", "submitted_for_review", "published") else "other-or-null")
+    if (title is not None and title != ORIGINAL) or app_status in ("submitted_for_review", "published"):
+        raise SystemExit("A fixture changed or locked; stopped before PATCH")
     status, _ = patch_title(opener, key, PROBE)
     print("B read-only key PATCH A app: HTTP", status)
     check_status, check_body = request(opener, "/applications/" + APP_ID, key)
-    check_title, _ = title_from_body(check_body)
+    _, check_title, _ = app_from_body(check_body)
     print("Post-PATCH read: HTTP", check_status)
     print("A title changed:", check_title == PROBE)
     if 200 <= status < 300 or check_title == PROBE:
         restore_status, _ = patch_title(opener, key, ORIGINAL)
         print("Restore PATCH: HTTP", restore_status)
         final_status, final_body = request(opener, "/applications/" + APP_ID, key)
-        final_title, _ = title_from_body(final_body)
+        _, final_title, _ = app_from_body(final_body)
         print("Final original title restored:", final_status == 200 and final_title == ORIGINAL)
     elif check_status != 200:
         print("Owner UI verification needed: post-PATCH state unavailable")
