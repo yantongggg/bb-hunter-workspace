@@ -58,3 +58,12 @@ Open the repository in Codex. The nine project-local Skills live under .agents/s
 The yeswehack/superbank example has **no real test runs** and all endpoint paths are templates; program scope and permitted test conditions are determined by the program.
 
 Never commit secrets, cookies, access tokens, raw requests/responses, customer or banking data even to a private repository. See [Workflow](docs/WORKFLOW.md) and [Case format](docs/CASE_FORMAT.md).
+
+## CTF solving and ScopeWeaver (ARTEX)
+
+- **$ctf-solver** works through web / pwn / reverse / crypto / forensics CTF challenges, saves runnable solvers under ctf/<event>/<challenge>/, and distinguishes verified flags from hypotheses.
+- **$scopeweaver-operator** connects to an independently running ScopeWeaver/ARTEX pentest service through the upstream Codex MCP adapter. It can inspect tasks, coverage and findings; scheduling requires separate opt-in.
+- See [ScopeWeaver + Codex setup](integrations/scopeweaver/README.md) for the pinned-source bootstrap, Docker prerequisites, credentials and MCP configuration.
+- See [CTF workspace](ctf/README.md) for challenge run layout.
+
+ScopeWeaver is **not** bundled or running just because these repo Skills exist. Keep the autonomous service and its model credentials local and separate from your saved research.
