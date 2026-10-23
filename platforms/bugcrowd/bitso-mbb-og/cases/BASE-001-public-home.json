@@ -1,0 +1,17 @@
+{
+  "id": "BASE-001",
+  "title": "Public web root reachability",
+  "category": "api-surface-mapper",
+  "actor": "anonymous-researcher",
+  "preconditions": "Confirm the live Bugcrowd scope and set BB_BUGCROWD_USERNAME locally; this case performs one GET only.",
+  "invariant": "The request remains on the explicitly scoped bitso.com origin and carries the program identification header.",
+  "request": {
+    "method": "GET",
+    "path": "/",
+    "headers": {
+      "X-Bug-Bounty": "Bugcrowd-${BB_BUGCROWD_USERNAME}"
+    },
+    "body": null
+  },
+  "assert": {}
+}
