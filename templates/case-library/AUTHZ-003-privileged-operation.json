@@ -1,0 +1,22 @@
+{
+  "id": "AUTHZ-003",
+  "title": "Standard role cannot execute privileged function",
+  "category": "api-authz-hunter",
+  "actor": "researcher-controlled-test-user",
+  "preconditions": "Edit placeholder endpoints and use owned test fixtures; inspect before/after state.",
+  "invariant": "Only privileged roles can perform this function",
+  "request": {
+    "method": "POST",
+    "path": "/REPLACE_PRIVILEGED_ENDPOINT",
+    "headers": {
+      "Authorization": "Bearer ${BB_TEST_TOKEN}"
+    },
+    "body": {}
+  },
+  "assert": {
+    "status": [
+      401,
+      403
+    ]
+  }
+}

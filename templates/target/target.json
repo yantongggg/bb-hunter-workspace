@@ -1,0 +1,7 @@
+{
+  "platform": "{{PLATFORM}}",
+  "target": "{{TARGET}}",
+  "program_url": "",
+  "base_url": "",
+  "notes": "Configure an explicitly permitted HTTPS base URL before running. No credentials in this file."
+}

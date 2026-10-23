@@ -1,0 +1,19 @@
+{
+  "id": "BL-009",
+  "title": "One-time reward redemption remains one-time",
+  "category": "business-logic-hunter",
+  "actor": "researcher-controlled-test-user",
+  "preconditions": "Edit placeholder endpoints and use owned test fixtures; inspect before/after state.",
+  "invariant": "Single-use rewards cannot be consumed twice",
+  "request": {
+    "method": "POST",
+    "path": "/REPLACE_REWARDS_TEST_ENDPOINT",
+    "headers": {
+      "Authorization": "Bearer ${BB_TEST_TOKEN}"
+    },
+    "body": {
+      "reward_id": "${BB_TEST_REWARD_ID}"
+    }
+  },
+  "assert": {}
+}

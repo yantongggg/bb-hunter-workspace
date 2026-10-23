@@ -1,0 +1,22 @@
+{
+  "id": "GRAPHQL-011",
+  "title": "Nested GraphQL resource authorization",
+  "category": "graphql-api-hunter",
+  "actor": "researcher-controlled-test-user",
+  "preconditions": "Edit placeholder endpoints and use owned test fixtures; inspect before/after state.",
+  "invariant": "Resolver must enforce viewer authorization for each referenced object",
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "headers": {
+      "Authorization": "Bearer ${BB_TEST_TOKEN}"
+    },
+    "body": {
+      "query": "query TestNode($id: ID!) { node(id: $id) { id } }",
+      "variables": {
+        "id": "${BB_TEST_OTHER_OBJECT_ID}"
+      }
+    }
+  },
+  "assert": {}
+}

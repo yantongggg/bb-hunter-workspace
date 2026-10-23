@@ -1,0 +1,22 @@
+{
+  "id": "AUTHZ-002",
+  "title": "Other-owned resource authorization",
+  "category": "api-authz-hunter",
+  "actor": "researcher-controlled-test-user",
+  "preconditions": "Edit placeholder endpoints and use owned test fixtures; inspect before/after state.",
+  "invariant": "A user cannot view another user's private object",
+  "request": {
+    "method": "GET",
+    "path": "/REPLACE_RESOURCE/${BB_TEST_OTHER_OBJECT_ID}",
+    "headers": {
+      "Authorization": "Bearer ${BB_TEST_TOKEN}"
+    },
+    "body": null
+  },
+  "assert": {
+    "status": [
+      403,
+      404
+    ]
+  }
+}

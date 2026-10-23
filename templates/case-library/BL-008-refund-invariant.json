@@ -1,0 +1,20 @@
+{
+  "id": "BL-008",
+  "title": "Refund does not exceed test payment",
+  "category": "business-logic-hunter",
+  "actor": "researcher-controlled-test-user",
+  "preconditions": "Edit placeholder endpoints and use owned test fixtures; inspect before/after state.",
+  "invariant": "Refund amount cannot exceed eligible paid amount",
+  "request": {
+    "method": "POST",
+    "path": "/REPLACE_REFUND_TEST_ENDPOINT",
+    "headers": {
+      "Authorization": "Bearer ${BB_TEST_TOKEN}"
+    },
+    "body": {
+      "payment_id": "${BB_TEST_PAYMENT_ID}",
+      "amount": 999999
+    }
+  },
+  "assert": {}
+}

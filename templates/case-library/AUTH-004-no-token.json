@@ -1,0 +1,22 @@
+{
+  "id": "AUTH-004",
+  "title": "Unauthenticated protected resource",
+  "category": "api-auth-session",
+  "actor": "researcher-controlled-test-user",
+  "preconditions": "Edit placeholder endpoints and use owned test fixtures; inspect before/after state.",
+  "invariant": "Protected operations require authentication",
+  "request": {
+    "method": "GET",
+    "path": "/REPLACE_PROTECTED_ENDPOINT",
+    "headers": {
+      "Authorization": "Bearer ${BB_TEST_TOKEN}"
+    },
+    "body": null
+  },
+  "assert": {
+    "status": [
+      401,
+      403
+    ]
+  }
+}

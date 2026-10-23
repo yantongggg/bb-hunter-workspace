@@ -1,0 +1,20 @@
+{
+  "id": "INPUT-005",
+  "title": "Unauthorized property edit rejection",
+  "category": "api-input-contract",
+  "actor": "researcher-controlled-test-user",
+  "preconditions": "Edit placeholder endpoints and use owned test fixtures; inspect before/after state.",
+  "invariant": "User-editable data must not alter privileged fields",
+  "request": {
+    "method": "PATCH",
+    "path": "/REPLACE_PROFILE_TEST_ENDPOINT",
+    "headers": {
+      "Authorization": "Bearer ${BB_TEST_TOKEN}"
+    },
+    "body": {
+      "displayName": "test",
+      "role": "admin"
+    }
+  },
+  "assert": {}
+}

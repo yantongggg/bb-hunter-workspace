@@ -1,0 +1,19 @@
+{
+  "id": "RACE-010",
+  "title": "One business effect per idempotent operation",
+  "category": "race-state-hunter",
+  "actor": "researcher-controlled-test-user",
+  "preconditions": "Edit placeholder endpoints and use owned test fixtures; inspect before/after state.",
+  "invariant": "Retry or replay creates no duplicate effect",
+  "request": {
+    "method": "POST",
+    "path": "/REPLACE_IDEMPOTENT_TEST_ENDPOINT",
+    "headers": {
+      "Authorization": "Bearer ${BB_TEST_TOKEN}"
+    },
+    "body": {
+      "fixture_id": "${BB_TEST_OBJECT_ID}"
+    }
+  },
+  "assert": {}
+}

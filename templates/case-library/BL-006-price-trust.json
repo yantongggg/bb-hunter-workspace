@@ -1,0 +1,20 @@
+{
+  "id": "BL-006",
+  "title": "Final price computed on server",
+  "category": "business-logic-hunter",
+  "actor": "researcher-controlled-test-user",
+  "preconditions": "Edit placeholder endpoints and use owned test fixtures; inspect before/after state.",
+  "invariant": "Payment amount is derived from the server quote, not client values",
+  "request": {
+    "method": "POST",
+    "path": "/REPLACE_CHECKOUT_TEST_ENDPOINT",
+    "headers": {
+      "Authorization": "Bearer ${BB_TEST_TOKEN}"
+    },
+    "body": {
+      "quote_id": "${BB_TEST_QUOTE_ID}",
+      "total": 0.01
+    }
+  },
+  "assert": {}
+}

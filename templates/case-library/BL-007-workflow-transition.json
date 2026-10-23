@@ -1,0 +1,20 @@
+{
+  "id": "BL-007",
+  "title": "Invalid workflow transition rejected",
+  "category": "business-logic-hunter",
+  "actor": "researcher-controlled-test-user",
+  "preconditions": "Edit placeholder endpoints and use owned test fixtures; inspect before/after state.",
+  "invariant": "State transition must enforce all preconditions",
+  "request": {
+    "method": "POST",
+    "path": "/REPLACE_WORKFLOW_ENDPOINT",
+    "headers": {
+      "Authorization": "Bearer ${BB_TEST_TOKEN}"
+    },
+    "body": {
+      "object_id": "${BB_TEST_OBJECT_ID}",
+      "state": "approved"
+    }
+  },
+  "assert": {}
+}
