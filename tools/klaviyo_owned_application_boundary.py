@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare a self-owned A draft app against B's limited private key."""
+"""Check B's application listing and, with a known API ID, A's draft app."""
 from __future__ import annotations
 
 import argparse
@@ -12,7 +12,6 @@ import urllib.request
 
 BASE = "https://a.klaviyo.com/api"
 REVISION = "2026-10-15.pre"
-OWNED_A_APPLICATION_ID = "OAUTH:b9cf1d32-3534-4782-9db5-e683213bd8b3"
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -40,10 +39,10 @@ def request(opener, path: str, key: str, revision: str):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--application-id", default=OWNED_A_APPLICATION_ID)
+    parser.add_argument("--application-id", help="API application resource ID, not the UI OAuth client ID")
     args = parser.parse_args()
-    if not re.fullmatch(r"OAUTH:[A-Za-z0-9_-]{6,80}", args.application_id):
-        parser.error("Unexpected application ID format")
+    if args.application_id and (args.application_id.startswith("OAUTH:") or not re.fullmatch(r"[A-Za-z0-9_-]{6,80}", args.application_id)):
+        parser.error("Use the API application resource ID, not the UI OAuth client ID")
     print("Klaviyo boundary helper is running. No key has been requested yet.")
     if input("Type READY and press Enter to enable hidden key input: ").strip() != "READY":
         raise SystemExit("Cancelled; no requests sent")
@@ -67,10 +66,13 @@ def main():
     print("B list filtered for A draft: HTTP", status)
     if status == 200:
         try:
-            ids = [item["id"] for item in json.loads(body)["data"]]
-            print("A draft appears in B list:", args.application_id in ids)
+            items = json.loads(body)["data"]
+            print("A draft appears in B list:", any(item["attributes"]["name"] == name for item in items))
         except (ValueError, KeyError, TypeError):
             print("Unexpected list response shape")
+    if not args.application_id:
+        print("B detail for A draft: SKIPPED (API resource ID unavailable)")
+        return
     status, body = request(opener, "/applications/" + args.application_id, key, REVISION)
     print("B detail for A draft: HTTP", status)
     if status == 200:
