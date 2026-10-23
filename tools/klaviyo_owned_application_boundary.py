@@ -12,6 +12,7 @@ import urllib.request
 
 BASE = "https://a.klaviyo.com/api"
 REVISION = "2026-10-15.pre"
+OWNED_A_APPLICATION_ID = "OAUTH:b9cf1d32-3534-4782-9db5-e683213bd8b3"
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -39,10 +40,13 @@ def request(opener, path: str, key: str, revision: str):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--application-id", required=True)
+    parser.add_argument("--application-id", default=OWNED_A_APPLICATION_ID)
     args = parser.parse_args()
     if not re.fullmatch(r"OAUTH:[A-Za-z0-9_-]{6,80}", args.application_id):
         parser.error("Unexpected application ID format")
+    print("Klaviyo boundary helper is running. No key has been requested yet.")
+    if input("Type READY and press Enter to enable hidden key input: ").strip() != "READY":
+        raise SystemExit("Cancelled; no requests sent")
     key = getpass.getpass("B Accounts+Applications Read key (hidden): ")
     if not re.fullmatch(r"pk_[A-Za-z0-9_-]{20,}", key):
         raise SystemExit("Invalid key format; no requests sent")
