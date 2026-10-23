@@ -1,0 +1,28 @@
+{
+  "baseline": {
+    "status": 200,
+    "account_id_matched": true
+  },
+  "checks": [
+    {
+      "test": "credentials-list",
+      "path": "/api/api-keys",
+      "status": 403
+    },
+    {
+      "test": "own-customer-agent",
+      "path": "/api/customer-agents/{own-id}",
+      "status": 403
+    },
+    {
+      "test": "other-customer-agent",
+      "path": "/api/customer-agents/{other-id}",
+      "status": 403
+    },
+    {
+      "test": "agent-knowledge",
+      "path": "/api/agent-knowledge?page%5Bsize%5D=1",
+      "status": 403
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 **Program:** https://bugcrowd.com/engagements/klaviyo-og
 **Scope checked:** 2026-10-23 against the signed-in Bugcrowd brief
-**Status:** Two self-owned free accounts created; API authentication, one scope boundary, and both directions of the cross-account detail boundary tested; no vulnerability confirmed.
+**Status:** Two self-owned free accounts created. Limited API, Hosted Page, and WebApp account-isolation checks completed; no vulnerability confirmed. This is partial coverage of the program, not a test of every listed asset.
 
 ## Scope and rules
 
@@ -25,14 +25,19 @@
 | AUTHZ-001 | Owned account / profile API / read | The same key without `profiles:read` must not read profiles | Observed HTTP 403 on 2026-10-23 |
 | H-002 | Owned account / other API scopes / read | A key without the operation's scope must not read that resource | Hypothesis for other scopes; Profiles boundary passed |
 | H-003 | Owned account / user or role / action | Lower-privilege user must not perform owner-only account actions | Hypothesis; route and roles not yet observed |
+| AUTHZ-004 | B Accounts Read key / credentials and AI Agent APIs / read | A key without `credentials:read` or `agents:read` must not read these resources | Four GETs returned HTTP 403 |
+| AUTHZ-005 | B Accounts Read key / lists / read and create | A key without list permissions must not list or create a self-owned list | GET and POST each returned HTTP 403 |
+| HOSTED-001 | A and B / own Hosted Page / public read | Draft stays unavailable; a live page resolves only under its account's host | Four host/path checks: only B live page on B host returned HTTP 200; three others returned 404 |
+| HOSTED-002 | B / published page / status change | Unpublished page becomes unavailable and republishing restores it | 200 → 404 → 200, with matching UI Live → Draft → Live |
+| WEBAPP-001 | A and B / Landing Page editor / cross-account read | One account cannot open the other's page editor by replacing the page ID | B→A and A→B both displayed Not Found |
 
 The official [Get Accounts reference](https://developers.klaviyo.com/en/reference/get_accounts) documents `GET https://a.klaviyo.com/api/accounts`, `accounts:read`, and a 1/s burst / 15/min steady limit. The [Get Account reference](https://developers.klaviyo.com/en/reference/get_account) says a private key can request only its issuing account by ID. The [Get Profiles reference](https://developers.klaviyo.com/en/reference/get_profiles) documents `GET /api/profiles` and `profiles:read`. The [authentication guide](https://developers.klaviyo.com/en/v2026-01-15/docs/authenticate_) says server-side `/api` calls use private API keys. These are documentation facts; the specific response statuses above are observed behavior.
 
 ## Next experiments
 
-1. The original A and B Accounts Read keys were not saved by the user. After both replacements were saved in the user's password manager, the original keys were revoked in their respective accounts and each replacement remained listed. Local test copies of both replacements were deleted. No private key value is stored in this workspace.
+1. The original A and B Accounts Read keys were not saved by the user. After both replacements were saved in the user's password manager, the original keys were revoked in their respective accounts. No private key value is stored in this workspace. The B replacement key was later disclosed in chat and a terminal session; the user chose not to revoke it. Treat that key as exposed and rotate it before any future sensitive use.
 2. Continue with a new, distinct authorization hypothesis after checking the exact route and host against the brief. The dashboard currently uses `www.klaviyo.com`, which is not explicitly named in the target table.
-3. Use the two saved, Accounts Read-only replacement keys for future self-owned experiments. Recheck account context and API scope before each request.
+3. Use A's saved Accounts Read-only key or a newly rotated B key for future self-owned experiments. Recheck account context and API scope before each request.
 
 ## Network baseline
 
@@ -47,5 +52,7 @@ The official [Get Accounts reference](https://developers.klaviyo.com/en/referenc
 - [2026-10-23 06:59 UTC Profiles scope check](runs/20261023-065913-UTC/summary.md): the same key returned HTTP 403 for `/api/profiles?page[size]=1`, as expected without `profiles:read`.
 - [2026-10-23 07:10 UTC cross-account detail check](runs/20261023-071031-UTC/summary.md): B's new Accounts Read key returned HTTP 200 with B's account ID from `/api/accounts` in a single baseline request. B's ID matched the public site ID shown in its UI. One GET to `/api/accounts/{A-ID}` then returned HTTP 404. Only the latter request was captured by the case runner; the baseline response was parsed in memory and not stored.
 - [2026-10-23 07:15 UTC reverse cross-account detail check](runs/20261023-071543-UTC/summary.md): A's replacement Accounts Read key returned HTTP 200 with A's account ID from `/api/accounts` in a single baseline request. A's ID matched the public site ID shown in its UI. One GET to `/api/accounts/{B-ID}` then returned HTTP 404. Only the latter request was captured by the case runner; the baseline response was parsed in memory and not stored.
+- [2026-10-23 07:34 UTC beta scope check](runs/20261023-073420-UTC/summary.md): B's Accounts Read key matched B's own account, while four credentials and AI Agent routes returned HTTP 403.
+- [2026-10-23 07:36 UTC owned write and Hosted Page checks](runs/20261023-073648-UTC/summary.md): list read/create without list scope returned HTTP 403. The B live Hosted Page changed 200 → 404 → 200 through unpublish and republish. Cross-account page-editor navigation showed Not Found in both directions.
 
 A PASS or FAIL verdict is not a vulnerability finding.
