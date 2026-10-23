@@ -1,0 +1,20 @@
+{
+  "id": "BASE-001",
+  "title": "Public Onchain web root reachability",
+  "category": "api-surface-mapper",
+  "actor": "anonymous-researcher",
+  "preconditions": "Confirm the live Bugcrowd scope and set BB_BUGCROWD_USERNAME locally; this case performs one GET only.",
+  "invariant": "The exact in-scope onchain.cc origin responds to an identified research request.",
+  "request": {
+    "method": "GET",
+    "path": "/",
+    "headers": {
+      "X-Bug-Bounty": "Bugcrowd-${BB_BUGCROWD_USERNAME}",
+      "User-Agent": "BB-Hunter-Workspace/1.0"
+    },
+    "body": null
+  },
+  "assert": {
+    "status": 200
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "platform": "bugcrowd",
+  "target": "onchain-cc",
+  "program_url": "https://bugcrowd.com/engagements/bitso-mbb-og",
+  "base_url": "https://onchain.cc",
+  "notes": "This exact web origin is listed in the Bitso Bugcrowd program. Use X-Bug-Bounty: Bugcrowd-<username> on every request; do not send requests to discovered off-origin services without separate scope confirmation."
+}
