@@ -43,7 +43,8 @@ The official [Get Accounts reference](https://developers.klaviyo.com/en/referenc
 
 - Passive DNS for `a.klaviyo.com` returned a Cloudflare CNAME and two IPv4/two IPv6 addresses on 2026-10-23. These are service resolution data, not permission to scan the resolved IPs.
 - The API baselines completed TLS-verified HTTPS connections to the named, in-scope host. No port scan or network exploit has been performed.
-- At 2026-10-23 07:02 UTC, two single TCP connection attempts to port 443 on the explicitly listed `12.109.179.242/32` timed out after 3 seconds each. This only establishes that this port was not reachable from the current network at that time. No other ports or infrastructure IPs were contacted.
+- At 2026-10-23 07:02 UTC, two single TCP connection attempts to port 443 on the explicitly listed `12.109.179.242/32` timed out after 3 seconds each. This only establishes that this port was not reachable from the current network at that time.
+- A later [low-rate eight-IP sample](runs/20261023-074842-UTC/summary.md) checked TCP 80 and 443 on explicitly listed addresses. Only `64.125.104.195:443` accepted a connection. A certificate was presented but one HEAD request timed out before an HTTP response. No vulnerability was found; the remaining infrastructure is untested.
 
 ## Runs
 
@@ -54,5 +55,6 @@ The official [Get Accounts reference](https://developers.klaviyo.com/en/referenc
 - [2026-10-23 07:15 UTC reverse cross-account detail check](runs/20261023-071543-UTC/summary.md): A's replacement Accounts Read key returned HTTP 200 with A's account ID from `/api/accounts` in a single baseline request. A's ID matched the public site ID shown in its UI. One GET to `/api/accounts/{B-ID}` then returned HTTP 404. Only the latter request was captured by the case runner; the baseline response was parsed in memory and not stored.
 - [2026-10-23 07:34 UTC beta scope check](runs/20261023-073420-UTC/summary.md): B's Accounts Read key matched B's own account, while four credentials and AI Agent routes returned HTTP 403.
 - [2026-10-23 07:36 UTC owned write and Hosted Page checks](runs/20261023-073648-UTC/summary.md): list read/create without list scope returned HTTP 403. The B live Hosted Page changed 200 → 404 → 200 through unpublish and republish. Cross-account page-editor navigation showed Not Found in both directions.
+- [2026-10-23 infrastructure sample](runs/20261023-074842-UTC/summary.md): limited reachability and one HTTP HEAD on listed infrastructure addresses; no finding.
 
 A PASS or FAIL verdict is not a vulnerability finding.
