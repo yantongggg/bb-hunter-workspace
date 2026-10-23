@@ -60,6 +60,7 @@ The official [Get Accounts reference](https://developers.klaviyo.com/en/referenc
 - [2026-10-23 infrastructure sample](runs/20261023-074842-UTC/summary.md): limited reachability and one HTTP HEAD on listed infrastructure addresses; no finding.
 - [2026-10-23 08:03 UTC OAuth app check](runs/20261023-0803-UTC/summary.md): B authenticated, filtered app list did not include A's unpublished app, and detail with the UI client ID returned an inconclusive 400.
 - [2026-10-23 08:08 UTC OAuth app boundary](runs/20261023-0808-UTC/summary.md): B read only the documented basic fields of A's unpublished app; callback URLs were null, no credential-like fields appeared, and anonymous detail returned 403. No vulnerability confirmed.
+- [2026-10-23 08:11 UTC MCP root](runs/20261023-0811-UTC/summary.md): the explicitly listed HTTP root redirected to HTTPS; redirect was not followed, and MCP operations remain untested.
 
 ## OAuth application boundary in progress
 
