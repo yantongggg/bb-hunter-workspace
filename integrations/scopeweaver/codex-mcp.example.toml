@@ -1,0 +1,6 @@
+# Merge into your user Codex configuration only after bootstrap.
+# Replace the absolute path. Do not insert tokens or passwords into this file.
+[mcp_servers.scopeweaver]
+command = "node"
+args = ["/ABSOLUTE/PATH/TO/bb-hunter-workspace/tools/_external/scopeweaver/adapters/agent/src/mcp.js"]
+env_vars = ["SCOPEWEAVER_URL", "SCOPEWEAVER_PASSWORD", "SCOPEWEAVER_TOKEN", "SCOPEWEAVER_LANGUAGE", "SCOPEWEAVER_ALLOW_WRITES"]
