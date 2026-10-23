@@ -41,3 +41,10 @@ venv/
 **/credentials.json
 **/headers.private.json
 **/evidence/private/**
+
+# Separately installed, locally reviewed third-party engines and generated artifacts
+/tools/_external/
+/integrations/scopeweaver/.env
+/integrations/scopeweaver/data/
+ctf/**/private/
+ctf/**/flags.private*
