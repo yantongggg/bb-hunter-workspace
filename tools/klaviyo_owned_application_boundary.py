@@ -12,6 +12,7 @@ import urllib.request
 
 BASE = "https://a.klaviyo.com/api"
 REVISION = "2026-10-15.pre"
+OWNED_A_APPLICATION_ID = "01M5KVYJ27FBMSTHHM155VAX98"
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -39,7 +40,7 @@ def request(opener, path: str, key: str, revision: str):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--application-id", help="API application resource ID, not the UI OAuth client ID")
+    parser.add_argument("--application-id", default=OWNED_A_APPLICATION_ID, help="API application resource ID, not the UI OAuth client ID")
     args = parser.parse_args()
     if args.application_id and (args.application_id.startswith("OAUTH:") or not re.fullmatch(r"[A-Za-z0-9_-]{6,80}", args.application_id)):
         parser.error("Use the API application resource ID, not the UI OAuth client ID")

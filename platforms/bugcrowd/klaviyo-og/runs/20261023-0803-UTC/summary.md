@@ -18,4 +18,4 @@ The helper printed only statuses, the draft-name presence Boolean, and no respon
 
 ## Next condition
 
-The [official Get Application OpenAPI schema](https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/beta/apis/get_application_beta.json) shows a separate application resource `id` (example ULID) and `client_id` attribute (example UUID). An A-owned `applications:read` baseline or another owner-visible API resource ID is needed before a meaningful B detail authorization comparison. No vulnerability is confirmed.
+The [official Get Application OpenAPI schema](https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/beta/apis/get_application_beta.json) shows a separate application resource `id` (example ULID) and `client_id` attribute (example UUID). After this run, A's own Manage Apps list showed the application link `/manage-apps/01M5KVYJ27FBMSTHHM155VAX98`. That ID is now available for one B detail comparison. No vulnerability is confirmed by this run.
