@@ -9,7 +9,7 @@ from typing import Any
 from . import SCHEMA_EVIDENCE
 from .core import ensure_research_layout, next_id, read_json, research_dir, require_record_id, target_dir, utc_now, write_json
 
-ROLES = {"baseline", "delta", "negative_control", "reproduction", "effect"}
+ROLES = {"baseline", "delta", "negative_control", "public_control", "reproduction", "effect"}
 
 
 def verify_artifact(platform: str, target: str, row: dict[str, Any]) -> dict[str, Any] | None:
@@ -183,6 +183,8 @@ def merge_for_gate(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "matches_fp": False,
         "same_owner": False,
         "public_data": False,
+        "nonpublic_control_denied": False,
+        "read_delta": False,
     }
     for row in rows:
         step = verify_artifact(row.get("platform", ""), row.get("target", ""), row)
@@ -194,7 +196,7 @@ def merge_for_gate(rows: list[dict[str, Any]]) -> dict[str, Any]:
                         not (step.get("assertions") or {}).get("json_equals:" + owner)):
                     continue
             merged["artifact_roles"].add(row["role"])
-            merged["artifact_links"].append({"role": row["role"], "run": row["run"], "case_id": row["case_id"], "case_file": step["case_file"], "step": row["step"], "artifact_sha256": row["artifact_sha256"], "case_sha256": row["case_sha256"], "actor_ref": step.get("actor_ref"), "credential_group": step.get("credential_group"), "path": step.get("path")})
+            merged["artifact_links"].append({"role": row["role"], "run": row["run"], "case_id": row["case_id"], "case_file": step["case_file"], "step": row["step"], "artifact_sha256": row["artifact_sha256"], "case_sha256": row["case_sha256"], "actor_ref": step.get("actor_ref"), "credential_group": step.get("credential_group"), "auth_header_present": step.get("auth_header_present"), "method": step.get("method"), "path": step.get("path"), "status": step.get("status")})
         else:
             continue
         for flag in ("reachable_self_owned", "baseline_recorded", "single_delta"):
@@ -239,6 +241,13 @@ def merge_for_gate(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 read_json(target_dir(rows[0]["platform"], rows[0]["target"]) / "cases" / e["case_file"]).get("effect_of") == d["case_id"])
                 for e in by_role["effect"] for d in by_role["delta"])):
         roles.discard("effect")
+    merged["read_delta"] = any(d["method"] == "GET" for d in by_role.get("delta", []))
+    merged["nonpublic_control_denied"] = any(
+        c["run"] == d["run"] and c["method"] == d["method"] and c["path"] == d["path"] and
+        not c["actor_ref"] and not c["credential_group"] and c["auth_header_present"] is False and
+        c["status"] in {401, 403, 404}
+        for c in by_role.get("public_control", []) for d in by_role.get("delta", [])
+    )
     merged["baseline_recorded"] = "baseline" in roles
     merged["single_delta"] = "delta" in roles
     merged["negative_control"] = merged["negative_control"] if "negative_control" in roles else ""

@@ -113,6 +113,8 @@ def main():
             case(cases, "bola-delta", "B", "GET", "/api/accounts/11", {"status": 200, "json_equals": {"owner_id": 1}, "json_exists": ["secret"]})
             case(cases, "bola-negative_control", "B", "GET", "/api/accounts/22", {"status": 200, "json_equals": {"owner_id": 2}})
             case(cases, "bola-effect", "B", "GET", "/api/accounts/11", {"status": 200, "json_equals": {"owner_id": 1}, "json_exists": ["secret"]})
+            (cases / "bola-public_control.json").write_text(json.dumps({"id": "bola-public_control",
+                "request": {"method": "GET", "path": "/api/accounts/11"}, "assert": {"status": 401}}))
             case(cases, "mass-baseline", "A", "POST", "/api/accounts", {"status": 201, "json_equals": {"owner_id": 1}}, {"label": "owned"})
             case(cases, "mass-delta", "A", "POST", "/api/accounts", {"status": 201, "json_equals": {"owner_id": 2}}, {"label": "owned", "owner_id": 2})
             case(cases, "mass-negative_control", "A", "GET", "/api/users/1", {"status": 200, "json_equals": {"id": 1}})
@@ -139,7 +141,10 @@ def main():
                 hyp["actual_behavior"] = "Owned fixture crossed the account ownership boundary"
                 hyp["in_scope"] = True
                 save_hypothesis(hyp)
-                for role in ("baseline", "delta", "negative_control", "effect", "reproduction"):
+                roles = ("baseline", "delta", "negative_control", "effect", "reproduction")
+                if prefix == "bola":
+                    roles += ("public_control",)
+                for role in roles:
                     ident = prefix + "-" + ("delta" if role == "reproduction" else role)
                     add_evidence("lab", "unseen-fixture", {"hypothesis_id": hyp["id"], "run": (runs[1] if role == "reproduction" else runs[0]).name,
                         "case_id": ident, "step": ident, "role": role, "actual": hyp["actual_behavior"],

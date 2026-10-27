@@ -128,6 +128,10 @@ def evidence_completeness(hyp: dict[str, Any], evidence: dict[str, Any] | None =
         "single_delta": bool(evidence.get("single_delta")),
         "expected_vs_actual": bool(hyp.get("expected_behavior") and evidence.get("actual_behavior") and "delta" in roles),
         "negative_control": bool(evidence.get("negative_control") and "negative_control" in roles),
+        "nonpublic_control": not evidence.get("read_delta") or bool(evidence.get("nonpublic_control_denied")),
+        # A local HTTP trace cannot establish a live program's intended sharing model.
+        # Lab ground truth is defined by the isolated fixture; live results remain candidates.
+        "semantic_intent_review": hyp["platform"] == "lab",
         "persisted_effect_or_sensitive_field": bool(
             "effect" in roles and (evidence.get("persisted_effect") or evidence.get("sensitive_field"))
         ),

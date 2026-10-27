@@ -60,6 +60,8 @@ CONFIRMATION_REQUIREMENTS = (
     "single_delta",
     "expected_vs_actual",
     "negative_control",
+    "nonpublic_control",
+    "semantic_intent_review",
     "persisted_effect_or_sensitive_field",
     "not_status_only",
     "not_matching_fp",

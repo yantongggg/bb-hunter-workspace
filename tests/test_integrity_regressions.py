@@ -16,7 +16,7 @@ import ab_compare
 import klaviyo_owned_scope_probe
 import libbb
 from bbintel import core, knowledge
-from bbintel.adversary import set_chain_status
+from bbintel.adversary import evidence_completeness, set_chain_status
 from bbintel.evidence import add_evidence
 from bbintel.hypothesis import save_hypothesis
 from bbintel.ingest import classify_source, extract_technique_stub, ingest_source, mark_reproduced
@@ -66,6 +66,27 @@ class IntegrityRegressions(unittest.TestCase):
         result = confirm_finding("lab", "audit-fixture", "H-001", "claimed exposure")
         self.assertFalse(result["gate"]["confirmed"])
         self.assertIsNone(result["finding"])
+
+    def test_live_mechanical_proof_cannot_claim_unreviewed_privacy_intent(self):
+        excerpt = "Official test assets: example.invalid"
+        self.target(platform="hackerone", scope={"source_kind": "official-brief-file",
+            "source_url": "https://policy.example.org/program", "retrieval_status": "recorded",
+            "raw_excerpt": excerpt, "source_hash": hashlib.sha256(excerpt.encode()).hexdigest(),
+            "in_scope": [{"kind": "host", "value": "example.invalid"}]})
+        hyp = {"id": "H-001", "platform": "hackerone", "target": "audit-fixture", "in_scope": True,
+               "expected_behavior": "private", "actual_behavior": "cross-owner data observed"}
+        mechanical = {"artifact_links": [{"path": "/ping"}], "artifact_roles": [
+            "baseline", "delta", "negative_control", "public_control", "effect", "reproduction"],
+            "in_scope": True, "reachable_self_owned": True, "baseline_recorded": True,
+            "single_delta": True, "actual_behavior": "cross-owner data observed",
+            "negative_control": "self-owned control", "sensitive_field": "amount",
+            "status_only": False, "matches_fp": False, "same_owner": False,
+            "public_data": False, "reproduction_status": "reproduced",
+            "read_delta": True, "nonpublic_control_denied": True}
+        with patch("bbintel.evidence.merge_for_gate", return_value=mechanical):
+            result = evidence_completeness(hyp)
+        self.assertEqual(result["missing"], ["semantic_intent_review"])
+        self.assertFalse(result["complete"])
 
     def test_race_runner_rejects_recorded_out_of_scope_host(self):
         self.target(scope={"retrieval_status": "recorded", "in_scope": [],

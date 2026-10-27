@@ -16,6 +16,7 @@ from bbintel import core
 from bbintel.evidence import add_evidence
 from bbintel.hypothesis import save_hypothesis
 from bbintel.lab import LabServer
+from bbintel import lab
 from bbintel.report import confirm_finding
 from bbintel.scope import record_scope
 
@@ -27,12 +28,27 @@ class VerifiedExecutionTests(unittest.TestCase):
     def test_same_credential_under_two_actor_refs_does_not_confirm(self):
         self.exercise("token-a", expected_confirmed=False)
 
-    def exercise(self, b_token: str, *, expected_confirmed: bool):
+    def test_anonymously_public_resource_cannot_confirm_as_private(self):
+        self.exercise("token-b", expected_confirmed=False, public_resource=True)
+
+    def exercise(self, b_token: str, *, expected_confirmed: bool, public_resource: bool = False):
         with tempfile.TemporaryDirectory() as tmp, patch.object(core, "ROOT", Path(tmp)), patch.object(run_cases, "ROOT", Path(tmp)):
             target = Path(tmp) / "platforms/lab/verified-fixture"
             cases = target / "cases"
             cases.mkdir(parents=True)
             server = LabServer("127.0.0.1", 0)
+            if public_resource:
+                original_handle = lab.handle
+
+                def public_handle(method, path, headers, body):
+                    if method == "GET" and path == "/api/orders/101" and not headers.get("Authorization"):
+                        return 200, {"Content-Type": "application/json"}, json.dumps(
+                            {"id": 101, "owner_id": 1, "amount": 40}).encode()
+                    return original_handle(method, path, headers, body)
+
+                handler_patch = patch.object(lab, "handle", public_handle)
+                handler_patch.start()
+                self.addCleanup(handler_patch.stop)
             server.start()
             self.addCleanup(server.stop)
             (target / "target.json").write_text(json.dumps({"base_url": server.base_url, "lab": True,
@@ -49,6 +65,9 @@ class VerifiedExecutionTests(unittest.TestCase):
                 (cases / f"{ident}.json").write_text(json.dumps({"id": ident, "actor_ref": actor,
                     "request": {"method": "GET", "path": path, "headers": {"Authorization": "Bearer " + token}},
                     "assert": {"status": 200, "json_exists": ["amount"], "json_equals": {"owner_id": owner}}}))
+            (cases / "public_control.json").write_text(json.dumps({"id": "public_control",
+                "request": {"method": "GET", "path": "/api/orders/101"},
+                "assert": {"status": 200 if public_resource else 401}}))
             argv = ["run_cases.py", "--platform", "lab", "--target", "verified-fixture", "--execute"]
             with patch.object(sys, "argv", argv), patch.dict("os.environ", {"BB_TOKEN_A": "token-a", "BB_TOKEN_B": b_token}):
                 run_cases.main()
@@ -60,7 +79,7 @@ class VerifiedExecutionTests(unittest.TestCase):
                    "expected_behavior": "B cannot read A's order", "actual_behavior": "B read A order fields",
                    "in_scope": True, "status": "hypothesis"}
             save_hypothesis(hyp)
-            for role in (*specs, "reproduction"):
+            for role in (*specs, "public_control", "reproduction"):
                 case_id = "delta" if role == "reproduction" else role
                 run = runs[1] if role == "reproduction" else runs[0]
                 add_evidence("lab", "verified-fixture", {"hypothesis_id": "H-001", "run": run.name,
