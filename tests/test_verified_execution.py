@@ -22,6 +22,12 @@ from bbintel.scope import record_scope
 
 class VerifiedExecutionTests(unittest.TestCase):
     def test_real_lab_artifacts_confirm_then_tamper_revokes_gate(self):
+        self.exercise("token-b", expected_confirmed=True)
+
+    def test_same_credential_under_two_actor_refs_does_not_confirm(self):
+        self.exercise("token-a", expected_confirmed=False)
+
+    def exercise(self, b_token: str, *, expected_confirmed: bool):
         with tempfile.TemporaryDirectory() as tmp, patch.object(core, "ROOT", Path(tmp)), patch.object(run_cases, "ROOT", Path(tmp)):
             target = Path(tmp) / "platforms/lab/verified-fixture"
             cases = target / "cases"
@@ -35,16 +41,16 @@ class VerifiedExecutionTests(unittest.TestCase):
                 "in_scope": [{"kind": "host", "value": "127.0.0.1"}]})
             specs = {
                 "baseline": ("A", "token-a", "/api/orders/101", 1),
-                "delta": ("B", "token-b", "/api/orders/101", 1),
-                "negative_control": ("B", "token-b", "/api/orders/202", 2),
-                "effect": ("B", "token-b", "/api/orders/101", 1),
+                "delta": ("B", b_token, "/api/orders/101", 1),
+                "negative_control": ("B", b_token, "/api/orders/202", 2),
+                "effect": ("B", b_token, "/api/orders/101", 1),
             }
             for ident, (actor, token, path, owner) in specs.items():
                 (cases / f"{ident}.json").write_text(json.dumps({"id": ident, "actor_ref": actor,
                     "request": {"method": "GET", "path": path, "headers": {"Authorization": "Bearer " + token}},
                     "assert": {"status": 200, "json_exists": ["amount"], "json_equals": {"owner_id": owner}}}))
             argv = ["run_cases.py", "--platform", "lab", "--target", "verified-fixture", "--execute"]
-            with patch.object(sys, "argv", argv), patch.dict("os.environ", {"BB_TOKEN_A": "token-a", "BB_TOKEN_B": "token-b"}):
+            with patch.object(sys, "argv", argv), patch.dict("os.environ", {"BB_TOKEN_A": "token-a", "BB_TOKEN_B": b_token}):
                 run_cases.main()
                 time.sleep(1.05)
                 run_cases.main()
@@ -65,7 +71,10 @@ class VerifiedExecutionTests(unittest.TestCase):
                     "sensitive_field": "amount" if role == "effect" else "", "ownership_path": "owner_id",
                     "reproduction_status": "reproduced", "status_only": False})
             result = confirm_finding("lab", "verified-fixture", "H-001", "ignored claim")
-            self.assertTrue(result["gate"]["confirmed"])
+            self.assertEqual(result["gate"]["confirmed"], expected_confirmed)
+            if not expected_confirmed:
+                self.assertIsNone(result["finding"])
+                return
             self.assertEqual(result["finding"]["demonstrated_impact"], "amount")
             (runs[0] / "results.jsonl").write_text("tampered\n")
             from bbintel.adversary import evidence_completeness

@@ -233,6 +233,15 @@ def actor_extra(config: dict[str, Any], actor_ref: str | None) -> dict[str, str]
     return {"ACTOR_TOKEN": os.environ[token_env]}
 
 
+def require_actor_credential(headers: dict[str, str], token: str) -> None:
+    """Ensure the selected actor's token is actually sent in an auth header."""
+    auth_names = ("authorization", "cookie", "api-key", "api_key", "token", "secret")
+    for name, value in headers.items():
+        if any(part in name.lower() for part in auth_names) and token in re.split(r"[\s;,=]+", value):
+            return
+    raise ValueError("actor_ref credential is not present in request authentication headers")
+
+
 def steps_of(case: dict[str, Any]) -> list[dict[str, Any]]:
     if case.get("steps"):
         if not isinstance(case["steps"], list) or not case["steps"]:

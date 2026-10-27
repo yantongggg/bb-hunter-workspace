@@ -23,6 +23,7 @@ def run_as(base: str, case: dict, config: dict, token_env: str, timeout: float, 
     extra["BB_TEST_TOKEN"] = os.environ[token_env]
     step = libbb.steps_of(case)[0]
     req = libbb.expand(step["request"], extra)
+    libbb.require_actor_credential(req.get("headers") or {}, os.environ[token_env])
     method = str(req.get("method", "GET")).upper()
     from bbintel.scope import require_authorized_execution
     require_authorized_execution(platform, target, base, lab=bool(config.get("lab")), path=req["path"])
@@ -71,10 +72,16 @@ def main() -> None:
         print("No HTTP requests sent. Add --execute after both tokens are in the local environment.")
         return
     from bbintel.scope import require_authorized_execution
-    try:
-        require_authorized_execution(args.platform, args.target, base, lab=bool(config.get("lab")))
-    except ValueError as exc:
-        parser.error(str(exc))
+    static_path = str(step["request"].get("path") or "")
+    if "${" not in static_path:
+        try:
+            require_authorized_execution(args.platform, args.target, base, lab=bool(config.get("lab")), path=static_path)
+        except ValueError as exc:
+            parser.error(str(exc))
+    if args.token_env_a not in os.environ or args.token_env_b not in os.environ:
+        parser.error("Both actor credentials must be configured")
+    if os.environ[args.token_env_a] == os.environ[args.token_env_b]:
+        parser.error("Actor credentials must differ")
     a = run_as(base, case, config, args.token_env_a, args.timeout, args.platform, args.target)
     b = run_as(base, case, config, args.token_env_b, args.timeout, args.platform, args.target)
     keys_a, keys_b = set(a["top_level_keys"]), set(b["top_level_keys"])

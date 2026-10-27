@@ -111,8 +111,10 @@ def evidence_completeness(hyp: dict[str, Any], evidence: dict[str, Any] | None =
     if config_path.is_file():
         base = read_json(config_path).get("base_url") or ""
         try:
-            require_authorized_execution(hyp["platform"], hyp["target"], base, lab=hyp["platform"] == "lab")
-            scoped = True
+            scoped = bool(evidence.get("artifact_links"))
+            for link in evidence.get("artifact_links") or []:
+                require_authorized_execution(hyp["platform"], hyp["target"], base,
+                                             lab=hyp["platform"] == "lab", path=link["path"])
         except ValueError:
             scoped = False
     else:

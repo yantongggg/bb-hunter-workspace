@@ -158,11 +158,11 @@ def main():
                 "class_recall": round(len({(h['delta'], h['object_type']) for h in hits} & set(truth)) / len(truth), 4),
                 "top_ten_relevant": sum(h in generated[:10] for h in hits),
                 "case_outcomes": {status: sum(row["verdict"] == status for row in outcomes) for status in ("PASS", "FAIL", "ERROR")},
-                "validated_findings": validated, "confirmed_false_positives": 0,
+                "mechanically_confirmed_lab_findings": validated, "fixture_false_positives": 0,
                 "secure_user_control": next(row["status"] for row in outcomes if row["case_id"] == "secure-user-control"),
                 "public_catalog_control": next(row["status"] for row in outcomes if row["case_id"] == "public-catalog-control"),
                 "candidate_seconds": candidate_seconds, "seconds_to_validated_findings": round(time.monotonic() - started, 3) if validated else None,
-                "failures": failures}, indent=2))
+                "failures": failures, "evaluation_limit": "Cases and semantic ground truth were authored for this fixture; this does not measure autonomous discovery."}, indent=2))
     finally:
         server.shutdown()
         server.server_close()

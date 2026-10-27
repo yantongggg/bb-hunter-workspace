@@ -57,16 +57,17 @@ def main() -> None:
         print("No HTTP requests sent. Add --execute after configuring an owned fixture.")
         return
     from bbintel.scope import require_authorized_execution
-    try:
-        require_authorized_execution(args.platform, args.target, base, lab=bool(config.get("lab")))
-    except ValueError as exc:
-        parser.error(str(exc))
     extra = libbb.actor_extra(config, step.get("actor_ref") or case.get("actor_ref"))
     req = libbb.expand(step["request"], extra)
     method = str(req.get("method", "GET")).upper()
     path = req["path"]
-    require_authorized_execution(args.platform, args.target, base, lab=bool(config.get("lab")), path=path)
+    try:
+        require_authorized_execution(args.platform, args.target, base, lab=bool(config.get("lab")), path=path)
+    except ValueError as exc:
+        parser.error(str(exc))
     headers = req.get("headers") or {}
+    if step.get("actor_ref") or case.get("actor_ref"):
+        libbb.require_actor_credential(headers, extra["ACTOR_TOKEN"])
     body = req.get("body")
 
     def once(_: int) -> dict:

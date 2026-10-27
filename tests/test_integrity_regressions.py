@@ -149,6 +149,30 @@ class IntegrityRegressions(unittest.TestCase):
         path.write_text(json.dumps(policy))
         self.assertEqual(require_authorized_execution("hackerone", "audit-fixture", "https://example.invalid")["verdict"], "allow")
 
+    def test_url_only_scope_allows_case_runner_path(self):
+        dest = self.target(scope={"retrieval_status": "recorded", "source_kind": "local-lab",
+                                  "in_scope": [{"kind": "url", "value": "http://127.0.0.1:8471/ping"}]})
+        argv = ["run_cases.py", "--platform", "lab", "--target", "audit-fixture",
+                "--case", "RACE-001.json", "--execute"]
+        exchange = {"status": 200, "text": "{}", "duration_ms": 1, "response_bytes_capped": 2,
+                    "response_sha256": "a" * 64, "response_header_names": []}
+        with patch.object(run_cases, "ROOT", self.root), patch.object(sys, "argv", argv), \
+             patch.object(run_cases.libbb, "http_exchange", return_value=exchange) as http:
+            run_cases.main()
+            self.assertEqual(http.call_count, 1)
+
+    def test_actor_ref_must_match_credential_actually_sent(self):
+        self.target(scope={"retrieval_status": "recorded", "source_kind": "local-lab",
+                           "in_scope": [{"kind": "host", "value": "127.0.0.1"}]})
+        config = {"lab": True, "actors": {"A": {"token_env": "TOKEN_A"}, "B": {"token_env": "TOKEN_B"}}}
+        case = {"id": "ALIAS-001", "actor_ref": "B", "request": {"method": "GET", "path": "/api/me",
+                "headers": {"Authorization": "Bearer token-a"}}, "assert": {"status": 200}}
+        with patch.dict("os.environ", {"TOKEN_A": "token-a", "TOKEN_B": "token-b"}), \
+             patch.object(run_cases.libbb, "http_exchange") as http:
+            with self.assertRaises(ValueError):
+                run_cases.run_case("http://127.0.0.1:8471", config, case, 1, "lab", "audit-fixture")
+            http.assert_not_called()
+
     def test_direct_helper_checks_scope_before_http(self):
         with patch.object(klaviyo_owned_scope_probe, "require_authorized_execution", side_effect=ValueError("scope")), \
              patch.object(klaviyo_owned_scope_probe.urllib.request, "Request") as request:

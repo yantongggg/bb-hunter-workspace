@@ -32,7 +32,9 @@ def cases_at(directory: Path, selected: str | None):
         yield fp, data
 
 
-def run_case(base: str, config: dict, case: dict, timeout: float, platform: str, target: str) -> dict:
+def run_case(base: str, config: dict, case: dict, timeout: float, platform: str, target: str,
+             credential_groups: dict[str, str] | None = None) -> dict:
+    credential_groups = credential_groups if credential_groups is not None else {}
     extra: dict[str, str] = {}
     extra.update(libbb.actor_extra(config, case.get("actor_ref")))
     step_rows = []
@@ -47,13 +49,19 @@ def run_case(base: str, config: dict, case: dict, timeout: float, platform: str,
         "extract": {},
     }
     for step in libbb.steps_of(case):
-        extra.update(libbb.actor_extra(config, step.get("actor_ref") or case.get("actor_ref")))
+        actor_ref = step.get("actor_ref") or case.get("actor_ref")
+        extra.update(libbb.actor_extra(config, actor_ref))
         req = libbb.expand(step["request"], extra)
         method = str(req.get("method", "GET")).upper()
         path = req["path"]
         from bbintel.scope import require_authorized_execution
         require_authorized_execution(platform, target, base, lab=bool(config.get("lab")), path=path)
         headers = req.get("headers") or {}
+        credential_group = ""
+        if actor_ref:
+            token = extra["ACTOR_TOKEN"]
+            libbb.require_actor_credential(headers, token)
+            credential_group = credential_groups.setdefault(token, "credential-" + str(len(credential_groups) + 1))
         body = req.get("body")
         exchange = libbb.http_exchange(base, method, path, headers, body, timeout, platform=platform, target=target, lab=bool(config.get("lab")))
         assertion = step.get("assert") if "assert" in step else case.get("assert", {})
@@ -70,6 +78,7 @@ def run_case(base: str, config: dict, case: dict, timeout: float, platform: str,
         row = {
             "step": step.get("id", "request"),
             "actor_ref": step.get("actor_ref") or case.get("actor_ref") or "",
+            "credential_group": credential_group,
             "method": method,
             "path": libbb.check_path(path).path,
             "status": exchange["status"],
@@ -120,13 +129,16 @@ def main() -> None:
     lab = bool(config.get("lab"))
     if lab and args.platform != "lab":
         parser.error("lab:true is only valid on --platform lab")
-    if args.execute:
-        try:
-            from bbintel.scope import require_authorized_execution
-            require_authorized_execution(args.platform, args.target, base, lab=lab)
-        except ValueError as exc:
-            parser.error(str(exc))
     items = list(cases_at(directory / "cases", args.case))
+    if args.execute:
+        from bbintel.scope import require_authorized_execution
+        for _, case in items:
+            first_path = str(libbb.steps_of(case)[0]["request"].get("path", ""))
+            if "${" not in first_path:
+                try:
+                    require_authorized_execution(args.platform, args.target, base, lab=lab, path=first_path)
+                except ValueError as exc:
+                    parser.error(str(exc))
     print(f"Target: {args.platform}/{args.target}; mode: {'EXECUTE' if args.execute else 'DRY-RUN'}; cases: {len(items)}")
     for fp, data in items:
         first = libbb.steps_of(data)[0]
@@ -150,11 +162,13 @@ def main() -> None:
     )
     (out / "command.sh").chmod(0o755)
     results = []
+    credential_groups: dict[str, str] = {}
     with (out / "results.jsonl").open("w", encoding="utf-8") as fd:
         for fp, data in items:
             row = {
                 "case_file": fp.name,
                 "case_id": data.get("id", fp.stem),
+                "base_url": base,
                 "title": data.get("title", ""),
                 "actor": data.get("actor", ""),
                 "method": str(libbb.steps_of(data)[0]["request"].get("method", "GET")).upper(),
@@ -163,7 +177,7 @@ def main() -> None:
                 "verdict": "ERROR",
             }
             try:
-                row.update(run_case(base, config, data, args.timeout, args.platform, args.target))
+                row.update(run_case(base, config, data, args.timeout, args.platform, args.target, credential_groups))
             except Exception as exc:
                 row["error_type"] = type(exc).__name__
                 print(f"{fp.name}: ERROR ({type(exc).__name__})")

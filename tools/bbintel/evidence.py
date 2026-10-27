@@ -34,6 +34,12 @@ def verify_artifact(platform: str, target: str, row: dict[str, Any]) -> dict[str
     if len(matches) != 1 or matches[0].get("verdict") != "PASS":
         return None
     result = matches[0]
+    try:
+        configured_base = str(read_json(root / "target.json").get("base_url") or "").rstrip("/")
+    except (OSError, ValueError, AttributeError):
+        return None
+    if result.get("base_url") != configured_base:
+        return None
     case_file = result.get("case_file") or ""
     case_path = root / "cases" / case_file
     if Path(case_file).name != case_file or not case_path.is_file() or case_path.is_symlink():
@@ -188,7 +194,7 @@ def merge_for_gate(rows: list[dict[str, Any]]) -> dict[str, Any]:
                         not (step.get("assertions") or {}).get("json_equals:" + owner)):
                     continue
             merged["artifact_roles"].add(row["role"])
-            merged["artifact_links"].append({"role": row["role"], "run": row["run"], "case_id": row["case_id"], "case_file": step["case_file"], "step": row["step"], "artifact_sha256": row["artifact_sha256"], "case_sha256": row["case_sha256"], "actor_ref": step.get("actor_ref"), "path": step.get("path")})
+            merged["artifact_links"].append({"role": row["role"], "run": row["run"], "case_id": row["case_id"], "case_file": step["case_file"], "step": row["step"], "artifact_sha256": row["artifact_sha256"], "case_sha256": row["case_sha256"], "actor_ref": step.get("actor_ref"), "credential_group": step.get("credential_group"), "path": step.get("path")})
         else:
             continue
         for flag in ("reachable_self_owned", "baseline_recorded", "single_delta"):
@@ -216,13 +222,20 @@ def merge_for_gate(rows: list[dict[str, Any]]) -> dict[str, Any]:
             any(a["run"] != b["run"] and a["case_id"] == b["case_id"] and a["actor_ref"] == b["actor_ref"] for a in by_role["delta"] for b in by_role["reproduction"])):
         roles.discard("reproduction")
     if not (by_role.get("baseline") and by_role.get("delta") and by_role.get("negative_control") and
-            any(a["actor_ref"] and b["actor_ref"] and _one_request_delta(rows[0]["platform"], rows[0]["target"], a, b)
+            any(a["run"] == b["run"] and a["actor_ref"] and b["actor_ref"] and
+                a["credential_group"] and b["credential_group"] and
+                ((a["actor_ref"] != b["actor_ref"] and a["credential_group"] != b["credential_group"]) or
+                 (a["actor_ref"] == b["actor_ref"] and a["credential_group"] == b["credential_group"])) and
+                _one_request_delta(rows[0]["platform"], rows[0]["target"], a, b)
                 for a in by_role["baseline"] for b in by_role["delta"]) and
-            any(c["actor_ref"] == b["actor_ref"] and c["case_id"] != b["case_id"]
+            any(c["run"] == b["run"] and c["actor_ref"] == b["actor_ref"] and
+                c["credential_group"] and c["credential_group"] == b["credential_group"] and c["case_id"] != b["case_id"]
                 for c in by_role["negative_control"] for b in by_role["delta"])):
         roles.difference_update({"baseline", "delta", "negative_control"})
     if not (by_role.get("effect") and by_role.get("delta") and
-            any(e["actor_ref"] == d["actor_ref"] and (e["path"] == d["path"] or
+            any(e["run"] == d["run"] and e["actor_ref"] == d["actor_ref"] and
+                e["credential_group"] and e["credential_group"] == d["credential_group"] and
+                (e["path"] == d["path"] or
                 read_json(target_dir(rows[0]["platform"], rows[0]["target"]) / "cases" / e["case_file"]).get("effect_of") == d["case_id"])
                 for e in by_role["effect"] for d in by_role["delta"])):
         roles.discard("effect")
