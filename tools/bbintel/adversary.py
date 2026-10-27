@@ -11,6 +11,7 @@ from .core import (
     ensure_research_layout,
     next_id,
     read_json,
+    require_record_id,
     research_dir,
     utc_now,
     write_json,
@@ -100,21 +101,37 @@ def challenge(hyp: dict[str, Any], observations: list[dict[str, Any]] | None = N
 
 
 def evidence_completeness(hyp: dict[str, Any], evidence: dict[str, Any] | None = None) -> dict[str, Any]:
-    evidence = evidence or {}
+    from .evidence import for_hypothesis, merge_for_gate
+    from .scope import require_authorized_execution
+    from .core import target_dir
+
+    # Caller supplied observations are advisory. The gate resolves saved artifacts itself.
+    evidence = merge_for_gate(for_hypothesis(hyp["platform"], hyp["target"], hyp["id"]))
+    config_path = target_dir(hyp["platform"], hyp["target"]) / "target.json"
+    if config_path.is_file():
+        base = read_json(config_path).get("base_url") or ""
+        try:
+            require_authorized_execution(hyp["platform"], hyp["target"], base, lab=hyp["platform"] == "lab")
+            scoped = True
+        except ValueError:
+            scoped = False
+    else:
+        scoped = False
+    roles = set(evidence.get("artifact_roles") or [])
     checks = {
         "invariant_stated": bool(str(hyp.get("expected_behavior") or "").strip() or evidence.get("invariant")),
-        "in_scope": hyp.get("in_scope", True) is True and evidence.get("in_scope", True) is True,
+        "in_scope": scoped and hyp.get("in_scope") is True and evidence.get("in_scope") is True,
         "reachable_self_owned": bool(evidence.get("reachable_self_owned")),
         "baseline_recorded": bool(evidence.get("baseline_recorded")),
         "single_delta": bool(evidence.get("single_delta")),
-        "expected_vs_actual": bool(hyp.get("expected_behavior") and (hyp.get("actual_behavior") or evidence.get("actual_behavior"))),
-        "negative_control": bool(hyp.get("negative_controls") or evidence.get("negative_control")),
+        "expected_vs_actual": bool(hyp.get("expected_behavior") and evidence.get("actual_behavior") and "delta" in roles),
+        "negative_control": bool(evidence.get("negative_control") and "negative_control" in roles),
         "persisted_effect_or_sensitive_field": bool(
-            evidence.get("persisted_effect") or evidence.get("sensitive_field") or hyp.get("demonstrated_impact")
+            "effect" in roles and (evidence.get("persisted_effect") or evidence.get("sensitive_field"))
         ),
         "not_status_only": not _is_status_only(hyp, evidence),
         "not_matching_fp": not bool(evidence.get("matches_fp")) and not _matches_known_fp(hyp, evidence),
-        "reproduced": evidence.get("reproduction_status") == "reproduced",
+        "reproduced": evidence.get("reproduction_status") == "reproduced" and "reproduction" in roles,
     }
     missing = [name for name in CONFIRMATION_REQUIREMENTS if not checks.get(name)]
     return {"checks": checks, "missing": missing, "complete": not missing}
@@ -164,9 +181,11 @@ def gate_confirmation(hyp: dict[str, Any], evidence: dict[str, Any] | None = Non
         hyp["status"] = "confirmed"
         hyp["validation_status"] = "confirmed"
         hyp["confidence"] = 0.9
+        from .evidence import for_hypothesis, merge_for_gate
+        hyp["confirmation_artifacts"] = merge_for_gate(for_hypothesis(hyp["platform"], hyp["target"], hyp["id"]))["artifact_links"]
     else:
         result["reason"] = "Cannot confirm: missing " + ", ".join(completeness["missing"])
-        if hyp.get("status") not in {"disproved", "out-of-scope", "confirmed"}:
+        if hyp.get("status") not in {"disproved", "out-of-scope"}:
             hyp["status"] = result["allowed_status"] if result["allowed_status"] in {"likely", "hypothesis"} else "likely"
             if completeness["checks"].get("not_matching_fp") is False:
                 hyp["status"] = "inconclusive"
@@ -257,8 +276,8 @@ def propose_chains(platform: str, target: str) -> list[dict[str, Any]]:
             pair = tuple(sorted([left["id"], right["id"]]))
             if pair in seen_pairs:
                 continue
-            status = "reproduced" if left.get("status") == "confirmed" and right.get("status") == "confirmed" else "hypothetical"
-            if status != "reproduced" and {left.get("status"), right.get("status")} & {"likely", "confirmed"}:
+            status = "hypothetical"
+            if {left.get("status"), right.get("status")} & {"likely", "confirmed"}:
                 status = "partially_validated" if "confirmed" in {left.get("status"), right.get("status")} else "hypothetical"
             ident = next_id(used + [c["id"] for c in created], "C")
             chain = {
@@ -301,14 +320,53 @@ def _chain_boundary(left: dict[str, Any], right: dict[str, Any]) -> str:
 
 
 def list_chains(platform: str, target: str) -> list[dict[str, Any]]:
-    return [read_json(path) for path in sorted(chains_dir(platform, target).glob("C-*.json"))]
+    rows = []
+    for path in sorted(chains_dir(platform, target).glob("C-*.json")):
+        chain = read_json(path)
+        if chain.get("status") == "reproduced":
+            valid = _chain_reproduced_valid(platform, target, chain)
+            chain["integrity_verified"] = valid
+            if not valid:
+                chain["status"] = "partially_validated"
+        rows.append(chain)
+    return rows
+
+
+def _chain_reproduced_valid(platform: str, target: str, chain: dict[str, Any]) -> bool:
+    from .evidence import merge_for_gate, verify_artifact
+    from .hypothesis import load_hypothesis
+    from .core import target_dir
+
+    if len(set(chain.get("links") or [])) < 2:
+        return False
+    links = chain.get("artifact_links") or []
+    if not links or not all(verify_artifact(platform, target, link) for link in links):
+        return False
+    bundle = merge_for_gate([{**link, "platform": platform, "target": target} for link in links])
+    if not {"baseline", "delta", "negative_control", "reproduction", "effect"} <= set(bundle["artifact_roles"]) or not (
+        bundle["negative_control"] and (bundle["sensitive_field"] or bundle["persisted_effect"]) and
+        bundle["actual_behavior"] and not bundle["status_only"] and bundle["in_scope"]
+    ):
+        return False
+    delta = next(link for link in bundle["artifact_links"] if link["role"] == "delta")
+    case_file = target_dir(platform, target) / "cases" / delta["case_file"]
+    if set(read_json(case_file).get("chain_links") or []) != set(chain.get("links") or []):
+        return False
+    try:
+        return all(evidence_completeness(load_hypothesis(platform, target, ident))["complete"] for ident in chain["links"])
+    except (ValueError, FileNotFoundError, KeyError):
+        return False
 
 
 def set_chain_status(platform: str, target: str, ident: str, status: str, demonstrated_impact: str = "") -> dict[str, Any]:
+    require_record_id(ident, "C")
     if status not in CHAIN_STATUSES:
         raise ValueError("Chain status must be hypothetical, partially_validated, or reproduced")
     path = chains_dir(platform, target) / (ident + ".json")
     chain = read_json(path)
+    if status == "reproduced":
+        if not _chain_reproduced_valid(platform, target, chain):
+            raise ValueError("Reproduced chain requires linked combined artifacts, controls, and confirmed hypotheses")
     chain["status"] = status
     if status != "reproduced":
         chain["demonstrated_impact"] = ""

@@ -42,6 +42,9 @@ venv/
 **/credentials.json
 **/headers.private.json
 **/evidence/private/
+platforms/bugcrowd/*/runs/
+platforms/bugcrowd/launchdarkly-mbb-og/cases/AUTHZ-003-own-flag.json
+platforms/bugcrowd/launchdarkly-mbb-og/research/model.json
 **/source-maps/
 **/*.js.map**
 

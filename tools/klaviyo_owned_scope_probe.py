@@ -14,6 +14,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+from bbintel.scope import require_authorized_execution
+
 BASE = "https://a.klaviyo.com"
 
 
@@ -23,6 +25,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def request(opener, path: str, revision: str, key: str, read_body: bool = False):
+    require_authorized_execution("bugcrowd", "klaviyo-og", BASE, path=path)
     headers = {
         "Accept": "application/vnd.api+json",
         "Authorization": "Klaviyo-API-Key " + key,
@@ -39,6 +42,7 @@ def request(opener, path: str, revision: str, key: str, read_body: bool = False)
 
 
 def main():
+    require_authorized_execution("bugcrowd", "klaviyo-og", BASE, path="/api/accounts" if not BASE.endswith("/api") else "/accounts")
     parser = argparse.ArgumentParser()
     parser.add_argument("--own-id", required=True)
     parser.add_argument("--other-id", required=True)

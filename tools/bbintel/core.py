@@ -14,6 +14,7 @@ TOOLS = ROOT / "tools"
 KNOWLEDGE = ROOT / "knowledge"
 PLATFORMS = ("bugcrowd", "yeswehack", "hackerone", "lab")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{1,62}")
+RECORD_ID = re.compile(r"[A-Z][A-Z0-9-]{1,79}")
 
 HYPOTHESIS_STATUSES = (
     "untested",
@@ -73,6 +74,12 @@ def utc_now() -> str:
 def require_slug(value: str, label: str = "slug") -> str:
     if not SLUG.fullmatch(value):
         raise ValueError(f"Invalid {label}")
+    return value
+
+
+def require_record_id(value: str, prefix: str = "") -> str:
+    if not isinstance(value, str) or not RECORD_ID.fullmatch(value) or (prefix and not value.startswith(prefix + "-")):
+        raise ValueError("Invalid record ID")
     return value
 
 

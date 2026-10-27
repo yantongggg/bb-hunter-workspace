@@ -10,9 +10,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from bbintel.scope import require_authorized_execution
+
 BASE = "https://a.klaviyo.com/api"
 REVISION = "2026-10-15.pre"
-OWNED_A_APPLICATION_ID = "01M5KVYJ27FBMSTHHM155VAX98"
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -21,6 +22,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def request(opener, path: str, key: str, revision: str):
+    require_authorized_execution("bugcrowd", "klaviyo-og", BASE, path=path)
     req = urllib.request.Request(
         BASE + path,
         method="GET",
@@ -39,11 +41,16 @@ def request(opener, path: str, key: str, revision: str):
 
 
 def main():
+    require_authorized_execution("bugcrowd", "klaviyo-og", BASE, path="/api/accounts" if not BASE.endswith("/api") else "/accounts")
     parser = argparse.ArgumentParser()
-    parser.add_argument("--application-id", default=OWNED_A_APPLICATION_ID, help="API application resource ID, not the UI OAuth client ID")
+    parser.add_argument("--application-id", required=True, help="API application resource ID, not the UI OAuth client ID")
+    parser.add_argument("--own-account-id", required=True)
+    parser.add_argument("--expected-name", required=True)
     args = parser.parse_args()
     if args.application_id and (args.application_id.startswith("OAUTH:") or not re.fullmatch(r"[A-Za-z0-9_-]{6,80}", args.application_id)):
         parser.error("Use the API application resource ID, not the UI OAuth client ID")
+    if not re.fullmatch(r"[A-Za-z0-9]{6}", args.own_account_id):
+        parser.error("Owned account ID must be six alphanumeric characters")
     print("Klaviyo boundary helper is running. No key has been requested yet.")
     if input("Type READY and press Enter to enable hidden key input: ").strip() != "READY":
         raise SystemExit("Cancelled; no requests sent")
@@ -58,10 +65,10 @@ def main():
         ids = [item["id"] for item in json.loads(body)["data"]]
     except (ValueError, KeyError, TypeError):
         raise SystemExit("Unexpected baseline shape; stopped")
-    if ids != ["SA2nwi"]:
+    if ids != [args.own_account_id]:
         raise SystemExit("Key is not from B account; stopped")
     print("B baseline: HTTP 200, expected own account")
-    name = "BC A OAuth Test 20261023"
+    name = args.expected_name
     query = urllib.parse.urlencode({"filter": f"contains(name,'{name}')", "page[size]": "1"})
     status, body = request(opener, "/applications?" + query, key, REVISION)
     print("B list filtered for A draft: HTTP", status)

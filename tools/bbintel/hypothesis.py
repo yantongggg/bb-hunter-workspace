@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from . import SCHEMA_HYPOTHESIS
-from .core import ensure_research_layout, next_id, overlap_score, read_json, research_dir, utc_now, write_json
+from .core import ensure_research_layout, next_id, overlap_score, read_json, research_dir, require_record_id, utc_now, write_json
 from .knowledge import context_from_model, retrieve, techniques
 
 IMPACT_WEIGHT = {
@@ -53,18 +53,35 @@ def list_hypotheses(platform: str, target: str) -> list[dict[str, Any]]:
     directory = hypotheses_dir(platform, target)
     rows = []
     for path in sorted(directory.glob("H-*.json")):
-        rows.append(read_json(path))
+        rows.append(_verified_view(read_json(path)))
     return rows
 
 
 def load_hypothesis(platform: str, target: str, ident: str) -> dict[str, Any]:
+    require_record_id(ident, "H")
     path = hypotheses_dir(platform, target) / (ident + ".json")
     if not path.is_file():
         raise FileNotFoundError(ident)
-    return read_json(path)
+    return _verified_view(read_json(path))
+
+
+def _verified_view(hyp: dict[str, Any]) -> dict[str, Any]:
+    if hyp.get("status") == "confirmed":
+        from .adversary import evidence_completeness
+        valid = evidence_completeness(hyp)["complete"]
+        hyp["integrity_verified"] = valid
+        if not valid:
+            hyp["status"] = "likely"
+            hyp["validation_status"] = "unverified"
+    return hyp
 
 
 def save_hypothesis(hyp: dict[str, Any]) -> Path:
+    require_record_id(hyp["id"], "H")
+    if hyp.get("status") == "confirmed":
+        from .adversary import evidence_completeness
+        if not evidence_completeness(hyp)["complete"]:
+            raise ValueError("Confirmed hypothesis requires verified linked artifacts")
     hyp["updated_utc"] = utc_now()
     path = hypotheses_dir(hyp["platform"], hyp["target"]) / (hyp["id"] + ".json")
     write_json(path, hyp)

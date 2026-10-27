@@ -14,7 +14,7 @@ import libbb
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run_as(base: str, case: dict, config: dict, token_env: str, timeout: float) -> dict:
+def run_as(base: str, case: dict, config: dict, token_env: str, timeout: float, platform: str, target: str) -> dict:
     if token_env not in os.environ:
         raise ValueError("Missing environment variable: " + token_env)
     extra = {"ACTOR_TOKEN": os.environ[token_env], "BB_TEST_TOKEN": os.environ[token_env]}
@@ -24,7 +24,10 @@ def run_as(base: str, case: dict, config: dict, token_env: str, timeout: float) 
     step = libbb.steps_of(case)[0]
     req = libbb.expand(step["request"], extra)
     method = str(req.get("method", "GET")).upper()
-    exchange = libbb.http_exchange(base, method, req["path"], req.get("headers") or {}, req.get("body"), timeout)
+    from bbintel.scope import require_authorized_execution
+    require_authorized_execution(platform, target, base, lab=bool(config.get("lab")), path=req["path"])
+    exchange = libbb.http_exchange(base, method, req["path"], req.get("headers") or {}, req.get("body"), timeout,
+                                   platform=platform, target=target, lab=bool(config.get("lab")))
     return {
         "status": exchange["status"],
         "response_bytes_capped": exchange["response_bytes_capped"],
@@ -67,9 +70,13 @@ def main() -> None:
     if not args.execute:
         print("No HTTP requests sent. Add --execute after both tokens are in the local environment.")
         return
-    libbb.require_base(base, lab=bool(config.get("lab")))
-    a = run_as(base, case, config, args.token_env_a, args.timeout)
-    b = run_as(base, case, config, args.token_env_b, args.timeout)
+    from bbintel.scope import require_authorized_execution
+    try:
+        require_authorized_execution(args.platform, args.target, base, lab=bool(config.get("lab")))
+    except ValueError as exc:
+        parser.error(str(exc))
+    a = run_as(base, case, config, args.token_env_a, args.timeout, args.platform, args.target)
+    b = run_as(base, case, config, args.token_env_b, args.timeout, args.platform, args.target)
     keys_a, keys_b = set(a["top_level_keys"]), set(b["top_level_keys"])
     diff = {
         "identical_hash": a["response_sha256"] == b["response_sha256"],

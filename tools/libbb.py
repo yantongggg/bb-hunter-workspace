@@ -155,6 +155,12 @@ def evaluate_assert(assertion: dict[str, Any], status: int, text: str) -> dict[s
         checks["json_absent:" + path] = not json_probe(text, path)["exists"]
     for path, expected in (assertion.get("json_type") or {}).items():
         checks["json_type:" + path] = json_probe(text, path)["type"] == expected
+    for path, expected in (assertion.get("json_equals") or {}).items():
+        data = try_json(text)
+        try:
+            checks["json_equals:" + path] = json_at(data, path) == expected
+        except (KeyError, IndexError, TypeError, ValueError):
+            checks["json_equals:" + path] = False
     return checks
 
 
@@ -177,7 +183,10 @@ def encode_body(obj: Any, headers: dict[str, str]) -> bytes | None:
     return body
 
 
-def http_exchange(base: str, method: str, path: str, headers: dict[str, str], body_obj: Any, timeout: float) -> dict[str, Any]:
+def http_exchange(base: str, method: str, path: str, headers: dict[str, str], body_obj: Any, timeout: float,
+                  *, platform: str, target: str, lab: bool = False) -> dict[str, Any]:
+    from bbintel.scope import require_authorized_execution
+    require_authorized_execution(platform, target, base, lab=lab, path=path)
     check_path(path)
     url = base.rstrip("/") + path
     if not same_origin(base, url):

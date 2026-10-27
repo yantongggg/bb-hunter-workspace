@@ -16,18 +16,29 @@ def findings_dir(platform: str, target: str) -> Path:
 
 
 def list_findings(platform: str, target: str) -> list[dict[str, Any]]:
-    return [read_json(path) for path in sorted(findings_dir(platform, target).glob("F-*.json"))]
+    from .adversary import evidence_completeness
+
+    rows = []
+    for path in sorted(findings_dir(platform, target).glob("F-*.json")):
+        row = read_json(path)
+        try:
+            valid = evidence_completeness(load_hypothesis(platform, target, row["hypothesis_id"]))["complete"]
+        except (ValueError, FileNotFoundError, KeyError):
+            valid = False
+        row["integrity_verified"] = valid
+        if row.get("status") == "confirmed" and not valid:
+            row["status"] = "unverified"
+        rows.append(row)
+    return rows
 
 
 def confirm_finding(platform: str, target: str, hypothesis_id: str, demonstrated_impact: str = "") -> dict[str, Any]:
     hyp = load_hypothesis(platform, target, hypothesis_id)
     evidence = merge_for_gate(for_hypothesis(platform, target, hypothesis_id))
-    if demonstrated_impact:
-        hyp["demonstrated_impact"] = demonstrated_impact
     gate = gate_confirmation(hyp, evidence)
     if not gate["confirmed"]:
         return {"finding": None, "gate": gate}
-    hyp["demonstrated_impact"] = demonstrated_impact or hyp.get("demonstrated_impact") or evidence.get("persisted_effect") or evidence.get("sensitive_field")
+    hyp["demonstrated_impact"] = evidence.get("persisted_effect") or evidence.get("sensitive_field") or ""
     save_hypothesis(hyp)
     existing = [row["id"] for row in list_findings(platform, target)]
     ident = next_id(existing, "F")
@@ -47,6 +58,7 @@ def confirm_finding(platform: str, target: str, hypothesis_id: str, demonstrated
         "root_cause": hyp.get("notes") or "",
         "limitations": "Impact is limited to the demonstrated self-owned fixtures.",
         "confidence": hyp.get("confidence"),
+        "artifact_links": hyp.get("confirmation_artifacts") or [],
         "utc": utc_now(),
     }
     write_json(findings_dir(platform, target) / (ident + ".json"), finding)
@@ -97,6 +109,7 @@ def render_markdown(finding: dict[str, Any], hyp: dict[str, Any], evidence: dict
         f"- Persisted effect: {evidence.get('persisted_effect') or '—'}",
         f"- Sensitive field: {evidence.get('sensitive_field') or '—'}",
         f"- Reproduction: {evidence.get('reproduction_status')}",
+        *[f"- Linked run: {link['run']} / {link['case_id']} / {link['step']} sha256={link['artifact_sha256']}" for link in evidence.get("artifact_links") or []],
         "",
         "## Root cause and remediation",
         "",

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import ipaddress
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -214,6 +215,14 @@ class LabHandler(BaseHTTPRequestHandler):
 
 class LabServer:
     def __init__(self, host: str = LAB_HOST, port: int = 0) -> None:
+        if host == "localhost":
+            host = LAB_HOST
+        try:
+            loopback = ipaddress.ip_address(host).is_loopback
+        except ValueError:
+            loopback = False
+        if not loopback:
+            raise ValueError("Lab server must bind to loopback")
         self.httpd = ThreadingHTTPServer((host, port), LabHandler)
         self.thread: threading.Thread | None = None
 

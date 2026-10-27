@@ -5,6 +5,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -36,24 +37,24 @@ class IdentityTests(unittest.TestCase):
     def test_plus_alias_invented_from_base_mailbox(self):
         self.assertTrue(
             identity.invented_plus_alias(
-                "cici@bugcrowdninja.com",
-                "cici+ld-a@bugcrowdninja.com",
+                "researcher@example.test",
+                "researcher+fixture@example.test",
             )
         )
 
     def test_exact_mailbox_is_not_invented(self):
         self.assertFalse(
             identity.invented_plus_alias(
-                "cici@bugcrowdninja.com",
-                "cici@bugcrowdninja.com",
+                "researcher@example.test",
+                "researcher@example.test",
             )
         )
 
     def test_user_supplied_plus_alias_is_kept(self):
         self.assertFalse(
             identity.invented_plus_alias(
-                "cici+ld-a@bugcrowdninja.com",
-                "cici+ld-a@bugcrowdninja.com",
+                "researcher+fixture@example.test",
+                "researcher+fixture@example.test",
             )
         )
 
@@ -61,8 +62,8 @@ class IdentityTests(unittest.TestCase):
         self.assertFalse(identity.invented_plus_alias("alice@ex.com", "bob@ex.com"))
 
     def test_exact_identity_normalizes_case_and_space(self):
-        self.assertTrue(identity.exact_identity("Cici@BugcrowdNinja.com ", "cici@bugcrowdninja.com"))
-        self.assertFalse(identity.exact_identity("cici@bugcrowdninja.com", "cici+ld-a@bugcrowdninja.com"))
+        self.assertTrue(identity.exact_identity("Researcher@Example.Test ", "researcher@example.test"))
+        self.assertFalse(identity.exact_identity("researcher@example.test", "researcher+fixture@example.test"))
 
 
 class UatMatrixTests(unittest.TestCase):
@@ -140,14 +141,16 @@ class UatMatrixTests(unittest.TestCase):
 
 
 class CollectorProjectRootsTests(unittest.TestCase):
+    @unittest.skipUnless(COLLECT_SESSIONS.is_file(), "External Grok collector is not installed")
     def test_desktop_bb_without_git_root_only_scans_cwd_grok_skills(self):
         mod = load_collect_sessions()
-        dirs = mod.project_skill_dirs("/Users/a00156501/Desktop/bb", "")
+        dirs = mod.project_skill_dirs("/home/researcher/workspace", "")
         self.assertEqual(
             dirs,
-            [("/Users/a00156501/Desktop/bb/.grok/skills", "/Users/a00156501/Desktop/bb")],
+            [("/home/researcher/workspace/.grok/skills", "/home/researcher/workspace")],
         )
 
+    @unittest.skipUnless(COLLECT_SESSIONS.is_file(), "External Grok collector is not installed")
     def test_collector_does_not_scan_agents_skills(self):
         mod = load_collect_sessions()
         dirs = mod.project_skill_dirs(str(WORKSPACE), str(WORKSPACE))
@@ -206,18 +209,52 @@ class SkillDiscoveryUnitTests(unittest.TestCase):
             self.assertEqual(text.count(needle), 1)
             self.assertIn("[cli]\ninstaller = \"internal\"", text)
 
+    def test_existing_skills_config_is_merged_and_parseable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Path(tmp) / "config.toml"
+            cfg.write_text('[skills]\npaths = ["/existing/skills"]\nmode = "auto"\n\n[cli]\ninstaller = "internal"\n')
+            self.assertTrue(skill_discovery.ensure_config_paths(cfg, WORKSPACE))
+            self.assertFalse(skill_discovery.ensure_config_paths(cfg, WORKSPACE))
+            data = tomllib.loads(cfg.read_text())
+            self.assertEqual(data["skills"]["paths"], ["/existing/skills", str((WORKSPACE / ".agents/skills").resolve())])
+            self.assertEqual(data["skills"]["mode"], "auto")
+
+    def test_multiline_paths_config_is_merged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Path(tmp) / "config.toml"
+            cfg.write_text('[skills]\npaths = [\n  "/existing/skills",\n]\nmode = "auto"\n')
+            self.assertTrue(skill_discovery.ensure_config_paths(cfg, WORKSPACE))
+            data = tomllib.loads(cfg.read_text())
+            self.assertEqual(len(data["skills"]["paths"]), 2)
+            self.assertEqual(data["skills"]["mode"], "auto")
+
+    def test_discovery_from_unrelated_working_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ws = root / "workspace"
+            skill = ws / ".agents/skills/portable"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text("# portable\n")
+            home = root / "grok"
+            proc = subprocess.run([sys.executable, str(TOOLS / "skill_discovery.py"),
+                                   "--workspace", str(ws), "--grok-home", str(home)],
+                                  cwd=root, capture_output=True, text=True, check=True)
+            self.assertTrue((home / "skills/portable/SKILL.md").is_file())
+            self.assertTrue((ws / ".grok/skills/portable/SKILL.md").is_file())
+            self.assertIn(str((ws / ".agents/skills").resolve()), tomllib.loads((home / "config.toml").read_text())["skills"]["paths"])
+
     def test_ensure_trusted_folders_is_idempotent(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "trusted_folders.toml"
             path.write_text(
-                '[folders."/Users/a00156501/Desktop/MBB-MAIN"]\ntrusted = true\ndecided_at = 1\n',
+                '[folders."/home/researcher/prior-project"]\ntrusted = true\ndecided_at = 1\n',
                 encoding="utf-8",
             )
             skill_discovery.ensure_trusted_folders(path, [str(WORKSPACE)])
             skill_discovery.ensure_trusted_folders(path, [str(WORKSPACE)])
             text = path.read_text(encoding="utf-8")
             self.assertEqual(text.count(f'folders."{WORKSPACE}"'), 1)
-            self.assertIn("MBB-MAIN", text)
+            self.assertIn("prior-project", text)
 
 
 class SkillContentTests(unittest.TestCase):

@@ -5,6 +5,8 @@ import argparse
 import json
 import os
 import time
+import re
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -51,13 +53,57 @@ def ensure_config_paths(cfg: str | Path, workspace: str | Path) -> bool:
     path = Path(cfg)
     needle = str(agents_skills_path(workspace))
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    if needle in text:
+    parsed = tomllib.loads(text)
+    paths = parsed.get("skills", {}).get("paths", [])
+    if not isinstance(paths, list) or any(not isinstance(item, str) for item in paths):
+        raise ValueError("[skills].paths must be an array of strings")
+    if needle in paths:
         return False
-    block = f'\n[skills]\npaths = ["{needle}"]\n'
-    if text and not text.endswith("\n"):
-        text += "\n"
+    updated = paths + [needle]
+    value = "paths = " + json.dumps(updated) + "\n"
+    section = re.search(r"(?m)^\[skills\][ \t]*(?:#.*)?$", text)
+    if section:
+        end = re.search(r"(?m)^\[", text[section.end():])
+        stop = section.end() + end.start() if end else len(text)
+        body = text[section.end():stop]
+        existing = re.search(r"(?m)^paths[ \t]*=", body)
+        if existing:
+            cursor = existing.end()
+            while cursor < len(body) and body[cursor].isspace():
+                cursor += 1
+            if cursor >= len(body) or body[cursor] != "[":
+                raise ValueError("[skills].paths must be an array")
+            depth, quoted, escaped = 0, False, False
+            end_value = None
+            for pos in range(cursor, len(body)):
+                char = body[pos]
+                if escaped:
+                    escaped = False
+                elif char == "\\" and quoted:
+                    escaped = True
+                elif char == '"':
+                    quoted = not quoted
+                elif not quoted:
+                    if char == "[":
+                        depth += 1
+                    elif char == "]":
+                        depth -= 1
+                        if depth == 0:
+                            end_value = pos + 1
+                            break
+            if end_value is None:
+                raise ValueError("Unterminated [skills].paths array")
+            end_line = body.find("\n", end_value)
+            end_line = len(body) if end_line < 0 else end_line + 1
+            body = body[:existing.start()] + value + body[end_line:]
+        else:
+            body = "\n" + value + body.lstrip("\n")
+        result = text[:section.end()] + body + text[stop:]
+    else:
+        result = text.rstrip("\n") + "\n\n[skills]\n" + value
+    tomllib.loads(result)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text + block, encoding="utf-8")
+    path.write_text(result, encoding="utf-8")
     return True
 
 

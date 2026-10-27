@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from . import SCHEMA_SOURCE, SCHEMA_TECHNIQUE, SCHEMA_VERIFIED
-from .core import KNOWLEDGE, KNOWLEDGE_STATUSES, overlap_score, read_json, utc_now, write_json
+from .core import KNOWLEDGE, KNOWLEDGE_STATUSES, overlap_score, read_json, require_record_id, utc_now, write_json
 
 LAYER_DIRS = {
     1: KNOWLEDGE / "layer1-sources",
@@ -75,7 +75,12 @@ def failed_records() -> list[dict[str, Any]]:
 
 
 def is_ground_truth(record: dict[str, Any]) -> bool:
-    return record.get("verification_status") in {"lab-validated", "experimentally-validated"}
+    if record.get("verification_status") not in {"lab-validated", "experimentally-validated"}:
+        return False
+    if record.get("layer") == 2 or record.get("schema") == SCHEMA_VERIFIED:
+        return verified_case_artifacts(record)
+    linked = record.get("verified_case_id")
+    return bool(linked and any(case.get("id") == linked and verified_case_artifacts(case) for case in verified_cases()))
 
 
 def retrieve(query: str, *, technologies: list[str] | None = None, behaviors: list[str] | None = None, limit: int = 8) -> list[dict[str, Any]]:
@@ -102,7 +107,7 @@ def retrieve(query: str, *, technologies: list[str] | None = None, behaviors: li
             score += 0.25
         if behaviors and set(behaviors) & set(tech_behaviors):
             score += 0.25
-        if tech.get("verification_status") in {"lab-validated", "experimentally-validated"}:
+        if is_ground_truth(tech):
             score += 0.1
         scored.append((score, tech))
     scored.sort(key=lambda item: item[0], reverse=True)
@@ -127,7 +132,12 @@ def save_source(record: dict[str, Any]) -> Path:
     record.setdefault("recorded_utc", utc_now())
     if record["verification_status"] not in KNOWLEDGE_STATUSES:
         raise ValueError("Unknown verification_status")
+    if record.get("pipeline_status") in {"validated", "reviewed", "promoted"} or record.get("verification_status") in {"lab-validated", "experimentally-validated"}:
+        linked = record.get("verified_case_id")
+        if not linked or not any(case.get("id") == linked and verified_case_artifacts(case) for case in verified_cases()):
+            raise ValueError("Validated knowledge requires a linked verified case")
     ident = record.get("id") or "SRC-UNKNOWN"
+    require_record_id(ident, "SRC")
     path = layer_dir(1) / (ident + ".json")
     write_json(path, record)
     return path
@@ -137,7 +147,12 @@ def save_technique(record: dict[str, Any]) -> Path:
     record.setdefault("schema", SCHEMA_TECHNIQUE)
     record.setdefault("layer", 3)
     record.setdefault("verification_status", "unverified")
+    if record.get("verification_status") in {"lab-validated", "experimentally-validated"}:
+        linked = record.get("verified_case_id")
+        if not linked or not any(case.get("id") == linked and verified_case_artifacts(case) for case in verified_cases()):
+            raise ValueError("Validated technique requires a verified case with execution artifacts")
     ident = record.get("id") or "TECH-UNKNOWN"
+    require_record_id(ident, "TECH")
     path = layer_dir(3) / (ident + ".json")
     write_json(path, record)
     return path
@@ -146,11 +161,40 @@ def save_technique(record: dict[str, Any]) -> Path:
 def save_verified(record: dict[str, Any]) -> Path:
     record.setdefault("schema", SCHEMA_VERIFIED)
     record.setdefault("layer", 2)
-    record.setdefault("verification_status", "lab-validated")
+    if record.get("verification_status") not in {"lab-validated", "experimentally-validated"}:
+        raise ValueError("Verified cases require explicit validation status")
+    if not verified_case_artifacts(record):
+        raise ValueError("Verified case requires linked execution artifacts")
     ident = record.get("id") or "VER-UNKNOWN"
+    require_record_id(ident, "VER")
     path = layer_dir(2) / (ident + ".json")
     write_json(path, record)
     return path
+
+
+def verified_case_artifacts(record: dict[str, Any]) -> bool:
+    from .evidence import verify_artifact
+    from .adversary import evidence_completeness
+    from .hypothesis import load_hypothesis
+    from .report import list_findings
+
+    platform, target = record.get("platform"), record.get("target")
+    links = record.get("artifact_links") or []
+    roles = {link.get("role") for link in links}
+    if not (platform and target and {"baseline", "delta", "negative_control", "reproduction", "effect"} <= roles and
+            all(verify_artifact(platform, target, link) for link in links)):
+        return False
+    finding = next((item for item in list_findings(platform, target) if item.get("id") == record.get("finding_id") and
+                    item.get("status") == "confirmed"), None)
+    if not finding or finding.get("hypothesis_id") != record.get("hypothesis_id"):
+        return False
+    identity = lambda link: (link.get("role"), link.get("run"), link.get("case_id"), link.get("step"), link.get("artifact_sha256"))
+    if {identity(link) for link in links} != {identity(link) for link in finding.get("artifact_links") or []}:
+        return False
+    try:
+        return evidence_completeness(load_hypothesis(platform, target, record["hypothesis_id"]))["complete"]
+    except (ValueError, FileNotFoundError):
+        return False
 
 
 def save_failed(record: dict[str, Any]) -> Path:
@@ -158,6 +202,7 @@ def save_failed(record: dict[str, Any]) -> Path:
     record.setdefault("verification_status", "failed")
     record.setdefault("recorded_utc", utc_now())
     ident = record.get("id") or "FAIL-UNKNOWN"
+    require_record_id(ident, "FAIL")
     path = KNOWLEDGE / "failed"
     path.mkdir(parents=True, exist_ok=True)
     dest = path / (ident + ".json")

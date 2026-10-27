@@ -94,7 +94,7 @@ class ConfirmationGateTests(unittest.TestCase):
         self.assertIn("persisted_effect_or_sensitive_field", result["missing"])
         self.assertIn("not_status_only", result["missing"])
 
-    def test_complete_evidence_confirms(self):
+    def test_self_declared_complete_evidence_does_not_confirm(self):
         evaluate.seed_lab_target()
         hyp = {
             "id": "H-GATE-2",
@@ -120,8 +120,8 @@ class ConfirmationGateTests(unittest.TestCase):
                 "status_only": False,
             },
         )
-        self.assertTrue(result["confirmed"])
-        self.assertEqual(result["missing"], [])
+        self.assertFalse(result["confirmed"])
+        self.assertIn("reproduced", result["missing"])
 
     def test_requirements_are_explicit(self):
         self.assertIn("reproduced", CONFIRMATION_REQUIREMENTS)
@@ -217,7 +217,7 @@ class BenchmarkTests(unittest.TestCase):
         result = run_benchmark()
         self.assertGreaterEqual(result["recall_ground_truth_classes"], 0.8)
         self.assertTrue(result["status_only_rejected"])
-        self.assertTrue(result["complete_evidence_confirmed"])
+        self.assertFalse(result["complete_evidence_confirmed"])
         self.assertTrue(result["retrieved_not_treated_as_truth"])
         self.assertTrue(result["lab_owner_control_holds"])
         self.assertGreaterEqual(result["lab_demonstrated_vulnerable_behaviors"], 7)

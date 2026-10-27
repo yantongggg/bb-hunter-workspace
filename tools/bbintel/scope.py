@@ -2,14 +2,36 @@
 from __future__ import annotations
 
 from pathlib import Path
+from fnmatch import fnmatchcase
+import ipaddress
 from typing import Any
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from . import SCHEMA_SCOPE
 from .core import ensure_research_layout, read_json, research_dir, sha256_text, target_dir, utc_now, write_json
 
 LOGIN_MARKERS = (b"log in", b"login", b"sign in", b"signin", b"authenticate")
+
+
+def _public_https(url: str) -> bool:
+    parsed = urlsplit(url)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        return False
+    if parsed.hostname == "localhost" or parsed.hostname.endswith(".localhost"):
+        return False
+    try:
+        address = ipaddress.ip_address(parsed.hostname)
+        return address.is_global
+    except ValueError:
+        return True
+
+
+class _PolicyRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not _public_https(newurl):
+            raise ValueError("Policy redirect must remain on public HTTPS")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def scope_path(platform: str, target: str) -> Path:
@@ -81,10 +103,10 @@ def json_stable(obj: dict[str, Any]) -> str:
 
 
 def fetch_program_page(url: str, timeout: float = 20) -> dict[str, Any]:
-    if not url.startswith("https://"):
-        raise ValueError("program URL must be https")
+    if not _public_https(url):
+        raise ValueError("program URL must be public HTTPS")
     request = Request(url, headers={"User-Agent": "BB-Hunter-Workspace/scope-snapshot"})
-    with urlopen(request, timeout=timeout) as resp:
+    with build_opener(_PolicyRedirect).open(request, timeout=timeout) as resp:
         raw = resp.read(2 * 1024 * 1024)
         status = resp.status
         final_url = resp.geturl()
@@ -164,19 +186,67 @@ def _host_match(host: str, pattern: str) -> bool:
         pattern = urlsplit(pattern).hostname or pattern
     if pattern.startswith("*."):
         suffix = pattern[1:]
-        return host.endswith(suffix) or host == pattern[2:]
+        return host.endswith(suffix) and host != pattern[2:]
     return host == pattern
 
 
-def check_base_url(platform: str, target: str, base_url: str) -> dict[str, Any]:
+def check_base_url(platform: str, target: str, base_url: str, path: str = "/") -> dict[str, Any]:
     scope = load_scope(platform, target)
     host = urlsplit(base_url).hostname or ""
     if not scope:
         return {"verdict": "unscoped", "reason": "No scope.json. Record official policy before expanding testing.", "host": host}
-    verdict = host_verdict(scope, host)
+    full = base_url.rstrip("/") + (path if path.startswith("/") else "/" + path)
+    rules = scope.get("out_of_scope") or []
+    if any(item.get("kind") == "url" and fnmatchcase(full, str(item.get("value") or "")) for item in rules):
+        verdict = {"verdict": "deny", "reason": "Request URL matches a recorded exclusion."}
+    else:
+        url_rules = [item for item in scope.get("in_scope") or [] if item.get("kind") == "url"]
+        url_allowed = any(fnmatchcase(full, str(item.get("value") or "")) for item in url_rules)
+        host_rules = [item for item in scope.get("in_scope") or [] if item.get("kind") != "url"]
+        host_verdict_result = host_verdict({**scope, "in_scope": host_rules}, host) if host_rules else {"verdict": "deny", "reason": "No matching host entry."}
+        host_excluded = any(_host_match(host, str(item.get("value") or "")) for item in rules if item.get("kind") != "url")
+        if host_excluded:
+            verdict = {"verdict": "deny", "reason": "Host is listed out of scope in the recorded policy."}
+        elif url_allowed and scope.get("retrieval_status") not in {"missing", "local_config_unverified", "login_required"}:
+            verdict = {"verdict": "allow", "reason": "Request URL matches recorded official in-scope URL."}
+        elif url_rules and not host_rules:
+            verdict = {"verdict": "deny", "reason": "Request URL is not in the recorded in-scope list."}
+        else:
+            verdict = host_verdict_result
     verdict["host"] = host
     verdict["scope_retrieved_utc"] = scope.get("retrieved_utc")
     verdict["source_kind"] = scope.get("source_kind")
+    return verdict
+
+
+def require_authorized_execution(platform: str, target: str, base_url: str, *, lab: bool = False, path: str = "/") -> dict[str, Any]:
+    """Fail closed before any target request, using the recorded program policy."""
+    import libbb
+
+    if lab != (platform == "lab"):
+        raise ValueError("lab mode must match the lab platform")
+    libbb.require_base(base_url, lab=lab)
+    recorded = load_scope(platform, target)
+    verdict = check_base_url(platform, target, base_url, path)
+    if verdict["verdict"] != "allow":
+        raise ValueError("Execution scope is not authorized: " + verdict["reason"])
+    if not lab and (recorded or {}).get("source_kind") not in {"official-program-url", "official-brief-file"}:
+        raise ValueError("Execution requires a recorded official program policy")
+    if not lab:
+        if not _public_https(str((recorded or {}).get("source_url") or "")):
+            raise ValueError("Execution requires a public HTTPS policy source")
+        excerpt = str((recorded or {}).get("raw_excerpt") or "")
+        if not excerpt or sha256_text(excerpt) != recorded.get("source_hash"):
+            raise ValueError("Execution requires an intact official policy excerpt")
+        request_url = base_url.rstrip("/") + (path if path.startswith("/") else "/" + path)
+        request_host = urlsplit(base_url).hostname or ""
+        if not any(
+            str(item.get("value") or "").lower() in excerpt.lower() and
+            (fnmatchcase(request_url, str(item.get("value") or "")) if item.get("kind") == "url"
+             else _host_match(request_host, str(item.get("value") or "")))
+            for item in recorded.get("in_scope") or []
+        ):
+            raise ValueError("Recorded in-scope entry is not traceable to the policy excerpt")
     return verdict
 
 

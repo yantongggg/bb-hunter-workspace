@@ -32,7 +32,7 @@ def cases_at(directory: Path, selected: str | None):
         yield fp, data
 
 
-def run_case(base: str, config: dict, case: dict, timeout: float) -> dict:
+def run_case(base: str, config: dict, case: dict, timeout: float, platform: str, target: str) -> dict:
     extra: dict[str, str] = {}
     extra.update(libbb.actor_extra(config, case.get("actor_ref")))
     step_rows = []
@@ -51,15 +51,17 @@ def run_case(base: str, config: dict, case: dict, timeout: float) -> dict:
         req = libbb.expand(step["request"], extra)
         method = str(req.get("method", "GET")).upper()
         path = req["path"]
+        from bbintel.scope import require_authorized_execution
+        require_authorized_execution(platform, target, base, lab=bool(config.get("lab")), path=path)
         headers = req.get("headers") or {}
         body = req.get("body")
-        exchange = libbb.http_exchange(base, method, path, headers, body, timeout)
+        exchange = libbb.http_exchange(base, method, path, headers, body, timeout, platform=platform, target=target, lab=bool(config.get("lab")))
         assertion = step.get("assert") if "assert" in step else case.get("assert", {})
         checks = libbb.evaluate_assert(assertion or {}, exchange["status"], exchange["text"])
         paths = {}
         for path_name in list((assertion or {}).get("json_exists", [])) + list((assertion or {}).get("json_absent", [])) + list(
             (assertion or {}).get("json_type", {}) or {}
-        ):
+        ) + list((assertion or {}).get("json_equals", {}) or {}):
             paths[path_name] = libbb.json_probe(exchange["text"], path_name)
         extract_meta = {}
         if step.get("extract"):
@@ -67,6 +69,7 @@ def run_case(base: str, config: dict, case: dict, timeout: float) -> dict:
         verdict = "PASS" if checks and all(checks.values()) else ("FAIL" if checks else "OBSERVED")
         row = {
             "step": step.get("id", "request"),
+            "actor_ref": step.get("actor_ref") or case.get("actor_ref") or "",
             "method": method,
             "path": libbb.check_path(path).path,
             "status": exchange["status"],
@@ -119,18 +122,10 @@ def main() -> None:
         parser.error("lab:true is only valid on --platform lab")
     if args.execute:
         try:
-            libbb.require_base(base, lab=lab)
+            from bbintel.scope import require_authorized_execution
+            require_authorized_execution(args.platform, args.target, base, lab=lab)
         except ValueError as exc:
             parser.error(str(exc))
-        scope_file = directory / "research" / "scope.json"
-        if scope_file.is_file():
-            from bbintel.scope import check_base_url
-
-            verdict = check_base_url(args.platform, args.target, base)
-            if verdict.get("verdict") == "deny":
-                parser.error("base_url host is out of recorded scope: " + verdict.get("reason", ""))
-            if verdict.get("verdict") == "ambiguous":
-                print("Scope warning:", verdict.get("reason"), file=sys.stderr)
     items = list(cases_at(directory / "cases", args.case))
     print(f"Target: {args.platform}/{args.target}; mode: {'EXECUTE' if args.execute else 'DRY-RUN'}; cases: {len(items)}")
     for fp, data in items:
@@ -168,7 +163,7 @@ def main() -> None:
                 "verdict": "ERROR",
             }
             try:
-                row.update(run_case(base, config, data, args.timeout))
+                row.update(run_case(base, config, data, args.timeout, args.platform, args.target))
             except Exception as exc:
                 row["error_type"] = type(exc).__name__
                 print(f"{fp.name}: ERROR ({type(exc).__name__})")

@@ -56,16 +56,22 @@ def main() -> None:
     if not args.execute:
         print("No HTTP requests sent. Add --execute after configuring an owned fixture.")
         return
-    libbb.require_base(base, lab=bool(config.get("lab")))
+    from bbintel.scope import require_authorized_execution
+    try:
+        require_authorized_execution(args.platform, args.target, base, lab=bool(config.get("lab")))
+    except ValueError as exc:
+        parser.error(str(exc))
     extra = libbb.actor_extra(config, step.get("actor_ref") or case.get("actor_ref"))
     req = libbb.expand(step["request"], extra)
     method = str(req.get("method", "GET")).upper()
     path = req["path"]
+    require_authorized_execution(args.platform, args.target, base, lab=bool(config.get("lab")), path=path)
     headers = req.get("headers") or {}
     body = req.get("body")
 
     def once(_: int) -> dict:
-        exchange = libbb.http_exchange(base, method, path, headers, body, args.timeout)
+        exchange = libbb.http_exchange(base, method, path, headers, body, args.timeout,
+                                       platform=args.platform, target=args.target, lab=bool(config.get("lab")))
         return {
             "status": exchange["status"],
             "response_sha256": exchange["response_sha256"],

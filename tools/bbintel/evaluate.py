@@ -272,24 +272,7 @@ def run_benchmark() -> dict[str, Any]:
     effort_chain = recommend("chaining", ["conflicting_observations", "money"])
     probes = lab_http_probe()
     demonstrated_vulns = sum(1 for k, v in probes.items() if k != "user_owner_control" and k != "coupon_double_redeem_sequential" and v)
-    if probes.get("bola_read") and probes.get("user_owner_control"):
-        save_verified(
-            {
-                "id": "VER-SHOP-BOLA-READ",
-                "title": "shop-lab order detail IDOR with owner-checked users as negative control",
-                "technique_id": "TECH-BOLA-ID-SWAP",
-                "lab": LAB_TARGET,
-                "result": "vulnerable",
-                "negative_control": "GET /api/users/{id} returns 404 cross-principal",
-                "evidence": "GET /api/orders/202 as token-a returned 200",
-                "verification_status": "lab-validated",
-            }
-        )
-        for tech in techniques():
-            if tech.get("id") == "TECH-BOLA-ID-SWAP":
-                tech["verification_status"] = "lab-validated"
-                save_technique(tech)
-                break
+    # Direct HTTP probes are observations. Only linked runner artifacts can promote knowledge.
     if probes.get("user_owner_control"):
         record_failed_experiment(
             "FAIL-SHOP-USER-IDOR",
