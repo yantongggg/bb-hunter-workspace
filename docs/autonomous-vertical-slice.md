@@ -1,0 +1,9 @@
+# Observed-resource investigator: current vertical slice
+
+`python3 tools/demo_autonomous_lab.py` starts the existing loopback shop lab and gives the investigator only an authorized collection entrypoint, an ID route shape, and two self-owned actor credentials. It supplies no vulnerability-specific case files. The investigator uses the existing scoped HTTP transport, discovers IDs from each actor's collection, changes one actor at a time on detail requests, persists sanitized observations, and resumes without repeating requests. It writes target model and hypothesis records. A cross-actor 200 is only a candidate; it is not a finding or a completed evidence gate.
+
+`python3 tools/demo_autonomous_lab.py --planner codex` additionally asks the installed, subscription-authenticated Codex CLI to choose the order of observed actor comparisons. The adapter passes the recommended reasoning effort to CLI execution, records invocation duration and status, and rejects choices outside observed options. This mode currently fails in this cloud environment because the model endpoint is denied by the environment proxy with HTTP 403. The deterministic mode has been executed locally; Codex-driven autonomy has not.
+
+The slice is limited to read-only lab resources with owner IDs in list responses. It does not perform privacy-intent review, anonymous controls, separate reproduction, state-changing tests, chain validation, binary analysis, or a blind benchmark. A candidate is never promoted by this loop. The existing evidence and scope gates remain authoritative. Do not use this command as evidence of a real-program finding or improved general discovery capability.
+
+Run `python3 -m unittest tests.test_investigator -v` for real loopback vulnerable and secure controls. Full suite: `python3 -m unittest discover -s tests -q`.
