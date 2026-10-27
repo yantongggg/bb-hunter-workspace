@@ -1,0 +1,19 @@
+{
+  "schema": "bbintel.scope.v1",
+  "platform": "bugcrowd",
+  "target": "klaviyo-og",
+  "program_url": "https://bugcrowd.com/engagements/klaviyo-og",
+  "retrieved_utc": "2026-10-27T03:21:00Z",
+  "source_url": "https://bugcrowd.com/engagements/klaviyo-og",
+  "source_kind": "local-target-json",
+  "retrieval_status": "local_config_unverified",
+  "source_hash": "cd51a2b0939df69ad61a13788b79509e15dd4b4a21b54d3ad8357ee88e9e3028",
+  "in_scope": [],
+  "out_of_scope": [],
+  "permissions": [],
+  "exclusions": [],
+  "rate_limits": [],
+  "known_issues": [],
+  "ambiguous": [],
+  "notes": "These hosts came from local target.json. Replace with an official program snapshot before expanding testing."
+}

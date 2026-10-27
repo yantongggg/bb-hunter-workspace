@@ -1,0 +1,159 @@
+{
+  "schema": "bbintel.memory.v1",
+  "platform": "bugcrowd",
+  "target": "launchdarkly-mbb-og",
+  "updated_utc": "2026-10-27T03:24:44Z",
+  "entries": [
+    {
+      "kind": "hypothesis",
+      "id": "H-001",
+      "status": "untested",
+      "summary": "Owned org can list its projects",
+      "tags": [
+        "api-authz-hunter",
+        "id_swap",
+        ""
+      ],
+      "utc": "2026-10-27T03:24:44Z"
+    },
+    {
+      "kind": "hypothesis",
+      "id": "H-002",
+      "status": "untested",
+      "summary": "Other org cannot read A's project by key",
+      "tags": [
+        "api-authz-hunter",
+        "id_swap",
+        ""
+      ],
+      "utc": "2026-10-27T03:24:44Z"
+    },
+    {
+      "kind": "hypothesis",
+      "id": "H-003",
+      "status": "untested",
+      "summary": "Owned org can read its kill-switch flag",
+      "tags": [
+        "api-authz-hunter",
+        "id_swap",
+        ""
+      ],
+      "utc": "2026-10-27T03:24:44Z"
+    },
+    {
+      "kind": "hypothesis",
+      "id": "H-004",
+      "status": "untested",
+      "summary": "Anonymous projects API baseline",
+      "tags": [
+        "api-surface-mapper",
+        "id_swap",
+        ""
+      ],
+      "utc": "2026-10-27T03:24:44Z"
+    },
+    {
+      "kind": "hypothesis",
+      "id": "H-005",
+      "status": "untested",
+      "summary": "Anonymous /private/ API baseline",
+      "tags": [
+        "api-surface-mapper",
+        "id_swap",
+        ""
+      ],
+      "utc": "2026-10-27T03:24:44Z"
+    },
+    {
+      "kind": "hypothesis",
+      "id": "H-006",
+      "status": "untested",
+      "summary": "Anonymous /internal/ API baseline",
+      "tags": [
+        "api-surface-mapper",
+        "id_swap",
+        ""
+      ],
+      "utc": "2026-10-27T03:24:44Z"
+    },
+    {
+      "kind": "hypothesis",
+      "id": "H-007",
+      "status": "untested",
+      "summary": "Anonymous flags collection baseline",
+      "tags": [
+        "api-surface-mapper",
+        "id_swap",
+        ""
+      ],
+      "utc": "2026-10-27T03:24:44Z"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-112751-UTC",
+      "status": "recorded",
+      "summary": "# Run 20261023-112751-UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-112751-UTC",
+      "path": "runs/20261023-112751-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-113243-UTC",
+      "status": "recorded",
+      "summary": "# Run 20261023-113243-UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-113243-UTC",
+      "path": "runs/20261023-113243-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-113416-UTC",
+      "status": "recorded",
+      "summary": "# Run 20261023-113416-UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-113416-UTC",
+      "path": "runs/20261023-113416-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-113421-UTC",
+      "status": "recorded",
+      "summary": "# Run 20261023-113421-UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-113421-UTC",
+      "path": "runs/20261023-113421-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-114059-UTC",
+      "status": "recorded",
+      "summary": "# Run 20261023-114059-UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-114059-UTC",
+      "path": "runs/20261023-114059-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-114122-UTC",
+      "status": "recorded",
+      "summary": "# Run 20261023-114122-UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-114122-UTC",
+      "path": "runs/20261023-114122-UTC/summary.md"
+    }
+  ],
+  "note": "Memory is a search index of local research records. It is not ground truth."
+}

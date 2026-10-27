@@ -1,0 +1,66 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-066",
+  "platform": "lab",
+  "target": "shop-lab",
+  "created_utc": "2026-10-27T03:21:00Z",
+  "updated_utc": "2026-10-27T03:21:00Z",
+  "title": "Low-privilege caller reaches an admin operation",
+  "category": "api-authz-hunter",
+  "technique_id": "TECH-BFLA-PRIVILEGED",
+  "object_type": "",
+  "operation": "",
+  "delta": "bfla_privileged",
+  "impact_class": "admin",
+  "status": "untested",
+  "confidence": 0.0,
+  "score": 0.7325,
+  "target_context": {
+    "architecture": "mixed",
+    "actors": [
+      "A",
+      "B"
+    ]
+  },
+  "observations": [],
+  "assumptions": [
+    "Two self-owned principals",
+    "Object identifiers from owned fixtures"
+  ],
+  "supporting_evidence": [],
+  "contradicting_evidence": [],
+  "expected_behavior": "Deny with no sensitive fields and no state change.",
+  "actual_behavior": "",
+  "negative_controls": [
+    "Owner can access their own object",
+    "Other principal can access their own object"
+  ],
+  "false_positive_conditions": [
+    "HTTP status alone",
+    "Same-owner access",
+    "Public objects",
+    "Empty 200",
+    "Documented shared fields"
+  ],
+  "distinguishing_tests": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "benign_alternatives": [
+    "Intended public or documented shared data.",
+    "Caller accessed an object they own.",
+    "Status code without a durable effect or sensitive field."
+  ],
+  "validation_status": "untested",
+  "potential_impact": "Privileged data or action from a low-privilege session.",
+  "demonstrated_impact": "",
+  "next_research_direction": "",
+  "testability": 1.0,
+  "reachability": 0.5,
+  "novelty": 1.0,
+  "evidence_support": 0.0,
+  "in_scope": true,
+  "notes": "Seeded from retrieved technique TECH-BFLA-PRIVILEGED (not ground truth)."
+}

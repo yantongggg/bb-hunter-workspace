@@ -1,0 +1,191 @@
+{
+  "schema": "bbintel.target_model.v1",
+  "platform": "bugcrowd",
+  "target": "klaviyo-og",
+  "updated_utc": "2026-10-27T03:25:17Z",
+  "architecture": {
+    "style": "api",
+    "components": [
+      {
+        "id": "client",
+        "name": "Client",
+        "kind": "browser-or-api-client",
+        "trust_zone": "untrusted"
+      },
+      {
+        "id": "edge",
+        "name": "Edge / API gateway",
+        "kind": "gateway",
+        "trust_zone": "perimeter"
+      },
+      {
+        "id": "app",
+        "name": "Application API",
+        "kind": "service",
+        "trust_zone": "trusted-app"
+      }
+    ],
+    "trust_boundaries": [
+      {
+        "id": "TB-001",
+        "from": "client",
+        "to": "edge",
+        "control": "TLS + authentication",
+        "notes": "Caller is untrusted."
+      },
+      {
+        "id": "TB-002",
+        "from": "edge",
+        "to": "app",
+        "control": "authn identity, not object ownership",
+        "notes": "Ownership must be enforced in the app, not assumed from routing."
+      }
+    ],
+    "data_flows": [
+      {
+        "id": "DF-EP-001",
+        "source": "client",
+        "sink": "app",
+        "data_class": "identity",
+        "auth": "token",
+        "endpoint": "GET /api/profiles"
+      },
+      {
+        "id": "DF-EP-002",
+        "source": "client",
+        "sink": "app",
+        "data_class": "identity",
+        "auth": "token",
+        "endpoint": "GET /api/accounts/{BB_KLAVIYO_OTHER_ACCOUNT_ID}"
+      },
+      {
+        "id": "DF-EP-003",
+        "source": "client",
+        "sink": "app",
+        "data_class": "read",
+        "auth": "unknown",
+        "endpoint": "GET /api/accounts"
+      }
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/profiles",
+      "auth": "token",
+      "scopes": [],
+      "object_types": [],
+      "id_locations": [
+        "query"
+      ],
+      "side_effect": "identity",
+      "observed": false,
+      "source": "case",
+      "confidence": "documented",
+      "case_id": "AUTHZ-001",
+      "invariant": "A key that can read Accounts but has no Profiles scope must not retrieve profile data.",
+      "category": "api-authz-hunter",
+      "id": "EP-001"
+    },
+    {
+      "method": "GET",
+      "path": "/api/accounts/{BB_KLAVIYO_OTHER_ACCOUNT_ID}",
+      "auth": "token",
+      "scopes": [],
+      "object_types": [
+        "account"
+      ],
+      "id_locations": [
+        "path"
+      ],
+      "side_effect": "identity",
+      "observed": false,
+      "source": "case",
+      "confidence": "documented",
+      "case_id": "AUTHZ-002",
+      "invariant": "An account B key must not return account A details by changing only the account ID in the documented detail route.",
+      "category": "api-authz-hunter",
+      "id": "EP-002"
+    },
+    {
+      "method": "GET",
+      "path": "/api/accounts",
+      "auth": "unknown",
+      "scopes": [],
+      "object_types": [
+        "account"
+      ],
+      "id_locations": [
+        "none"
+      ],
+      "side_effect": "read",
+      "observed": false,
+      "source": "case",
+      "confidence": "documented",
+      "case_id": "BASE-001",
+      "invariant": "The account API requires authentication and should return a client error without a private API key.",
+      "category": "api-surface-mapper",
+      "id": "EP-003"
+    }
+  ],
+  "actors": [
+    {
+      "ref": "A",
+      "role": "owner",
+      "privileges": [],
+      "tenant": "",
+      "token_env": "BB_TOKEN_A"
+    },
+    {
+      "ref": "B",
+      "role": "other-user-or-tenant",
+      "privileges": [],
+      "tenant": "",
+      "token_env": "BB_TOKEN_B"
+    }
+  ],
+  "objects": [
+    {
+      "type": "account",
+      "id_parameter": "account_id",
+      "owner_field": "owner_id",
+      "tenant_field": "tenant_id",
+      "states": [],
+      "sensitive_fields": [],
+      "operations": {
+        "detail": "EP-002",
+        "list": "EP-003"
+      }
+    }
+  ],
+  "authz_matrix": [
+    {
+      "object_type": "account",
+      "operation": "detail",
+      "endpoint_id": "EP-002",
+      "expected": {
+        "A": "allow",
+        "B": "deny",
+        "anon": "deny"
+      },
+      "observed": {},
+      "gaps": []
+    },
+    {
+      "object_type": "account",
+      "operation": "list",
+      "endpoint_id": "EP-003",
+      "expected": {
+        "A": "allow",
+        "B": "allow",
+        "anon": "deny"
+      },
+      "observed": {},
+      "gaps": []
+    }
+  ],
+  "workflows": [],
+  "state_machines": [],
+  "cross_feature": [],
+  "notes": "Inferred from cases and surface files. Treat inferred entries as hypotheses until observed."
+}

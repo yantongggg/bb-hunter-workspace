@@ -1,0 +1,18 @@
+{
+  "schema": "bbintel.finding.v1",
+  "id": "F-005",
+  "platform": "lab",
+  "target": "shop-lab",
+  "hypothesis_id": "H-010",
+  "title": "order id swap",
+  "category": "api-authz-hunter",
+  "status": "confirmed",
+  "invariant": "Deny with no sensitive fields and no state change.",
+  "expected": "Deny with no sensitive fields and no state change.",
+  "actual": "",
+  "demonstrated_impact": "B read A-owned order 101 fields on the lab fixture.",
+  "root_cause": "",
+  "limitations": "Impact is limited to the demonstrated self-owned fixtures.",
+  "confidence": 0.9,
+  "utc": "2026-10-27T03:24:31Z"
+}

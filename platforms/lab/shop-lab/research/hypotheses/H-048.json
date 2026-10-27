@@ -1,0 +1,76 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-048",
+  "platform": "lab",
+  "target": "shop-lab",
+  "created_utc": "2026-10-27T03:21:00Z",
+  "updated_utc": "2026-10-27T03:25:34Z",
+  "title": "Checkout / payment skip step",
+  "category": "business-logic-hunter",
+  "technique_id": "TECH-SKIP-STEP",
+  "object_type": "WF-CHECKOUT",
+  "operation": "transition",
+  "delta": "skip_step",
+  "impact_class": "money",
+  "status": "likely",
+  "confidence": 0.0,
+  "score": 0.81,
+  "target_context": {
+    "workflow": "WF-CHECKOUT",
+    "states": [
+      "draft",
+      "quoted",
+      "paid",
+      "fulfilled",
+      "refunded"
+    ],
+    "architecture": "mixed",
+    "actors": [
+      "A",
+      "B"
+    ]
+  },
+  "observations": [],
+  "assumptions": [
+    "Client cannot set final price, currency, or tax.",
+    "Expired or replayed quotes cannot be captured.",
+    "Fulfillment requires payment.",
+    "Refund cannot exceed captured amount."
+  ],
+  "supporting_evidence": [],
+  "contradicting_evidence": [],
+  "expected_behavior": "Illegal transitions are rejected and ledger state is unchanged.",
+  "actual_behavior": "",
+  "negative_controls": [
+    "Owner can access their own object",
+    "Other principal can access their own object"
+  ],
+  "false_positive_conditions": [
+    "HTTP status alone",
+    "Same-owner access",
+    "Public objects",
+    "Empty 200",
+    "Documented shared fields"
+  ],
+  "distinguishing_tests": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "benign_alternatives": [
+    "Intended public or documented shared data.",
+    "Caller accessed an object they own.",
+    "Status code without a durable effect or sensitive field."
+  ],
+  "validation_status": "untested",
+  "potential_impact": "Cross-principal read or write of a private object.",
+  "demonstrated_impact": "",
+  "next_research_direction": "Workflow step skipped or applied out of order.",
+  "testability": 1.0,
+  "reachability": 0.8,
+  "novelty": 1.0,
+  "evidence_support": 0.0,
+  "in_scope": true,
+  "notes": ""
+}

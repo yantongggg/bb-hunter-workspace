@@ -1,0 +1,18 @@
+{
+  "id": "BASE-002",
+  "title": "Anonymous /private/ API baseline",
+  "category": "api-surface-mapper",
+  "actor": "anonymous-researcher",
+  "preconditions": "The brief says /private/ is not meant for non-LaunchDarkly users. One GET to the collection root, no credentials, no path brute force.",
+  "invariant": "Unauthenticated callers must not receive a successful private API payload.",
+  "request": {
+    "method": "GET",
+    "path": "/private/",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "BB-Hunter-Workspace/1.0"
+    },
+    "body": null
+  },
+  "assert": {"status": [401, 403, 404]}
+}

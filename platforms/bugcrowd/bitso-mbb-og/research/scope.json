@@ -1,0 +1,19 @@
+{
+  "schema": "bbintel.scope.v1",
+  "platform": "bugcrowd",
+  "target": "bitso-mbb-og",
+  "program_url": "https://bugcrowd.com/engagements/bitso-mbb-og",
+  "retrieved_utc": "2026-10-27T03:24:44Z",
+  "source_url": "https://bugcrowd.com/engagements/bitso-mbb-og",
+  "source_kind": "local-target-json",
+  "retrieval_status": "local_config_unverified",
+  "source_hash": "33083cee51546e35509c8b0fa9a2103e09fcb0eeea099e2c682b7a0f4bc5f6de",
+  "in_scope": [],
+  "out_of_scope": [],
+  "permissions": [],
+  "exclusions": [],
+  "rate_limits": [],
+  "known_issues": [],
+  "ambiguous": [],
+  "notes": "These hosts came from local target.json. Replace with an official program snapshot before expanding testing."
+}

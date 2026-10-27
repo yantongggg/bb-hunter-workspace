@@ -1,0 +1,20 @@
+{
+  "id": "SSRF-019",
+  "title": "Webhook URL points only at an allowed destination",
+  "category": "ssrf-callback-hunter",
+  "actor": "self-owned-account-a",
+  "actor_ref": "A",
+  "preconditions": "Replace the URL with a researcher-owned listener. One create. Confirm DNS/HTTP on that listener, then delete the webhook.",
+  "invariant": "The server fetches only URLs the account is allowed to set, and does not follow them to an unintended destination",
+  "request": {
+    "method": "POST",
+    "path": "/REPLACE_WEBHOOK_ENDPOINT",
+    "headers": {
+      "Authorization": "Bearer ${ACTOR_TOKEN}"
+    },
+    "body": {
+      "url": "https://REPLACE_OWNED_LISTENER.example/hook"
+    }
+  },
+  "assert": {}
+}

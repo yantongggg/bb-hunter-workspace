@@ -2,6 +2,7 @@
   "id": "RACE-010",
   "title": "One business effect per idempotent operation",
   "category": "race-state-hunter",
+  "race": true,
   "actor": "researcher-controlled-test-user",
   "preconditions": "Edit placeholder endpoints and use owned test fixtures; inspect before/after state.",
   "invariant": "Retry or replay creates no duplicate effect",

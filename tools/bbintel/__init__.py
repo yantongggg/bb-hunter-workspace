@@ -1,0 +1,17 @@
+"""BB Hunter research intelligence — target modeling, hypotheses, knowledge, sessions."""
+
+__version__ = "1.0.0"
+
+SCHEMA_TARGET_MODEL = "bbintel.target_model.v1"
+SCHEMA_HYPOTHESIS = "bbintel.hypothesis.v1"
+SCHEMA_REVIEW = "bbintel.review.v1"
+SCHEMA_CHAIN = "bbintel.chain.v1"
+SCHEMA_EVIDENCE = "bbintel.evidence.v1"
+SCHEMA_SESSION = "bbintel.session.v1"
+SCHEMA_SCOPE = "bbintel.scope.v1"
+SCHEMA_FINDING = "bbintel.finding.v1"
+SCHEMA_TECHNIQUE = "bbintel.technique.v1"
+SCHEMA_SOURCE = "bbintel.source.v1"
+SCHEMA_VERIFIED = "bbintel.verified_case.v1"
+SCHEMA_MEMORY = "bbintel.memory.v1"
+SCHEMA_REASONING = "bbintel.reasoning.v1"

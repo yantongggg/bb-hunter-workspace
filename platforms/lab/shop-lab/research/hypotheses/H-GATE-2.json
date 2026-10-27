@@ -1,0 +1,15 @@
+{
+  "id": "H-GATE-2",
+  "platform": "lab",
+  "target": "shop-lab",
+  "expected_behavior": "B cannot read A's order",
+  "actual_behavior": "B received A order fields; follow-up GET still shows them",
+  "in_scope": true,
+  "negative_controls": [
+    "B can read B order"
+  ],
+  "status": "confirmed",
+  "validation_status": "confirmed",
+  "confidence": 0.9,
+  "updated_utc": "2026-10-27T03:25:17Z"
+}

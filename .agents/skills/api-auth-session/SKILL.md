@@ -5,19 +5,26 @@ description: "Investigate JWT, OAuth/OIDC, PKCE, MFA, device binding, refresh to
 
 # API Authentication & Session Hunter
 
-Draw issuer/client/session diagram; distinguish authentication from authorization.
+Draw issuer / client / session / account-link diagram. Authentication bugs are only findings when they yield a session or identity the caller should not have.
 
 ## JWT
-Inspect signature verification and allowed algorithms, issuer/audience checks, key selection, expiry/not-before, permission/scope mapping and subject-to-account binding. A decoded JWT claim alone is not a vulnerability.
 
-## OAuth2/OIDC
-Review code + PKCE, state/nonce, redirect URI exactness, callback binding, consent/scope, token substitution, account linking and confused-client scenarios.
+Signature required, `alg` not `none`/confused, `iss`/`aud` bound, `exp` enforced, `sub` bound to the account actually authorized. A decoded claim is not a vulnerability.
+
+## OAuth / OIDC
+
+Exact `redirect_uri` match, `state` and PKCE bound to the browser that started the flow, `response_type` not switchable to `token` unless implicit is intended, authorization code one-time, `redirect_uri` re-sent at token exchange. Account linking must not attach B’s IdP identity onto A’s session without proof.
+
+Non-happy paths (Frans Rosén “dirty dancing” class): break `state`, switch `response_type`, use a slightly wrong redirect, then look for code/token reflection on error pages, third-party scripts, Referer, and `postMessage`. Prove leak on a self-owned client.
 
 ## Lifecycle
-Check refresh token rotation/reuse, revocation, logout, privilege changes, password-reset invalidation, device enrollment/binding, MFA step-up, recovery paths, parallel legacy endpoints and gateway-supplied identity headers.
+
+Refresh rotation and reuse detection, logout/revocation, password reset invalidates sessions, MFA step-up on sensitive ops, recovery codes, device binding, gateway identity headers (`X-User-Id`, `X-Forwarded-User`) ignored unless signed.
 
 ## Differential states
-Unauthenticated; valid low-privilege token; expired/revoked token; wrong audience/scope; not step-up verified; alternate test account/device. Hold other factors constant and use only owned test sessions.
+
+Unauthenticated; low-privilege; expired; revoked; wrong audience/scope; other owned account. Hold other factors constant.
 
 ## Result
-Report precisely which validation/binding invariant failed, demonstrated consequence, impact and remediation. Do not publish secrets, working credentials, raw tokens, real account or payment data.
+
+Which binding failed, demonstrated session/identity effect, impact, fix. No raw tokens in git.

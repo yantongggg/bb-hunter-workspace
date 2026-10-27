@@ -1,0 +1,61 @@
+{
+  "id": "TECH-SSRF-WEBHOOK",
+  "title": "Caller-controlled fetch or webhook URL",
+  "layer": 3,
+  "verification_status": "playbook-derived",
+  "category": "ssrf-callback-hunter",
+  "expansion": {
+    "delta": "ssrf_webhook"
+  },
+  "impact_class": "ssrf",
+  "principles": "The server must not fetch or trust a caller URL beyond an allowlist.",
+  "root_cause": "URL passed through to an HTTP client or callback verifier.",
+  "preconditions": [
+    "Researcher-owned listener",
+    "Program allows callback tests"
+  ],
+  "discovery_indicators": [
+    "IDs in path, query, or body",
+    "list vs detail"
+  ],
+  "technologies": [
+    "webhooks"
+  ],
+  "behaviors": [
+    "ssrf"
+  ],
+  "hypothesis_guidance": "Caller-controlled fetch or webhook URL",
+  "validation_strategy": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "expected_behavior": "Unapproved destinations are not fetched; inbound callbacks require a valid signature.",
+  "negative_controls": [
+    "Owner can access their own object",
+    "Other principal can access their own object"
+  ],
+  "false_positives": [
+    "HTTP status alone",
+    "Same-owner access",
+    "Public objects",
+    "Empty 200",
+    "Documented shared fields"
+  ],
+  "evidence_requirements": [
+    "Sanitized request metadata",
+    "Field-level or state diff",
+    "Negative control"
+  ],
+  "impact": "Cross-principal read or write of a private object.",
+  "sources": [
+    "SRC-PORTSWIGGER-SSRF"
+  ],
+  "tags": [
+    "ssrf",
+    "webhook"
+  ],
+  "skill": "$ssrf-callback-hunter",
+  "schema": "bbintel.technique.v1"
+}

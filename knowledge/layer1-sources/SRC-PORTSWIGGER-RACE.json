@@ -1,0 +1,17 @@
+{
+  "id": "SRC-PORTSWIGGER-RACE",
+  "title": "PortSwigger Web Security Academy: Race conditions",
+  "url": "https://portswigger.net/web-security/race-conditions",
+  "kind": "lab-curriculum",
+  "published": "2024",
+  "verification_status": "unverified",
+  "pipeline_status": "classified",
+  "classification": "race",
+  "applicability": [
+    "TOCTOU",
+    "limit-overrun"
+  ],
+  "schema": "bbintel.source.v1",
+  "layer": 1,
+  "recorded_utc": "2026-10-27T03:21:00Z"
+}

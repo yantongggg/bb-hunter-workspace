@@ -5,19 +5,26 @@ description: "Investigate race conditions, idempotency, replay, TOCTOU, double-s
 
 # Race & State-Machine Hunter
 
-Race findings require a violated business invariant or forbidden **final state**, not multiple 200 responses.
+The finding is a forbidden **final state**, not multiple HTTP 200s.
 
-## Static analysis
-Map state transitions, guards, transaction boundaries, check-then-use windows, locks, unique constraints, optimistic updates, cache/database gaps, queues, callbacks and reconciliation.
+## Static
 
-## Controlled tests
-- Replay exactly identical self-owned idempotent action with same/new idempotency key. Verify only one durable effect.
-- Attempt an out-of-order transition on dedicated test objects.
-- Use a **minimal paired concurrent request** in local/staging fixtures for one-time credit/token/slot. Inspect ledger and postconditions.
-- Change an object between approval and execution, or revoke role before asynchronous processing.
-- Compare client retries and worker redelivery with deduplication logic.
+State transitions, guards, transaction boundaries, check-then-use windows, unique constraints, cache vs DB, queues, callbacks, reconciliation.
+
+## Tests
+
+- Replay the same owned action with same/new idempotency key; exactly one durable effect.
+- Out-of-order transition on a dedicated test object.
+- Bounded concurrent burst on one-time credit/token/slot:
+
+```bash
+python3 tools/race_run.py --platform <p> --target <t> --case <file.json> --workers 4 --repeat 8 --execute
+```
+
+- Change the object between approval and execution; revoke role before the worker runs.
+
+`run_cases.py` is sequential. Only `race_run.py` (or an equivalent local script) is a concurrency engine. Cap load; no production DoS; no real-money side effects.
 
 ## Report
-Invariant; sequential baseline; replay/concurrent delta; actual persisted result; transaction/worker boundary; confidence; remediation. Typical fixes: atomic compare-and-set, unique idempotency records, transactional guards and durable deduplication.
 
-Do not stress production with uncontrolled concurrency or real financial side effects.
+Invariant; sequential baseline; concurrent delta; persisted result; confidence; fix (atomic compare-and-set, unique idempotency row, transactional guard).

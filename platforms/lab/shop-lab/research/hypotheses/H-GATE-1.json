@@ -1,0 +1,15 @@
+{
+  "id": "H-GATE-1",
+  "platform": "lab",
+  "target": "shop-lab",
+  "expected_behavior": "deny",
+  "actual_behavior": "HTTP 200",
+  "in_scope": true,
+  "negative_controls": [
+    "own object works"
+  ],
+  "status": "likely",
+  "validation_status": "likely",
+  "confidence": 0.35,
+  "updated_utc": "2026-10-27T03:25:17Z"
+}

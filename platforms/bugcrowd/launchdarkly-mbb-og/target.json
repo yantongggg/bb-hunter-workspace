@@ -1,0 +1,23 @@
+{
+  "platform": "bugcrowd",
+  "target": "launchdarkly-mbb-og",
+  "program_url": "https://bugcrowd.com/engagements/launchdarkly-mbb-og",
+  "base_url": "https://app.launchdarkly.com",
+  "scope_hosts": [
+    "app.launchdarkly.com",
+    "events.launchdarkly.com",
+    "stream.launchdarkly.com",
+    "docs.launchdarkly.com"
+  ],
+  "actors": {
+    "A": {
+      "role": "org-owner",
+      "token_env": "BB_TOKEN_A"
+    },
+    "B": {
+      "role": "other-org-owner",
+      "token_env": "BB_TOKEN_B"
+    }
+  },
+  "notes": "Only the hosts in scope_hosts. Marketing launchdarkly.com, sandbox, slack, status, blog, and Atlassian are out of scope. Customer-facing APIs are /api/v2/ and /internal/. /private/ is not meant for non-LaunchDarkly users. Client-side SDK keys are intended public. Env var names only — no credentials in this file."
+}

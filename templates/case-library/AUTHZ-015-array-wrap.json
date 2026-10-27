@@ -1,0 +1,18 @@
+{
+  "id": "AUTHZ-015",
+  "title": "Array-wrapped id is not authorized as the first element only",
+  "category": "api-input-contract",
+  "actor": "self-owned-account-a",
+  "actor_ref": "A",
+  "preconditions": "Baseline with scalar id of A's object. Repeat with id as a two-element array [A, B] or [B]. Inspect which object is returned or mutated.",
+  "invariant": "Parser acceptance of an array id must not skip ownership checks on every element",
+  "request": {
+    "method": "GET",
+    "path": "/REPLACE_RESOURCE?id[]=${BB_TEST_OTHER_OBJECT_ID}",
+    "headers": {
+      "Authorization": "Bearer ${ACTOR_TOKEN}"
+    },
+    "body": null
+  },
+  "assert": {}
+}

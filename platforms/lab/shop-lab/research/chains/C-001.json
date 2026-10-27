@@ -1,0 +1,17 @@
+{
+  "schema": "bbintel.chain.v1",
+  "id": "C-001",
+  "platform": "lab",
+  "target": "shop-lab",
+  "links": [
+    "H-010",
+    "H-048"
+  ],
+  "status": "hypothetical",
+  "shared_object": "",
+  "additional_boundary": "id_swap on order plus skip_step on WF-CHECKOUT may cross an additional control.",
+  "impact": "",
+  "demonstrated_impact": "",
+  "notes": "Hypothetical chains are not findings. Partially validated chains still need a combined reproduction.",
+  "utc": "2026-10-27T03:21:00Z"
+}

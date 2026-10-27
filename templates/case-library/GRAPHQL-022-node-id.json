@@ -1,0 +1,23 @@
+{
+  "id": "GRAPHQL-022",
+  "title": "Global node lookup enforces viewer ownership",
+  "category": "graphql-api-hunter",
+  "actor": "self-owned-account-a",
+  "actor_ref": "A",
+  "preconditions": "B's global id from B's own session. Query node(id) as A. Compare to the typed field that already denies B's object.",
+  "invariant": "node(id) must not return another principal's private object",
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "headers": {
+      "Authorization": "Bearer ${ACTOR_TOKEN}"
+    },
+    "body": {
+      "query": "query TestNode($id: ID!) { node(id: $id) { __typename id } }",
+      "variables": {
+        "id": "${BB_TEST_OTHER_OBJECT_ID}"
+      }
+    }
+  },
+  "assert": {}
+}

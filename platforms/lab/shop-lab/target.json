@@ -1,0 +1,22 @@
+{
+  "platform": "lab",
+  "target": "shop-lab",
+  "program_url": "https://example.invalid/lab/shop-lab",
+  "base_url": "http://127.0.0.1:8471",
+  "lab": true,
+  "scope_hosts": [
+    "127.0.0.1",
+    "localhost"
+  ],
+  "actors": {
+    "A": {
+      "role": "owner",
+      "token_env": "BB_TOKEN_A"
+    },
+    "B": {
+      "role": "other-user-or-tenant",
+      "token_env": "BB_TOKEN_B"
+    }
+  },
+  "notes": "Local evaluation lab. Not a bug bounty program."
+}

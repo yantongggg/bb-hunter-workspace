@@ -1,0 +1,64 @@
+{
+  "id": "TECH-BFLA-METHOD-SWAP",
+  "title": "Same object, privileged verb",
+  "layer": 3,
+  "verification_status": "playbook-derived",
+  "category": "api-authz-hunter",
+  "expansion": {
+    "delta": "method_swap"
+  },
+  "impact_class": "write",
+  "principles": "Read and write guards are often implemented separately.",
+  "root_cause": "Verb-specific authorization missing on PUT/PATCH/DELETE.",
+  "preconditions": [
+    "Two self-owned principals",
+    "Object identifiers from owned fixtures"
+  ],
+  "discovery_indicators": [
+    "GET 403/404 with PUT/PATCH available",
+    "204 empty success"
+  ],
+  "technologies": [
+    "REST",
+    "JSON:API"
+  ],
+  "behaviors": [
+    "object-crud",
+    "multi-tenant"
+  ],
+  "hypothesis_guidance": "Same object, privileged verb",
+  "validation_strategy": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "expected_behavior": "Deny with no sensitive fields and no state change.",
+  "negative_controls": [
+    "Owner can access their own object",
+    "Other principal can access their own object"
+  ],
+  "false_positives": [
+    "HTTP status alone",
+    "Same-owner access",
+    "Public objects",
+    "Empty 200",
+    "Documented shared fields"
+  ],
+  "evidence_requirements": [
+    "Sanitized request metadata",
+    "Field-level or state diff",
+    "Negative control"
+  ],
+  "impact": "Cross-principal read or write of a private object.",
+  "sources": [
+    "SRC-OWASP-API-TOP10",
+    "SRC-PORTSWIGGER-ACL"
+  ],
+  "tags": [
+    "bfla",
+    "method-swap"
+  ],
+  "skill": "$api-authz-hunter",
+  "schema": "bbintel.technique.v1"
+}

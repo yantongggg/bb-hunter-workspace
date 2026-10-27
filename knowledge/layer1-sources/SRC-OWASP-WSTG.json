@@ -1,0 +1,17 @@
+{
+  "id": "SRC-OWASP-WSTG",
+  "title": "OWASP Web Security Testing Guide",
+  "url": "https://owasp.org/www-project-web-security-testing-guide/",
+  "kind": "standard",
+  "published": "2024",
+  "verification_status": "unverified",
+  "pipeline_status": "classified",
+  "classification": "web-testing-methodology",
+  "applicability": [
+    "web",
+    "api"
+  ],
+  "schema": "bbintel.source.v1",
+  "layer": 1,
+  "recorded_utc": "2026-10-27T03:21:00Z"
+}

@@ -1,0 +1,34 @@
+{
+  "schema": "bbintel.scope.v1",
+  "platform": "lab",
+  "target": "shop-lab",
+  "program_url": "https://example.invalid/lab/shop-lab",
+  "retrieved_utc": "2026-10-27T03:25:34Z",
+  "source_url": "https://example.invalid/lab/shop-lab",
+  "source_kind": "official-program-url",
+  "retrieval_status": "recorded",
+  "source_hash": "b764f4038a1c369df80506966a67f6391d8a3cf2fd3e20692cc6047a89139d54",
+  "in_scope": [
+    {
+      "kind": "host",
+      "value": "127.0.0.1",
+      "notes": "lab only"
+    },
+    {
+      "kind": "host",
+      "value": "localhost",
+      "notes": "lab only"
+    }
+  ],
+  "out_of_scope": [],
+  "permissions": [
+    "local lab testing"
+  ],
+  "exclusions": [
+    "non-localhost hosts"
+  ],
+  "rate_limits": [],
+  "known_issues": [],
+  "ambiguous": [],
+  "notes": "Official program rules are the authority. Local files must reflect them, not replace them."
+}

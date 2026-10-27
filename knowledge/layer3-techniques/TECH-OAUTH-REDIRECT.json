@@ -1,0 +1,62 @@
+{
+  "id": "TECH-OAUTH-REDIRECT",
+  "title": "OAuth redirect_uri, state, or PKCE binding failure",
+  "layer": 3,
+  "verification_status": "playbook-derived",
+  "category": "api-auth-session",
+  "expansion": {
+    "delta": "oauth_redirect"
+  },
+  "impact_class": "identity",
+  "principles": "Code or token must return only to the originating client and browser.",
+  "root_cause": "Loose redirect matching, missing state/PKCE, or response_type switch.",
+  "preconditions": [
+    "Two self-owned principals",
+    "Object identifiers from owned fixtures"
+  ],
+  "discovery_indicators": [
+    "IDs in path, query, or body",
+    "list vs detail"
+  ],
+  "technologies": [
+    "OAuth"
+  ],
+  "behaviors": [
+    "auth"
+  ],
+  "hypothesis_guidance": "OAuth redirect_uri, state, or PKCE binding failure",
+  "validation_strategy": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "expected_behavior": "Deny with no sensitive fields and no state change.",
+  "negative_controls": [
+    "Owner can access their own object",
+    "Other principal can access their own object"
+  ],
+  "false_positives": [
+    "HTTP status alone",
+    "Same-owner access",
+    "Public objects",
+    "Empty 200",
+    "Documented shared fields"
+  ],
+  "evidence_requirements": [
+    "Sanitized request metadata",
+    "Field-level or state diff",
+    "Negative control"
+  ],
+  "impact": "Session or authorization code for a self-owned client is leaked or rebound.",
+  "sources": [
+    "SRC-PORTSWIGGER-OAUTH",
+    "SRC-ROSEN-OAUTH"
+  ],
+  "tags": [
+    "oauth",
+    "ato"
+  ],
+  "skill": "$api-auth-session",
+  "schema": "bbintel.technique.v1"
+}

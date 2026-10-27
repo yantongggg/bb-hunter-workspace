@@ -1,0 +1,59 @@
+{
+  "id": "TECH-RACE-IDEMPOTENCY",
+  "title": "Concurrent replay of a one-time action",
+  "layer": 3,
+  "verification_status": "playbook-derived",
+  "category": "race-state-hunter",
+  "expansion": {
+    "delta": "race_idempotency"
+  },
+  "impact_class": "money",
+  "principles": "The finding is a forbidden final state, not multiple HTTP 200s.",
+  "root_cause": "Check-then-act without an atomic constraint.",
+  "preconditions": [
+    "Two self-owned principals",
+    "Object identifiers from owned fixtures"
+  ],
+  "discovery_indicators": [
+    "IDs in path, query, or body",
+    "list vs detail"
+  ],
+  "technologies": [
+    "payments"
+  ],
+  "behaviors": [
+    "money",
+    "workflow"
+  ],
+  "hypothesis_guidance": "Concurrent replay of a one-time action",
+  "validation_strategy": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "expected_behavior": "Exactly one durable effect on the owned fixture.",
+  "negative_controls": [
+    "Owner can access their own object",
+    "Other principal can access their own object"
+  ],
+  "false_positives": [
+    "Multiple HTTP 200s with a single ledger effect",
+    "Load-related 5xx"
+  ],
+  "evidence_requirements": [
+    "Sanitized request metadata",
+    "Field-level or state diff",
+    "Negative control"
+  ],
+  "impact": "Cross-principal read or write of a private object.",
+  "sources": [
+    "SRC-PORTSWIGGER-RACE"
+  ],
+  "tags": [
+    "race",
+    "toctou"
+  ],
+  "skill": "$race-state-hunter",
+  "schema": "bbintel.technique.v1"
+}

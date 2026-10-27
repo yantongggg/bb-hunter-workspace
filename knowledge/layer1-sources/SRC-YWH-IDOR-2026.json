@@ -1,0 +1,17 @@
+{
+  "id": "SRC-YWH-IDOR-2026",
+  "title": "YesWeHack: IDOR, stored XSS, information disclosure",
+  "url": "https://www.yeswehack.com/learn-bug-bounty/idor-stored-xss-information-disclosure",
+  "kind": "practitioner",
+  "published": "2026",
+  "verification_status": "unverified",
+  "pipeline_status": "classified",
+  "classification": "idor-methodology",
+  "applicability": [
+    "BOLA",
+    "info-disclosure"
+  ],
+  "schema": "bbintel.source.v1",
+  "layer": 1,
+  "recorded_utc": "2026-10-27T03:21:00Z"
+}

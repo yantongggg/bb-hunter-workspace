@@ -1,0 +1,16 @@
+{
+  "id": "SRC-ROSEN-OAUTH",
+  "title": "Frans Rosén: Dirty dancing in OAuth",
+  "url": "https://labs.detectify.com/writeups/account-hijacking-using-dirty-dancing-in-sign-in-oauth-flows/",
+  "kind": "publication",
+  "published": "2022",
+  "verification_status": "unverified",
+  "pipeline_status": "classified",
+  "classification": "oauth-redirect",
+  "applicability": [
+    "OAuth"
+  ],
+  "schema": "bbintel.source.v1",
+  "layer": 1,
+  "recorded_utc": "2026-10-27T03:21:00Z"
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "bbintel.memory.v1",
+  "platform": "bugcrowd",
+  "target": "onchain-cc",
+  "updated_utc": "2026-10-27T03:24:44Z",
+  "entries": [
+    {
+      "kind": "hypothesis",
+      "id": "H-001",
+      "status": "untested",
+      "summary": "Public Onchain web root reachability",
+      "tags": [
+        "api-surface-mapper",
+        "id_swap",
+        ""
+      ],
+      "utc": "2026-10-27T03:24:44Z"
+    },
+    {
+      "kind": "hypothesis",
+      "id": "H-002",
+      "status": "untested",
+      "summary": "Public Onchain product docs reachability",
+      "tags": [
+        "api-surface-mapper",
+        "id_swap",
+        ""
+      ],
+      "utc": "2026-10-27T03:24:44Z"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-064847-UTC",
+      "status": "recorded",
+      "summary": "# Run 20261023-064847-UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-064847-UTC",
+      "path": "runs/20261023-064847-UTC/summary.md"
+    }
+  ],
+  "note": "Memory is a search index of local research records. It is not ground truth."
+}

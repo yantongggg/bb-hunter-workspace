@@ -1,0 +1,123 @@
+{
+  "schema": "bbintel.target_model.v1",
+  "platform": "bugcrowd",
+  "target": "onchain-cc",
+  "updated_utc": "2026-10-27T03:24:44Z",
+  "architecture": {
+    "style": "api",
+    "components": [
+      {
+        "id": "client",
+        "name": "Client",
+        "kind": "browser-or-api-client",
+        "trust_zone": "untrusted"
+      },
+      {
+        "id": "edge",
+        "name": "Edge / API gateway",
+        "kind": "gateway",
+        "trust_zone": "perimeter"
+      },
+      {
+        "id": "app",
+        "name": "Application API",
+        "kind": "service",
+        "trust_zone": "trusted-app"
+      }
+    ],
+    "trust_boundaries": [
+      {
+        "id": "TB-001",
+        "from": "client",
+        "to": "edge",
+        "control": "TLS + authentication",
+        "notes": "Caller is untrusted."
+      },
+      {
+        "id": "TB-002",
+        "from": "edge",
+        "to": "app",
+        "control": "authn identity, not object ownership",
+        "notes": "Ownership must be enforced in the app, not assumed from routing."
+      }
+    ],
+    "data_flows": [
+      {
+        "id": "DF-EP-001",
+        "source": "client",
+        "sink": "app",
+        "data_class": "read",
+        "auth": "unknown",
+        "endpoint": "GET /"
+      },
+      {
+        "id": "DF-EP-002",
+        "source": "client",
+        "sink": "app",
+        "data_class": "read",
+        "auth": "unknown",
+        "endpoint": "GET /docs"
+      }
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/",
+      "auth": "unknown",
+      "scopes": [],
+      "object_types": [],
+      "id_locations": [
+        "none"
+      ],
+      "side_effect": "read",
+      "observed": false,
+      "source": "case",
+      "confidence": "documented",
+      "case_id": "BASE-001",
+      "invariant": "The exact in-scope onchain.cc origin responds to an identified research request.",
+      "category": "api-surface-mapper",
+      "id": "EP-001"
+    },
+    {
+      "method": "GET",
+      "path": "/docs",
+      "auth": "unknown",
+      "scopes": [],
+      "object_types": [],
+      "id_locations": [
+        "none"
+      ],
+      "side_effect": "read",
+      "observed": false,
+      "source": "case",
+      "confidence": "documented",
+      "case_id": "BASE-002",
+      "invariant": "The same-origin documentation route responds to an identified research request.",
+      "category": "api-surface-mapper",
+      "id": "EP-002"
+    }
+  ],
+  "actors": [
+    {
+      "ref": "A",
+      "role": "owner",
+      "privileges": [],
+      "tenant": "",
+      "token_env": "BB_TOKEN_A"
+    },
+    {
+      "ref": "B",
+      "role": "other-user-or-tenant",
+      "privileges": [],
+      "tenant": "",
+      "token_env": "BB_TOKEN_B"
+    }
+  ],
+  "objects": [],
+  "authz_matrix": [],
+  "workflows": [],
+  "state_machines": [],
+  "cross_feature": [],
+  "notes": "Inferred from cases and surface files. Treat inferred entries as hypotheses until observed."
+}

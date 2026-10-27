@@ -1,0 +1,18 @@
+{
+  "id": "AUTHZ-016",
+  "title": "Export/search does not return another principal's objects",
+  "category": "api-authz-hunter",
+  "actor": "self-owned-account-a",
+  "actor_ref": "A",
+  "preconditions": "Detail of B's object is denied. Hit list, search, csv, or async export with a filter aimed at B. Compare object ids to A's inventory.",
+  "invariant": "Bulk/export routes enforce the same ownership predicate as detail",
+  "request": {
+    "method": "GET",
+    "path": "/REPLACE_EXPORT_ENDPOINT?q=${BB_TEST_OTHER_OBJECT_ID}",
+    "headers": {
+      "Authorization": "Bearer ${ACTOR_TOKEN}"
+    },
+    "body": null
+  },
+  "assert": {}
+}

@@ -1,0 +1,62 @@
+{
+  "id": "TECH-PARSER-DIFF",
+  "title": "Parser differential or duplicate-key authorization bypass",
+  "layer": 3,
+  "verification_status": "unverified",
+  "category": "api-input-contract",
+  "expansion": {
+    "delta": "parser_differential"
+  },
+  "impact_class": "write",
+  "principles": "Gateway, framework, and app parsers may disagree on the canonical value.",
+  "root_cause": "Authorize first value, use second value (or JSON vs form vs array wrap).",
+  "preconditions": [
+    "Two self-owned principals",
+    "Object identifiers from owned fixtures"
+  ],
+  "discovery_indicators": [
+    "IDs in path, query, or body",
+    "list vs detail"
+  ],
+  "technologies": [
+    "REST",
+    "JSON:API"
+  ],
+  "behaviors": [
+    "parser"
+  ],
+  "hypothesis_guidance": "Parser differential or duplicate-key authorization bypass",
+  "validation_strategy": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "expected_behavior": "Deny with no sensitive fields and no state change.",
+  "negative_controls": [
+    "Owner can access their own object",
+    "Other principal can access their own object"
+  ],
+  "false_positives": [
+    "HTTP status alone",
+    "Same-owner access",
+    "Public objects",
+    "Empty 200",
+    "Documented shared fields"
+  ],
+  "evidence_requirements": [
+    "Sanitized request metadata",
+    "Field-level or state diff",
+    "Negative control"
+  ],
+  "impact": "Cross-principal read or write of a private object.",
+  "sources": [
+    "SRC-OWASP-WSTG"
+  ],
+  "tags": [
+    "hpp",
+    "parser"
+  ],
+  "skill": "$api-input-contract",
+  "schema": "bbintel.technique.v1"
+}

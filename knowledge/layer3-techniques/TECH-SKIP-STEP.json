@@ -1,0 +1,63 @@
+{
+  "id": "TECH-SKIP-STEP",
+  "title": "Workflow step skipped",
+  "layer": 3,
+  "verification_status": "playbook-derived",
+  "category": "business-logic-hunter",
+  "expansion": {
+    "delta": "skip_step"
+  },
+  "impact_class": "money",
+  "principles": "State transitions must be enforced server-side.",
+  "root_cause": "Missing guard on from-state.",
+  "preconditions": [
+    "Two self-owned principals",
+    "Object identifiers from owned fixtures"
+  ],
+  "discovery_indicators": [
+    "IDs in path, query, or body",
+    "list vs detail"
+  ],
+  "technologies": [
+    "payments",
+    "REST"
+  ],
+  "behaviors": [
+    "workflow",
+    "money"
+  ],
+  "hypothesis_guidance": "Workflow step skipped",
+  "validation_strategy": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "expected_behavior": "Illegal transitions are rejected and ledger state is unchanged.",
+  "negative_controls": [
+    "Owner can access their own object",
+    "Other principal can access their own object"
+  ],
+  "false_positives": [
+    "HTTP status alone",
+    "Same-owner access",
+    "Public objects",
+    "Empty 200",
+    "Documented shared fields"
+  ],
+  "evidence_requirements": [
+    "Sanitized request metadata",
+    "Field-level or state diff",
+    "Negative control"
+  ],
+  "impact": "Cross-principal read or write of a private object.",
+  "sources": [
+    "SRC-YWH-IDOR-2026"
+  ],
+  "tags": [
+    "workflow",
+    "business-logic"
+  ],
+  "skill": "$business-logic-hunter",
+  "schema": "bbintel.technique.v1"
+}

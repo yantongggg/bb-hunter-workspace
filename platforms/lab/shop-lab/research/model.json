@@ -1,0 +1,675 @@
+{
+  "schema": "bbintel.target_model.v1",
+  "platform": "lab",
+  "target": "shop-lab",
+  "updated_utc": "2026-10-27T03:25:34Z",
+  "architecture": {
+    "style": "mixed",
+    "components": [
+      {
+        "id": "client",
+        "name": "Client",
+        "kind": "browser-or-api-client",
+        "trust_zone": "untrusted"
+      },
+      {
+        "id": "edge",
+        "name": "Edge / API gateway",
+        "kind": "gateway",
+        "trust_zone": "perimeter"
+      },
+      {
+        "id": "app",
+        "name": "Application API",
+        "kind": "service",
+        "trust_zone": "trusted-app"
+      },
+      {
+        "id": "ledger",
+        "name": "Ledger / payments",
+        "kind": "service",
+        "trust_zone": "high-value"
+      },
+      {
+        "id": "egress",
+        "name": "Outbound fetch / webhooks",
+        "kind": "egress",
+        "trust_zone": "egress"
+      }
+    ],
+    "trust_boundaries": [
+      {
+        "id": "TB-001",
+        "from": "client",
+        "to": "edge",
+        "control": "TLS + authentication",
+        "notes": "Caller is untrusted."
+      },
+      {
+        "id": "TB-002",
+        "from": "edge",
+        "to": "app",
+        "control": "authn identity, not object ownership",
+        "notes": "Ownership must be enforced in the app, not assumed from routing."
+      },
+      {
+        "id": "TB-003",
+        "from": "app",
+        "to": "ledger",
+        "control": "server-side price and state",
+        "notes": "Client amounts and skipped workflow steps must not move money."
+      },
+      {
+        "id": "TB-004",
+        "from": "app",
+        "to": "egress",
+        "control": "URL allowlist / signed callbacks",
+        "notes": "Caller-controlled URLs cross a trust boundary."
+      }
+    ],
+    "data_flows": [
+      {
+        "id": "DF-EP-001",
+        "source": "client",
+        "sink": "app",
+        "data_class": "identity",
+        "auth": "token",
+        "endpoint": "GET /api/me"
+      },
+      {
+        "id": "DF-EP-002",
+        "source": "client",
+        "sink": "app",
+        "data_class": "read",
+        "auth": "token",
+        "endpoint": "GET /api/users/{id}"
+      },
+      {
+        "id": "DF-EP-003",
+        "source": "client",
+        "sink": "app",
+        "data_class": "read",
+        "auth": "token",
+        "endpoint": "GET /api/orders"
+      },
+      {
+        "id": "DF-EP-004",
+        "source": "client",
+        "sink": "app",
+        "data_class": "write",
+        "auth": "token",
+        "endpoint": "POST /api/orders"
+      },
+      {
+        "id": "DF-EP-005",
+        "source": "client",
+        "sink": "app",
+        "data_class": "read",
+        "auth": "token",
+        "endpoint": "GET /api/orders/{id}"
+      },
+      {
+        "id": "DF-EP-006",
+        "source": "client",
+        "sink": "app",
+        "data_class": "write",
+        "auth": "token",
+        "endpoint": "PATCH /api/orders/{id}"
+      },
+      {
+        "id": "DF-EP-007",
+        "source": "client",
+        "sink": "app",
+        "data_class": "export",
+        "auth": "token",
+        "endpoint": "GET /api/orders/{id}/export"
+      },
+      {
+        "id": "DF-EP-008",
+        "source": "client",
+        "sink": "app",
+        "data_class": "money",
+        "auth": "token",
+        "endpoint": "POST /api/orders/{id}/pay"
+      },
+      {
+        "id": "DF-EP-009",
+        "source": "client",
+        "sink": "app",
+        "data_class": "money",
+        "auth": "token",
+        "endpoint": "POST /api/orders/{id}/ship"
+      },
+      {
+        "id": "DF-EP-010",
+        "source": "client",
+        "sink": "app",
+        "data_class": "admin",
+        "auth": "token",
+        "endpoint": "GET /api/admin/stats"
+      },
+      {
+        "id": "DF-EP-011",
+        "source": "client",
+        "sink": "app",
+        "data_class": "money",
+        "auth": "token",
+        "endpoint": "POST /api/coupons/{code}/redeem"
+      },
+      {
+        "id": "DF-EP-012",
+        "source": "client",
+        "sink": "app",
+        "data_class": "webhook",
+        "auth": "token",
+        "endpoint": "POST /api/webhooks"
+      },
+      {
+        "id": "DF-EP-013",
+        "source": "client",
+        "sink": "app",
+        "data_class": "read",
+        "auth": "token",
+        "endpoint": "POST /graphql"
+      }
+    ]
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/me",
+      "auth": "token",
+      "object_types": [
+        "user"
+      ],
+      "id_locations": [
+        "none"
+      ],
+      "side_effect": "identity",
+      "observed": true,
+      "source": "lab",
+      "confidence": "observed",
+      "id": "EP-001"
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/{id}",
+      "auth": "token",
+      "object_types": [
+        "user"
+      ],
+      "id_locations": [
+        "path"
+      ],
+      "side_effect": "read",
+      "observed": true,
+      "source": "lab",
+      "confidence": "observed",
+      "id": "EP-002"
+    },
+    {
+      "method": "GET",
+      "path": "/api/orders",
+      "auth": "token",
+      "object_types": [
+        "order"
+      ],
+      "id_locations": [
+        "none"
+      ],
+      "side_effect": "read",
+      "observed": true,
+      "source": "lab",
+      "confidence": "observed",
+      "id": "EP-003"
+    },
+    {
+      "method": "POST",
+      "path": "/api/orders",
+      "auth": "token",
+      "object_types": [
+        "order"
+      ],
+      "id_locations": [
+        "none"
+      ],
+      "side_effect": "write",
+      "observed": true,
+      "source": "lab",
+      "confidence": "observed",
+      "id": "EP-004"
+    },
+    {
+      "method": "GET",
+      "path": "/api/orders/{id}",
+      "auth": "token",
+      "object_types": [
+        "order"
+      ],
+      "id_locations": [
+        "path"
+      ],
+      "side_effect": "read",
+      "observed": true,
+      "source": "lab",
+      "confidence": "observed",
+      "id": "EP-005"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/orders/{id}",
+      "auth": "token",
+      "object_types": [
+        "order"
+      ],
+      "id_locations": [
+        "path"
+      ],
+      "side_effect": "write",
+      "observed": true,
+      "source": "lab",
+      "confidence": "observed",
+      "id": "EP-006"
+    },
+    {
+      "method": "GET",
+      "path": "/api/orders/{id}/export",
+      "auth": "token",
+      "object_types": [
+        "order"
+      ],
+      "id_locations": [
+        "path"
+      ],
+      "side_effect": "export",
+      "observed": true,
+      "source": "lab",
+      "confidence": "observed",
+      "id": "EP-007"
+    },
+    {
+      "method": "POST",
+      "path": "/api/orders/{id}/pay",
+      "auth": "token",
+      "object_types": [
+        "order"
+      ],
+      "id_locations": [
+        "path"
+      ],
+      "side_effect": "money",
+      "observed": true,
+      "source": "lab",
+      "confidence": "observed",
+      "id": "EP-008"
+    },
+    {
+      "method": "POST",
+      "path": "/api/orders/{id}/ship",
+      "auth": "token",
+      "object_types": [
+        "order"
+      ],
+      "id_locations": [
+        "path"
+      ],
+      "side_effect": "money",
+      "observed": true,
+      "source": "lab",
+      "confidence": "observed",
+      "id": "EP-009"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/stats",
+      "auth": "token",
+      "object_types": [
+        "admin"
+      ],
+      "id_locations": [
+        "none"
+      ],
+      "side_effect": "admin",
+      "observed": true,
+      "source": "lab",
+      "confidence": "observed",
+      "id": "EP-010"
+    },
+    {
+      "method": "POST",
+      "path": "/api/coupons/{code}/redeem",
+      "auth": "token",
+      "object_types": [
+        "coupon"
+      ],
+      "id_locations": [
+        "path"
+      ],
+      "side_effect": "money",
+      "observed": true,
+      "source": "lab",
+      "confidence": "observed",
+      "id": "EP-011"
+    },
+    {
+      "method": "POST",
+      "path": "/api/webhooks",
+      "auth": "token",
+      "object_types": [
+        "webhook"
+      ],
+      "id_locations": [
+        "none"
+      ],
+      "side_effect": "webhook",
+      "observed": true,
+      "source": "lab",
+      "confidence": "observed",
+      "id": "EP-012"
+    },
+    {
+      "method": "POST",
+      "path": "/graphql",
+      "auth": "token",
+      "object_types": [
+        "order"
+      ],
+      "id_locations": [
+        "none"
+      ],
+      "side_effect": "read",
+      "observed": true,
+      "source": "lab",
+      "confidence": "observed",
+      "id": "EP-013"
+    }
+  ],
+  "actors": [
+    {
+      "ref": "A",
+      "role": "owner",
+      "privileges": [],
+      "tenant": "t1",
+      "token_env": "BB_TOKEN_A"
+    },
+    {
+      "ref": "B",
+      "role": "other-user-or-tenant",
+      "privileges": [],
+      "tenant": "t2",
+      "token_env": "BB_TOKEN_B"
+    }
+  ],
+  "objects": [
+    {
+      "type": "user",
+      "id_parameter": "user_id",
+      "owner_field": "owner_id",
+      "tenant_field": "tenant_id",
+      "states": [],
+      "sensitive_fields": [],
+      "operations": {
+        "list": "",
+        "detail": ""
+      }
+    },
+    {
+      "type": "order",
+      "id_parameter": "order_id",
+      "owner_field": "owner_id",
+      "tenant_field": "tenant_id",
+      "states": [],
+      "sensitive_fields": [],
+      "operations": {
+        "list": "",
+        "create": "",
+        "detail": "",
+        "update": "",
+        "export": ""
+      }
+    },
+    {
+      "type": "admin",
+      "id_parameter": "admin_id",
+      "owner_field": "owner_id",
+      "tenant_field": "tenant_id",
+      "states": [],
+      "sensitive_fields": [],
+      "operations": {
+        "list": ""
+      }
+    },
+    {
+      "type": "coupon",
+      "id_parameter": "coupon_id",
+      "owner_field": "owner_id",
+      "tenant_field": "tenant_id",
+      "states": [],
+      "sensitive_fields": [],
+      "operations": {
+        "create": ""
+      }
+    },
+    {
+      "type": "webhook",
+      "id_parameter": "webhook_id",
+      "owner_field": "owner_id",
+      "tenant_field": "tenant_id",
+      "states": [],
+      "sensitive_fields": [],
+      "operations": {
+        "create": ""
+      }
+    }
+  ],
+  "authz_matrix": [
+    {
+      "object_type": "user",
+      "operation": "list",
+      "endpoint_id": "",
+      "expected": {
+        "A": "allow",
+        "B": "allow",
+        "anon": "deny"
+      },
+      "observed": {},
+      "gaps": []
+    },
+    {
+      "object_type": "user",
+      "operation": "detail",
+      "endpoint_id": "",
+      "expected": {
+        "A": "allow",
+        "B": "deny",
+        "anon": "deny"
+      },
+      "observed": {},
+      "gaps": []
+    },
+    {
+      "object_type": "order",
+      "operation": "list",
+      "endpoint_id": "",
+      "expected": {
+        "A": "allow",
+        "B": "allow",
+        "anon": "deny"
+      },
+      "observed": {},
+      "gaps": []
+    },
+    {
+      "object_type": "order",
+      "operation": "create",
+      "endpoint_id": "",
+      "expected": {
+        "A": "allow",
+        "B": "deny",
+        "anon": "deny"
+      },
+      "observed": {},
+      "gaps": []
+    },
+    {
+      "object_type": "order",
+      "operation": "detail",
+      "endpoint_id": "",
+      "expected": {
+        "A": "allow",
+        "B": "deny",
+        "anon": "deny"
+      },
+      "observed": {},
+      "gaps": []
+    },
+    {
+      "object_type": "order",
+      "operation": "update",
+      "endpoint_id": "",
+      "expected": {
+        "A": "allow",
+        "B": "deny",
+        "anon": "deny"
+      },
+      "observed": {},
+      "gaps": []
+    },
+    {
+      "object_type": "order",
+      "operation": "export",
+      "endpoint_id": "",
+      "expected": {
+        "A": "allow",
+        "B": "deny",
+        "anon": "deny"
+      },
+      "observed": {},
+      "gaps": []
+    },
+    {
+      "object_type": "admin",
+      "operation": "list",
+      "endpoint_id": "",
+      "expected": {
+        "A": "allow",
+        "B": "allow",
+        "anon": "deny"
+      },
+      "observed": {},
+      "gaps": []
+    },
+    {
+      "object_type": "coupon",
+      "operation": "create",
+      "endpoint_id": "",
+      "expected": {
+        "A": "allow",
+        "B": "deny",
+        "anon": "deny"
+      },
+      "observed": {},
+      "gaps": []
+    },
+    {
+      "object_type": "webhook",
+      "operation": "create",
+      "endpoint_id": "",
+      "expected": {
+        "A": "allow",
+        "B": "deny",
+        "anon": "deny"
+      },
+      "observed": {},
+      "gaps": []
+    }
+  ],
+  "workflows": [
+    {
+      "id": "WF-CHECKOUT",
+      "name": "Checkout / payment",
+      "states": [
+        "draft",
+        "quoted",
+        "paid",
+        "fulfilled",
+        "refunded"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "quoted",
+          "actor": "A",
+          "guard": "server quote"
+        },
+        {
+          "from": "quoted",
+          "to": "paid",
+          "actor": "A",
+          "guard": "captured amount == quote"
+        },
+        {
+          "from": "paid",
+          "to": "fulfilled",
+          "actor": "system",
+          "guard": "paid"
+        },
+        {
+          "from": "paid",
+          "to": "refunded",
+          "actor": "A",
+          "guard": "refund <= captured"
+        }
+      ],
+      "invariants": [
+        "Client cannot set final price, currency, or tax.",
+        "Expired or replayed quotes cannot be captured.",
+        "Fulfillment requires payment.",
+        "Refund cannot exceed captured amount."
+      ],
+      "money": true
+    },
+    {
+      "id": "WF-REWARD",
+      "name": "One-time coupon or reward",
+      "states": [
+        "available",
+        "redeemed"
+      ],
+      "transitions": [
+        {
+          "from": "available",
+          "to": "redeemed",
+          "actor": "A",
+          "guard": "single redeem"
+        }
+      ],
+      "invariants": [
+        "A one-time coupon, referral, trial, or credit stays one-time."
+      ],
+      "money": true
+    }
+  ],
+  "state_machines": [],
+  "cross_feature": [
+    {
+      "a": "order",
+      "b": "coupon",
+      "shared_object": "order",
+      "risk": "independent features sharing order may skip one feature's authorization"
+    },
+    {
+      "a": "webhook",
+      "b": "order",
+      "shared_object": "webhook",
+      "risk": "independent features sharing webhook may skip one feature's authorization"
+    },
+    {
+      "a": "graphql",
+      "b": "rest",
+      "shared_object": "admin,coupon,order,user",
+      "risk": "GraphQL node or nested resolver may skip the REST ownership guard"
+    }
+  ],
+  "notes": "Inferred from cases and surface files. Treat inferred entries as hypotheses until observed."
+}

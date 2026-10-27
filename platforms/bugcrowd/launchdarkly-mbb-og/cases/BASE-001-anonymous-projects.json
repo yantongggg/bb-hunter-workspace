@@ -1,0 +1,19 @@
+{
+  "id": "BASE-001",
+  "title": "Anonymous projects API baseline",
+  "category": "api-surface-mapper",
+  "actor": "anonymous-researcher",
+  "preconditions": "Confirm the live Bugcrowd scope. One GET to the documented in-scope REST API with no credentials.",
+  "invariant": "GET /api/v2/projects requires authentication and should return a client error without a token or session.",
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/projects",
+    "headers": {
+      "Accept": "application/json",
+      "LD-API-Version": "20240415",
+      "User-Agent": "BB-Hunter-Workspace/1.0"
+    },
+    "body": null
+  },
+  "assert": {"status": [401, 403]}
+}

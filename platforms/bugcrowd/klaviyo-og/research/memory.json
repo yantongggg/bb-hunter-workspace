@@ -1,0 +1,223 @@
+{
+  "schema": "bbintel.memory.v1",
+  "platform": "bugcrowd",
+  "target": "klaviyo-og",
+  "updated_utc": "2026-10-27T03:25:17Z",
+  "entries": [
+    {
+      "kind": "hypothesis",
+      "id": "H-001",
+      "status": "untested",
+      "summary": "Profiles read denied without profiles:read scope",
+      "tags": [
+        "api-authz-hunter",
+        "id_swap",
+        ""
+      ],
+      "utc": "2026-10-27T03:21:00Z"
+    },
+    {
+      "kind": "hypothesis",
+      "id": "H-002",
+      "status": "untested",
+      "summary": "Account detail rejects another self-owned account ID",
+      "tags": [
+        "api-authz-hunter",
+        "id_swap",
+        ""
+      ],
+      "utc": "2026-10-27T03:21:00Z"
+    },
+    {
+      "kind": "hypothesis",
+      "id": "H-003",
+      "status": "untested",
+      "summary": "Account A detail rejects another self-owned account ID",
+      "tags": [
+        "api-authz-hunter",
+        "id_swap",
+        ""
+      ],
+      "utc": "2026-10-27T03:21:00Z"
+    },
+    {
+      "kind": "hypothesis",
+      "id": "H-004",
+      "status": "untested",
+      "summary": "Anonymous account API baseline",
+      "tags": [
+        "api-surface-mapper",
+        "id_swap",
+        ""
+      ],
+      "utc": "2026-10-27T03:21:00Z"
+    },
+    {
+      "kind": "hypothesis",
+      "id": "H-005",
+      "status": "untested",
+      "summary": "Owned account read with accounts:read key",
+      "tags": [
+        "api-authz-hunter",
+        "id_swap",
+        ""
+      ],
+      "utc": "2026-10-27T03:21:00Z"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-065414-UTC",
+      "status": "recorded",
+      "summary": "# Run 20261023-065414-UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-065414-UTC",
+      "path": "runs/20261023-065414-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-065847-UTC",
+      "status": "recorded",
+      "summary": "# Run 20261023-065847-UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-065847-UTC",
+      "path": "runs/20261023-065847-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-065913-UTC",
+      "status": "recorded",
+      "summary": "# Run 20261023-065913-UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-065913-UTC",
+      "path": "runs/20261023-065913-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-071031-UTC",
+      "status": "recorded",
+      "summary": "# Run 20261023-071031-UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-071031-UTC",
+      "path": "runs/20261023-071031-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-071543-UTC",
+      "status": "recorded",
+      "summary": "# Run 20261023-071543-UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-071543-UTC",
+      "path": "runs/20261023-071543-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-073420-UTC",
+      "status": "recorded",
+      "summary": "# Owned Klaviyo scope probe",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-073420-UTC",
+      "path": "runs/20261023-073420-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-073648-UTC",
+      "status": "recorded",
+      "summary": "# List scope and Hosted Page boundaries",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-073648-UTC",
+      "path": "runs/20261023-073648-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-074842-UTC",
+      "status": "recorded",
+      "summary": "# Low-rate in-scope infrastructure baseline",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-074842-UTC",
+      "path": "runs/20261023-074842-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-0803-UTC",
+      "status": "recorded",
+      "summary": "# Owned OAuth application visibility check · 2026-10-23 08:03 UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-0803-UTC",
+      "path": "runs/20261023-0803-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-0808-UTC",
+      "status": "recorded",
+      "summary": "# Unpublished OAuth application boundary · 2026-10-23 08:08 UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-0808-UTC",
+      "path": "runs/20261023-0808-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-0811-UTC",
+      "status": "recorded",
+      "summary": "# MCP host root baseline · 2026-10-23 08:11 UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-0811-UTC",
+      "path": "runs/20261023-0811-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-0814-UTC",
+      "status": "recorded",
+      "summary": "# Application write probe stopped at precheck · 2026-10-23 08:14 UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-0814-UTC",
+      "path": "runs/20261023-0814-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-0816-UTC",
+      "status": "recorded",
+      "summary": "# Hosted Page forwarded-host boundary · 2026-10-23 08:16 UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-0816-UTC",
+      "path": "runs/20261023-0816-UTC/summary.md"
+    },
+    {
+      "kind": "run",
+      "id": "20261023-0818-UTC",
+      "status": "recorded",
+      "summary": "# Read-only key application write boundary · 2026-10-23 08:18 UTC",
+      "tags": [
+        "run"
+      ],
+      "utc": "20261023-0818-UTC",
+      "path": "runs/20261023-0818-UTC/summary.md"
+    }
+  ],
+  "note": "Memory is a search index of local research records. It is not ground truth."
+}

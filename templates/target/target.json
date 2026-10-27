@@ -3,5 +3,16 @@
   "target": "{{TARGET}}",
   "program_url": "",
   "base_url": "",
-  "notes": "Configure an explicitly permitted HTTPS base URL before running. No credentials in this file."
+  "scope_hosts": [],
+  "actors": {
+    "A": {
+      "role": "owner",
+      "token_env": "BB_TOKEN_A"
+    },
+    "B": {
+      "role": "other-user-or-tenant",
+      "token_env": "BB_TOKEN_B"
+    }
+  },
+  "notes": "Configure an explicitly permitted HTTPS base URL before running. Env var names only — no credentials in this file."
 }

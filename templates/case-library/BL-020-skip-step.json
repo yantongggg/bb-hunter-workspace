@@ -1,0 +1,21 @@
+{
+  "id": "BL-020",
+  "title": "Terminal workflow state rejects a skipped prerequisite",
+  "category": "business-logic-hunter",
+  "actor": "self-owned-account-a",
+  "actor_ref": "A",
+  "preconditions": "Owned object is in draft/unpaid. Jump to capture, fulfill, approve, or refund. Inspect object state and ledger.",
+  "invariant": "A terminal transition requires every documented prerequisite",
+  "request": {
+    "method": "POST",
+    "path": "/REPLACE_WORKFLOW_ENDPOINT",
+    "headers": {
+      "Authorization": "Bearer ${ACTOR_TOKEN}"
+    },
+    "body": {
+      "object_id": "${BB_TEST_OBJECT_ID}",
+      "state": "fulfilled"
+    }
+  },
+  "assert": {}
+}
