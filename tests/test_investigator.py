@@ -12,10 +12,42 @@ sys.path.insert(0, str(ROOT / "tools"))
 from bbintel import core, lab
 from bbintel.agent_runner import CodexPlanner
 from bbintel.investigator import run_lab
+from bbintel.report import list_findings
 from bbintel.scope import record_scope
 
 
 class InvestigatorTests(unittest.TestCase):
+    def test_anonymously_public_resource_is_not_confirmed(self):
+        original = lab.handle
+
+        def public(method, path, headers, body):
+            if method == "GET" and path in {"/api/orders/101", "/api/orders/202"} and not headers.get("Authorization"):
+                owner = 1 if path.endswith("101") else 2
+                return 200, {"Content-Type": "application/json"}, json.dumps(
+                    {"owner_id": owner, "amount": 40}).encode()
+            return original(method, path, headers, body)
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(core, "ROOT", Path(tmp)), \
+             patch.object(lab, "handle", public), patch.dict("os.environ", {"INV_A": "token-a", "INV_B": "token-b"}):
+            server = lab.LabServer("127.0.0.1", 0)
+            server.start()
+            try:
+                target = Path(tmp) / "platforms/lab/public-shop"
+                target.mkdir(parents=True)
+                (target / "target.json").write_text(json.dumps({"base_url": server.base_url,
+                    "lab": True, "discovery_path": "/api/orders", "detail_path_template": "/api/orders/{id}",
+                    "actors": {"A": {"token_env": "INV_A"}, "B": {"token_env": "INV_B"}}}))
+                record_scope("lab", "public-shop", {"source_kind": "local-lab", "retrieval_status": "recorded",
+                    "in_scope": [{"kind": "host", "value": "127.0.0.1"}]})
+                result = run_lab("lab", "public-shop", validate=True)
+                self.assertEqual(len(result["candidates"]), 2)
+                self.assertFalse(any(r["confirmed"] for r in result["validation_results"].values()))
+                self.assertTrue(all({f["role"] for f in r["failed_controls"]} == {"public_control"}
+                                    for r in result["validation_results"].values()))
+                self.assertEqual(list_findings("lab", "public-shop"), [])
+            finally:
+                server.stop()
+
     def test_codex_adapter_applies_effort_and_rejects_unobserved_choice(self):
         from subprocess import CompletedProcess
         options = [{"owner": "A", "reader": "B"}, {"owner": "B", "reader": "A"}]
@@ -92,6 +124,15 @@ class InvestigatorTests(unittest.TestCase):
                     self.assertEqual(len(third["attempted"]), len(second["attempted"]))
                     self.assertNotIn("token-a", json.dumps(third))
                     self.assertNotIn("token-b", json.dumps(third))
+                    validated = run_lab("lab", "observed-shop", max_probes=8, validate=True)
+                    self.assertEqual(sum(r["confirmed"] for r in validated["validation_results"].values()), 2)
+                    self.assertEqual(len(list_findings("lab", "observed-shop")), 2)
+                    self.assertTrue(all(row["integrity_verified"] for row in list_findings("lab", "observed-shop")))
+                    first_run = next(iter(validated["validation_results"].values()))["runs"][0]
+                    (target / "runs" / first_run / "results.jsonl").write_text("tampered\n")
+                    self.assertTrue(any(row["status"] == "unverified" for row in list_findings("lab", "observed-shop")))
+                    refreshed = run_lab("lab", "observed-shop", validate=True)
+                    self.assertTrue(any(row.get("invalidated") for row in refreshed["validation_results"].values()))
             finally:
                 server.stop()
 

@@ -17,5 +17,6 @@ class WithheldEvaluationTests(unittest.TestCase):
         self.assertEqual(secure["candidates"], 0)
         self.assertEqual(secure["dead_ends"], 2)
         self.assertEqual(vulnerable["candidates"], 2)
-        self.assertEqual(report["validated_findings"], 0)
+        self.assertEqual(report["validated_lab_records"], 2)
+        self.assertEqual(report["false_confirmations"], 0)
         self.assertEqual(report["end_to_end_autonomy_rate"], 0)

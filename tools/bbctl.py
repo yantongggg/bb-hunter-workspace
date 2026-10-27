@@ -50,6 +50,7 @@ def main() -> None:
     p_investigate.add_argument("--target", required=True)
     p_investigate.add_argument("--max-probes", type=int, default=8)
     p_investigate.add_argument("--planner", choices=("deterministic", "codex"), default="deterministic")
+    p_investigate.add_argument("--validate", action="store_true", help="Run lab controls and evidence gate")
 
     p_binary = sub.add_parser("binary-inspect", help="Inspect an authorized local CTF ELF")
     p_binary.add_argument("--path", required=True, type=Path)
@@ -221,7 +222,7 @@ def main() -> None:
     args = parser.parse_args()
     try:
         _dispatch(args)
-    except (ValueError, FileNotFoundError, FileExistsError) as exc:
+    except (ValueError, RuntimeError, FileNotFoundError, FileExistsError) as exc:
         print("error:", exc, file=sys.stderr)
         sys.exit(2)
 
@@ -240,10 +241,11 @@ def _dispatch(args: argparse.Namespace) -> None:
         else:
             planner = None
         state = run_lab("lab", require_slug(args.target, "target"), max_probes=args.max_probes,
-                        planner=planner)
+                        planner=planner, validate=args.validate)
         _json({"phase": state["phase"], "observations": len(state["observations"]),
                "candidates": state["candidates"], "dead_ends": state["dead_ends"],
-               "probes_this_invocation": state.get("probes_this_invocation", 0)})
+               "probes_this_invocation": state.get("probes_this_invocation", 0),
+               "validation_results": state.get("validation_results", {})})
         return
     if args.cmd == "binary-inspect":
         from bbintel.binary_research import inspect_elf, inspect_function

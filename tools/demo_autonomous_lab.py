@@ -18,6 +18,7 @@ from bbintel.scope import record_scope
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--planner", choices=("deterministic", "codex"), default="deterministic")
+    parser.add_argument("--validate", action="store_true")
     args = parser.parse_args()
     root = Path(tempfile.mkdtemp(prefix="bb-observed-lab-"))
     server = lab.LabServer("127.0.0.1", 0)
@@ -36,13 +37,14 @@ def main() -> None:
                 "in_scope": [{"kind": "host", "value": "127.0.0.1"}]})
             planner = CodexPlanner() if args.planner == "codex" else None
             first = run_lab("lab", "observed-shop", max_probes=3, planner=planner)
-            second = run_lab("lab", "observed-shop", max_probes=8, planner=planner)
+            second = run_lab("lab", "observed-shop", max_probes=8, planner=planner, validate=args.validate)
             third = run_lab("lab", "observed-shop", max_probes=8, planner=planner)
             print(json.dumps({"artifact": str(target / "research/investigator.json"),
                 "first_phase": first["phase"], "first_probes": first["probes_this_invocation"],
                 "second_phase": second["phase"], "second_probes": second["probes_this_invocation"],
                 "resume_probes": third["probes_this_invocation"], "candidates": len(third["candidates"]),
-                "dead_ends": len(third["dead_ends"]), "confirmed_findings": 0,
+                "dead_ends": len(third["dead_ends"]),
+                "confirmed_findings": sum(bool(r["confirmed"]) for r in third.get("validation_results", {}).values()),
                 "planner_invocations": third.get("planner_invocations", [])}, indent=2))
     finally:
         server.stop()

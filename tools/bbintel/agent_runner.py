@@ -40,7 +40,7 @@ class CodexPlanner:
             schema_path = root / "schema.json"
             output_path = root / "answer.json"
             schema_path.write_text(json.dumps(schema))
-            cmd = ["codex", "exec", "--ephemeral", "--ignore-user-config", "--skip-git-repo-check",
+            cmd = ["codex", "exec", "--ephemeral", "--skip-git-repo-check", "--json",
                    "--sandbox", "read-only", "-C", tmp, "-c", f'model_reasoning_effort="{effort}"',
                    "--output-schema", str(schema_path), "--output-last-message", str(output_path), "-"]
             started = time.monotonic()
@@ -53,6 +53,14 @@ class CodexPlanner:
                 raise RuntimeError("Codex planner timed out") from exc
             metric = {"effort": effort, "seconds": round(time.monotonic() - started, 3),
                       "status": "ok" if result.returncode == 0 else "failed", "exit_code": result.returncode}
+            for line in result.stdout.splitlines():
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                if event.get("type") == "turn.completed" and isinstance(event.get("usage"), dict):
+                    metric["usage"] = {key: value for key, value in event["usage"].items()
+                                       if isinstance(value, (int, float)) and not isinstance(value, bool)}
             self.invocations.append(metric)
             if result.returncode != 0 or not output_path.is_file():
                 raise RuntimeError("Codex planner invocation failed; no experiment was selected")

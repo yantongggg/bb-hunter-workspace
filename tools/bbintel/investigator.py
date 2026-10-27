@@ -35,7 +35,7 @@ def _observe(platform: str, target: str, base: str, path: str, actor: str, token
             "response_sha256": response["response_sha256"], "body": body}
 
 
-def run_lab(platform: str, target: str, *, max_probes: int = 8, planner=None) -> dict:
+def run_lab(platform: str, target: str, *, max_probes: int = 8, planner=None, validate: bool = False) -> dict:
     """Discover owned IDs, test one-variable cross-actor reads, persist every step."""
     if platform != "lab" or not 1 <= max_probes <= 100:
         raise ValueError("This investigator slice requires a lab and a bounded probe budget")
@@ -63,6 +63,14 @@ def run_lab(platform: str, target: str, *, max_probes: int = 8, planner=None) ->
         "scope_sha256": scope_digest}
     if state.get("config_sha256") != config_digest or state.get("scope_sha256") != scope_digest:
         raise ValueError("Target or scope changed; review the old investigation before starting a new one")
+    if state.get("validation_results"):
+        from .adversary import evidence_completeness
+        from .hypothesis import load_hypothesis
+        for ident, result in state["validation_results"].items():
+            if result.get("confirmed") and not evidence_completeness(load_hypothesis(platform, target, ident))["complete"]:
+                result["confirmed"] = False
+                result["invalidated"] = True
+                state["phase"] = "candidate_review"
     attempted = set(state["attempted"])
     started = time.monotonic()
     probes = 0
@@ -173,4 +181,16 @@ def run_lab(platform: str, target: str, *, max_probes: int = 8, planner=None) ->
     state["phase"] = "paused" if probes >= max_probes else "candidate_review"
     state["probes_this_invocation"] = probes
     save()
+    if validate:
+        from .autonomous_validation import validate_lab_candidate
+        state.setdefault("validation_results", {})
+        for candidate in state["candidates"]:
+            ident = candidate["hypothesis_id"]
+            if ident in state["validation_results"]:
+                continue
+            state["validation_results"][ident] = validate_lab_candidate(target, candidate, state)
+            save()
+        if state["validation_results"] and all(row["confirmed"] for row in state["validation_results"].values()):
+            state["phase"] = "validated_lab"
+            save()
     return state

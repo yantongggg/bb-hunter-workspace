@@ -38,7 +38,7 @@ def fixture(allow_cross: bool, ids: tuple[str, str]):
                 owner = ids.index(ident) + 1
                 if owner != actor and not allow_cross:
                     return self.reply(404, {"error": "missing"})
-                return self.reply(200, {"id": ident, "owner_id": owner, "label": "self-owned-lab"})
+                return self.reply(200, {"id": ident, "owner_id": owner, "amount": 40 + owner})
             return self.reply(404, {"error": "missing"})
 
         def reply(self, code, obj):
@@ -69,11 +69,13 @@ def trial(allow_cross: bool) -> dict:
                 "actors": {"A": {"token_env": "BLIND_A"}, "B": {"token_env": "BLIND_B"}}}))
             record_scope("lab", "withheld", {"source_kind": "local-lab", "retrieval_status": "recorded",
                 "in_scope": [{"kind": "host", "value": "127.0.0.1"}]})
-            result = run_lab("lab", "withheld", max_probes=8)
+            result = run_lab("lab", "withheld", max_probes=8, validate=True)
+            validated = sum(bool(row["confirmed"]) for row in result.get("validation_results", {}).values())
             return {"scenario": "vulnerable" if allow_cross else "secure", "candidates": len(result["candidates"]),
                 "dead_ends": len(result["dead_ends"]), "executed_requests": handler.requests,
-                "seconds": round(time.monotonic() - started, 3), "confirmed_findings": 0,
-                "reproduced_chains": 0}
+                "seconds": round(time.monotonic() - started, 3), "confirmed_lab_records": validated,
+                "failed_controls": sum(len(row["failed_controls"]) for row in result.get("validation_results", {}).values()),
+                "model_invocations": 0, "reproduced_chains": 0}
     finally:
         server.shutdown()
         server.server_close()
@@ -88,9 +90,14 @@ def main() -> None:
         "candidate_precision": positives / (positives + false_positives) if positives + false_positives else None,
         "candidate_recall_of_two_directions": positives / 2,
         "unique_vulnerable_root_causes_in_fixture": 1,
-        "false_confirmations": 0, "validated_findings": 0,
+        "false_confirmations": results[0]["confirmed_lab_records"],
+        "validated_lab_records": results[1]["confirmed_lab_records"],
+        "distinct_vulnerable_root_causes": 1,
+        "seconds_to_first_verified_record_upper_bound": results[1]["seconds"] if results[1]["confirmed_lab_records"] else None,
+        "model_invocations": 0,
         "end_to_end_autonomy_rate": 0,
-        "limitation": "Narrow known route shape and owned-list fixture; no model-driven plan, privacy review, separate reproduction, baseline parity, or general discovery claim."}, indent=2))
+        "baseline_comparison": "not_run_under_equivalent_tool_budget",
+        "limitation": "Narrow known route shape and owned-list fixture; no model-driven plan, baseline parity, or general discovery claim. Two confirmed directions share one root cause."}, indent=2))
 
 
 if __name__ == "__main__":
