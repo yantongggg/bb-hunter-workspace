@@ -1,0 +1,62 @@
+{
+  "id": "TECH-WEBSOCKET-AUTHZ",
+  "title": "WebSocket or subscription authorization gap",
+  "layer": 3,
+  "verification_status": "unverified",
+  "category": "api-authz-hunter",
+  "expansion": {
+    "delta": "id_swap"
+  },
+  "impact_class": "read",
+  "principles": "A WebSocket message is still an API call and needs the same object/tenant checks.",
+  "root_cause": "Handshake authenticates; subsequent subscribe/read events skip object authorization.",
+  "preconditions": [
+    "Two self-owned principals",
+    "Object identifiers from owned fixtures"
+  ],
+  "discovery_indicators": [
+    "IDs in path, query, or body",
+    "list vs detail"
+  ],
+  "technologies": [
+    "WebSocket"
+  ],
+  "behaviors": [
+    "websocket",
+    "object-crud"
+  ],
+  "hypothesis_guidance": "WebSocket or subscription authorization gap",
+  "validation_strategy": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "expected_behavior": "Subscribe and event payloads honor the same ownership rules as the REST twin.",
+  "negative_controls": [
+    "Owner can access their own object",
+    "Other principal can access their own object"
+  ],
+  "false_positives": [
+    "HTTP status alone",
+    "Same-owner access",
+    "Public objects",
+    "Empty 200",
+    "Documented shared fields"
+  ],
+  "evidence_requirements": [
+    "Sanitized request metadata",
+    "Field-level or state diff",
+    "Negative control"
+  ],
+  "impact": "Cross-principal read or write of a private object.",
+  "sources": [
+    "SRC-OWASP-API-TOP10"
+  ],
+  "tags": [
+    "websocket",
+    "bola"
+  ],
+  "skill": "$api-authz-hunter",
+  "schema": "bbintel.technique.v1"
+}

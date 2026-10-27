@@ -1,0 +1,12 @@
+{
+  "id": "VER-SHOP-BOLA-READ",
+  "title": "shop-lab order detail IDOR with owner-checked users as negative control",
+  "technique_id": "TECH-BOLA-ID-SWAP",
+  "lab": "shop-lab",
+  "result": "vulnerable",
+  "negative_control": "GET /api/users/{id} returns 404 cross-principal",
+  "evidence": "GET /api/orders/202 as token-a returned 200",
+  "verification_status": "lab-validated",
+  "schema": "bbintel.verified_case.v1",
+  "layer": 2
+}

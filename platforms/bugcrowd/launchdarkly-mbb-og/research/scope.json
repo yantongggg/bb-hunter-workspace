@@ -1,0 +1,40 @@
+{
+  "schema": "bbintel.scope.v1",
+  "platform": "bugcrowd",
+  "target": "launchdarkly-mbb-og",
+  "program_url": "https://bugcrowd.com/engagements/launchdarkly-mbb-og",
+  "retrieved_utc": "2026-10-27T03:24:44Z",
+  "source_url": "https://bugcrowd.com/engagements/launchdarkly-mbb-og",
+  "source_kind": "local-target-json",
+  "retrieval_status": "local_config_unverified",
+  "source_hash": "7a2d5a05460e5062324017d787f31c33e964b69aae45ae0364b5070ecae07439",
+  "in_scope": [
+    {
+      "kind": "host",
+      "value": "app.launchdarkly.com",
+      "notes": "Copied from target.json; not an official snapshot"
+    },
+    {
+      "kind": "host",
+      "value": "events.launchdarkly.com",
+      "notes": "Copied from target.json; not an official snapshot"
+    },
+    {
+      "kind": "host",
+      "value": "stream.launchdarkly.com",
+      "notes": "Copied from target.json; not an official snapshot"
+    },
+    {
+      "kind": "host",
+      "value": "docs.launchdarkly.com",
+      "notes": "Copied from target.json; not an official snapshot"
+    }
+  ],
+  "out_of_scope": [],
+  "permissions": [],
+  "exclusions": [],
+  "rate_limits": [],
+  "known_issues": [],
+  "ambiguous": [],
+  "notes": "These hosts came from local target.json. Replace with an official program snapshot before expanding testing."
+}

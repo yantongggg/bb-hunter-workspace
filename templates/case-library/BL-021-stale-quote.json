@@ -1,0 +1,20 @@
+{
+  "id": "BL-021",
+  "title": "Expired quote cannot be captured",
+  "category": "business-logic-hunter",
+  "actor": "self-owned-account-a",
+  "actor_ref": "A",
+  "preconditions": "Create a quote, wait until it is expired or mutate its timestamp if the API allows. Capture with the original quote id. Inspect charged amount.",
+  "invariant": "Capture uses a still-valid server quote, not a stale client copy",
+  "request": {
+    "method": "POST",
+    "path": "/REPLACE_CAPTURE_ENDPOINT",
+    "headers": {
+      "Authorization": "Bearer ${ACTOR_TOKEN}"
+    },
+    "body": {
+      "quote_id": "${BB_TEST_QUOTE_ID}"
+    }
+  },
+  "assert": {}
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "bbintel.review.v1",
+  "hypothesis_id": "H-010",
+  "platform": "lab",
+  "target": "shop-lab",
+  "utc": "2026-10-27T03:25:34Z",
+  "assumptions": [
+    "Two self-owned principals",
+    "Object identifiers from owned fixtures"
+  ],
+  "contradictory_evidence": [],
+  "benign_alternatives": [
+    "Intended public or documented shared data.",
+    "Caller accessed an object they own.",
+    "Status code without a durable effect or sensitive field."
+  ],
+  "false_positive_conditions": [
+    "HTTP status alone",
+    "Same-owner access",
+    "Public objects",
+    "Empty 200",
+    "Documented shared fields",
+    "HTTP status alone.",
+    "Accessing an object the caller owns.",
+    "Public or documented shared fields.",
+    "Empty 200 / null fields with no sensitive value.",
+    "Out of scope host or excluded class.",
+    "Known-issue / previously reported root cause."
+  ],
+  "distinguishing_tests": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "revision_needed": false,
+  "notes": "Unusual behavior is not a confirmed vulnerability."
+}

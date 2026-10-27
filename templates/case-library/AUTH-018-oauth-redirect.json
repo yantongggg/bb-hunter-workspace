@@ -1,0 +1,17 @@
+{
+  "id": "AUTH-018",
+  "title": "Authorization request rejects an unregistered redirect_uri",
+  "category": "api-auth-session",
+  "actor": "self-owned-oauth-client",
+  "preconditions": "Use the program's documented OAuth client on an in-scope host. Substitute a researcher-owned HTTPS redirect. Do not complete login as anyone except the self-owned test user.",
+  "invariant": "The authorization server accepts only pre-registered redirect URIs",
+  "request": {
+    "method": "GET",
+    "path": "/REPLACE_AUTHORIZE?client_id=${BB_TEST_OBJECT_ID}&redirect_uri=https://example.invalid/cb&response_type=code&state=bb-hunter",
+    "headers": {},
+    "body": null
+  },
+  "assert": {
+    "status": [400, 401, 403]
+  }
+}

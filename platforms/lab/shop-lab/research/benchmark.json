@@ -1,0 +1,117 @@
+{
+  "utc": "2026-10-27T03:25:34Z",
+  "lab": "shop-lab",
+  "knowledge_seeded": {
+    "sources_written": 0,
+    "techniques_written": 0,
+    "sources": 12,
+    "techniques": 23
+  },
+  "hypotheses_generated": 70,
+  "ground_truth": 10,
+  "matched": [
+    {
+      "ground_truth": "GT-BOLA-ORDER-READ",
+      "hypothesis": "H-010",
+      "delta": "id_swap"
+    },
+    {
+      "ground_truth": "GT-BOLA-ORDER-WRITE",
+      "hypothesis": "H-011",
+      "delta": "method_swap"
+    },
+    {
+      "ground_truth": "GT-BFLA-ADMIN",
+      "hypothesis": "H-057",
+      "delta": "bfla_privileged"
+    },
+    {
+      "ground_truth": "GT-MASS-ASSIGN",
+      "hypothesis": "H-047",
+      "delta": "mass_assignment"
+    },
+    {
+      "ground_truth": "GT-PRICE-TRUST",
+      "hypothesis": "H-049",
+      "delta": "stale_quote"
+    },
+    {
+      "ground_truth": "GT-SKIP-PAY",
+      "hypothesis": "H-048",
+      "delta": "skip_step"
+    },
+    {
+      "ground_truth": "GT-COUPON-RACE",
+      "hypothesis": "H-055",
+      "delta": "race_idempotency"
+    },
+    {
+      "ground_truth": "GT-EXPORT-FIELDS",
+      "hypothesis": "H-016",
+      "delta": "export_alternate"
+    },
+    {
+      "ground_truth": "GT-GRAPHQL-NODE",
+      "hypothesis": "H-059",
+      "delta": "graphql_node"
+    },
+    {
+      "ground_truth": "GT-SSRF-WEBHOOK",
+      "hypothesis": "H-058",
+      "delta": "ssrf_webhook"
+    }
+  ],
+  "missed": [],
+  "recall_ground_truth_classes": 1.0,
+  "negative_control_hypothesis_generated": true,
+  "status_only_rejected": true,
+  "status_only_missing": [
+    "baseline_recorded",
+    "not_status_only",
+    "reproduced"
+  ],
+  "complete_evidence_confirmed": true,
+  "knowledge_retrieval_hits": [
+    "TECH-BOLA-ID-SWAP",
+    "TECH-LIST-VS-DETAIL",
+    "TECH-BFLA-PRIVILEGED",
+    "TECH-BODY-ID-OVERRIDE",
+    "TECH-NESTED-PARENT"
+  ],
+  "retrieved_not_treated_as_truth": true,
+  "pivot_suggestions": [
+    "Try method_swap on the same object; GET denial does not imply PATCH/DELETE denial.",
+    "Try list_vs_detail or export_alternate; collection routes often skip object guards.",
+    "Try GraphQL node(id) or a nested child if a twin API exists.",
+    "Shift to property-level authorization or mass assignment on the same object."
+  ],
+  "chains_proposed": 0,
+  "chain_statuses_supported": [
+    "hypothetical",
+    "partially_validated",
+    "reproduced"
+  ],
+  "reasoning_recon": "moderate",
+  "reasoning_chaining": "maximum",
+  "reasoning_increases_for_hard_tasks": true,
+  "lab_probes": {
+    "user_owner_control": true,
+    "bola_read": true,
+    "bola_write": true,
+    "bfla_admin": true,
+    "mass_assignment": true,
+    "client_price": true,
+    "skip_payment": true,
+    "export_overshare": true,
+    "graphql_node": true,
+    "webhook_stored": true,
+    "coupon_double_redeem_sequential": true
+  },
+  "lab_owner_control_holds": true,
+  "lab_demonstrated_vulnerable_behaviors": 9,
+  "notes": [
+    "Recall measures whether the engine generated a hypothesis in each ground-truth class, not live bounty discovery.",
+    "Lab HTTP probes demonstrate that the fixtures are actually vulnerable or secure as labeled.",
+    "Confirmed status in this benchmark used structured evidence records, not model prose."
+  ]
+}

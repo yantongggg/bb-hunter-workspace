@@ -1,0 +1,35 @@
+{
+  "schema": "bbintel.session.v1",
+  "id": "S-20261027T032517",
+  "platform": "lab",
+  "target": "shop-lab",
+  "status": "active",
+  "phase": "scope_resolution",
+  "created_utc": "2026-10-27T03:25:17Z",
+  "updated_utc": "2026-10-27T03:25:17Z",
+  "history": [
+    {
+      "from": "program_selection",
+      "to": "scope_resolution",
+      "utc": "2026-10-27T03:25:17Z",
+      "forced": false
+    }
+  ],
+  "blockers": [],
+  "use_roles": true,
+  "roles": {
+    "researcher": {
+      "status": "idle",
+      "notes": ""
+    },
+    "skeptic": {
+      "status": "idle",
+      "notes": ""
+    },
+    "validator": {
+      "status": "idle",
+      "notes": ""
+    }
+  },
+  "reasoning_log": []
+}

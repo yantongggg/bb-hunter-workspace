@@ -1,0 +1,17 @@
+{
+  "id": "SRC-PORTSWIGGER-DESYNC",
+  "title": "PortSwigger Web Security Academy: HTTP request smuggling",
+  "url": "https://portswigger.net/web-security/request-smuggling",
+  "kind": "lab-curriculum",
+  "published": "2024",
+  "verification_status": "unverified",
+  "pipeline_status": "classified",
+  "classification": "http-desync",
+  "applicability": [
+    "HTTP/1.1",
+    "proxies"
+  ],
+  "schema": "bbintel.source.v1",
+  "layer": 1,
+  "recorded_utc": "2026-10-27T03:21:00Z"
+}

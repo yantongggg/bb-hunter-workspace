@@ -1,0 +1,66 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-056",
+  "platform": "lab",
+  "target": "shop-lab",
+  "created_utc": "2026-10-27T03:21:00Z",
+  "updated_utc": "2026-10-27T03:21:00Z",
+  "title": "OAuth redirect/state/PKCE binding",
+  "category": "api-auth-session",
+  "technique_id": "TECH-OAUTH-REDIRECT",
+  "object_type": "session",
+  "operation": "login",
+  "delta": "oauth_redirect",
+  "impact_class": "identity",
+  "status": "untested",
+  "confidence": 0.0,
+  "score": 0.85,
+  "target_context": {
+    "architecture": "mixed",
+    "actors": [
+      "A",
+      "B"
+    ]
+  },
+  "observations": [],
+  "assumptions": [
+    "Two self-owned principals",
+    "Object identifiers from owned fixtures"
+  ],
+  "supporting_evidence": [],
+  "contradicting_evidence": [],
+  "expected_behavior": "Deny with no sensitive fields and no state change.",
+  "actual_behavior": "",
+  "negative_controls": [
+    "Owner can access their own object",
+    "Other principal can access their own object"
+  ],
+  "false_positive_conditions": [
+    "HTTP status alone",
+    "Same-owner access",
+    "Public objects",
+    "Empty 200",
+    "Documented shared fields"
+  ],
+  "distinguishing_tests": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "benign_alternatives": [
+    "Intended public or documented shared data.",
+    "Caller accessed an object they own.",
+    "Status code without a durable effect or sensitive field."
+  ],
+  "validation_status": "untested",
+  "potential_impact": "Session or authorization code for a self-owned client is leaked or rebound.",
+  "demonstrated_impact": "",
+  "next_research_direction": "",
+  "testability": 1.0,
+  "reachability": 1.0,
+  "novelty": 1.0,
+  "evidence_support": 0.0,
+  "in_scope": true,
+  "notes": ""
+}

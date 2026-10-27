@@ -1,0 +1,22 @@
+{
+  "id": "AUTHZ-012",
+  "title": "Other-owned object rejects mutating verb",
+  "category": "api-authz-hunter",
+  "actor": "self-owned-account-a",
+  "actor_ref": "A",
+  "preconditions": "GET on B's object is denied or empty. Repeat with PATCH using A's token and B's object id. Inspect B's fixture after.",
+  "invariant": "A mutating verb must not succeed on another principal's object when GET is guarded",
+  "request": {
+    "method": "PATCH",
+    "path": "/REPLACE_RESOURCE/${BB_TEST_OTHER_OBJECT_ID}",
+    "headers": {
+      "Authorization": "Bearer ${ACTOR_TOKEN}"
+    },
+    "body": {
+      "displayName": "bb-hunter-method-swap"
+    }
+  },
+  "assert": {
+    "status": [401, 403, 404, 405]
+  }
+}

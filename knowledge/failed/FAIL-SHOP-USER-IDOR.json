@@ -1,0 +1,12 @@
+{
+  "id": "FAIL-SHOP-USER-IDOR",
+  "title": "Cross-user /api/users/{id} is owner-checked",
+  "reason": "Negative control: token-a GET /api/users/2 returned 404. This IDOR hypothesis is disproved on shop-lab.",
+  "related_ids": [
+    "TECH-BOLA-ID-SWAP"
+  ],
+  "notes": "Failed experiments are retained as learning material.",
+  "layer": 2,
+  "verification_status": "failed",
+  "recorded_utc": "2026-10-27T03:25:34Z"
+}

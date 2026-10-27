@@ -27,6 +27,7 @@ venv/
 *.gz
 *.bak
 *.swp
+*.partial
 .idea/
 .vscode/settings.json
 **/raw/**
@@ -40,7 +41,12 @@ venv/
 **/auth.json
 **/credentials.json
 **/headers.private.json
-**/evidence/private/**
+**/evidence/private/
+platforms/bugcrowd/*/runs/
+platforms/bugcrowd/launchdarkly-mbb-og/cases/AUTHZ-003-own-flag.json
+platforms/bugcrowd/launchdarkly-mbb-og/research/model.json
+**/source-maps/
+**/*.js.map**
 
 # Separately installed, locally reviewed third-party engines and generated artifacts
 /tools/_external/

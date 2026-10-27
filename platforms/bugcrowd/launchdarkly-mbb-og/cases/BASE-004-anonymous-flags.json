@@ -1,0 +1,19 @@
+{
+  "id": "BASE-004",
+  "title": "Anonymous flags collection baseline",
+  "category": "api-surface-mapper",
+  "actor": "anonymous-researcher",
+  "preconditions": "Confirm the live Bugcrowd scope. One GET to the documented flags collection for the default project key used by new trials.",
+  "invariant": "GET /api/v2/flags/default requires authentication.",
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/flags/default",
+    "headers": {
+      "Accept": "application/json",
+      "LD-API-Version": "20240415",
+      "User-Agent": "BB-Hunter-Workspace/1.0"
+    },
+    "body": null
+  },
+  "assert": {"status": [401, 403, 404]}
+}

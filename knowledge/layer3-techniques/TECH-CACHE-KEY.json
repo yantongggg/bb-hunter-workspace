@@ -1,0 +1,57 @@
+{
+  "id": "TECH-CACHE-KEY",
+  "title": "Web cache poisoning or cache deception",
+  "layer": 3,
+  "verification_status": "unverified",
+  "category": "other",
+  "expansion": {
+    "delta": "cache_key"
+  },
+  "impact_class": "info",
+  "principles": "Caches must key on every value that changes authorization or body.",
+  "root_cause": "Under-keyed cache or path confusion serving a private response.",
+  "preconditions": [
+    "Two self-owned principals",
+    "Object identifiers from owned fixtures"
+  ],
+  "discovery_indicators": [
+    "IDs in path, query, or body",
+    "list vs detail"
+  ],
+  "technologies": [
+    "CDN"
+  ],
+  "behaviors": [
+    "cache"
+  ],
+  "hypothesis_guidance": "Web cache poisoning or cache deception",
+  "validation_strategy": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "expected_behavior": "Private responses are not stored or are keyed per user.",
+  "negative_controls": [
+    "Owner can access their own object",
+    "Other principal can access their own object"
+  ],
+  "false_positives": [
+    "Unkeyed static public assets",
+    "Cache-buster only differences"
+  ],
+  "evidence_requirements": [
+    "Sanitized request metadata",
+    "Field-level or state diff",
+    "Negative control"
+  ],
+  "impact": "Cross-principal read or write of a private object.",
+  "sources": [
+    "SRC-PORTSWIGGER-CACHE"
+  ],
+  "tags": [
+    "cache"
+  ],
+  "skill": "$bb-hunter",
+  "schema": "bbintel.technique.v1"
+}

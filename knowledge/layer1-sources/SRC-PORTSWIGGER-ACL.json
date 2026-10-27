@@ -1,0 +1,18 @@
+{
+  "id": "SRC-PORTSWIGGER-ACL",
+  "title": "PortSwigger Web Security Academy: Access control",
+  "url": "https://portswigger.net/web-security/access-control",
+  "kind": "lab-curriculum",
+  "published": "2024",
+  "verification_status": "unverified",
+  "pipeline_status": "classified",
+  "classification": "access-control",
+  "applicability": [
+    "IDOR",
+    "horizontal",
+    "vertical"
+  ],
+  "schema": "bbintel.source.v1",
+  "layer": 1,
+  "recorded_utc": "2026-10-27T03:21:00Z"
+}

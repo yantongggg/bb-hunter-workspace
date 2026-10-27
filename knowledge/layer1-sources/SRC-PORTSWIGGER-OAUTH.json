@@ -1,0 +1,17 @@
+{
+  "id": "SRC-PORTSWIGGER-OAUTH",
+  "title": "PortSwigger Web Security Academy: OAuth",
+  "url": "https://portswigger.net/web-security/oauth",
+  "kind": "lab-curriculum",
+  "published": "2024",
+  "verification_status": "unverified",
+  "pipeline_status": "classified",
+  "classification": "oauth",
+  "applicability": [
+    "OAuth",
+    "OIDC"
+  ],
+  "schema": "bbintel.source.v1",
+  "layer": 1,
+  "recorded_utc": "2026-10-27T03:21:00Z"
+}

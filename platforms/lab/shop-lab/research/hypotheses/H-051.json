@@ -1,0 +1,73 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-051",
+  "platform": "lab",
+  "target": "shop-lab",
+  "created_utc": "2026-10-27T03:21:00Z",
+  "updated_utc": "2026-10-27T03:21:00Z",
+  "title": "Checkout / payment race idempotency",
+  "category": "race-state-hunter",
+  "technique_id": "TECH-RACE-IDEMPOTENCY",
+  "object_type": "WF-CHECKOUT",
+  "operation": "transition",
+  "delta": "race_idempotency",
+  "impact_class": "money",
+  "status": "untested",
+  "confidence": 0.0,
+  "score": 0.81,
+  "target_context": {
+    "workflow": "WF-CHECKOUT",
+    "states": [
+      "draft",
+      "quoted",
+      "paid",
+      "fulfilled",
+      "refunded"
+    ],
+    "architecture": "mixed",
+    "actors": [
+      "A",
+      "B"
+    ]
+  },
+  "observations": [],
+  "assumptions": [
+    "Client cannot set final price, currency, or tax.",
+    "Expired or replayed quotes cannot be captured.",
+    "Fulfillment requires payment.",
+    "Refund cannot exceed captured amount."
+  ],
+  "supporting_evidence": [],
+  "contradicting_evidence": [],
+  "expected_behavior": "Exactly one durable effect on the owned fixture.",
+  "actual_behavior": "",
+  "negative_controls": [
+    "Owner can access their own object",
+    "Other principal can access their own object"
+  ],
+  "false_positive_conditions": [
+    "Multiple HTTP 200s with a single ledger effect",
+    "Load-related 5xx"
+  ],
+  "distinguishing_tests": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "benign_alternatives": [
+    "Intended public or documented shared data.",
+    "Caller accessed an object they own.",
+    "Status code without a durable effect or sensitive field."
+  ],
+  "validation_status": "untested",
+  "potential_impact": "Cross-principal read or write of a private object.",
+  "demonstrated_impact": "",
+  "next_research_direction": "Concurrent replay of a one-time action produces two durable effects.",
+  "testability": 1.0,
+  "reachability": 0.8,
+  "novelty": 1.0,
+  "evidence_support": 0.0,
+  "in_scope": true,
+  "notes": ""
+}

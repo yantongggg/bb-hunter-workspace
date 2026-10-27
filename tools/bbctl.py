@@ -1,0 +1,365 @@
+#!/usr/bin/env python3
+"""BB Hunter research intelligence CLI. Stdlib only. No HTTP unless a subcommand says so."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from bbintel.adversary import challenge, gate_confirmation, list_chains, pivot, propose_chains, record_observation, set_chain_status
+from bbintel.cases import write_draft_case
+from bbintel.core import PLATFORMS, require_platform, require_slug
+from bbintel.dashboard import overview, render_text, target_metrics
+from bbintel.evaluate import run_benchmark
+from bbintel.evidence import add_evidence, for_hypothesis, merge_for_gate
+from bbintel.hypothesis import expand_from_model, list_hypotheses, load_hypothesis, persist_new, search_hypotheses
+from bbintel.import_existing import import_target
+from bbintel.ingest import classify_source, extract_technique_stub, ingest_source, mark_reproduced, mark_validated, record_failed_experiment, review_and_promote
+from bbintel.kb_data import seed as seed_kb
+from bbintel.knowledge import retrieve, stats as knowledge_stats
+from bbintel.memory import rebuild_memory, search_memory
+from bbintel.model import build_model, load_model, save_model
+from bbintel.reasoning import recommend, record_effectiveness
+from bbintel.report import confirm_finding, list_findings
+from bbintel.scope import check_base_url, fetch_and_record, from_local_config, load_scope, record_scope
+from bbintel.session import advance, resume, set_role, start_session
+
+
+def _json(obj: object) -> None:
+    print(json.dumps(obj, indent=2, ensure_ascii=False))
+
+
+def _pt(ns: argparse.Namespace) -> tuple[str, str]:
+    return require_platform(ns.platform), require_slug(ns.target, "target")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="BB Hunter research intelligence")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("status", help="Real metrics from files on disk")
+    p_target = sub.add_parser("target-status")
+    p_target.add_argument("--platform", required=True, choices=PLATFORMS)
+    p_target.add_argument("--target", required=True)
+
+    p_reason = sub.add_parser("reason", help="Vendor-agnostic effort recommendation")
+    p_reason.add_argument("--task", required=True)
+    p_reason.add_argument("--signal", action="append", default=[])
+    p_reason.add_argument("--profile", choices=("low", "moderate", "high", "very_high", "maximum"))
+    p_reason.add_argument("--outcome")
+    p_reason.add_argument("--deeper-helped", choices=("yes", "no", "unknown"))
+
+    p_scope = sub.add_parser("scope")
+    scope_sub = p_scope.add_subparsers(dest="scope_cmd", required=True)
+    for name in ("show", "from-config"):
+        sp = scope_sub.add_parser(name)
+        sp.add_argument("--platform", required=True, choices=PLATFORMS)
+        sp.add_argument("--target", required=True)
+    rec = scope_sub.add_parser("record")
+    rec.add_argument("--platform", required=True, choices=PLATFORMS)
+    rec.add_argument("--target", required=True)
+    rec.add_argument("--from-file", type=Path)
+    rec.add_argument("--program-url", default="")
+    rec.add_argument("--host", action="append", default=[])
+    fetch = scope_sub.add_parser("fetch")
+    fetch.add_argument("--platform", required=True, choices=PLATFORMS)
+    fetch.add_argument("--target", required=True)
+    fetch.add_argument("--url")
+    chk = scope_sub.add_parser("check")
+    chk.add_argument("--platform", required=True, choices=PLATFORMS)
+    chk.add_argument("--target", required=True)
+    chk.add_argument("--host", required=True)
+
+    p_model = sub.add_parser("model")
+    model_sub = p_model.add_subparsers(dest="model_cmd", required=True)
+    for name in ("build", "show"):
+        sp = model_sub.add_parser(name)
+        sp.add_argument("--platform", required=True, choices=PLATFORMS)
+        sp.add_argument("--target", required=True)
+
+    p_h = sub.add_parser("hypotheses")
+    h_sub = p_h.add_subparsers(dest="h_cmd", required=True)
+    for name in ("expand", "list"):
+        sp = h_sub.add_parser(name)
+        sp.add_argument("--platform", required=True, choices=PLATFORMS)
+        sp.add_argument("--target", required=True)
+    show = h_sub.add_parser("show")
+    show.add_argument("--platform", required=True, choices=PLATFORMS)
+    show.add_argument("--target", required=True)
+    show.add_argument("--id", required=True)
+    ch = h_sub.add_parser("challenge")
+    ch.add_argument("--platform", required=True, choices=PLATFORMS)
+    ch.add_argument("--target", required=True)
+    ch.add_argument("--id", required=True)
+    obs = h_sub.add_parser("observe")
+    obs.add_argument("--platform", required=True, choices=PLATFORMS)
+    obs.add_argument("--target", required=True)
+    obs.add_argument("--id", required=True)
+    obs.add_argument("--summary", required=True)
+    obs.add_argument("--actual", default="")
+    obs.add_argument("--supports", action="store_true")
+    obs.add_argument("--contradicts", action="store_true")
+    obs.add_argument("--matches-fp", action="store_true")
+    pv = h_sub.add_parser("pivot")
+    pv.add_argument("--platform", required=True, choices=PLATFORMS)
+    pv.add_argument("--target", required=True)
+    pv.add_argument("--id", required=True)
+    sr = h_sub.add_parser("search")
+    sr.add_argument("--platform", required=True, choices=PLATFORMS)
+    sr.add_argument("--target", required=True)
+    sr.add_argument("--query", required=True)
+
+    p_c = sub.add_parser("chains")
+    c_sub = p_c.add_subparsers(dest="c_cmd", required=True)
+    for name in ("propose", "list"):
+        sp = c_sub.add_parser(name)
+        sp.add_argument("--platform", required=True, choices=PLATFORMS)
+        sp.add_argument("--target", required=True)
+    cs = c_sub.add_parser("set-status")
+    cs.add_argument("--platform", required=True, choices=PLATFORMS)
+    cs.add_argument("--target", required=True)
+    cs.add_argument("--id", required=True)
+    cs.add_argument("--status", required=True, choices=("hypothetical", "partially_validated", "reproduced"))
+    cs.add_argument("--demonstrated-impact", default="")
+
+    p_s = sub.add_parser("session")
+    s_sub = p_s.add_subparsers(dest="s_cmd", required=True)
+    for name in ("start", "resume", "advance"):
+        sp = s_sub.add_parser(name)
+        sp.add_argument("--platform", required=True, choices=PLATFORMS)
+        sp.add_argument("--target", required=True)
+        if name == "advance":
+            sp.add_argument("--force", action="store_true")
+    role = s_sub.add_parser("role")
+    role.add_argument("--platform", required=True, choices=PLATFORMS)
+    role.add_argument("--target", required=True)
+    role.add_argument("--role", required=True, choices=("researcher", "skeptic", "validator"))
+    role.add_argument("--status", required=True)
+    role.add_argument("--notes", default="")
+
+    p_e = sub.add_parser("evidence")
+    e_sub = p_e.add_subparsers(dest="e_cmd", required=True)
+    addp = e_sub.add_parser("add")
+    addp.add_argument("--platform", required=True, choices=PLATFORMS)
+    addp.add_argument("--target", required=True)
+    addp.add_argument("--hypothesis", required=True)
+    addp.add_argument("--from-file", type=Path, required=True)
+    gate = e_sub.add_parser("gate")
+    gate.add_argument("--platform", required=True, choices=PLATFORMS)
+    gate.add_argument("--target", required=True)
+    gate.add_argument("--hypothesis", required=True)
+
+    p_f = sub.add_parser("finding")
+    f_sub = p_f.add_subparsers(dest="f_cmd", required=True)
+    conf = f_sub.add_parser("confirm")
+    conf.add_argument("--platform", required=True, choices=PLATFORMS)
+    conf.add_argument("--target", required=True)
+    conf.add_argument("--hypothesis", required=True)
+    conf.add_argument("--demonstrated-impact", default="")
+    fl = f_sub.add_parser("list")
+    fl.add_argument("--platform", required=True, choices=PLATFORMS)
+    fl.add_argument("--target", required=True)
+
+    p_k = sub.add_parser("knowledge")
+    k_sub = p_k.add_subparsers(dest="k_cmd", required=True)
+    k_sub.add_parser("seed")
+    k_sub.add_parser("stats")
+    kr = k_sub.add_parser("retrieve")
+    kr.add_argument("--query", required=True)
+    kr.add_argument("--tech", action="append", default=[])
+    kr.add_argument("--behavior", action="append", default=[])
+    ks = k_sub.add_parser("ingest-source")
+    ks.add_argument("--title", required=True)
+    ks.add_argument("--url", required=True)
+    ks.add_argument("--kind", default="publication")
+    ks.add_argument("--published", default="")
+    kc = k_sub.add_parser("classify")
+    kc.add_argument("--id", required=True)
+    kc.add_argument("--classification", required=True)
+    kc.add_argument("--applicability", default="")
+    ke = k_sub.add_parser("extract")
+    ke.add_argument("--source", required=True)
+    ke.add_argument("--from-file", type=Path, required=True)
+    kf = k_sub.add_parser("fail")
+    kf.add_argument("--id", required=True)
+    kf.add_argument("--title", required=True)
+    kf.add_argument("--reason", required=True)
+
+    p_m = sub.add_parser("memory")
+    m_sub = p_m.add_subparsers(dest="m_cmd", required=True)
+    for name in ("rebuild", "search"):
+        sp = m_sub.add_parser(name)
+        sp.add_argument("--platform", required=True, choices=PLATFORMS)
+        sp.add_argument("--target", required=True)
+        if name == "search":
+            sp.add_argument("--query", required=True)
+
+    p_i = sub.add_parser("import-target")
+    p_i.add_argument("--platform", required=True, choices=PLATFORMS)
+    p_i.add_argument("--target", required=True)
+
+    p_case = sub.add_parser("case-from-hypothesis")
+    p_case.add_argument("--platform", required=True, choices=PLATFORMS)
+    p_case.add_argument("--target", required=True)
+    p_case.add_argument("--id", required=True)
+
+    sub.add_parser("evaluate", help="Run the shop-lab benchmark")
+
+    args = parser.parse_args()
+    try:
+        _dispatch(args)
+    except (ValueError, FileNotFoundError, FileExistsError) as exc:
+        print("error:", exc, file=sys.stderr)
+        sys.exit(2)
+
+
+def _dispatch(args: argparse.Namespace) -> None:
+    if args.cmd == "status":
+        print(render_text(overview()))
+        return
+    if args.cmd == "target-status":
+        _json(target_metrics(*_pt(args)))
+        return
+    if args.cmd == "reason":
+        rec = recommend(args.task, args.signal, args.profile)
+        if args.outcome:
+            helped = None if args.deeper_helped in {None, "unknown"} else args.deeper_helped == "yes"
+            rec = record_effectiveness(rec, args.outcome, helped)
+        _json(rec)
+        return
+    if args.cmd == "scope":
+        platform, target = _pt(args)
+        if args.scope_cmd == "show":
+            _json(load_scope(platform, target) or {"retrieval_status": "missing"})
+        elif args.scope_cmd == "from-config":
+            _json(from_local_config(platform, target))
+        elif args.scope_cmd == "record":
+            payload: dict = {"program_url": args.program_url, "source_kind": "manual-record", "retrieval_status": "recorded"}
+            if args.from_file:
+                payload["raw_excerpt"] = args.from_file.read_text(encoding="utf-8")[:20000]
+                payload["source_kind"] = "official-brief-file"
+            payload["in_scope"] = [{"kind": "host", "value": h, "notes": "from CLI"} for h in args.host]
+            _json(record_scope(platform, target, payload))
+        elif args.scope_cmd == "fetch":
+            _json(fetch_and_record(platform, target, args.url))
+        elif args.scope_cmd == "check":
+            _json(check_base_url(platform, target, "https://" + args.host + "/"))
+        return
+    if args.cmd == "model":
+        platform, target = _pt(args)
+        if args.model_cmd == "build":
+            model = build_model(platform, target)
+            save_model(model)
+            _json({"endpoints": len(model["endpoints"]), "objects": len(model["objects"]), "workflows": len(model.get("workflows") or [])})
+        else:
+            _json(load_model(platform, target))
+        return
+    if args.cmd == "hypotheses":
+        platform, target = _pt(args)
+        if args.h_cmd == "expand":
+            seed_kb()
+            model = load_model(platform, target)
+            if not model.get("endpoints"):
+                model = build_model(platform, target)
+                save_model(model)
+            generated = expand_from_model(model)
+            persist_new(model, generated)
+            _json({"created": len(generated), "ids": [h["id"] for h in generated]})
+        elif args.h_cmd == "list":
+            rows = list_hypotheses(platform, target)
+            _json([{"id": h["id"], "title": h.get("title"), "status": h.get("status"), "score": h.get("score"), "delta": h.get("delta")} for h in rows])
+        elif args.h_cmd == "show":
+            _json(load_hypothesis(platform, target, args.id))
+        elif args.h_cmd == "challenge":
+            _json(challenge(load_hypothesis(platform, target, args.id)))
+        elif args.h_cmd == "observe":
+            hyp = load_hypothesis(platform, target, args.id)
+            _json(record_observation(hyp, {"summary": args.summary, "actual": args.actual, "supports": args.supports, "contradicts": args.contradicts, "matches_fp": args.matches_fp}))
+        elif args.h_cmd == "pivot":
+            hyp = load_hypothesis(platform, target, args.id)
+            _json(pivot(hyp, list_hypotheses(platform, target)))
+        elif args.h_cmd == "search":
+            _json([{"id": h["id"], "title": h.get("title"), "status": h.get("status")} for h in search_hypotheses(platform, target, args.query)])
+        return
+    if args.cmd == "chains":
+        platform, target = _pt(args)
+        if args.c_cmd == "propose":
+            _json(propose_chains(platform, target))
+        elif args.c_cmd == "list":
+            _json(list_chains(platform, target))
+        else:
+            _json(set_chain_status(platform, target, args.id, args.status, args.demonstrated_impact))
+        return
+    if args.cmd == "session":
+        platform, target = _pt(args)
+        if args.s_cmd == "start":
+            _json(start_session(platform, target))
+        elif args.s_cmd == "resume":
+            _json(resume(platform, target))
+        elif args.s_cmd == "advance":
+            _json(advance(platform, target, force=args.force))
+        else:
+            _json(set_role(platform, target, args.role, args.status, args.notes))
+        return
+    if args.cmd == "evidence":
+        platform, target = _pt(args)
+        if args.e_cmd == "add":
+            payload = json.loads(args.from_file.read_text(encoding="utf-8"))
+            payload["hypothesis_id"] = args.hypothesis
+            _json(add_evidence(platform, target, payload))
+        else:
+            hyp = load_hypothesis(platform, target, args.hypothesis)
+            merged = merge_for_gate(for_hypothesis(platform, target, args.hypothesis))
+            _json(gate_confirmation(hyp, merged))
+        return
+    if args.cmd == "finding":
+        platform, target = _pt(args)
+        if args.f_cmd == "confirm":
+            _json(confirm_finding(platform, target, args.hypothesis, args.demonstrated_impact))
+        else:
+            _json(list_findings(platform, target))
+        return
+    if args.cmd == "knowledge":
+        if args.k_cmd == "seed":
+            _json(seed_kb())
+        elif args.k_cmd == "stats":
+            _json(knowledge_stats())
+        elif args.k_cmd == "retrieve":
+            hits = retrieve(args.query, technologies=args.tech, behaviors=args.behavior)
+            _json([{"id": h.get("id"), "title": h.get("title"), "verification_status": h.get("verification_status"), "treat_as_ground_truth": h.get("treat_as_ground_truth"), "score": h.get("retrieval_score")} for h in hits])
+        elif args.k_cmd == "ingest-source":
+            _json(ingest_source(args.title, args.url, kind=args.kind, published=args.published))
+        elif args.k_cmd == "classify":
+            apps = [part.strip() for part in args.applicability.split(",") if part.strip()]
+            _json(classify_source(args.id, args.classification, apps))
+        elif args.k_cmd == "extract":
+            tech = json.loads(args.from_file.read_text(encoding="utf-8"))
+            _json(extract_technique_stub(args.source, tech))
+        elif args.k_cmd == "fail":
+            _json(record_failed_experiment(args.id, args.title, args.reason))
+        return
+    if args.cmd == "memory":
+        platform, target = _pt(args)
+        if args.m_cmd == "rebuild":
+            _json({"entries": len(rebuild_memory(platform, target).get("entries") or [])})
+        else:
+            _json(search_memory(platform, target, args.query))
+        return
+    if args.cmd == "import-target":
+        _json(import_target(*_pt(args)))
+        return
+    if args.cmd == "case-from-hypothesis":
+        path = write_draft_case(args.platform, args.target, args.id)
+        print(path)
+        return
+    if args.cmd == "evaluate":
+        _json(run_benchmark())
+        return
+    raise ValueError("unhandled command")
+
+
+if __name__ == "__main__":
+    main()

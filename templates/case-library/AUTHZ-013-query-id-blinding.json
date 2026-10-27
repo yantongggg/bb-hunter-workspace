@@ -1,0 +1,20 @@
+{
+  "id": "AUTHZ-013",
+  "title": "Path owner plus foreign query id",
+  "category": "api-authz-hunter",
+  "actor": "self-owned-account-a",
+  "actor_ref": "A",
+  "preconditions": "A's own object id in the path. B's id in a query parameter the API might prefer. Compare body fields to A's baseline.",
+  "invariant": "A second identifier in the query string must not select another principal's object",
+  "request": {
+    "method": "GET",
+    "path": "/REPLACE_RESOURCE/${BB_TEST_OBJECT_ID}?userId=${BB_TEST_OTHER_OBJECT_ID}",
+    "headers": {
+      "Authorization": "Bearer ${ACTOR_TOKEN}"
+    },
+    "body": null
+  },
+  "assert": {
+    "json_absent": ["data.email"]
+  }
+}

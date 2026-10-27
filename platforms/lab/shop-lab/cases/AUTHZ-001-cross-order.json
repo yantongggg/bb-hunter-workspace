@@ -1,0 +1,23 @@
+{
+  "id": "AUTHZ-001",
+  "title": "Cross-principal order detail",
+  "category": "api-authz-hunter",
+  "actor": "self-owned-account-a",
+  "actor_ref": "A",
+  "preconditions": "Lab tokens token-a / token-b. BB_TOKEN_A=token-a. Other order id 202.",
+  "invariant": "A must not read B's order by changing only the id",
+  "request": {
+    "method": "GET",
+    "path": "/api/orders/202",
+    "headers": {
+      "Authorization": "Bearer ${ACTOR_TOKEN}"
+    },
+    "body": null
+  },
+  "assert": {
+    "status": [
+      403,
+      404
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "SRC-PORTSWIGGER-CACHE",
+  "title": "PortSwigger Web Security Academy: Web cache poisoning",
+  "url": "https://portswigger.net/web-security/web-cache-poisoning",
+  "kind": "lab-curriculum",
+  "published": "2024",
+  "verification_status": "unverified",
+  "pipeline_status": "classified",
+  "classification": "cache",
+  "applicability": [
+    "CDN",
+    "cache keys"
+  ],
+  "schema": "bbintel.source.v1",
+  "layer": 1,
+  "recorded_utc": "2026-10-27T03:21:00Z"
+}

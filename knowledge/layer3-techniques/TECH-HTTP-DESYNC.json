@@ -1,0 +1,58 @@
+{
+  "id": "TECH-HTTP-DESYNC",
+  "title": "HTTP request smuggling / parser desync",
+  "layer": 3,
+  "verification_status": "unverified",
+  "category": "other",
+  "expansion": {
+    "delta": "desync"
+  },
+  "impact_class": "write",
+  "principles": "Front-end and back-end must agree on request boundaries.",
+  "root_cause": "CL.TE / TE.CL / header folding disagreement.",
+  "preconditions": [
+    "Program allows this class",
+    "Non-destructive lab or authorized target"
+  ],
+  "discovery_indicators": [
+    "IDs in path, query, or body",
+    "list vs detail"
+  ],
+  "technologies": [
+    "HTTP/1.1"
+  ],
+  "behaviors": [
+    "http-desync"
+  ],
+  "hypothesis_guidance": "HTTP request smuggling / parser desync",
+  "validation_strategy": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "expected_behavior": "Ambiguous requests are rejected; no cross-user response queueing.",
+  "negative_controls": [
+    "Owner can access their own object",
+    "Other principal can access their own object"
+  ],
+  "false_positives": [
+    "Harmless 400s",
+    "Single-server deployments with one parser"
+  ],
+  "evidence_requirements": [
+    "Sanitized request metadata",
+    "Field-level or state diff",
+    "Negative control"
+  ],
+  "impact": "Cross-principal read or write of a private object.",
+  "sources": [
+    "SRC-PORTSWIGGER-DESYNC"
+  ],
+  "tags": [
+    "smuggling",
+    "desync"
+  ],
+  "skill": "$bb-hunter",
+  "schema": "bbintel.technique.v1"
+}

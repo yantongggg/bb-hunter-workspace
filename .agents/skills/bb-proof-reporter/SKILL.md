@@ -5,20 +5,18 @@ description: "Turn findings into reproducible and actionable bug bounty reports 
 
 # Bug Bounty Proof & Reporting
 
-A confirmed finding needs reachable entry point, violated security invariant, minimal request sequence, exact altered variable, observed side effect and realistic impact. Scanner alerts or code-only suspicions are hypotheses.
-
-## Triage
-Trim speculative steps; keep prerequisites; use owned fixture identifiers and redact tokens, cookies, customer records, payments and PII. Distinguish business-intended behavior from broken server enforcement. Specify actor role, tenant, session, object status, idempotency key and async settlement conditions. Verify response versus actual persisted state.
+Call `$false-positive-validator` first. A confirmed finding needs a reachable entry, failed invariant, minimal sequence, exact delta, observed side effect and realistic impact.
 
 ## Report structure
-- **Title:** vulnerability and affected operation.
+
+- **Title:** vulnerability + affected operation.
 - **Summary:** failed control and attacker capability, two sentences.
 - **Prerequisites:** test actors/resources, no credentials.
-- **Steps:** minimal reproducible sequence; sanitized HTTP examples or source line references.
-- **Expected vs actual:** objective policy and demonstrated side effect.
-- **Impact:** realistic ability to view/change objects, money or entitlements; do not invent maximum loss.
-- **Root cause:** exact middleware, policy, parser or transaction boundary.
-- **Remediation:** server-side invariant and regression test.
-- **Evidence status:** Confirmed / Likely / Unverified / Disproved with reason.
+- **Steps:** minimal sequence; sanitized HTTP or source references; link `runs/<timestamp>/`.
+- **Expected vs actual:** policy and demonstrated side effect.
+- **Impact:** realistic ability to view/change objects, money or entitlements on the demonstrated class of account. Do not invent blast radius.
+- **Root cause:** middleware, policy, parser or transaction boundary.
+- **Remediation:** server-side invariant and regression case.
+- **Evidence status:** Confirmed / Likely / Unverified / Disproved.
 
-Produce triage-ready prose. Avoid severity inflation and invented test history. Place sanitized report in target/reports/ and link the precise test case and run.
+Redact tokens, cookies, customer records, payments and PII. Use `templates/target/reports/FINDING-TEMPLATE.md`. Write to `platforms/<platform>/<target>/reports/`.

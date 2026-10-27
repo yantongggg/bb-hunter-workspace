@@ -1,0 +1,18 @@
+{
+  "id": "SRC-OWASP-API-TOP10",
+  "title": "OWASP API Security Top 10",
+  "url": "https://owasp.org/API-Security/",
+  "kind": "standard",
+  "published": "2023",
+  "verification_status": "unverified",
+  "pipeline_status": "classified",
+  "classification": "api-authorization-and-object-level",
+  "applicability": [
+    "REST",
+    "GraphQL",
+    "BFF"
+  ],
+  "schema": "bbintel.source.v1",
+  "layer": 1,
+  "recorded_utc": "2026-10-27T03:21:00Z"
+}

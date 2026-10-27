@@ -1,0 +1,22 @@
+{
+  "id": "AUTHZ-014",
+  "title": "Body identifier does not override path owner",
+  "category": "api-authz-hunter",
+  "actor": "self-owned-account-a",
+  "actor_ref": "A",
+  "preconditions": "Path uses A's object. Body carries B's id or accountId. Reload B's fixture after.",
+  "invariant": "A body field must not retarget the operation to another principal's object",
+  "request": {
+    "method": "POST",
+    "path": "/REPLACE_RESOURCE/${BB_TEST_OBJECT_ID}/export",
+    "headers": {
+      "Authorization": "Bearer ${ACTOR_TOKEN}"
+    },
+    "body": {
+      "accountId": "${BB_TEST_OTHER_OBJECT_ID}"
+    }
+  },
+  "assert": {
+    "status": [400, 403, 404]
+  }
+}

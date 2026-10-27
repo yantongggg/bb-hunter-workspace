@@ -1,0 +1,63 @@
+{
+  "id": "TECH-PROPERTY-AUTHZ",
+  "title": "Property-level authorization gap",
+  "layer": 3,
+  "verification_status": "playbook-derived",
+  "category": "api-input-contract",
+  "expansion": {
+    "delta": "property_authz"
+  },
+  "impact_class": "write",
+  "principles": "Permission to update an object is not permission to update every field.",
+  "root_cause": "DTO allows role, owner, verified, or price fields.",
+  "preconditions": [
+    "Two self-owned principals",
+    "Object identifiers from owned fixtures"
+  ],
+  "discovery_indicators": [
+    "IDs in path, query, or body",
+    "list vs detail"
+  ],
+  "technologies": [
+    "REST",
+    "JSON:API"
+  ],
+  "behaviors": [
+    "object-crud",
+    "multi-tenant"
+  ],
+  "hypothesis_guidance": "Property-level authorization gap",
+  "validation_strategy": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "expected_behavior": "Deny with no sensitive fields and no state change.",
+  "negative_controls": [
+    "Owner can access their own object",
+    "Other principal can access their own object"
+  ],
+  "false_positives": [
+    "HTTP status alone",
+    "Same-owner access",
+    "Public objects",
+    "Empty 200",
+    "Documented shared fields"
+  ],
+  "evidence_requirements": [
+    "Sanitized request metadata",
+    "Field-level or state diff",
+    "Negative control"
+  ],
+  "impact": "Cross-principal read or write of a private object.",
+  "sources": [
+    "SRC-OWASP-API-TOP10"
+  ],
+  "tags": [
+    "mass-assignment",
+    "property"
+  ],
+  "skill": "$api-input-contract",
+  "schema": "bbintel.technique.v1"
+}

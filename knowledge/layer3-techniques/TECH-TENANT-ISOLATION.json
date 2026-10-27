@@ -1,0 +1,63 @@
+{
+  "id": "TECH-TENANT-ISOLATION",
+  "title": "Cross-tenant identifier accepted",
+  "layer": 3,
+  "verification_status": "playbook-derived",
+  "category": "api-authz-hunter",
+  "expansion": {
+    "delta": "tenant_isolation"
+  },
+  "impact_class": "tenant",
+  "principles": "Multi-tenant products must bind every query to the caller's tenant.",
+  "root_cause": "Tenant taken from request instead of session.",
+  "preconditions": [
+    "Two self-owned principals",
+    "Object identifiers from owned fixtures"
+  ],
+  "discovery_indicators": [
+    "IDs in path, query, or body",
+    "list vs detail"
+  ],
+  "technologies": [
+    "REST",
+    "JSON:API"
+  ],
+  "behaviors": [
+    "multi-tenant"
+  ],
+  "hypothesis_guidance": "Cross-tenant identifier accepted",
+  "validation_strategy": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "expected_behavior": "Deny with no sensitive fields and no state change.",
+  "negative_controls": [
+    "Owner can access their own object",
+    "Other principal can access their own object"
+  ],
+  "false_positives": [
+    "HTTP status alone",
+    "Same-owner access",
+    "Public objects",
+    "Empty 200",
+    "Documented shared fields"
+  ],
+  "evidence_requirements": [
+    "Sanitized request metadata",
+    "Field-level or state diff",
+    "Negative control"
+  ],
+  "impact": "Cross-tenant data or mutation.",
+  "sources": [
+    "SRC-OWASP-API-TOP10",
+    "SRC-PORTSWIGGER-ACL"
+  ],
+  "tags": [
+    "tenant",
+    "bola"
+  ],
+  "skill": "$api-authz-hunter",
+  "schema": "bbintel.technique.v1"
+}

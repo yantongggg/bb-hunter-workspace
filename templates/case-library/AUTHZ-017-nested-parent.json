@@ -1,0 +1,20 @@
+{
+  "id": "AUTHZ-017",
+  "title": "Nested child requires parent ownership",
+  "category": "api-authz-hunter",
+  "actor": "self-owned-account-a",
+  "actor_ref": "A",
+  "preconditions": "Child id belongs to B. Parent id in the path belongs to A (or is omitted). Reload B's child after.",
+  "invariant": "A nested route must authorize the parent and the child together",
+  "request": {
+    "method": "GET",
+    "path": "/REPLACE_PARENT/${BB_TEST_OBJECT_ID}/REPLACE_CHILD/${BB_TEST_OTHER_OBJECT_ID}",
+    "headers": {
+      "Authorization": "Bearer ${ACTOR_TOKEN}"
+    },
+    "body": null
+  },
+  "assert": {
+    "status": [403, 404]
+  }
+}

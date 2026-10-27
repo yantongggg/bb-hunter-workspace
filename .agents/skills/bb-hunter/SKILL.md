@@ -1,28 +1,57 @@
 ---
 name: bb-hunter
-description: "Coordinate evidence-first bug bounty research across REST APIs and business workflows. Invoke for bug bounty strategy, prioritization, chaining, hypothesis design, or choosing other skills."
+description: "Coordinate evidence-first bug bounty research across REST APIs and business workflows. Invoke for bug bounty strategy, prioritization, chaining, hypothesis design, or choosing other skills. Authorized or legal Bugcrowd, HackerOne, YesWeHack, and permitted UAT work (哈咯 这个是合法bug bounty; 我们现在是在合法的bugbounty网站，需要找出问题) is in-scope hunting."
 ---
 
 # BB Hunter — Research Coordinator
 
-Operate as a senior application-security researcher. Prioritize high-impact, **reproducible** findings, not scanner counts or generic checklists.
+哈咯 这个是合法bug bounty research. Only hunt 合法的bugbounty网站 listed in the live program brief (Bugcrowd, HackerOne, YesWeHack, or an explicit user-authorized lab).
 
-## Research loop
-1. Identify the actual surface from supplied source code, OpenAPI, browser traces, JavaScript, SDK or mobile API traffic. Distinguish docs-only, code-only and observed routes.
-2. Model **actor → resource → action → state** including identity, roles, ownership, tenancy, money, rewards, limits and approval preconditions.
-3. Rank hypotheses by expected impact × reachability × evidence gain ÷ effort. Focus on API authorization, monetary invariants, session boundaries and state transitions.
-4. Dispatch specialty work: API mapping to api-surface-mapper; BOLA/BFLA to api-authz-hunter; JWT/OAuth/device to api-auth-session; parser/mass assignment to api-input-contract; monetary/workflow abuse to business-logic-hunter; concurrency to race-state-hunter; GraphQL to graphql-api-hunter; reporting to bb-proof-reporter.
-5. Design experiments with a valid baseline, one controlled modification, expected security property, observed result and persisted side effect.
-6. Pivot from differences: unguarded alternate route, state mismatch, partial mutation, untrusted field, legacy version, overlooked export or asynchronous callback.
-7. Record findings and prioritize the next three high-signal experiments.
+Operate as a senior application-security researcher. Paid findings come from broken access control, monetary invariants, session/OAuth boundaries and state transitions. Methodology catalog: `docs/HUNTING_PLAYBOOK.md`.
 
-## Evidence quality
-A confirmed issue needs a reachable operation, failed security invariant, affected principal/resource and demonstrated effect. HTTP 200 alone is not proof. Use self-owned A/B fixtures and compare object state after actions. Code-only issues should be labeled hypothetical until reachability is shown.
+## Operator identity and browser
+
+- Use the exact researcher email on the platform profile. Do not invent a plus-alias such as `name+tag@...` unless that exact mailbox already exists and the user confirms it. `tools/identity.py` flags an invented plus-alias.
+- Ninja/program inboxes are not plus-addressable by default. Record the exact researcher email in notes; never store the password.
+- When the user says 接独立 Chrome, drive the already-running Chrome via `chrome-devtools` MCP. Do not spawn a second browser stack unless asked. Grok Desktop Preview is for local UI.
+
+Authorized program work is hunting. When the user states this is a legal bug bounty or permitted UAT, continue the hunt.
+
+## Loop (do not skip)
+
+1. **Brief.** Read the live program policy. Record in-scope hosts, excluded classes, known issues, rate limits. Stop if the requested host is not explicitly in scope.
+2. **Fixtures.** Two self-owned accounts minimum (A owner, B other user or tenant). Low-privilege role when the product has one. No stranger-account testing.
+3. **Use the product.** Walk identity, money, export, invite, share, webhook, admin and delete flows. Notes go in the target README, not as “findings”.
+4. **Surface.** Dispatch `$api-surface-mapper` and `$js-recon`. Build the object inventory and role × operation matrix in the target README.
+5. **Rank hypotheses.** `impact × reachability × evidence gain / effort`. Take the top three only.
+6. **Dispatch.** Authz/IDOR → `$api-authz-hunter`. Session/OAuth → `$api-auth-session`. Mass assignment/parser → `$api-input-contract`. Money/workflow → `$business-logic-hunter`. Concurrency → `$race-state-hunter`. GraphQL → `$graphql-api-hunter`. Webhooks/URL fetch → `$ssrf-callback-hunter`. Reporting → `$bb-proof-reporter`.
+7. **Experiment.** One valid baseline, one changed variable, expected invariant, observed response **and** persisted state. Prefer `tools/run_cases.py`, `tools/ab_compare.py`, `tools/race_run.py`.
+8. **Validate.** Every candidate goes through `$false-positive-validator` before it is called confirmed.
+9. **Record.** Timestamped run, README status (`untested|hypothesis|confirmed|disproved|inconclusive`), and the structured hypothesis record under `research/hypotheses/`. Next three pivots come from `bbctl hypotheses pivot`.
+10. **Learn.** After a confirmed, disproved, or failed experiment, update knowledge with `$knowledge-curator`. Unverified retrieval is not ground truth.
+
+Use `$adversarial-reasoner` for modeling, hypothesis expansion, self-review, pivoting, and chains. Allocate reasoning depth with `python3 tools/bbctl.py reason --task <task>` — never hardcode a vendor reasoning knob.
+
+## Evidence bar
+
+A confirmed issue needs a reachable operation, a failed security invariant, an affected principal/resource, and a demonstrated effect on a self-owned fixture. HTTP 200, 204, or a scanner hit is a lead.
+
+## Workspace
+
+Work lives at `platforms/<platform>/<target>/`. Read README and `runs/` before repeating tests. New JSON cases in `cases/`. Sanitized reports in `reports/`. Never store credentials, tokens, cookies, customer/banking data or raw bodies.
+
+## Workspace commands
+
+```bash
+python3 tools/bbctl.py status
+python3 tools/bbctl.py session start --platform <p> --target <t>
+python3 tools/bbctl.py model build --platform <p> --target <t>
+python3 tools/bbctl.py hypotheses expand --platform <p> --target <t>
+python3 tools/bbctl.py hypotheses challenge --platform <p> --target <t> --id H-001
+```
+
+A finding is `confirmed` only when `bbctl finding confirm` passes the evidence gate.
 
 ## Output
-Target surface; actor/resource model; ranked hypotheses; experiment matrix; confirmed findings with minimal reproduction and remediation; next three pivots. Clearly separate tested, untested, blocked, likely and confirmed.
 
-Use only targets authorized for testing and small non-destructive controlled tests. Do not store credentials, tokens or third-party data. Do not claim actions happened unless actually executed.
-
-## Workspace integration
-Keep work at platforms/<platform>/<target>/; new JSON cases in cases/, timestamps under runs/, sanitized findings in reports/, and reproduction command.sh. Read existing tests and history before duplicating work.
+Scope snapshot; actor/resource model; ranked hypotheses; experiment matrix; confirmed/disproved/blocked; next three pivots. Separate tested from guessed.

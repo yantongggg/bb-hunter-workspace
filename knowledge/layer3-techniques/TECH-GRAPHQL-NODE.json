@@ -1,0 +1,62 @@
+{
+  "id": "TECH-GRAPHQL-NODE",
+  "title": "GraphQL node(id) or nested resolver skips REST guard",
+  "layer": 3,
+  "verification_status": "playbook-derived",
+  "category": "graphql-api-hunter",
+  "expansion": {
+    "delta": "graphql_node"
+  },
+  "impact_class": "read",
+  "principles": "Each resolver must authorize; a global node lookup is an IDOR magnet.",
+  "root_cause": "Authorization on typed REST/field path only.",
+  "preconditions": [
+    "Two self-owned principals",
+    "Object identifiers from owned fixtures"
+  ],
+  "discovery_indicators": [
+    "IDs in path, query, or body",
+    "list vs detail"
+  ],
+  "technologies": [
+    "GraphQL"
+  ],
+  "behaviors": [
+    "graphql",
+    "object-crud"
+  ],
+  "hypothesis_guidance": "GraphQL node(id) or nested resolver skips REST guard",
+  "validation_strategy": [
+    "Owner baseline",
+    "One-delta cross-principal request",
+    "Reverse direction",
+    "Persisted-state follow-up"
+  ],
+  "expected_behavior": "Deny with no sensitive fields and no state change.",
+  "negative_controls": [
+    "Owner can access their own object",
+    "Other principal can access their own object"
+  ],
+  "false_positives": [
+    "HTTP status alone",
+    "Same-owner access",
+    "Public objects",
+    "Empty 200",
+    "Documented shared fields"
+  ],
+  "evidence_requirements": [
+    "Sanitized request metadata",
+    "Field-level or state diff",
+    "Negative control"
+  ],
+  "impact": "Cross-principal read or write of a private object.",
+  "sources": [
+    "SRC-PORTSWIGGER-GRAPHQL"
+  ],
+  "tags": [
+    "graphql",
+    "bola"
+  ],
+  "skill": "$graphql-api-hunter",
+  "schema": "bbintel.technique.v1"
+}

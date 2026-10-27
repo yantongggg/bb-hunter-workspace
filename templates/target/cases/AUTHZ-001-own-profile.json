@@ -2,20 +2,20 @@
   "id": "AUTHZ-001",
   "title": "Own profile baseline (edit path for target)",
   "category": "api-authz-hunter",
-  "actor": "researcher-controlled-test-user",
+  "actor": "self-owned-account-a",
+  "actor_ref": "A",
   "preconditions": "Edit placeholder endpoints and use owned test fixtures; inspect before/after state.",
   "invariant": "An actor may access only their own profile",
   "request": {
     "method": "GET",
     "path": "/api/v1/me",
     "headers": {
-      "Authorization": "Bearer ${BB_TEST_TOKEN}"
+      "Authorization": "Bearer ${ACTOR_TOKEN}"
     },
     "body": null
   },
   "assert": {
     "status": 200,
-    "body_contains": [],
-    "body_not_contains": []
+    "json_exists": ["data"]
   }
 }
