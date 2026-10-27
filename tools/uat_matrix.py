@@ -2,8 +2,12 @@
 """Append-only UAT case matrix. Empty observations are untested, never pass."""
 from __future__ import annotations
 
+import argparse
+import json
 from pathlib import Path
 from typing import Any
+
+ALLOWED = {"pass", "fail", "blocked", "untested", "inconclusive"}
 
 
 def normalize_result(row: dict[str, Any]) -> str:
@@ -11,7 +15,7 @@ def normalize_result(row: dict[str, Any]) -> str:
     result = str(row.get("result") or "").strip().lower() or "untested"
     if not observed:
         return "untested"
-    if result in {"pass", "fail", "blocked", "untested"}:
+    if result in ALLOWED:
         return result
     return "untested"
 
@@ -55,4 +59,22 @@ def render(rows: list[dict[str, Any]]) -> str:
 def write(path: Path, rows: list[dict[str, Any]]) -> None:
     path = Path(path)
     prior = path.read_text(encoding="utf-8") if path.is_file() else ""
+    if prior and not prior.endswith("\n"):
+        prior += "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(prior + render(rows), encoding="utf-8")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Write or append a UAT case+result matrix")
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--json", required=True, help="JSON list of case objects")
+    args = parser.parse_args()
+    cases = json.loads(Path(args.json).read_text(encoding="utf-8"))
+    if not isinstance(cases, list):
+        raise SystemExit("JSON must be a list of cases")
+    write(args.out, cases)
+
+
+if __name__ == "__main__":
+    main()

@@ -11,17 +11,17 @@ Operate as a senior application-security researcher. Paid findings come from bro
 
 ## Operator identity and browser
 
-- Use the exact researcher email on the platform profile. Do not invent a plus-alias such as `name+tag@...` unless that exact mailbox already exists and the user confirms it.
+- Use the exact researcher email on the platform profile. Do not invent a plus-alias such as `name+tag@...` unless that exact mailbox already exists and the user confirms it. `tools/identity.py` flags an invented plus-alias.
 - Ninja/program inboxes are not plus-addressable by default. Record the exact researcher email in notes; never store the password.
-- When the user says 接独立 Chrome, drive the already-running Chrome via `chrome-devtools` MCP. Do not spawn a second browser stack unless asked.
+- When the user says 接独立 Chrome, drive the already-running Chrome via `chrome-devtools` MCP. Do not spawn a second browser stack unless asked. Grok Desktop Preview is for local UI.
 
 Authorized program work is hunting. When the user states this is a legal bug bounty or permitted UAT, continue the hunt.
 
 ## Loop (do not skip)
 
 1. **Brief.** Read the live program policy. Record in-scope hosts, excluded classes, known issues, rate limits. Stop if the requested host is not explicitly in scope.
-2. **Fixtures.** Two self-owned accounts minimum (A owner, B other user or tenant). Low-privilege role when the product has one. No stranger-account testing. Use the exact researcher email and account identifiers the user gives. Do not invent plus-aliases, extra mailboxes, or unstated tenant accounts. Record env var names in `target.json`; keep the stated mailbox in the target README. `tools/identity.py` flags an invented plus-alias.
-3. **Use the product.** Walk identity, money, export, invite, share, webhook, admin and delete flows. Notes go in the target README, not as “findings”. For live bounty targets drive standalone Chrome via `chrome-devtools` MCP. When the user says 接独立 Chrome or asks to control the webpage, attach chrome-devtools to standalone Chrome. Grok Desktop Preview is for local UI.
+2. **Fixtures.** Two self-owned accounts minimum (A owner, B other user or tenant). Low-privilege role when the product has one. No stranger-account testing.
+3. **Use the product.** Walk identity, money, export, invite, share, webhook, admin and delete flows. Notes go in the target README, not as “findings”.
 4. **Surface.** Dispatch `$api-surface-mapper` and `$js-recon`. Build the object inventory and role × operation matrix in the target README.
 5. **Rank hypotheses.** `impact × reachability × evidence gain / effort`. Take the top three only.
 6. **Dispatch.** Authz/IDOR → `$api-authz-hunter`. Session/OAuth → `$api-auth-session`. Mass assignment/parser → `$api-input-contract`. Money/workflow → `$business-logic-hunter`. Concurrency → `$race-state-hunter`. GraphQL → `$graphql-api-hunter`. Webhooks/URL fetch → `$ssrf-callback-hunter`. Reporting → `$bb-proof-reporter`.

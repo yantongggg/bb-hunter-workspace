@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Harness tests for hunter-skill discovery, identity, and UAT persistence."""
 import importlib.util
-import os
+import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -120,6 +121,22 @@ class UatMatrixTests(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             self.assertTrue(text.startswith("# prior hunt\nkeep me\n"))
             self.assertIn("| AUTHZ-003 |", text)
+
+    def test_cli_writes_matrix(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "cases.json"
+            out = Path(tmp) / "UAT-CASES.md"
+            src.write_text(json.dumps(self.SAMPLE), encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, str(TOOLS / "uat_matrix.py"), "--out", str(out), "--json", str(src)],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc.returncode, 0)
+            text = out.read_text(encoding="utf-8")
+            self.assertIn("| AUTHZ-001 |", text)
+            self.assertIn("ran: 2", text)
 
 
 class CollectorProjectRootsTests(unittest.TestCase):
@@ -240,6 +257,11 @@ class LiveHarnessTests(unittest.TestCase):
         self.assertEqual(
             (WORKSPACE / ".agents" / "skills" / "business-logic-hunter" / "SKILL.md").resolve(),
             logic,
+        )
+        uat = (USER_SKILLS / "uat-case-result-md" / "SKILL.md").resolve()
+        self.assertEqual(
+            (WORKSPACE / ".agents" / "skills" / "uat-case-result-md" / "SKILL.md").resolve(),
+            uat,
         )
 
     def test_desktop_preview_skill_preserved(self):
