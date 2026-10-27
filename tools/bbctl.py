@@ -51,6 +51,10 @@ def main() -> None:
     p_investigate.add_argument("--max-probes", type=int, default=8)
     p_investigate.add_argument("--planner", choices=("deterministic", "codex"), default="deterministic")
 
+    p_binary = sub.add_parser("binary-inspect", help="Inspect an authorized local CTF ELF")
+    p_binary.add_argument("--path", required=True, type=Path)
+    p_binary.add_argument("--function")
+
     p_reason = sub.add_parser("reason", help="Vendor-agnostic effort recommendation")
     p_reason.add_argument("--task", required=True)
     p_reason.add_argument("--signal", action="append", default=[])
@@ -240,6 +244,10 @@ def _dispatch(args: argparse.Namespace) -> None:
         _json({"phase": state["phase"], "observations": len(state["observations"]),
                "candidates": state["candidates"], "dead_ends": state["dead_ends"],
                "probes_this_invocation": state.get("probes_this_invocation", 0)})
+        return
+    if args.cmd == "binary-inspect":
+        from bbintel.binary_research import inspect_elf, inspect_function
+        _json(inspect_function(args.path, args.function) if args.function else inspect_elf(args.path))
         return
     if args.cmd == "reason":
         rec = recommend(args.task, args.signal, args.profile)

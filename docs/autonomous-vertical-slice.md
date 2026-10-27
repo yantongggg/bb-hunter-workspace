@@ -7,3 +7,5 @@
 The slice is limited to read-only lab resources with owner IDs in list responses. It does not perform privacy-intent review, anonymous controls, separate reproduction, state-changing tests, chain validation, binary analysis, or a blind benchmark. A candidate is never promoted by this loop. The existing evidence and scope gates remain authoritative. Do not use this command as evidence of a real-program finding or improved general discovery capability.
 
 Run `python3 -m unittest tests.test_investigator -v` for real loopback vulnerable and secure controls. Full suite: `python3 -m unittest discover -s tests -q`.
+
+`python3 tools/demo_binary_lab.py` is a separate isolated CTF workflow: compile a toy ELF with ASan, inspect its symbol and `fgets` call, run short and long input controls, and report a reproducible crash without claiming an exploit. `bbctl binary-inspect --path <local ELF> [--function <name>]` runs read-only ELF inspection. The current environment lacks `gdb`, so debugger-based exploitation and binary autonomy are not demonstrated.
