@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from bbintel import core
-from bbintel.model_investigator import _request_for, run_model_lab
+from bbintel.model_investigator import _classify, _request_for, run_model_lab
 from bbintel.report import list_findings
 from bbintel.scope import record_scope
 
@@ -56,6 +56,16 @@ class ObservationDrivenPlanner:
 
 
 class ModelLoopTests(unittest.TestCase):
+    def test_authenticated_shared_response_is_not_a_candidate(self):
+        request = {"method": "GET", "actor": "B", "resource_id": "owned-a",
+                   "access_intent": "authenticated_shared"}
+        observation = {"status": 200, "fields": {"owner_id": 1}}
+        resources = {"A": [{"id": "owned-a", "owner_id": 1}],
+                     "B": [{"id": "owned-b", "owner_id": 2}]}
+        self.assertEqual(_classify(request, observation, resources)[0], "inconclusive")
+        request["access_intent"] = "unknown"
+        self.assertEqual(_classify(request, observation, resources)[0], "inconclusive")
+
     def test_equivalent_budget_baseline_distinguishes_secure_and_pivot_target(self):
         result = subprocess.run([sys.executable, str(ROOT / "tools/eval_model_loop_blind.py"),
                                  "--mode", "baseline", "--budget", "8"], cwd=ROOT,
@@ -114,7 +124,7 @@ class ModelLoopTests(unittest.TestCase):
 
     def test_rejects_unobserved_and_undeclared_requests(self):
         endpoints = [{"id": "detail", "path_template": "/api/objects/{id}",
-                      "methods": ["GET"], "parameters": []}]
+                      "methods": ["GET"], "parameters": [], "access_intent": "owner_only"}]
         resources = {"A": [{"id": "known", "owner_id": 1}], "B": [{"id": "other", "owner_id": 2}]}
         valid = {"endpoint": "detail", "method": "GET", "actor": "B", "resource_id": "known", "params": {}}
         self.assertEqual(_request_for(valid, endpoints, resources, set())["path"], "/api/objects/known")
@@ -170,8 +180,10 @@ class ModelLoopTests(unittest.TestCase):
                     "base_url": f"http://127.0.0.1:{server.server_port}", "lab": True,
                     "discovery_path": "/api/objects", "detail_path_template": "/api/objects/{id}",
                     "research_endpoints": [
-                        {"id": "detail", "path_template": "/api/objects/{id}", "methods": ["GET"]},
-                        {"id": "export", "path_template": "/api/exports/{id}", "methods": ["GET"]}],
+                        {"id": "detail", "path_template": "/api/objects/{id}", "methods": ["GET"],
+                         "access_intent": "owner_only"},
+                        {"id": "export", "path_template": "/api/exports/{id}", "methods": ["GET"],
+                         "access_intent": "owner_only"}],
                     "actors": {"A": {"token_env": "MODEL_A"}, "B": {"token_env": "MODEL_B"}}}))
                 record_scope("lab", "pivot-lab", {"source_kind": "local-lab", "retrieval_status": "recorded",
                     "in_scope": [{"kind": "host", "value": "127.0.0.1"}]})

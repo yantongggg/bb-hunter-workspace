@@ -31,6 +31,8 @@ def main() -> None:
             (target / "target.json").write_text(json.dumps({
                 "base_url": server.base_url, "lab": True,
                 "discovery_path": "/api/orders", "detail_path_template": "/api/orders/{id}",
+                "research_endpoints": [{"id": "detail", "path_template": "/api/orders/{id}",
+                                        "methods": ["GET"], "access_intent": "owner_only"}],
                 "actors": {"A": {"token_env": "BB_LAB_ACTOR_A"},
                            "B": {"token_env": "BB_LAB_ACTOR_B"}}}))
             record_scope("lab", "observed-shop", {"source_kind": "local-lab", "retrieval_status": "recorded",

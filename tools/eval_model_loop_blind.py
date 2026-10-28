@@ -96,8 +96,10 @@ def trial(vulnerable_export: bool, ids: tuple[str, str], planner_kind: str, budg
                 "base_url": f"http://127.0.0.1:{server.server_port}", "lab": True,
                 "discovery_path": "/api/objects", "detail_path_template": "/api/objects/{id}",
                 "research_endpoints": [
-                    {"id": "detail", "path_template": "/api/objects/{id}", "methods": ["GET"]},
-                    {"id": "export", "path_template": "/api/exports/{id}", "methods": ["GET"]}],
+                    {"id": "detail", "path_template": "/api/objects/{id}", "methods": ["GET"],
+                     "access_intent": "owner_only"},
+                    {"id": "export", "path_template": "/api/exports/{id}", "methods": ["GET"],
+                     "access_intent": "owner_only"}],
                 "actors": {"A": {"token_env": "BLIND_A"}, "B": {"token_env": "BLIND_B"}}}))
             record_scope("lab", "withheld", {"source_kind": "local-lab", "retrieval_status": "recorded",
                 "in_scope": [{"kind": "host", "value": "127.0.0.1"}]})

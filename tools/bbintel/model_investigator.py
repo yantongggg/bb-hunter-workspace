@@ -21,7 +21,8 @@ _FORBIDDEN = re.compile(r"token|secret|password|cookie|authorization|key", re.I)
 
 def endpoints_for(config: dict) -> list[dict]:
     raw = config.get("research_endpoints") or [
-        {"id": "detail", "path_template": config.get("detail_path_template"), "methods": ["GET"]}]
+        {"id": "detail", "path_template": config.get("detail_path_template"), "methods": ["GET"],
+         "access_intent": "unknown"}]
     if not isinstance(raw, list) or not raw or len(raw) > 12:
         raise ValueError("Bounded research_endpoints required")
     rows = []
@@ -31,16 +32,18 @@ def endpoints_for(config: dict) -> list[dict]:
         ident, path = item.get("id"), item.get("path_template")
         methods = item.get("methods") or ["GET"]
         params = item.get("parameters") or []
+        access_intent = item.get("access_intent", "unknown")
         if (not isinstance(ident, str) or not _NAME.fullmatch(ident) or
                 not isinstance(path, str) or not path.startswith("/") or path.count("{id}") != 1 or
                 "?" in path or "#" in path or ".." in path or
                 not isinstance(methods, list) or not methods or
                 any(method not in ("GET", "HEAD", "POST") for method in methods) or
                 not isinstance(params, list) or len(params) > 8 or
+                access_intent not in ("owner_only", "authenticated_shared", "public", "unknown") or
                 any(not isinstance(p, str) or not _NAME.fullmatch(p) or _FORBIDDEN.search(p) for p in params)):
             raise ValueError("Unsafe lab endpoint declaration")
         rows.append({"id": ident, "path_template": path, "methods": sorted(set(methods)),
-                     "parameters": params})
+                     "parameters": params, "access_intent": access_intent})
     if len({x["id"] for x in rows}) != len(rows):
         raise ValueError("Duplicate endpoint ID")
     return rows
@@ -101,11 +104,14 @@ def _request_for(intent: dict, endpoints: list[dict], resources: dict[str, list]
     if actor == "anonymous" and method != "GET":
         raise ValueError("Only anonymous GET controls are authorized")
     return {"key": key, "method": method, "actor": actor, "path": path,
-            "endpoint": spec["id"], "resource_id": ident, "params": params}
+            "endpoint": spec["id"], "resource_id": ident, "params": params,
+            "access_intent": spec["access_intent"]}
 
 
 def _classify(request: dict, observation: dict, resources: dict[str, list]) -> tuple[str, str | None]:
     owner = next((ref for ref, rows in resources.items() if any(str(x["id"]) == request["resource_id"] for x in rows)), None)
+    if request["access_intent"] != "owner_only":
+        return "inconclusive", owner
     if (request["method"] == "GET" and request["actor"] in ("A", "B") and owner and
             request["actor"] != owner and observation["status"] == 200 and
             str(observation["fields"].get("owner_id")) == str(next(x["owner_id"] for x in resources[owner]
@@ -187,7 +193,7 @@ def run_model_lab(target: str, *, max_probes: int, planner, validate: bool = Fal
                    "classification": x["classification"], "hypothesis": x["hypothesis"],
                    "validation": x.get("validation")}
                   for x in state["decisions"][-5:] if x.get("experiment")]
-        context = {"objective": "Investigate access control on self-owned lab resources; a 200 alone is not proof.",
+        context = {"objective": "Investigate declared access intent on self-owned lab resources; a 200 alone is not proof.",
                    "endpoints": endpoints, "resources": resources, "recent_experiments": recent,
                    "attempted": state["attempted"][-30:],
                    "candidate_count": len(state["candidates"]), "probes_remaining": max_probes - probes}
@@ -249,6 +255,7 @@ def run_model_lab(target: str, *, max_probes: int, planner, validate: bool = Fal
             candidate = {"hypothesis_id": hyp_id, "owner": owner, "reader": request["actor"],
                          "path": request["path"], "method": request["method"],
                          "endpoint_template": next(x["path_template"] for x in endpoints if x["id"] == request["endpoint"]),
+                         "access_intent": request["access_intent"],
                          "root_cause_key": request["endpoint"] + ":cross_actor_read",
                          "status": "needs_independent_controls"}
             state["candidates"].append(candidate)

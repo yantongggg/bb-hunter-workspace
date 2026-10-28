@@ -16,6 +16,13 @@ from .report import confirm_finding
 def validate_lab_candidate(target: str, candidate: dict, state: dict) -> dict:
     root = target_dir("lab", target)
     config = read_json(root / "target.json")
+    if candidate.get("endpoint_template"):
+        declared = [x for x in config.get("research_endpoints", [])
+                    if x.get("path_template") == candidate["endpoint_template"] and
+                    x.get("access_intent") == "owner_only"]
+        if not declared or candidate.get("access_intent") != "owner_only":
+            return {"confirmed": False, "failed_controls": [{"role": "semantic_intent", "verdict": "MISSING"}],
+                    "runs": []}
     owner, reader = candidate["owner"], candidate["reader"]
     collection = str(config["discovery_path"])
     detail = str(candidate.get("endpoint_template") or config["detail_path_template"])
