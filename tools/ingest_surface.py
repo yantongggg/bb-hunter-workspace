@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_FILE = 8 * 1024 * 1024
-PATH_RE = re.compile(r"""['"`](/[A-Za-z0-9_\-./{}:~]+)['"`]""")
+PATH_RE = re.compile(r"""['"`](/[A-Za-z0-9_\-./{}:$~]+)['"`]""")
 URL_RE = re.compile(r"""https?://[A-Za-z0-9._:-]+(/[A-Za-z0-9_\-./{}:~]*)?""")
 FETCH_RE = re.compile(
     r"""(?:fetch|axios\.(?:get|post|put|patch|delete)|XMLHttpRequest)\s*\(\s*['"`]([^'"`]+)['"`]""",
@@ -98,8 +98,17 @@ def ingest_js(path: Path) -> dict:
     return found
 
 
+def ingest_html(path: Path) -> dict:
+    text = path.read_text(encoding="utf-8", errors="replace")
+    found = scan_text(text, str(path.name))
+    found["source_type"] = "html"
+    found["source"] = path.name
+    return found
+
+
 def ingest_har(path: Path) -> dict:
-    data = json.loads(path.read_text(encoding="utf-8"))
+    source_path = path
+    data = json.loads(source_path.read_text(encoding="utf-8"))
     entries = (((data.get("log") or {}).get("entries")) or [])
     paths = []
     methods = {}
@@ -108,10 +117,10 @@ def ingest_har(path: Path) -> dict:
         request = entry.get("request") or {}
         url = request.get("url") or ""
         parsed = urllib.parse.urlsplit(url)
-        path = parsed.path or "/"
+        route = parsed.path or "/"
         method = str(request.get("method", "GET")).upper()
-        paths.append(path)
-        methods.setdefault(path, set()).add(method)
+        paths.append(route)
+        methods.setdefault(route, set()).add(method)
         for item in request.get("queryString") or []:
             if item.get("name"):
                 param_names.add(item["name"])
@@ -125,7 +134,7 @@ def ingest_har(path: Path) -> dict:
                 param_names.update(str(k) for k in body.keys())
     return {
         "source_type": "har",
-        "source": path.name,
+        "source": source_path.name,
         "paths": sorted(set(paths)),
         "methods": {k: sorted(v) for k, v in sorted(methods.items())},
         "param_names": sorted(param_names),
@@ -220,6 +229,8 @@ def main() -> None:
         suffix = path.suffix.lower()
         if suffix in {".js", ".mjs", ".cjs", ".ts", ".tsx"}:
             results.append(ingest_js(path))
+        elif suffix in {".html", ".htm"}:
+            results.append(ingest_html(path))
         elif suffix == ".har":
             results.append(ingest_har(path))
         elif suffix == ".json":

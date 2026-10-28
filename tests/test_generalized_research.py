@@ -1,0 +1,341 @@
+"""Generalized Surface Catalog, Observation Graph, auth, executor, and validator tests."""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+from bbintel import core
+from bbintel.agent_runner import research_decision_schema
+from bbintel.auth_context import AuthContextStore
+from bbintel.experiment import ExperimentExecutor
+from bbintel.observations import ObservationGraph
+from bbintel.scope import record_scope
+from bbintel.surface import SurfaceCatalog, ingest_file, ingest_html_text, ingest_javascript_text
+from bbintel.web_research import run_web_research
+
+
+def _strict_objects(schema):
+    if isinstance(schema, dict):
+        if schema.get("type") == "object":
+            assert set(schema.get("required") or []) == set((schema.get("properties") or {}).keys())
+            assert schema.get("additionalProperties") is False
+        for value in schema.values():
+            _strict_objects(value)
+    elif isinstance(schema, list):
+        for value in schema:
+            _strict_objects(value)
+
+
+class SurfaceCatalogTests(unittest.TestCase):
+    def test_html_javascript_har_and_openapi_merge_without_manifest(self):
+        catalog = SurfaceCatalog()
+        _, scripts = ingest_html_text('<script src="/assets/app.js"></script>', "index.html", catalog)
+        self.assertEqual(scripts, ["/assets/app.js"])
+        ingest_javascript_text(
+            'fetch(`/api/widgets/${widgetCode}`); axios.post("/api/search?q=");'
+            'const px="identity/", routes={UPDATE:"api/v2/user/change"};'
+            'const target=px+routes.UPDATE; fetch(target,{method:"POST"});',
+            "app.js", catalog,
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            har = root / "traffic.har"
+            har.write_text(json.dumps({"log": {"entries": [{"request": {
+                "url": "http://127.0.0.1/api/widgets/W-1?view=full", "method": "GET",
+                "queryString": [{"name": "view", "value": "full"}],
+            }}]}}))
+            openapi = root / "openapi.json"
+            openapi.write_text(json.dumps({"openapi": "3.1.0", "paths": {
+                "/api/widgets/{widgetCode}": {"patch": {
+                    "parameters": [{"in": "query", "name": "preview"}],
+                    "requestBody": {"content": {"application/json": {"schema": {
+                        "type": "object", "properties": {"displayName": {"type": "string"}}
+                    }}}}
+                }}
+            }}))
+            ingest_file(har, catalog)
+            ingest_file(openapi, catalog)
+        rows = {row["path_template"]: row for row in catalog.endpoints()}
+        self.assertIn("/api/widgets/{widgetCode}", rows)
+        widget = rows["/api/widgets/{widgetCode}"]
+        self.assertEqual(widget["path_slots"], ["widgetCode"])
+        self.assertEqual(widget["methods"], ["GET", "PATCH"])
+        self.assertEqual(widget["query_slots"], ["preview"])
+        self.assertEqual(widget["body_slots"], ["displayName"])
+        concrete = rows["/api/widgets/W-1"]
+        self.assertEqual(concrete["confidence"], "observed")
+        self.assertEqual(concrete["query_slots"], ["view"])
+        self.assertEqual(rows["/identity/api/v2/user/change"]["methods"], ["POST"])
+
+    def test_strict_research_schema_at_every_object_level(self):
+        _strict_objects(research_decision_schema())
+
+
+class AuthAndObservationTests(unittest.TestCase):
+    def test_bearer_cookie_and_legacy_contexts_hide_secrets(self):
+        store = AuthContextStore.from_config({"actors": {
+            "A": {"token_env": "AUTH_A"},
+            "B": {"auth": {"kind": "cookie", "env": "AUTH_B", "cookie_name": "sid"}},
+        }}, {"AUTH_A": "bearer-private", "AUTH_B": "cookie-private"})
+        self.assertEqual(store.headers_for("A"), {"Authorization": "Bearer bearer-private"})
+        self.assertEqual(store.headers_for("B"), {"Cookie": "sid=cookie-private"})
+        public = json.dumps(store.public_context())
+        self.assertNotIn("bearer-private", public)
+        self.assertNotIn("cookie-private", public)
+        self.assertNotEqual(store.group_for("A"), store.group_for("B"))
+
+    def test_nested_arbitrary_identifiers_are_inferred_not_declared_owned(self):
+        graph = ObservationGraph()
+        profile = graph.observe(
+            actor="A", endpoint_id="ep-collection", method="GET", path="/api/fleet",
+            status=200, request_key="request-a", legitimate_workflow=True,
+            response_text=json.dumps({"payload": [{"vehicle": {
+                "vin": "VIN-A-729", "profile": {"displayName": "alpha"},
+                "accessToken": "must-not-appear",
+            }}]}),
+        )
+        self.assertEqual(profile["json_kind"], "object")
+        vin = next(row for row in graph.resources.values() if row["field"] == "vin")
+        self.assertEqual(vin["ownership"], "unknown")
+        self.assertEqual(vin["associated_actors"], ["A"])
+        persisted = json.dumps(graph.to_dict())
+        self.assertNotIn("VIN-A-729", persisted)
+        self.assertNotIn("must-not-appear", persisted)
+        self.assertTrue(any(fact["secret_like"] for fact in graph.facts))
+
+    def test_executor_rejects_unknown_surface_identity_slot_reference_and_repeat(self):
+        catalog = SurfaceCatalog()
+        endpoint = catalog.add("/api/items/{itemCode}?view=", methods=["GET"], source="test",
+                               source_type="har", confidence="observed")
+        graph = ObservationGraph()
+        profile = graph.observe(actor="A", endpoint_id="ep-source", method="GET", path="/api/items",
+                                status=200, request_key="source", legitimate_workflow=True,
+                                response_text='[{"itemCode":"ITEM-A"}]')
+        ref = profile["resource_handles"][0]
+        auth = AuthContextStore.from_config({"actors": {
+            "A": {"token_env": "A_ENV"}, "B": {"token_env": "B_ENV"},
+        }}, {"A_ENV": "token-a", "B_ENV": "token-b"})
+        executor = ExperimentExecutor(base_url="http://127.0.0.1:9999", platform="lab", target="unused",
+                                      lab=True, catalog=catalog, graph=graph, auth=auth)
+        valid = {"endpoint": endpoint["id"], "method": "GET", "actor": "B", "bindings": [
+            {"location": "path", "name": "itemCode", "value_ref": ref, "literal": ""},
+            {"location": "query", "name": "view", "value_ref": "", "literal": "compact"},
+        ]}
+        prepared = executor.prepare(valid)
+        self.assertEqual(prepared["path"], "/api/items/ITEM-A?view=compact")
+        bad = [
+            {**valid, "endpoint": "ep-unknown"}, {**valid, "method": "DELETE"},
+            {**valid, "actor": "C"},
+            {**valid, "bindings": [{"location": "path", "name": "other", "value_ref": ref, "literal": ""}]},
+            {**valid, "bindings": [{"location": "path", "name": "itemCode", "value_ref": "ref-missing", "literal": ""}]},
+        ]
+        for value in bad:
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                executor.prepare(value)
+        executor.attempted.add(prepared["key"])
+        with self.assertRaisesRegex(ValueError, "Repeated"):
+            executor.prepare(valid)
+
+
+class AdaptiveFixture:
+    def __init__(self, vulnerable: bool):
+        self.vulnerable = vulnerable
+        objects = {
+            "A": {"serialCode": "SERIAL-A-742", "profile": {"nickname": "owner-alpha", "tier": "silver"}},
+            "B": {"serialCode": "SERIAL-B-913", "profile": {"nickname": "owner-beta", "tier": "bronze"}},
+        }
+        fixture = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def actor(self):
+                return {"Bearer token-a": "A", "Bearer token-b": "B"}.get(self.headers.get("Authorization"))
+
+            def do_GET(self):
+                if self.path == "/":
+                    return self.reply(200, '<html><script src="/assets/app.js"></script></html>', "text/html")
+                if self.path == "/assets/app.js":
+                    script = 'fetch("/api/catalog"); fetch(`/api/catalog/${serialCode}`);'
+                    return self.reply(200, script, "application/javascript")
+                actor = self.actor()
+                if self.path == "/api/catalog":
+                    if not actor:
+                        return self.reply(200, {"error": "authentication required"})
+                    return self.reply(206, [{"envelope": {"asset": objects[actor]}}])
+                if self.path.startswith("/api/catalog/"):
+                    code = self.path.rsplit("/", 1)[-1]
+                    owner = next((name for name, row in objects.items() if row["serialCode"] == code), None)
+                    if not actor:
+                        return self.reply(200, {"error": "authentication required"})
+                    if owner is None:
+                        return self.reply(404, {"error": "missing"})
+                    if not fixture.vulnerable and actor != owner:
+                        return self.reply(404, {"error": "missing"})
+                    return self.reply(206, {"envelope": {"asset": objects[owner]}})
+                return self.reply(404, {"error": "missing"})
+
+            def reply(self, status, body, content_type="application/json"):
+                raw = body.encode() if isinstance(body, str) else json.dumps(body).encode()
+                self.send_response(status)
+                self.send_header("Content-Type", content_type)
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+
+    def start(self):
+        self.thread.start()
+        return f"http://127.0.0.1:{self.server.server_port}"
+
+    def stop(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=2)
+
+
+class FeedbackPlanner:
+    """Test double exercising the real executor; never autonomy evidence."""
+
+    decision_source = "scripted"
+
+    def __init__(self):
+        self.invocations = []
+        self.calls = 0
+
+    @staticmethod
+    def empty_candidate():
+        return {"decision_id": "", "resource_ref": "", "owner_actor": "",
+                "reader_actor": "", "claim": ""}
+
+    @staticmethod
+    def empty_experiment():
+        return {"endpoint": "", "method": "", "actor": "", "bindings": []}
+
+    def decide(self, context):
+        self.calls += 1
+        endpoints = {row["path_template"]: row for row in context["endpoints"]}
+        base = {"hypothesis": "Actor-scoped resources may be missing object authorization",
+                "reason": "Use the next actual observation to discriminate the hypothesis",
+                "expected_invariant": "One identity must not read another identity's private resource",
+                "negative_control": "The reader must retain access to its own analogous resource"}
+        if self.calls == 1:
+            return {**base, "action": "experiment", "candidate": self.empty_candidate(),
+                    "experiment": {"endpoint": endpoints["/api/catalog"]["id"], "method": "GET",
+                                   "actor": "A", "bindings": []}}
+        if self.calls == 2:
+            return {**base, "action": "experiment", "candidate": self.empty_candidate(),
+                    "experiment": {"endpoint": endpoints["/api/catalog"]["id"], "method": "GET",
+                                   "actor": "B", "bindings": []}}
+        if self.calls == 3:
+            resources = context["observation_graph"]["resources"]
+            owner_ref = next(row["handle"] for row in resources
+                             if row["field"] == "serialCode" and row["associated_actors"] == ["A"])
+            return {**base, "action": "experiment", "candidate": self.empty_candidate(),
+                    "experiment": {"endpoint": endpoints["/api/catalog/{serialCode}"]["id"],
+                                   "method": "GET", "actor": "B", "bindings": [{
+                                       "location": "path", "name": "serialCode",
+                                       "value_ref": owner_ref, "literal": "",
+                                   }]}}
+        if self.calls == 4:
+            resources = context["observation_graph"]["resources"]
+            owner_ref = next(row["handle"] for row in resources
+                             if row["field"] == "serialCode" and "A" in row["associated_actors"])
+            return {**base, "action": "submit_candidate", "experiment": self.empty_experiment(),
+                    "candidate": {"decision_id": "D-003", "resource_ref": owner_ref,
+                                  "owner_actor": "A", "reader_actor": "B",
+                                  "claim": "B received the resource associated with A's workflow"}}
+        return {**base, "action": "stop", "experiment": self.empty_experiment(),
+                "candidate": self.empty_candidate()}
+
+
+class ClaimOnlyPlanner:
+    decision_source = "scripted"
+
+    def __init__(self):
+        self.calls = 0
+        self.invocations = []
+
+    def decide(self, _context):
+        self.calls += 1
+        base = {"hypothesis": "A model claim without an executed experiment is not evidence",
+                "reason": "Attempt to submit an unsupported candidate",
+                "expected_invariant": "Independent execution must precede validation",
+                "negative_control": "No control exists"}
+        if self.calls == 1:
+            return {**base, "action": "submit_candidate", "experiment": FeedbackPlanner.empty_experiment(),
+                    "candidate": {"decision_id": "D-999", "resource_ref": "ref-invented",
+                                  "owner_actor": "A", "reader_actor": "B",
+                                  "claim": "The model asserts a vulnerability without HTTP evidence"}}
+        return {**base, "action": "stop", "experiment": FeedbackPlanner.empty_experiment(),
+                "candidate": FeedbackPlanner.empty_candidate()}
+
+
+class GeneralizedLoopTests(unittest.TestCase):
+    def run_fixture(self, vulnerable, planner=None, budget=4):
+        fixture = AdaptiveFixture(vulnerable)
+        base = fixture.start()
+        self.addCleanup(fixture.stop)
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        with patch.object(core, "ROOT", root), patch.dict(os.environ, {
+                "GENERAL_A": "token-a", "GENERAL_B": "token-b"}, clear=False):
+            target = root / "platforms/lab/generalized-fixture"
+            target.mkdir(parents=True)
+            (target / "target.json").write_text(json.dumps({
+                "base_url": base, "lab": True, "research_mode": "generalized",
+                "entrypoints": ["/"], "actors": {
+                    "A": {"auth": {"kind": "bearer", "env": "GENERAL_A"}},
+                    "B": {"auth": {"kind": "bearer", "env": "GENERAL_B"}},
+                }
+            }))
+            record_scope("lab", "generalized-fixture", {"source_kind": "local-lab",
+                "retrieval_status": "recorded", "in_scope": [{"kind": "host", "value": "127.0.0.1"}]})
+            state = run_web_research("lab", "generalized-fixture", max_experiments=budget,
+                                     planner=planner or FeedbackPlanner(), validate=True)
+            persisted = (target / "research/web_research.json").read_text()
+        self.assertNotIn("token-a", persisted)
+        self.assertNotIn("token-b", persisted)
+        return state
+
+    def test_nested_top_level_array_fixture_is_independently_verified(self):
+        state = self.run_fixture(True)
+        self.assertEqual(state["metrics"]["actual_http_experiments"], 3)
+        self.assertEqual(state["metrics"]["model_driven_experiments"], 0)
+        self.assertEqual(state["metrics"]["scripted_experiments"], 3)
+        self.assertEqual(state["metrics"]["independently_verified_root_causes"], 1)
+        self.assertEqual(state["validations"][0]["verdict"], "verified")
+        self.assertTrue(state["validations"][0]["checks"]["non_status_effect"])
+        self.assertEqual(state["validations"][0]["roles"]["baseline"]["status"], 206)
+        self.assertEqual(state["validations"][0]["roles"]["public_control"]["status"], 200)
+
+    def test_secure_negative_control_never_confirms(self):
+        state = self.run_fixture(False)
+        self.assertEqual(state["metrics"]["independently_verified_root_causes"], 0)
+        self.assertEqual(state["metrics"]["false_confirmations"], 0)
+        self.assertEqual(state["validations"][0]["verdict"], "inconclusive")
+        self.assertIn("delta_matches_owner_resource", state["validations"][0]["missing"])
+
+    def test_model_claim_without_real_experiment_cannot_enter_validation(self):
+        state = self.run_fixture(True, planner=ClaimOnlyPlanner(), budget=2)
+        self.assertEqual(state["candidates"][0]["verdict"], "rejected")
+        self.assertEqual(state["validations"], [])
+        self.assertEqual(state["metrics"]["independently_verified_root_causes"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

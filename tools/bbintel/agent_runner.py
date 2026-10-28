@@ -29,6 +29,35 @@ def decision_schema() -> dict:
                      "negative_control", "experiment"], "additionalProperties": False}
 
 
+def research_decision_schema() -> dict:
+    """Strict schema for catalog-bound experiments and candidate submissions."""
+    binding = {"type": "object", "properties": {
+        "location": {"type": "string", "enum": ["path", "query", "json"]},
+        "name": {"type": "string"}, "value_ref": {"type": "string"},
+        "literal": {"type": "string"}},
+        "required": ["location", "name", "value_ref", "literal"],
+        "additionalProperties": False}
+    experiment = {"type": "object", "properties": {
+        "endpoint": {"type": "string"}, "method": {"type": "string"},
+        "actor": {"type": "string"}, "bindings": {"type": "array", "items": binding}},
+        "required": ["endpoint", "method", "actor", "bindings"],
+        "additionalProperties": False}
+    candidate = {"type": "object", "properties": {
+        "decision_id": {"type": "string"}, "resource_ref": {"type": "string"},
+        "owner_actor": {"type": "string"}, "reader_actor": {"type": "string"},
+        "claim": {"type": "string"}},
+        "required": ["decision_id", "resource_ref", "owner_actor", "reader_actor", "claim"],
+        "additionalProperties": False}
+    return {"type": "object", "properties": {
+        "action": {"type": "string", "enum": ["experiment", "submit_candidate", "stop"]},
+        "hypothesis": {"type": "string"}, "reason": {"type": "string"},
+        "expected_invariant": {"type": "string"}, "negative_control": {"type": "string"},
+        "experiment": experiment, "candidate": candidate},
+        "required": ["action", "hypothesis", "reason", "expected_invariant",
+                     "negative_control", "experiment", "candidate"],
+        "additionalProperties": False}
+
+
 def _normalize_decision(value: dict) -> dict:
     """Convert wire parameter pairs to executor parameters without losing duplicates."""
     if not isinstance(value, dict) or set(value) != set(decision_schema()["properties"]):
@@ -56,6 +85,35 @@ def _normalize_decision(value: dict) -> dict:
     return {**value, "experiment": {**experiment, "params": params}}
 
 
+def _normalize_research_decision(value: dict) -> dict:
+    schema = research_decision_schema()
+    if not isinstance(value, dict) or set(value) != set(schema["properties"]):
+        raise ValueError("Planner returned an invalid research decision object")
+    if value.get("action") not in {"experiment", "submit_candidate", "stop"} or any(
+            not isinstance(value.get(key), str) for key in
+            ("hypothesis", "reason", "expected_invariant", "negative_control")):
+        raise ValueError("Planner returned invalid research decision fields")
+    experiment, candidate = value.get("experiment"), value.get("candidate")
+    if not isinstance(experiment, dict) or set(experiment) != {"endpoint", "method", "actor", "bindings"}:
+        raise ValueError("Planner returned an invalid catalog experiment")
+    if any(not isinstance(experiment.get(key), str) for key in ("endpoint", "method", "actor")):
+        raise ValueError("Planner returned invalid experiment fields")
+    bindings = experiment.get("bindings")
+    if not isinstance(bindings, list) or len(bindings) > 16:
+        raise ValueError("Planner returned invalid experiment bindings")
+    for binding in bindings:
+        if (not isinstance(binding, dict) or set(binding) != {"location", "name", "value_ref", "literal"} or
+                binding.get("location") not in {"path", "query", "json"} or
+                any(not isinstance(binding.get(key), str) for key in ("name", "value_ref", "literal"))):
+            raise ValueError("Planner returned a malformed experiment binding")
+    if not isinstance(candidate, dict) or set(candidate) != {
+            "decision_id", "resource_ref", "owner_actor", "reader_actor", "claim"} or any(
+            not isinstance(candidate.get(key), str) for key in
+            ("decision_id", "resource_ref", "owner_actor", "reader_actor", "claim")):
+        raise ValueError("Planner returned an invalid candidate submission")
+    return value
+
+
 def _schema_diagnostic(stdout: str, stderr: str) -> str | None:
     output = stderr + "\n" + stdout
     marker = "Invalid schema for response_format"
@@ -65,6 +123,8 @@ def _schema_diagnostic(stdout: str, stderr: str) -> str | None:
 
 
 class CodexPlanner:
+    decision_source = "model"
+
     def __init__(self, timeout: int = 120):
         if not shutil.which("codex"):
             raise RuntimeError("Codex CLI is not installed")
@@ -156,3 +216,27 @@ class CodexPlanner:
         if choice not in options:
             raise ValueError("Planner selected an option outside observed self-owned resources")
         return choice
+
+
+class CodexResearchPlanner(CodexPlanner):
+    """Codex planner for generalized catalog-bound Web/API research."""
+
+    def decide(self, context: dict) -> dict:
+        profile = recommend("authorization_analysis", ["conflicting_observations"]
+                            if context.get("recent_decisions") else [])
+        effort = {"low": "low", "moderate": "medium", "high": "high",
+                  "very_high": "high", "maximum": "xhigh"}[profile["effort"]]
+        prompt = (
+            "Research only the authorized local application represented by this sanitized catalog. "
+            "Choose one bounded experiment, submit a candidate based on an earlier real experiment, "
+            "or stop. Endpoint IDs, identity refs, methods, slot names, and resource handles must come "
+            "from context. The executor privately resolves handles and credentials, rejects arbitrary "
+            "paths and headers, and independently validates every candidate. Seeing a handle in an "
+            "actor workflow is association evidence, not proof of ownership. A status code alone is not "
+            "proof. Use actual feedback, revise contradicted hypotheses, and try a distinct useful route "
+            "after negative evidence. For an experiment, fill candidate fields with empty strings. For a "
+            "candidate or stop, fill experiment strings with empty strings and bindings []. A binding uses "
+            "either value_ref or literal and leaves the other as an empty string. Return JSON only.\n" +
+            json.dumps(context, ensure_ascii=False, separators=(",", ":"))
+        )
+        return _normalize_research_decision(self._invoke(prompt, research_decision_schema(), effort))

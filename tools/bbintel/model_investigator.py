@@ -128,6 +128,10 @@ def run_model_lab(target: str, *, max_probes: int, planner, validate: bool = Fal
     root = target_dir("lab", target)
     config_file = root / "target.json"
     config = read_json(config_file)
+    if config.get("research_mode") == "generalized":
+        from .web_research import run_web_research
+        return run_web_research("lab", target, max_experiments=max_probes,
+                                planner=planner, validate=validate)
     scope_file = research_dir("lab", target) / "scope.json"
     if not scope_file.is_file():
         raise ValueError("Recorded scope required")
