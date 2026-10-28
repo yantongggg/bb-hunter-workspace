@@ -63,6 +63,40 @@ def research_decision_schema() -> dict:
         "additionalProperties": False}
 
 
+def chain_research_decision_schema() -> dict:
+    """Strict schema for state-aware experiments and multi-step chain candidates."""
+    base = research_decision_schema()
+    dependency = {"type": "object", "properties": {
+        "from_decision_id": {"type": "string"},
+        "to_decision_id": {"type": "string"},
+        "resource_ref": {"type": "string"},
+        "claim": {"type": "string"},
+    }, "required": ["from_decision_id", "to_decision_id", "resource_ref", "claim"],
+        "additionalProperties": False}
+    chain = {"type": "object", "properties": {
+        "decision_ids": {"type": "array", "items": {"type": "string"}},
+        "dependencies": {"type": "array", "items": dependency},
+        "invariant_kind": {"type": "string", "enum": ["authorization", "business_logic"]},
+        "claim": {"type": "string"}, "root_cause": {"type": "string"},
+        "uncertainty": {"type": "string"}, "final_resource_ref": {"type": "string"},
+        "owner_actor": {"type": "string"}, "reader_actor": {"type": "string"},
+    }, "required": ["decision_ids", "dependencies", "invariant_kind", "claim", "root_cause", "uncertainty",
+                    "final_resource_ref", "owner_actor", "reader_actor"],
+        "additionalProperties": False}
+    properties = dict(base["properties"])
+    properties["action"] = {"type": "string", "enum": [
+        "experiment", "submit_candidate", "submit_chain", "cleanup", "stop",
+    ]}
+    properties["alternative_hypotheses"] = {
+        "type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 600}}
+    for name in ("hypothesis", "reason", "expected_invariant", "negative_control"):
+        properties[name] = {**properties[name], "maxLength": 600}
+    properties["chain"] = chain
+    return {"type": "object", "properties": properties,
+            "required": [*base["required"], "alternative_hypotheses", "chain"],
+            "additionalProperties": False}
+
+
 def _normalize_decision(value: dict) -> dict:
     """Convert wire parameter pairs to executor parameters without losing duplicates."""
     if not isinstance(value, dict) or set(value) != set(decision_schema()["properties"]):
@@ -120,6 +154,45 @@ def _normalize_research_decision(value: dict) -> dict:
             not isinstance(candidate.get(key), str) for key in
             ("decision_id", "resource_ref", "owner_actor", "reader_actor", "claim")):
         raise ValueError("Planner returned an invalid candidate submission")
+    return value
+
+
+def _normalize_chain_research_decision(value: dict) -> dict:
+    schema = chain_research_decision_schema()
+    if not isinstance(value, dict) or set(value) != set(schema["properties"]):
+        raise ValueError("Planner returned an invalid chain research decision object")
+    base = {key: child for key, child in value.items()
+            if key not in {"chain", "alternative_hypotheses"}}
+    original_action = base.get("action")
+    if original_action == "submit_chain":
+        base["action"] = "stop"
+    _normalize_research_decision(base)
+    if original_action not in schema["properties"]["action"]["enum"]:
+        raise ValueError("Planner returned an invalid chain research action")
+    alternatives = value.get("alternative_hypotheses")
+    if (not isinstance(alternatives, list) or len(alternatives) > 6 or
+            not all(isinstance(item, str) and len(item) <= 600 for item in alternatives)):
+        raise ValueError("Planner returned invalid alternative hypotheses")
+    chain = value.get("chain")
+    expected = set(schema["properties"]["chain"]["properties"])
+    if not isinstance(chain, dict) or set(chain) != expected:
+        raise ValueError("Planner returned an invalid chain candidate")
+    if (not isinstance(chain.get("decision_ids"), list) or len(chain["decision_ids"]) > 12 or
+            not all(isinstance(item, str) for item in chain["decision_ids"])):
+        raise ValueError("Planner returned invalid chain decision references")
+    dependencies = chain.get("dependencies")
+    if not isinstance(dependencies, list) or len(dependencies) > 16:
+        raise ValueError("Planner returned invalid chain dependencies")
+    for dependency in dependencies:
+        if (not isinstance(dependency, dict) or set(dependency) != {
+                "from_decision_id", "to_decision_id", "resource_ref", "claim"} or
+                any(not isinstance(dependency.get(key), str) for key in dependency)):
+            raise ValueError("Planner returned a malformed chain dependency")
+    if chain.get("invariant_kind") not in {"authorization", "business_logic"} or any(
+            not isinstance(chain.get(key), str) for key in (
+            "invariant_kind", "claim", "root_cause", "uncertainty", "final_resource_ref",
+            "owner_actor", "reader_actor")):
+        raise ValueError("Planner returned invalid chain fields")
     return value
 
 
@@ -308,3 +381,49 @@ class CodexResearchPlanner(CodexPlanner):
             json.dumps(context, ensure_ascii=False, separators=(",", ":"))
         )
         return _normalize_research_decision(self._invoke(prompt, research_decision_schema(), effort))
+
+
+class CodexChainResearchPlanner(CodexPlanner):
+    """Codex planner for dependency-aware stateful research in an isolated lab."""
+
+    def decide(self, context: dict) -> dict:
+        signals = ["conflicting_observations"] if context.get("recent_decisions") else []
+        if context.get("attack_state_frontier", {}).get("counts", {}).get("inferred"):
+            signals.append("chain_candidate")
+        profile = recommend("chaining", signals)
+        effort = {"low": "low", "moderate": "medium", "high": "high",
+                  "very_high": "high", "maximum": "xhigh"}[profile["effort"]]
+        prompt = (
+            "Research only the authorized isolated local application described by this sanitized state. "
+            "Choose one catalog-bound experiment, submit a single-step candidate, submit a multi-step "
+            "chain candidate, clean up, or stop. You own hypothesis generation: consider alternative "
+            "authorization, state-machine, business-invariant, and cross-feature explanations without a "
+            "fixed sequence. Use attack_state_frontier to connect observations, resources, operations, "
+            "states, and uncertainty. A chain needs at least two completed experiments and an explicit "
+            "ordered dependency whose resource_ref was observed by the earlier step and consumed by the "
+            "later step. Do not call adjacent successes dependent without evidence. Revise after negative "
+            "evidence, and prefer experiments that distinguish competing hypotheses or unlock a new state. "
+            "The executor enforces scope, identities, credentials, methods, bindings, writes, recovery, and "
+            "cleanup. The independent validator replays sequences and controls; neither your claim nor a "
+            "2xx response is proof. Unknown policy stays uncertain and canonical confirmation is separate. "
+            "chain_opportunities only index observed reference flows; decide whether they are meaningful. "
+            "When submitting one, copy its exact resource_ref and use that consumed handle as "
+            "final_resource_ref. When steps_remaining is zero, do not request another experiment; submit "
+            "a supported candidate or stop. "
+            "Record up to six plausible competing explanations in alternative_hypotheses and choose the "
+            "next experiment for information value. "
+            "For actions that do not use experiment or candidate, fill those fields with empty strings and "
+            "arrays. For a non-chain action, use empty chain strings/arrays and authorization as the required "
+            "invariant_kind placeholder. Never include credentials or URLs in literals. Return JSON only.\n" +
+            json.dumps(context, ensure_ascii=False, separators=(",", ":"))
+        )
+        schema = chain_research_decision_schema()
+        experiment = schema["properties"]["experiment"]["properties"]
+        experiment["endpoint"]["enum"] = ["", *sorted({str(row["id"])
+                                                         for row in context.get("endpoints") or []})]
+        experiment["actor"]["enum"] = ["", "anonymous", *sorted({str(row["actor"])
+                                                                    for row in context.get("identities") or []})]
+        experiment["method"]["enum"] = ["", *sorted({str(method)
+                                                       for row in context.get("endpoints") or []
+                                                       for method in row.get("methods") or []})]
+        return _normalize_chain_research_decision(self._invoke(prompt, schema, effort))

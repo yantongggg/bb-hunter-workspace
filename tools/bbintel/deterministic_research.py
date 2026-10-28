@@ -266,3 +266,96 @@ class DeterministicResearchPlanner:
                                            "actor": actor, "bindings": []}}
         return {**_base("No new catalog-bound experiment remains"), "action": "stop",
                 "experiment": _empty_experiment(), "candidate": _empty_candidate()}
+
+
+class DeterministicChainResearchPlanner:
+    """Generic graph enumerator used only as the non-model multi-step comparator."""
+
+    decision_source = "deterministic"
+
+    def __init__(self) -> None:
+        self.invocations: list[dict] = []
+
+    def decide(self, context: dict[str, Any]) -> dict[str, Any]:
+        opportunities = [row for row in context.get("chain_opportunities") or []
+                         if row.get("candidate_status") == "not_submitted"]
+        if opportunities:
+            lead = opportunities[0]
+            claim = ("An observed reference-producing step may enable a later operation whose "
+                     "security invariant requires independent sequence and counterfactual validation")
+            return {
+                **_base("Submit an observed reference flow to the independent chain validator"),
+                "action": "submit_chain", "experiment": _empty_experiment(),
+                "candidate": _empty_candidate(),
+                "chain": {
+                    "decision_ids": [lead["from_decision_id"], lead["to_decision_id"]],
+                    "dependencies": [{
+                        "from_decision_id": lead["from_decision_id"],
+                        "to_decision_id": lead["to_decision_id"],
+                        "resource_ref": lead["resource_ref"],
+                        "claim": "The earlier observation produced the handle consumed by the later request",
+                    }],
+                    "invariant_kind": lead["invariant_kind"], "claim": claim,
+                    "root_cause": "A dependent operation may omit an actor or workflow-state invariant",
+                    "uncertainty": "Route semantics and policy intent are not assumed from names",
+                    "final_resource_ref": lead["resource_ref"],
+                    "owner_actor": lead["owner_actor"], "reader_actor": lead["reader_actor"],
+                },
+            }
+
+        if context.get("steps_remaining", 0) <= 0:
+            return {**_base("The equivalent experiment budget is exhausted"), "action": "stop",
+                    "experiment": _empty_experiment(), "candidate": _empty_candidate()}
+
+        endpoints = context.get("endpoints") or []
+        actors = [row["actor"] for row in context.get("identities") or []]
+        resources = context.get("observation_graph", {}).get("resources") or []
+        attempted = {
+            (row.get("endpoint"), row.get("method"), row.get("actor"),
+             tuple(sorted(row.get("resource_refs") or [])))
+            for row in context.get("attempted_experiments") or []
+        }
+
+        static_options = []
+        for endpoint in endpoints:
+            if "GET" not in endpoint.get("methods", []) or endpoint.get("path_slots"):
+                continue
+            if endpoint.get("query_slots"):
+                continue
+            for actor in actors:
+                key = (endpoint["id"], "GET", actor, ())
+                if key not in attempted:
+                    static_options.append((endpoint["path_template"], actor, endpoint))
+        if static_options:
+            _, actor, endpoint = sorted(static_options)[0]
+            return {**_base("Observe each identity's legitimate collection before following references"),
+                    "action": "experiment", "candidate": _empty_candidate(),
+                    "experiment": {"endpoint": endpoint["id"], "method": "GET",
+                                   "actor": actor, "bindings": []}}
+
+        bound_options = []
+        for endpoint in endpoints:
+            slots = endpoint.get("path_slots") or []
+            if "GET" not in endpoint.get("methods", []) or len(slots) != 1:
+                continue
+            slot = slots[0]
+            for resource in resources:
+                if not _matches(slot, str(resource.get("field") or "")):
+                    continue
+                owners = set(resource.get("associated_actors") or [])
+                for actor in actors:
+                    key = (endpoint["id"], "GET", actor, (resource["handle"],))
+                    if key in attempted:
+                        continue
+                    bound_options.append((actor not in owners, endpoint["path_template"],
+                                          resource["handle"], actor, endpoint, resource))
+        if bound_options:
+            _, _, _, actor, endpoint, resource = sorted(bound_options, key=lambda row: row[:4])[0]
+            return {**_base("Follow a discovered reference through a compatible observed operation"),
+                    "action": "experiment", "candidate": _empty_candidate(),
+                    "experiment": {"endpoint": endpoint["id"], "method": "GET", "actor": actor,
+                                   "bindings": [_binding("path", endpoint["path_slots"][0],
+                                                          ref=resource["handle"])]}}
+
+        return {**_base("No untried catalog-bound observation remains"), "action": "stop",
+                "experiment": _empty_experiment(), "candidate": _empty_candidate()}

@@ -42,3 +42,6 @@ Official program policy is the authority. `bbctl scope fetch` stores a snapshot;
 ## Lab
 
 `python3 tools/lab_server.py` binds to 127.0.0.1. `target.json` `lab: true` allows `http://127.0.0.1` in runners. Live programs remain HTTPS-only.
+
+Dependency-aware isolated-lab research and its independent chain validator are documented in
+[Phase 3.2 multi-step research](phase32-multistep-research.md).

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from bbintel import core
-from bbintel.agent_runner import research_decision_schema
+from bbintel.agent_runner import chain_research_decision_schema, research_decision_schema
 from bbintel.auth_context import AuthContextStore
 from bbintel.experiment import ExperimentExecutor
 from bbintel.observations import ObservationGraph
@@ -83,6 +83,14 @@ class SurfaceCatalogTests(unittest.TestCase):
 
     def test_strict_research_schema_at_every_object_level(self):
         _strict_objects(research_decision_schema())
+
+    def test_strict_chain_research_schema_supports_dependencies(self):
+        schema = chain_research_decision_schema()
+        _strict_objects(schema)
+        self.assertIn("submit_chain", schema["properties"]["action"]["enum"])
+        chain = schema["properties"]["chain"]
+        self.assertIn("dependencies", chain["properties"])
+        self.assertIn("uncertainty", chain["properties"])
 
 
 class AuthAndObservationTests(unittest.TestCase):
@@ -370,9 +378,45 @@ class ReverseDirectionPlanner(FeedbackPlanner):
                 "candidate": self.empty_candidate()}
 
 
+class FeedbackChainPlanner(FeedbackPlanner):
+    def decide(self, context):
+        if self.calls < 3:
+            return super().decide(context)
+        self.calls += 1
+        resources = context["observation_graph"]["resources"]
+        ref = next(row["handle"] for row in resources
+                   if row["field"] == "serialCode" and row["associated_actors"] == ["A"])
+        base = {"hypothesis": "A discovered actor-associated reference may enable a dependent cross-identity read",
+                "reason": "Submit the observed reference-flow sequence for independent chain validation",
+                "expected_invariant": "A reference learned from A must not enable B to read A's private state",
+                "negative_control": "B's analogous resource and anonymous access must remain distinct"}
+        if self.calls == 4:
+            return {**base, "action": "submit_chain", "experiment": self.empty_experiment(),
+                    "candidate": self.empty_candidate(), "chain": {
+                        "decision_ids": ["D-001", "D-003"],
+                        "invariant_kind": "authorization",
+                        "dependencies": [{"from_decision_id": "D-001",
+                                          "to_decision_id": "D-003",
+                                          "resource_ref": ref,
+                                          "claim": "D-003 consumes the reference observed by D-001"}],
+                        "claim": "Reference discovery followed by alternate-identity use exposes private state",
+                        "root_cause": "reference from an actor-scoped collection is accepted cross-identity",
+                        "uncertainty": "Application policy intent remains unknown",
+                        "final_resource_ref": ref, "owner_actor": "A", "reader_actor": "B"}}
+        return {**base, "action": "stop", "experiment": self.empty_experiment(),
+                "candidate": self.empty_candidate(), "chain": self.empty_chain()}
+
+    @staticmethod
+    def empty_chain():
+        return {"decision_ids": [], "dependencies": [], "invariant_kind": "authorization",
+                "claim": "", "root_cause": "",
+                "uncertainty": "", "final_resource_ref": "", "owner_actor": "",
+                "reader_actor": ""}
+
+
 class GeneralizedLoopTests(unittest.TestCase):
     def run_fixture(self, vulnerable, planner=None, budget=4, *, research_profile="conservative",
-                    declare_access_intent=True):
+                    declare_access_intent=True, multi_step_research=False):
         fixture = AdaptiveFixture(vulnerable)
         base = fixture.start()
         self.addCleanup(fixture.stop)
@@ -387,6 +431,7 @@ class GeneralizedLoopTests(unittest.TestCase):
                 "base_url": base, "lab": True, "research_mode": "generalized",
                 "entrypoints": ["/"],
                 "research_profile": research_profile,
+                "multi_step_research": multi_step_research,
                 "actors": {
                     "A": {"auth": {"kind": "bearer", "env": "GENERAL_A"}},
                     "B": {"auth": {"kind": "bearer", "env": "GENERAL_B"}},
@@ -402,6 +447,9 @@ class GeneralizedLoopTests(unittest.TestCase):
             state = run_web_research("lab", "generalized-fixture", max_experiments=budget,
                                      planner=planner or FeedbackPlanner(), validate=True)
             persisted = (target / "research/web_research.json").read_text()
+            attack_graph_path = target / "research/attack_state_graph.json"
+            state["_persisted_attack_state_graph"] = (
+                json.loads(attack_graph_path.read_text()) if attack_graph_path.is_file() else None)
         self.assertNotIn("token-a", persisted)
         self.assertNotIn("token-b", persisted)
         return state
@@ -418,6 +466,41 @@ class GeneralizedLoopTests(unittest.TestCase):
         self.assertTrue(state["validations"][0]["checks"]["non_status_effect"])
         self.assertEqual(state["validations"][0]["roles"]["baseline"]["status"], 206)
         self.assertEqual(state["validations"][0]["roles"]["public_control"]["status"], 200)
+
+    def test_research_persists_observed_and_inferred_attack_state_graph(self):
+        state = self.run_fixture(True)
+        graph = state["_persisted_attack_state_graph"]
+        self.assertIsNotNone(graph)
+        self.assertEqual(graph["schema"], "bbintel.attack_state_graph.v1")
+        kinds = {node["kind"] for node in graph["nodes"]}
+        self.assertTrue({"identity", "operation", "resource", "experiment",
+                         "application_state", "hypothesis", "evidence"} <= kinds)
+        self.assertTrue(any(edge["kind"] == "depends_on" for edge in graph["edges"]))
+        self.assertTrue(any(row["epistemic_status"] == "observed" for row in graph["nodes"] + graph["edges"]))
+        self.assertTrue(any(row["epistemic_status"] == "inferred" for row in graph["nodes"] + graph["edges"]))
+        serialized = json.dumps(graph)
+        self.assertNotIn("token-a", serialized)
+        self.assertNotIn("token-b", serialized)
+        self.assertNotIn("SERIAL-A-742", serialized)
+
+    def test_reference_flow_chain_is_independently_replayed_and_validated(self):
+        state = self.run_fixture(
+            True, planner=FeedbackChainPlanner(), research_profile="isolated_lab",
+            declare_access_intent=False, multi_step_research=True,
+        )
+        validation = state["chain_validations"][0]
+        self.assertTrue(validation["independently_validated"])
+        self.assertEqual(validation["verdict"], "pending_canonical_confirmation")
+        self.assertEqual(validation["status"], "reproduced")
+        self.assertTrue(validation["checks"]["reproducible_sequence"])
+        self.assertTrue(validation["checks"]["dependency_evidence_complete"])
+        self.assertTrue(validation["checks"]["counterfactual_distinct"])
+        self.assertFalse(validation["verified"])
+        self.assertEqual(validation["uncertainty"]["policy_intent"], "unknown")
+        graph = state["_persisted_attack_state_graph"]
+        self.assertIn("security_hypothesis", {row["kind"] for row in graph["nodes"]})
+        self.assertIn("validation_evidence", {row["kind"] for row in graph["nodes"]})
+        self.assertTrue(any(row["kind"] == "enables" for row in graph["edges"]))
 
     def test_secure_negative_control_never_confirms(self):
         state = self.run_fixture(False)

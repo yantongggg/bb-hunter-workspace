@@ -16,6 +16,7 @@ _IDENTIFIER_NAME = re.compile(
 )
 _CAMEL_IDENTIFIER_NAME = re.compile(r"Id$")
 _SECRET_NAME = re.compile(r"token|secret|password|cookie|authorization|session|api[_-]?key", re.I)
+_STATE_NAME = re.compile(r"state|status|phase|stage", re.I)
 
 
 def _pointer(parts: list[str]) -> str:
@@ -39,12 +40,13 @@ def _safe_identifier(name: str, value: Any) -> bool:
 class ObservationGraph:
     """Store observed facts, private handle values, and labelled inferences."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, expose_semantic_states: bool = False) -> None:
         self.facts: list[dict[str, Any]] = []
         self.resources: dict[str, dict[str, Any]] = {}
         self.relationships: list[dict[str, Any]] = []
         self._values: dict[str, Any] = {}
         self._fact_keys: set[tuple[str, str, str, str]] = set()
+        self.expose_semantic_states = expose_semantic_states
 
     @staticmethod
     def _handle(endpoint_id: str, field: str, value: Any) -> str:
@@ -64,6 +66,7 @@ class ObservationGraph:
         found_handles: list[str] = []
         resource_groups: list[list[str]] = []
         shapes: set[str] = set()
+        semantic_states: list[dict[str, Any]] = []
 
         def walk(value: Any, parts: list[str], depth: int) -> set[str]:
             if len(self.facts) - before_facts >= MAX_FACTS_PER_RESPONSE or depth > MAX_DEPTH:
@@ -89,6 +92,10 @@ class ObservationGraph:
             field = parts[-1] if parts else "$"
             pointer = _pointer(parts) if parts else "/"
             secret_like = bool(_SECRET_NAME.search(field))
+            if (self.expose_semantic_states and _STATE_NAME.search(field) and not secret_like and
+                    isinstance(value, (str, int, float, bool)) and not isinstance(value, float) and
+                    len(str(value)) <= 80 and "\n" not in str(value)):
+                semantic_states.append({"json_pointer": pointer, "field": field, "value": value})
             key = (actor, endpoint_id, pointer, type(value).__name__)
             if key not in self._fact_keys:
                 self._fact_keys.add(key)
@@ -137,6 +144,7 @@ class ObservationGraph:
             "resource_handles": unique_handles,
             "resource_groups": resource_groups[:MAX_ARRAY_ITEMS],
             "shape_paths": sorted(shapes)[:80],
+            "semantic_states": semantic_states[:40],
         }
 
     def mark_created(self, handle: str, *, actor: str, action_id: str, request_key: str,
