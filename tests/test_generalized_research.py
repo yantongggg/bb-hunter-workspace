@@ -313,8 +313,66 @@ class DuplicateCandidatePlanner(FeedbackPlanner):
                 "candidate": self.empty_candidate()}
 
 
+class PrematureStopPlanner(FeedbackPlanner):
+    def __init__(self):
+        super().__init__()
+        self.contexts = []
+
+    def decide(self, context):
+        self.contexts.append(context)
+        if self.calls < 3:
+            return super().decide(context)
+        self.calls += 1
+        base = {"hypothesis": "The observed actor delta may violate an inferred access boundary",
+                "reason": "Exercise stopping and candidate handoff after decisive evidence",
+                "expected_invariant": "Actor-scoped collections should remain isolated",
+                "negative_control": "The reader's analogous resource must remain distinct"}
+        if self.calls == 4:
+            return {**base, "action": "stop", "experiment": self.empty_experiment(),
+                    "candidate": self.empty_candidate()}
+        if self.calls == 5:
+            lead = context["research_leads"][0]
+            return {**base, "action": "submit_candidate", "experiment": self.empty_experiment(),
+                    "candidate": {"decision_id": lead["decision_id"],
+                                  "resource_ref": lead["resource_ref"],
+                                  "owner_actor": lead["owner_actor"],
+                                  "reader_actor": lead["reader_actor"],
+                                  "claim": "The alternate identity repeated an actor-associated resource"}}
+        return {**base, "action": "stop", "experiment": self.empty_experiment(),
+                "candidate": self.empty_candidate()}
+
+
+class ReverseDirectionPlanner(FeedbackPlanner):
+    def decide(self, context):
+        if self.calls < 4:
+            return super().decide(context)
+        self.calls += 1
+        endpoints = {row["path_template"]: row for row in context["endpoints"]}
+        resources = context["observation_graph"]["resources"]
+        ref = next(row["handle"] for row in resources
+                   if row["field"] == "serialCode" and row["associated_actors"] == ["B"])
+        base = {"hypothesis": "Reverse direction may repeat an already validated endpoint root cause",
+                "reason": "Exercise root-cause-level deduplication",
+                "expected_invariant": "Actor-scoped collections should remain isolated",
+                "negative_control": "The reader's own resource remains distinct"}
+        if self.calls == 5:
+            return {**base, "action": "experiment", "candidate": self.empty_candidate(),
+                    "experiment": {"endpoint": endpoints["/api/catalog/{serialCode}"]["id"],
+                                   "method": "GET", "actor": "A", "bindings": [{
+                                       "location": "path", "name": "serialCode", "value_ref": ref,
+                                       "literal": "", "value_type": "reference"}]}}
+        if self.calls == 6:
+            return {**base, "action": "submit_candidate", "experiment": self.empty_experiment(),
+                    "candidate": {"decision_id": "D-005", "resource_ref": ref,
+                                  "owner_actor": "B", "reader_actor": "A",
+                                  "claim": "Reverse actor direction repeated the same endpoint behavior"}}
+        return {**base, "action": "stop", "experiment": self.empty_experiment(),
+                "candidate": self.empty_candidate()}
+
+
 class GeneralizedLoopTests(unittest.TestCase):
-    def run_fixture(self, vulnerable, planner=None, budget=4):
+    def run_fixture(self, vulnerable, planner=None, budget=4, *, research_profile="conservative",
+                    declare_access_intent=True):
         fixture = AdaptiveFixture(vulnerable)
         base = fixture.start()
         self.addCleanup(fixture.stop)
@@ -325,17 +383,20 @@ class GeneralizedLoopTests(unittest.TestCase):
                 "GENERAL_A": "token-a", "GENERAL_B": "token-b"}, clear=False):
             target = root / "platforms/lab/generalized-fixture"
             target.mkdir(parents=True)
-            (target / "target.json").write_text(json.dumps({
+            config = {
                 "base_url": base, "lab": True, "research_mode": "generalized",
                 "entrypoints": ["/"],
-                "access_intents": [{"path_template": "/api/catalog/{serialCode}",
-                                    "intent": "owner_only", "source": "fixture policy",
-                                    "evidence_kind": "fixture_oracle"}],
+                "research_profile": research_profile,
                 "actors": {
                     "A": {"auth": {"kind": "bearer", "env": "GENERAL_A"}},
                     "B": {"auth": {"kind": "bearer", "env": "GENERAL_B"}},
                 }
-            }))
+            }
+            if declare_access_intent:
+                config["access_intents"] = [{"path_template": "/api/catalog/{serialCode}",
+                                             "intent": "owner_only", "source": "fixture policy",
+                                             "evidence_kind": "fixture_oracle"}]
+            (target / "target.json").write_text(json.dumps(config))
             record_scope("lab", "generalized-fixture", {"source_kind": "local-lab",
                 "retrieval_status": "recorded", "in_scope": [{"kind": "host", "value": "127.0.0.1"}]})
             state = run_web_research("lab", "generalized-fixture", max_experiments=budget,
@@ -365,11 +426,52 @@ class GeneralizedLoopTests(unittest.TestCase):
         self.assertEqual(state["validations"][0]["verdict"], "inconclusive")
         self.assertIn("delta_matches_owner_resource", state["validations"][0]["missing"])
 
+    def test_isolated_lab_unknown_intent_collects_controls_without_confirming(self):
+        state = self.run_fixture(True, research_profile="isolated_lab",
+                                 declare_access_intent=False)
+        validation = state["validations"][0]
+        endpoint = next(row for row in state["surface_catalog"]["endpoints"]
+                        if row["path_template"] == "/api/catalog/{serialCode}")
+        self.assertEqual(endpoint["access_intent"], "unknown")
+        self.assertTrue(validation["independently_validated"])
+        self.assertEqual(validation["policy_intent_status"], "unknown")
+        self.assertEqual(validation["policy_hypothesis_basis"],
+                         "actor_scoped_workflows_and_independent_controls")
+        self.assertEqual(validation["verdict"], "pending_canonical_confirmation")
+        self.assertFalse(validation["verified"])
+        self.assertEqual(state["pipeline_diagnostics"]["stage_counts"]["interpreted_leads"], 1)
+        self.assertEqual(state["pipeline_diagnostics"]["stage_counts"]["validated_behaviors"], 1)
+        self.assertEqual(state["pipeline_diagnostics"]["bottleneck"], "none")
+
+    def test_isolated_lab_controls_reject_secure_unknown_intent(self):
+        state = self.run_fixture(False, research_profile="isolated_lab",
+                                 declare_access_intent=False)
+        validation = state["validations"][0]
+        self.assertFalse(validation["independently_validated"])
+        self.assertIn("delta_matches_owner_resource", validation["missing"])
+        self.assertEqual(state["metrics"]["independently_validated_root_causes"], 0)
+
+    def test_isolated_lab_defers_stop_until_observed_lead_is_submitted(self):
+        planner = PrematureStopPlanner()
+        state = self.run_fixture(True, planner=planner, research_profile="isolated_lab",
+                                 declare_access_intent=False)
+        deferred = next(row for row in state["decisions"] if row["action"] == "stop_deferred")
+        self.assertEqual(deferred["unsubmitted_leads"], 1)
+        lead = planner.contexts[4]["research_leads"][0]
+        self.assertEqual(lead["decision_id"], "D-003")
+        self.assertEqual(lead["reader_actor"], "B")
+        self.assertEqual(state["candidates"][0]["decision_id"], "D-003")
+        self.assertTrue(state["validations"][0]["independently_validated"])
+        self.assertEqual(state["decisions"][-1]["action"], "stop")
+
     def test_model_claim_without_real_experiment_cannot_enter_validation(self):
         state = self.run_fixture(True, planner=ClaimOnlyPlanner(), budget=2)
         self.assertEqual(state["candidates"][0]["verdict"], "rejected")
         self.assertEqual(state["validations"], [])
         self.assertEqual(state["metrics"]["independently_verified_root_causes"], 0)
+        trace = next(row for row in state["decisions"] if row["action"] == "submit_candidate")
+        self.assertEqual(trace["candidate"]["decision_id"], "D-999")
+        self.assertIn("completed real experiment", trace["rejection"])
 
     def test_duplicate_candidate_does_not_repeat_independent_validation(self):
         state = self.run_fixture(True, planner=DuplicateCandidatePlanner(), budget=4)
@@ -377,6 +479,14 @@ class GeneralizedLoopTests(unittest.TestCase):
         self.assertEqual(len(state["validations"]), 1)
         self.assertEqual(state["candidates"][1]["verdict"], "rejected")
         self.assertIn("Duplicate candidate", state["candidates"][1]["rejection"])
+
+    def test_reverse_direction_does_not_revalidate_same_endpoint_root_cause(self):
+        state = self.run_fixture(True, planner=ReverseDirectionPlanner(), budget=5,
+                                 research_profile="isolated_lab", declare_access_intent=False)
+        self.assertEqual(len(state["candidates"]), 2)
+        self.assertEqual(len(state["validations"]), 1)
+        self.assertEqual(state["candidates"][1]["verdict"], "rejected")
+        self.assertIn("root cause", state["candidates"][1]["rejection"])
 
 
 if __name__ == "__main__":

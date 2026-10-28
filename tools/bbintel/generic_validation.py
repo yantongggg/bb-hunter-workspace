@@ -83,16 +83,19 @@ def _replace_ref(intention: dict[str, Any], old: str, new: str) -> dict[str, Any
 class IndependentComparisonValidator:
     """Validate a candidate without trusting model claims or fixed status codes."""
 
-    def __init__(self, executor: ExperimentExecutor, graph: ObservationGraph):
+    def __init__(self, executor: ExperimentExecutor, graph: ObservationGraph, *,
+                 allow_inferred_policy: bool = False):
         self.executor = executor
         self.graph = graph
+        self.allow_inferred_policy = allow_inferred_policy
 
     def validate(self, candidate: dict[str, Any], experiment: dict[str, Any]) -> dict[str, Any]:
         if str(experiment.get("method") or "").upper() not in {"GET", "HEAD"}:
             return self._inconclusive(["state_changing_candidate_requires_persisted_effect_validator"])
         endpoint = self.executor.catalog.get(str(experiment.get("endpoint") or ""))
-        if (endpoint.get("access_intent") != "owner_only" or
-                not endpoint.get("access_intent_evidence")):
+        declared_policy = (endpoint.get("access_intent") == "owner_only" and
+                           bool(endpoint.get("access_intent_evidence")))
+        if not declared_policy and not self.allow_inferred_policy:
             return self._inconclusive(["access_intent_owner_only"])
         resource_ref = str(candidate.get("resource_ref") or "")
         owner = str(candidate.get("owner_actor") or "")
@@ -168,6 +171,9 @@ class IndependentComparisonValidator:
         return {
             "verdict": "pending_canonical_confirmation" if independently_validated else "inconclusive",
             "verified": False, "independently_validated": independently_validated,
+            "policy_intent_status": "declared_owner_only" if declared_policy else "unknown",
+            "policy_hypothesis_basis": ("independent_policy_evidence" if declared_policy else
+                                        "actor_scoped_workflows_and_independent_controls"),
             "checks": checks, "missing": missing, "effect_paths": effect_paths[:20],
             "roles": sanitized_roles, "resource_ref": resource_ref,
             "counterpart_ref": counterpart,

@@ -114,9 +114,7 @@ class DeterministicResearchPlanner:
         endpoints = context.get("endpoints") or []
         endpoint_by_id = {row["id"]: row for row in endpoints}
         actors = [row["actor"] for row in context.get("identities") or []]
-        decisions = context.get("recent_decisions") or []
         resources = context.get("observation_graph", {}).get("resources") or []
-        by_handle = {row["handle"]: row for row in resources}
         phase = context.get("phase", "research")
         workflows = context.get("first_party_workflows") or []
         workflow_state = context.get("workflow_state") or {}
@@ -210,21 +208,22 @@ class DeterministicResearchPlanner:
                     "experiment": {"endpoint": workflow["endpoint"], "method": workflow["method"],
                                    "actor": actor, "bindings": bindings}}
 
-        for row in reversed(decisions):
-            if row.get("action") != "experiment" or row.get("id") in self._submitted:
-                continue
-            experiment = row.get("experiment") or {}
-            actor = experiment.get("actor")
-            for ref in experiment.get("resource_refs") or []:
-                resource = by_handle.get(ref) or {}
-                owners = resource.get("associated_actors") or []
-                if owners and actor in resource.get("seen_by", []) and actor not in owners:
-                    self._submitted.add(row["id"])
-                    return {**_base("A cross-identity response repeated an observed resource handle; queue independent controls"),
-                            "action": "submit_candidate", "experiment": _empty_experiment(),
-                            "candidate": {"decision_id": row["id"], "resource_ref": ref,
-                                          "owner_actor": owners[0], "reader_actor": actor,
-                                          "claim": "The alternate identity received an actor-associated resource"}}
+        lead = next((row for row in context.get("research_leads") or []
+                     if row.get("candidate_status") == "not_submitted" and
+                     row.get("decision_id") not in self._submitted), None)
+        if lead:
+            self._submitted.add(lead["decision_id"])
+            return {**_base("A validation-ready cross-identity response repeated an observed resource handle"),
+                    "action": "submit_candidate", "experiment": _empty_experiment(),
+                    "candidate": {"decision_id": lead["decision_id"],
+                                  "resource_ref": lead["resource_ref"],
+                                  "owner_actor": lead["owner_actor"],
+                                  "reader_actor": lead["reader_actor"],
+                                  "claim": "The alternate identity received an actor-associated resource"}}
+        if context.get("steps_remaining", 0) <= 0:
+            return {**_base("The bounded experiment budget is complete and no validation-ready lead remains"),
+                    "action": "stop", "experiment": _empty_experiment(),
+                    "candidate": _empty_candidate()}
         tried = {row.get("endpoint", "") + "\0" + row.get("actor", "") + "\0" +
                  "\0".join(row.get("resource_refs") or [])
                  for row in context.get("attempted_experiments") or []}

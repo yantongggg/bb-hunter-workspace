@@ -80,6 +80,123 @@ def _negative(observation: dict[str, Any]) -> bool:
             not observation.get("resource_handles"))
 
 
+def _research_leads(state: dict[str, Any], graph: ObservationGraph) -> list[dict[str, Any]]:
+    """Return evidence-backed cross-identity observations, without calling them findings."""
+    leads: list[dict[str, Any]] = []
+    for row in state.get("decisions", []):
+        if row.get("action") != "experiment":
+            continue
+        experiment = row.get("experiment") or {}
+        reader = str(experiment.get("actor") or "")
+        observed = set((row.get("observation") or {}).get("resource_handles") or [])
+        for resource_ref in experiment.get("resource_refs") or []:
+            if resource_ref not in observed:
+                continue
+            resource = graph.resource(resource_ref)
+            for owner in resource.get("associated_actors") or []:
+                if not owner or owner == reader:
+                    continue
+                counterpart = graph.counterpart(resource_ref, reader)
+                if counterpart is None:
+                    continue
+                matching = [candidate for candidate in state.get("candidates", [])
+                            if candidate.get("decision_id") == row.get("id") and
+                            candidate.get("resource_ref") == resource_ref and
+                            candidate.get("owner_actor") == owner and
+                            candidate.get("reader_actor") == reader]
+                covered = any(
+                    validation.get("independently_validated") and
+                    candidate.get("id") == validation.get("candidate_id") and
+                    candidate.get("source_endpoint") == experiment.get("endpoint")
+                    for candidate in state.get("candidates", [])
+                    for validation in state.get("validations", [])
+                )
+                validated_ids = {validation.get("candidate_id")
+                                 for validation in state.get("validations", [])
+                                 if validation.get("independently_validated")}
+                matching_validated = any(candidate.get("id") in validated_ids
+                                         for candidate in matching)
+                leads.append({
+                    "decision_id": row["id"], "endpoint": experiment.get("endpoint"),
+                    "resource_ref": resource_ref, "owner_actor": owner,
+                    "reader_actor": reader, "observation_status":
+                    (row.get("observation") or {}).get("status"),
+                    "counterpart_ref": counterpart,
+                    "evidence": "bound actor-associated handle repeated in alternate identity response",
+                    "candidate_status": ("validated_root_cause" if matching_validated else
+                                         matching[-1].get("verdict") if matching else
+                                         "covered_by_validated_root_cause" if covered else
+                                         "not_submitted"),
+                })
+    return leads
+
+
+def _decision_prompt_view(row: dict[str, Any]) -> dict[str, Any]:
+    view = {key: row.get(key) for key in (
+        "id", "action", "phase", "hypothesis", "negative_evidence", "rejection",
+        "candidate_id", "candidate", "validation", "unsubmitted_leads",
+    ) if row.get(key) is not None}
+    experiment = row.get("experiment") or {}
+    if experiment:
+        view["experiment"] = {key: experiment.get(key) for key in (
+            "endpoint", "method", "actor", "resource_refs",
+        )}
+    observation = row.get("observation") or {}
+    if observation:
+        view["observation"] = {key: observation.get(key) for key in (
+            "status", "json_kind", "field_count", "resource_handles", "resource_groups",
+            "shape_paths", "response_sha256",
+        )}
+    return view
+
+
+def _pipeline_diagnostics(state: dict[str, Any], graph: ObservationGraph,
+                          catalog: SurfaceCatalog) -> dict[str, Any]:
+    leads = _research_leads(state, graph)
+    candidates = state.get("candidates", [])
+    validations = state.get("validations", [])
+    validated = [row for row in validations if row.get("independently_validated")]
+    experiments = [row for row in state.get("decisions", []) if row.get("action") == "experiment"]
+    hypotheses = {row.get("hypothesis") for row in state.get("decisions", []) if row.get("hypothesis")}
+    relationships = [row for row in graph.resources.values() if row.get("associated_actors")]
+    if leads and not candidates:
+        bottleneck = "candidate_handoff"
+    elif candidates and not validations:
+        bottleneck = "candidate_source_resolution"
+    elif validations and not validated:
+        bottleneck = "independent_controls"
+    elif validated:
+        bottleneck = "none"
+    elif experiments:
+        bottleneck = "interpretation_or_experiment_selection"
+    else:
+        bottleneck = "experiment_selection"
+    return {
+        "stage_counts": {
+            "discovered_endpoints": len(catalog.endpoints()),
+            "actor_associated_resources": len(relationships),
+            "generated_hypotheses": len(hypotheses),
+            "executed_experiments": len(experiments),
+            "interpreted_leads": len(leads),
+            "candidate_submissions": len(candidates),
+            "independent_validations": len(validations),
+            "validated_behaviors": len(validated),
+            "confirmed_findings": sum(row.get("verified", False) for row in validations),
+        },
+        "leads": leads,
+        "candidate_outcomes": [{key: row.get(key) for key in (
+            "id", "decision_id", "source_endpoint", "resource_ref", "owner_actor",
+            "reader_actor", "verdict", "rejection",
+        ) if row.get(key) is not None} for row in candidates],
+        "validation_outcomes": [{
+            "candidate_id": row.get("candidate_id"), "verdict": row.get("verdict"),
+            "independently_validated": row.get("independently_validated", False),
+            "missing": row.get("missing", []),
+        } for row in validations],
+        "bottleneck": bottleneck,
+    }
+
+
 def _metrics(state: dict[str, Any], planner: Any, executor: ExperimentExecutor,
              started: float, surface_requests: int, ledger: WorkflowLedger | None = None,
              workflow_count: int = 0) -> dict[str, Any]:
@@ -149,6 +266,11 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
         raise ValueError("Target config and recorded scope are required")
     config = read_json(config_path)
     scope = read_json(scope_path)
+    research_profile = str(config.get("research_profile") or "conservative")
+    if research_profile not in {"conservative", "isolated_lab"}:
+        raise ValueError("research_profile must be conservative or isolated_lab")
+    if research_profile == "isolated_lab" and not config.get("lab"):
+        raise ValueError("isolated_lab research profile requires a local lab target")
     auth = AuthContextStore.from_config(config)
     _isolate_model_planner(planner, auth)
     started = time.monotonic()
@@ -173,10 +295,12 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
         allow_writes=bool(config.get("allow_self_owned_writes", False)),
         allow_literals=bool(config.get("allow_bounded_literals", True)),
     )
-    validator = IndependentComparisonValidator(executor, graph)
+    validator = IndependentComparisonValidator(
+        executor, graph, allow_inferred_policy=research_profile == "isolated_lab")
     state: dict[str, Any] = {
         "schema": "bbintel.web_research.v2" if workflow_enabled else "bbintel.web_research.v1",
         "platform": platform, "target": target,
+        "research_profile": research_profile,
         "phase": "workflow_bootstrap" if workflow_enabled else "research", "started_utc": utc_now(),
         "phase_history": [{"phase": "workflow_bootstrap" if workflow_enabled else "research",
                            "after_decision": 0}],
@@ -201,21 +325,28 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
                 "then repeat the related collection to learn newly created resource references."
             ),
             "research": (
-                "Use the self-created resources to test authorization and business invariants with one "
-                "changed actor, reference, field, or transition. A response status alone is not proof."
+                "Use observed resource relationships to test authorization and business invariants with "
+                "one changed actor, reference, field, route, or transition. Association and unknown policy "
+                "are hypotheses, not ownership or vulnerability proof. A response status alone is not proof."
             ),
             "cleanup": (
                 "Compensate test-generated state using discovered first-party cleanup operations. Only "
                 "the identity that created a resource may clean it up."
             ),
         }
+        graph_view = graph.prompt_view()
         return {
-            "phase": phase, "objective": objectives[phase],
+            "phase": phase, "research_profile": research_profile,
+            "objective": objectives[phase],
             "identities": [{"actor": row["actor"], "kind": row["kind"]} for row in auth.public_context()],
             "endpoints": catalog.prompt_view(), "first_party_workflows": workflows,
-            "observation_graph": graph.prompt_view(),
+            "observation_graph": {
+                "resources": graph_view["resources"],
+                "relationships": graph_view["relationships"],
+                "observed_fact_count": len(graph.facts),
+            },
             "workflow_state": ledger.prompt_view() if ledger else {},
-            "recent_decisions": state["decisions"][-10:],
+            "recent_decisions": [_decision_prompt_view(row) for row in state["decisions"][-8:]],
             "attempted_experiments": [{"endpoint": row["experiment"]["endpoint"],
                                        "actor": row["experiment"]["actor"],
                                        "method": row["experiment"]["method"],
@@ -226,8 +357,10 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
                                         "id", "decision_id", "source_endpoint", "resource_ref",
                                         "owner_actor", "reader_actor", "verdict")}
                                      for row in state["candidates"][-10:]],
+            "research_leads": _research_leads(state, graph),
             "steps_remaining": remaining,
             "verification_replays_allowed": phase == "workflow_bootstrap",
+            "independent_validation_available": phase == "research",
         }
 
     def safe_decide(phase: str, remaining: int) -> dict[str, Any]:
@@ -310,6 +443,18 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
             state["hypothesis_revisions"].append({"from": previous_hypothesis, "to": hypothesis,
                                                    "after_decision": len(state["decisions"])})
         if action == "stop":
+            unsubmitted_leads = [lead for lead in _research_leads(state, graph)
+                                 if lead["candidate_status"] == "not_submitted"]
+            if (research_profile == "isolated_lab" and state["phase"] == "research" and
+                    unsubmitted_leads):
+                state["decisions"].append({
+                    "id": f"D-{len(state['decisions']) + 1:03d}", "action": "stop_deferred",
+                    "phase": state["phase"], "hypothesis": hypothesis, "reason": reason,
+                    "unsubmitted_leads": len(unsubmitted_leads),
+                    "rejection": "Submit or explicitly invalidate each evidence-backed research lead before stopping",
+                })
+                previous_hypothesis = hypothesis
+                continue
             state["decisions"].append({"id": f"D-{len(state['decisions']) + 1:03d}", "action": "stop",
                                        "phase": state["phase"], "hypothesis": hypothesis, "reason": reason})
             state["phase"] = "blocked_workflow_bootstrap" if state["phase"] == "workflow_bootstrap" \
@@ -347,12 +492,20 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
                               row.get("resource_ref") == candidate["resource_ref"] and
                               row.get("owner_actor") == candidate["owner_actor"] and
                               row.get("reader_actor") == candidate["reader_actor"]), None)
+            validated_ids = {row.get("candidate_id") for row in state["validations"]
+                             if row.get("independently_validated")}
+            covered_root_cause = next((row for row in state["candidates"]
+                                       if row.get("id") in validated_ids and
+                                       row.get("source_endpoint") == candidate["source_endpoint"]), None)
             if source is None:
                 candidate["verdict"] = "rejected"
                 candidate["rejection"] = "Candidate must reference a completed real experiment"
             elif duplicate is not None:
                 candidate["verdict"] = "rejected"
                 candidate["rejection"] = "Duplicate candidate for the same endpoint, resource, and actor delta"
+            elif covered_root_cause is not None:
+                candidate["verdict"] = "rejected"
+                candidate["rejection"] = "Endpoint root cause already independently validated"
             elif validate:
                 validation = validator.validate(candidate, source["experiment"])
                 candidate["verdict"] = validation["verdict"]
@@ -360,11 +513,18 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
             else:
                 candidate["verdict"] = "pending_independent_validation"
             state["candidates"].append(candidate)
-            state["decisions"].append({"id": f"D-{len(state['decisions']) + 1:03d}",
-                                       "action": "submit_candidate", "phase": state["phase"],
-                                       "hypothesis": hypothesis,
-                                       "reason": reason, "candidate_id": candidate["id"],
-                                       "validation": candidate["verdict"]})
+            candidate_trace = {key: candidate.get(key) for key in (
+                "decision_id", "source_endpoint", "resource_ref", "owner_actor", "reader_actor",
+                "model_status",
+            )}
+            decision_trace = {"id": f"D-{len(state['decisions']) + 1:03d}",
+                              "action": "submit_candidate", "phase": state["phase"],
+                              "hypothesis": hypothesis, "reason": reason,
+                              "candidate_id": candidate["id"], "candidate": candidate_trace,
+                              "validation": candidate["verdict"]}
+            if candidate.get("rejection"):
+                decision_trace["rejection"] = candidate["rejection"]
+            state["decisions"].append(decision_trace)
             previous_hypothesis = hypothesis
             continue
         if action == "cleanup":
@@ -532,6 +692,7 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
     state["phase"] = "cleanup_incomplete" if ledger and ledger.outstanding() else research_outcome
     state["surface_catalog"] = catalog.to_dict()
     state["observation_graph"] = graph.to_dict()
+    state["pipeline_diagnostics"] = _pipeline_diagnostics(state, graph, catalog)
     if ledger:
         state["workflow_ledger"] = ledger.to_dict()
         state["workflows_discovered"] = workflows

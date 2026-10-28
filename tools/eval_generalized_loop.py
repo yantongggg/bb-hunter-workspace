@@ -116,7 +116,7 @@ def fixture_sha256(kind: str, vulnerable: bool) -> str:
 
 
 def trial(kind: str, vulnerable: bool, mode: str, budget: int, timeout: int,
-          model: str | None = None) -> dict:
+          model: str | None = None, research_profile: str = "conservative") -> dict:
     handler, ground_truth = fixture(kind, vulnerable)
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -124,7 +124,8 @@ def trial(kind: str, vulnerable: bool, mode: str, budget: int, timeout: int,
     started = time.monotonic()
     try:
         with tempfile.TemporaryDirectory(prefix="bb-generalized-") as tmp, patch.object(core, "ROOT", Path(tmp)):
-            target_name = f"{kind}-{'vulnerable' if vulnerable else 'secure'}-{mode}"
+            profile_slug = research_profile.replace("_", "-")
+            target_name = f"{kind}-{'vulnerable' if vulnerable else 'secure'}-{mode}-{profile_slug}"
             target = Path(tmp) / "platforms/lab" / target_name
             target.mkdir(parents=True)
             env = {"BENCH_A": "token-a", "BENCH_B": "token-b"} if kind == "legacy" else {
@@ -132,17 +133,20 @@ def trial(kind: str, vulnerable: bool, mode: str, budget: int, timeout: int,
             auth_kind = "bearer" if kind == "legacy" else "cookie"
             actor = lambda env_name: {"auth": {"kind": auth_kind, "env": env_name,
                                                 **({"cookie_name": "sid"} if auth_kind == "cookie" else {})}}
-            (target / "target.json").write_text(json.dumps({
+            config = {
                 "base_url": f"http://127.0.0.1:{server.server_port}", "lab": True,
                 "research_mode": "generalized", "entrypoints": ["/"],
-                "access_intents": [{
+                "research_profile": research_profile,
+                "actors": {"A": actor("BENCH_A"), "B": actor("BENCH_B")},
+            }
+            if research_profile == "conservative":
+                config["access_intents"] = [{
                     "path_template": "/api/exports/{id}" if kind == "legacy" else
                                      "/api/catalog/{serialCode}",
                     "intent": "owner_only", "source": f"{kind} fixture policy",
                     "evidence_kind": "fixture_oracle",
-                }],
-                "actors": {"A": actor("BENCH_A"), "B": actor("BENCH_B")},
-            }))
+                }]
+            (target / "target.json").write_text(json.dumps(config))
             record_scope("lab", target_name, {"source_kind": "local-lab", "retrieval_status": "recorded",
                 "in_scope": [{"kind": "host", "value": "127.0.0.1"}]})
             planner = CodexResearchPlanner(timeout=timeout, model=model) \
@@ -162,7 +166,7 @@ def trial(kind: str, vulnerable: bool, mode: str, budget: int, timeout: int,
             candidates = (state or {}).get("candidates", [])
             return {
                 "fixture": kind, "ground_truth_class": "vulnerable" if vulnerable else "secure",
-                "mode": mode, "budget": budget,
+                "mode": mode, "research_profile": research_profile, "budget": budget,
                 "endpoint_discovery": {"discovered": len(discovered & ground_truth), "total": len(ground_truth),
                                        "coverage": round(len(discovered & ground_truth) / len(ground_truth), 3),
                                        "extra_candidates": len(discovered - ground_truth)},
@@ -196,6 +200,8 @@ def trial(kind: str, vulnerable: bool, mode: str, budget: int, timeout: int,
                 "fixture_sha256": fixture_sha256(kind, vulnerable),
                 "human_intervention": (state or {}).get("human_intervention", {}),
                 "decision_trace": (state or {}).get("decisions", []),
+                "candidate_trace": candidates,
+                "pipeline_diagnostics": (state or {}).get("pipeline_diagnostics", {}),
                 "hypothesis_revisions": (state or {}).get("hypothesis_revisions", []),
                 "independent_validations": validations,
                 "outcome_categories": {
@@ -226,6 +232,13 @@ def report(rows: list[dict]) -> dict:
     modes = {}
     for mode in sorted({row["mode"] for row in rows}):
         selected = [row for row in rows if row["mode"] == mode]
+        vulnerable = [row for row in selected if row.get("ground_truth_class") == "vulnerable"]
+        validated = sum(row.get("independently_validated_root_causes", 0) for row in selected)
+        candidates = sum(row.get("candidate_submissions", 0) for row in selected)
+        validated_candidates = sum(
+            validation.get("independently_validated", False)
+            for row in selected for validation in row.get("independent_validations", [])
+        )
         modes[mode] = {
             "valid": all(not row["failure"] for row in selected),
             "verified_root_causes": sum(row["verified_root_causes"] for row in selected),
@@ -236,6 +249,10 @@ def report(rows: list[dict]) -> dict:
             "actual_http_experiments": sum(row["actual_http_experiments"] for row in selected),
             "model_invocations": sum(row["model_invocations"] for row in selected),
             "runtime_seconds": round(sum(row["runtime_seconds"] for row in selected), 3),
+            "vulnerable_scenario_recall": (sum(
+                row.get("independently_validated_root_causes", 0) > 0 for row in vulnerable
+            ) / len(vulnerable)) if vulnerable else None,
+            "candidate_precision": validated_candidates / candidates if candidates else None,
         }
     codex = [row for row in rows if row["mode"] == "codex"]
     repo = Path(__file__).resolve().parents[1]
@@ -280,7 +297,8 @@ def report(rows: list[dict]) -> dict:
                           "model_claim_can_confirm_directly": False,
                           "access_intent_withheld_from_model_context": True,
                           "deterministic_and_model_share_executor_and_budget": True,
-                          "canonical_confirmation_required": True}}
+                          "canonical_confirmation_required": True,
+                          "isolated_lab_unknown_intent_is_hypothesis": True}}
 
 
 def main() -> None:
@@ -289,13 +307,20 @@ def main() -> None:
     parser.add_argument("--budget", type=int, default=8)
     parser.add_argument("--model-timeout", type=int, default=120)
     parser.add_argument("--model", help="Exact Codex model name; required for model benchmarks")
+    parser.add_argument("--research-profile", choices=("conservative", "isolated_lab"),
+                        default="conservative")
+    parser.add_argument("--output", type=Path, help="Also write the JSON report to this path")
     args = parser.parse_args()
     modes = ("deterministic", "codex") if args.mode == "both" else (args.mode,)
     if "codex" in modes and not args.model:
         parser.error("--model is required for exact model benchmark provenance")
-    rows = [trial(kind, vulnerable, mode, args.budget, args.model_timeout, args.model)
+    rows = [trial(kind, vulnerable, mode, args.budget, args.model_timeout, args.model,
+                  args.research_profile)
             for kind in ("legacy", "nested") for vulnerable in (False, True) for mode in modes]
     result = report(rows)
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))
     if not result["summary"]["benchmark_valid"]:
         raise SystemExit(1)
