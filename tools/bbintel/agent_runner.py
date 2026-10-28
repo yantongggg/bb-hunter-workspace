@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import tempfile
 import time
 from pathlib import Path
+from typing import Any
 
 from .reasoning import recommend
 
@@ -132,11 +134,35 @@ def _schema_diagnostic(stdout: str, stderr: str) -> str | None:
 class CodexPlanner:
     decision_source = "model"
 
-    def __init__(self, timeout: int = 120):
+    _CHILD_ENV_ALLOWLIST = frozenset({
+        "ALL_PROXY", "CODEX_API_KEY", "CODEX_HOME", "CURL_CA_BUNDLE", "HOME",
+        "HTTP_PROXY", "HTTPS_PROXY", "LANG", "LC_ALL", "LC_CTYPE", "NO_PROXY",
+        "OPENAI_API_KEY", "OPENAI_ORG_ID", "OPENAI_PROJECT_ID", "PATH",
+        "REQUESTS_CA_BUNDLE", "SSL_CERT_DIR", "SSL_CERT_FILE", "TERM", "TMPDIR",
+    })
+
+    def __init__(self, timeout: int = 120, model: str | None = None):
         if not shutil.which("codex"):
             raise RuntimeError("Codex CLI is not installed")
         self.timeout = timeout
+        self.model = model
         self.invocations: list[dict] = []
+        self._credential_env_names: frozenset[str] = frozenset()
+        self._credential_values: frozenset[str] = frozenset()
+
+    def configure_isolation(self, *, credential_env_names: set[str],
+                            credential_values: set[str]) -> None:
+        """Exclude target credentials from the planner process before inference."""
+        self._credential_env_names = frozenset(credential_env_names)
+        self._credential_values = frozenset(value for value in credential_values if value)
+
+    def _child_environment(self) -> dict[str, str]:
+        return {
+            name: value for name, value in os.environ.items()
+            if name in self._CHILD_ENV_ALLOWLIST
+            and name not in self._credential_env_names
+            and value not in self._credential_values
+        }
 
     def decide(self, context: dict) -> dict:
         """Select a bounded research experiment from compact observed state."""
@@ -164,11 +190,18 @@ class CodexPlanner:
             output_path = root / "answer.json"
             schema_path.write_text(json.dumps(schema))
             cmd = ["codex", "exec", "--ephemeral", "--skip-git-repo-check", "--json",
-                   "--sandbox", "read-only", "-C", tmp, "-c", f'model_reasoning_effort="{effort}"',
+                   "--ignore-user-config", "--ignore-rules", "--strict-config",
+                   "--sandbox", "read-only", "-C", tmp,
+                   "-c", "features.shell_tool=false", "-c", 'web_search="disabled"',
+                   "-c", "features.multi_agent=false",
+                   "-c", f'model_reasoning_effort="{effort}"',
                    "--output-schema", str(schema_path), "--output-last-message", str(output_path), "-"]
+            if self.model:
+                cmd[2:2] = ["--model", self.model]
             started = time.monotonic()
             try:
                 result = subprocess.run(cmd, input=prompt, text=True, capture_output=True,
+                                        env=self._child_environment(),
                                         timeout=self.timeout, check=False)
             except subprocess.TimeoutExpired as exc:
                 self.invocations.append({"effort": effort, "seconds": round(time.monotonic() - started, 3),
@@ -177,14 +210,29 @@ class CodexPlanner:
             metric = {"effort": effort, "seconds": round(time.monotonic() - started, 3),
                       "status": "ok" if result.returncode == 0 else "failed", "exit_code": result.returncode,
                       "prompt_bytes": len(prompt.encode()), "tool_calls": 0}
+            if self.model:
+                metric["model"] = self.model
+
+            def numeric_usage(value: Any, prefix: str = "") -> dict[str, int | float]:
+                values: dict[str, int | float] = {}
+                if not isinstance(value, dict):
+                    return values
+                for key, child in value.items():
+                    name = f"{prefix}.{key}" if prefix else str(key)
+                    if isinstance(child, (int, float)) and not isinstance(child, bool):
+                        values[name] = child
+                    elif isinstance(child, dict):
+                        values.update(numeric_usage(child, name))
+                return values
             for line in result.stdout.splitlines():
                 try:
                     event = json.loads(line)
                 except ValueError:
                     continue
                 if event.get("type") == "turn.completed" and isinstance(event.get("usage"), dict):
-                    metric["usage"] = {key: value for key, value in event["usage"].items()
-                                       if isinstance(value, (int, float)) and not isinstance(value, bool)}
+                    metric["usage"] = numeric_usage(event["usage"])
+                if isinstance(event.get("model"), str):
+                    metric["model"] = event["model"]
                 if event.get("type") == "item.started" and isinstance(event.get("item"), dict) and \
                         event["item"].get("type") in ("command_execution", "mcp_tool_call", "web_search", "file_change"):
                     metric["tool_calls"] += 1

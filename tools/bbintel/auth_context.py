@@ -20,6 +20,7 @@ class AuthContext:
     kind: str
     secret: str
     cookie_name: str = ""
+    environment_name: str = ""
 
     def headers(self) -> dict[str, str]:
         if self.kind == "bearer":
@@ -60,6 +61,8 @@ class AuthContextStore:
         for actor, raw in actors.items():
             if not isinstance(actor, str) or not actor or not isinstance(raw, dict):
                 raise ValueError("Invalid actor configuration")
+            if actor == "anonymous":
+                raise ValueError("Actor name 'anonymous' is reserved for unauthenticated controls")
             spec = raw.get("auth") if isinstance(raw.get("auth"), dict) else raw
             kind = spec.get("kind") or ("bearer" if spec.get("token_env") else "")
             env_name = spec.get("env") or spec.get("token_env") or spec.get("cookie_env")
@@ -70,7 +73,7 @@ class AuthContextStore:
             cookie_name = str(spec.get("cookie_name") or "")
             if kind == "cookie" and cookie_name and not _COOKIE_NAME.fullmatch(cookie_name):
                 raise ValueError("Invalid cookie name")
-            contexts[actor] = AuthContext(actor, kind, environ[env_name], cookie_name)
+            contexts[actor] = AuthContext(actor, kind, environ[env_name], cookie_name, env_name)
         return cls(contexts)
 
     def actors(self) -> list[str]:
@@ -92,6 +95,14 @@ class AuthContextStore:
 
     def public_context(self) -> list[dict[str, str]]:
         return [self._contexts[actor].public() for actor in self.actors()]
+
+    def credential_environment_names(self) -> set[str]:
+        """Return credential variable names for child-process environment isolation."""
+        return {context.environment_name for context in self._contexts.values()}
+
+    def credential_values(self) -> set[str]:
+        """Return credential values so aliases can also be excluded from child processes."""
+        return {context.secret for context in self._contexts.values()}
 
     def contains_secret(self, value: str) -> bool:
         return any(context.secret in value for context in self._contexts.values())

@@ -90,6 +90,10 @@ class IndependentComparisonValidator:
     def validate(self, candidate: dict[str, Any], experiment: dict[str, Any]) -> dict[str, Any]:
         if str(experiment.get("method") or "").upper() not in {"GET", "HEAD"}:
             return self._inconclusive(["state_changing_candidate_requires_persisted_effect_validator"])
+        endpoint = self.executor.catalog.get(str(experiment.get("endpoint") or ""))
+        if (endpoint.get("access_intent") != "owner_only" or
+                not endpoint.get("access_intent_evidence")):
+            return self._inconclusive(["access_intent_owner_only"])
         resource_ref = str(candidate.get("resource_ref") or "")
         owner = str(candidate.get("owner_actor") or "")
         reader = str(candidate.get("reader_actor") or "")
@@ -160,17 +164,25 @@ class IndependentComparisonValidator:
             "response_sha256": profile["response_sha256"], "json_kind": profile["json_kind"],
             "safe_scalar_count": len(profile["scalar_hashes"]),
         } for role, profile in roles.items()}
+        independently_validated = not missing
         return {
-            "verdict": "verified" if not missing else "inconclusive", "verified": not missing,
+            "verdict": "pending_canonical_confirmation" if independently_validated else "inconclusive",
+            "verified": False, "independently_validated": independently_validated,
             "checks": checks, "missing": missing, "effect_paths": effect_paths[:20],
             "roles": sanitized_roles, "resource_ref": resource_ref,
             "counterpart_ref": counterpart,
             "root_cause_key": experiment["endpoint"] + ":cross_identity_reference",
-            "note": "Independent controls, not the model claim, determine this verdict.",
+            "canonical_confirmation": {
+                "status": "required",
+                "process": "persisted hypothesis plus linked evidence through gate_confirmation and confirm_finding",
+            },
+            "note": "Independent controls validate the candidate, but only the canonical evidence gate can confirm a finding.",
         }
 
     @staticmethod
     def _inconclusive(missing: list[str]) -> dict[str, Any]:
-        return {"verdict": "inconclusive", "verified": False, "checks": {},
+        return {"verdict": "inconclusive", "verified": False,
+                "independently_validated": False, "checks": {},
                 "missing": missing, "effect_paths": [], "roles": {},
+                "canonical_confirmation": {"status": "not_eligible"},
                 "note": "The candidate lacks independently established controls."}

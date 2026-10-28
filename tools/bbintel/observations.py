@@ -11,9 +11,10 @@ MAX_DEPTH = 8
 MAX_FACTS_PER_RESPONSE = 320
 MAX_ARRAY_ITEMS = 40
 _IDENTIFIER_NAME = re.compile(
-    r"(?:^id$|(?:^|[_-])id$|Id$|uuid$|guid$|vin$|slug$|(?:^|[_-])ref(?:erence)?$|"
+    r"(?:^id$|(?:^|[_-])id$|uuid$|guid$|vin$|slug$|(?:^|[_-])ref(?:erence)?$|"
     r"number$|code$|username$|handle$|name$)", re.I,
 )
+_CAMEL_IDENTIFIER_NAME = re.compile(r"Id$")
 _SECRET_NAME = re.compile(r"token|secret|password|cookie|authorization|session|api[_-]?key", re.I)
 
 
@@ -26,7 +27,9 @@ def _scalar(value: Any) -> bool:
 
 
 def _safe_identifier(name: str, value: Any) -> bool:
-    if _SECRET_NAME.search(name) or not _IDENTIFIER_NAME.search(name) or isinstance(value, bool) or value is None:
+    if (_SECRET_NAME.search(name) or
+            not (_IDENTIFIER_NAME.search(name) or _CAMEL_IDENTIFIER_NAME.search(name)) or
+            isinstance(value, bool) or value is None):
         return False
     if isinstance(value, (int, float)):
         return True
@@ -59,24 +62,30 @@ class ObservationGraph:
             body = None
         before_facts = len(self.facts)
         found_handles: list[str] = []
+        resource_groups: list[list[str]] = []
         shapes: set[str] = set()
 
-        def walk(value: Any, parts: list[str], depth: int) -> None:
+        def walk(value: Any, parts: list[str], depth: int) -> set[str]:
             if len(self.facts) - before_facts >= MAX_FACTS_PER_RESPONSE or depth > MAX_DEPTH:
-                return
+                return set()
             if isinstance(value, dict):
                 shapes.add(_pointer(parts) + ":object")
+                direct_handles: set[str] = set()
                 for key, child in list(value.items())[:80]:
                     if isinstance(key, str):
-                        walk(child, [*parts, key], depth + 1)
-                return
+                        child_handles = walk(child, [*parts, key], depth + 1)
+                        if _scalar(child):
+                            direct_handles.update(child_handles)
+                if direct_handles:
+                    resource_groups.append(sorted(direct_handles))
+                return direct_handles
             if isinstance(value, list):
                 shapes.add(_pointer(parts) + ":array")
                 for index, child in enumerate(value[:MAX_ARRAY_ITEMS]):
                     walk(child, [*parts, str(index)], depth + 1)
-                return
+                return set()
             if not _scalar(value):
-                return
+                return set()
             field = parts[-1] if parts else "$"
             pointer = _pointer(parts) if parts else "/"
             secret_like = bool(_SECRET_NAME.search(field))
@@ -91,7 +100,7 @@ class ObservationGraph:
                     "secret_like": secret_like, "status": int(status), "request_key": request_key,
                 })
             if not _safe_identifier(field, value):
-                return
+                return set()
             handle = self._handle(endpoint_id, field, value)
             self._values[handle] = value
             row = self.resources.setdefault(handle, {
@@ -109,6 +118,7 @@ class ObservationGraph:
                                      "request_key": request_key,
                                      "reason": "identifier appeared in an authenticated legitimate workflow"})
             found_handles.append(handle)
+            return {handle}
 
         if body is not None:
             walk(body, [], 0)
@@ -125,6 +135,7 @@ class ObservationGraph:
                          "scalar" if body is not None else "non_json",
             "field_count": len(self.facts) - before_facts,
             "resource_handles": unique_handles,
+            "resource_groups": resource_groups[:MAX_ARRAY_ITEMS],
             "shape_paths": sorted(shapes)[:80],
         }
 
@@ -134,7 +145,7 @@ class ObservationGraph:
         row = self.resources.get(handle)
         if row is None:
             raise ValueError("Unknown observed resource handle")
-        if basis_kind not in {"observed_write_response", "inferred_before_after"}:
+        if basis_kind not in {"observed_write_response", "correlated_repeated_observation"}:
             raise ValueError("Invalid workflow creation basis")
         provenance = {"actor": actor, "action_id": action_id, "request_key": request_key,
                       "basis": basis_kind}
@@ -149,12 +160,13 @@ class ObservationGraph:
                 row["workflow_dependencies"].append(relation)
 
     def mark_cleanup(self, handle: str, *, actor: str, action_id: str, request_key: str,
-                     status: int) -> None:
+                     status: int, verification_status: int) -> None:
         row = self.resources.get(handle)
         if row is None:
             raise ValueError("Unknown observed resource handle")
         row["cleanup"].append({"actor": actor, "action_id": action_id,
-                               "request_key": request_key, "status": int(status)})
+                               "request_key": request_key, "status": int(status),
+                               "verification_status": int(verification_status)})
 
     def resolve(self, handle: str) -> Any:
         if handle not in self._values:

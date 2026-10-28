@@ -327,7 +327,11 @@ class GeneralizedLoopTests(unittest.TestCase):
             target.mkdir(parents=True)
             (target / "target.json").write_text(json.dumps({
                 "base_url": base, "lab": True, "research_mode": "generalized",
-                "entrypoints": ["/"], "actors": {
+                "entrypoints": ["/"],
+                "access_intents": [{"path_template": "/api/catalog/{serialCode}",
+                                    "intent": "owner_only", "source": "fixture policy",
+                                    "evidence_kind": "fixture_oracle"}],
+                "actors": {
                     "A": {"auth": {"kind": "bearer", "env": "GENERAL_A"}},
                     "B": {"auth": {"kind": "bearer", "env": "GENERAL_B"}},
                 }
@@ -341,13 +345,15 @@ class GeneralizedLoopTests(unittest.TestCase):
         self.assertNotIn("token-b", persisted)
         return state
 
-    def test_nested_top_level_array_fixture_is_independently_verified(self):
+    def test_nested_top_level_array_fixture_is_validated_but_requires_canonical_gate(self):
         state = self.run_fixture(True)
         self.assertEqual(state["metrics"]["actual_http_experiments"], 3)
         self.assertEqual(state["metrics"]["model_driven_experiments"], 0)
         self.assertEqual(state["metrics"]["scripted_experiments"], 3)
-        self.assertEqual(state["metrics"]["independently_verified_root_causes"], 1)
-        self.assertEqual(state["validations"][0]["verdict"], "verified")
+        self.assertEqual(state["metrics"]["independently_validated_root_causes"], 1)
+        self.assertEqual(state["metrics"]["independently_verified_root_causes"], 0)
+        self.assertEqual(state["validations"][0]["verdict"], "pending_canonical_confirmation")
+        self.assertFalse(state["validations"][0]["verified"])
         self.assertTrue(state["validations"][0]["checks"]["non_status_effect"])
         self.assertEqual(state["validations"][0]["roles"]["baseline"]["status"], 206)
         self.assertEqual(state["validations"][0]["roles"]["public_control"]["status"], 200)
@@ -355,7 +361,7 @@ class GeneralizedLoopTests(unittest.TestCase):
     def test_secure_negative_control_never_confirms(self):
         state = self.run_fixture(False)
         self.assertEqual(state["metrics"]["independently_verified_root_causes"], 0)
-        self.assertEqual(state["metrics"]["false_confirmations"], 0)
+        self.assertIsNone(state["metrics"]["false_confirmations"])
         self.assertEqual(state["validations"][0]["verdict"], "inconclusive")
         self.assertIn("delta_matches_owner_resource", state["validations"][0]["missing"])
 

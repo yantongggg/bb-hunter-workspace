@@ -13,7 +13,20 @@ from .experiment import ExperimentExecutor
 from .generic_validation import IndependentComparisonValidator
 from .observations import ObservationGraph
 from .surface import SurfaceCatalog, discover_live, ingest_file, merge_catalogs
-from .workflow import READ_METHODS, WorkflowLedger, discovered_workflows
+from .workflow import DurableWorkflowJournal, READ_METHODS, WorkflowLedger, discovered_workflows
+
+
+def _isolate_model_planner(planner: Any, auth: AuthContextStore) -> None:
+    """Fail closed unless a model-backed planner can exclude target credentials."""
+    if getattr(planner, "decision_source", "") != "model":
+        return
+    configure = getattr(planner, "configure_isolation", None)
+    if not callable(configure):
+        raise RuntimeError("Model planner does not support mandatory credential isolation")
+    configure(
+        credential_env_names=auth.credential_environment_names(),
+        credential_values=auth.credential_values(),
+    )
 
 
 def _file_hash(path: Path) -> str:
@@ -41,6 +54,18 @@ def build_surface(platform: str, target: str, config: dict,
         ingest_file(path, catalog)
     if not catalog.endpoints():
         raise ValueError("Surface discovery produced no authorized endpoint candidates")
+    classifications = config.get("access_intents") or []
+    if not isinstance(classifications, list):
+        raise ValueError("access_intents must be a list of independently evidenced classifications")
+    for row in classifications:
+        if not isinstance(row, dict) or set(row) != {
+                "path_template", "intent", "source", "evidence_kind"}:
+            raise ValueError("Invalid access-intent classification")
+        catalog.classify_access_intent(
+            str(row["path_template"]), intent=str(row["intent"]),
+            source=str(row["source"]), evidence_kind=str(row["evidence_kind"]),
+            lab=bool(config.get("lab")),
+        )
     return catalog, observations
 
 
@@ -72,6 +97,8 @@ def _metrics(state: dict[str, Any], planner: Any, executor: ExperimentExecutor,
                 previous["hypothesis"] != current["hypothesis"]):
             pivots += 1
     verified = [row for row in state.get("validations", []) if row.get("verified")]
+    independently_validated = [row for row in state.get("validations", [])
+                               if row.get("independently_validated")]
     source = str(getattr(planner, "decision_source", "model"))
     workflow_rows = ledger.actions if ledger else []
     writes = [row for row in workflow_rows if row.get("kind") == "write"]
@@ -93,8 +120,11 @@ def _metrics(state: dict[str, Any], planner: Any, executor: ExperimentExecutor,
         "scripted_experiments": len(experiments) if source == "scripted" else 0,
         "successful_pivots": pivots,
         "candidate_submissions": len(state.get("candidates", [])),
+        "independently_validated_root_causes": len({row["root_cause_key"]
+                                                     for row in independently_validated}),
         "independently_verified_root_causes": len({row["root_cause_key"] for row in verified}),
-        "false_confirmations": 0,
+        "false_confirmations": None,
+        "false_confirmation_measurement": "unknown_without_independent_fixture_oracle",
         "workflows_discovered": workflow_count,
         "workflow_write_attempts": len(writes),
         "state_changing_workflow_steps": sum(row.get("status") != "write_failed" for row in writes),
@@ -120,6 +150,7 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
     config = read_json(config_path)
     scope = read_json(scope_path)
     auth = AuthContextStore.from_config(config)
+    _isolate_model_planner(planner, auth)
     started = time.monotonic()
     catalog, surface_observations = build_surface(platform, target, config, surface_files)
     graph = ObservationGraph()
@@ -133,6 +164,9 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
     if workflow_enabled and not workflows:
         raise ValueError("No first-party state-changing workflows were discovered")
     ledger = WorkflowLedger(auth.actors()) if workflow_enabled else None
+    journal = DurableWorkflowJournal(research_dir(platform, target) / "workflow_journal.json") \
+        if workflow_enabled else None
+    startup_unresolved = journal.unresolved() if journal else []
     executor = ExperimentExecutor(
         base_url=str(config["base_url"]), platform=platform, target=target,
         lab=bool(config.get("lab")), catalog=catalog, graph=graph, auth=auth,
@@ -203,19 +237,75 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
             raise RuntimeError("Credential material reached planner context")
         return planner.decide(context)
 
+    def close_journal_cleanup(cleanup_record: dict[str, Any]) -> None:
+        if not journal or cleanup_record.get("outcome") != "compensation_observed":
+            return
+        journal.mark_completed(str(cleanup_record["request_key"]))
+        for entry in list(journal.entries):
+            action_id = entry.get("workflow_action_id")
+            if entry.get("kind") != "write" or not action_id:
+                continue
+            source = next((row for row in ledger.actions if row.get("id") == action_id), None)
+            if source and source.get("cleanup_status") == "compensation_observed":
+                journal.mark_compensated(
+                    entry["request"]["key"], cleanup_action_id=cleanup_record["id"],
+                )
+
+    def verify_cleanup(cleanup_record: dict[str, Any]) -> bool:
+        verification = ledger.cleanup_verification_intention(cleanup_record, catalog, graph)
+        if verification is None:
+            return False
+        try:
+            verification_result = executor.execute(
+                verification, replay=True, legitimate_workflow=False)
+            verification_record = ledger.record(
+                action="experiment", result=verification_result, catalog=catalog,
+                graph=graph, known_handles_before=set(graph.resources),
+            )
+        except ValueError as exc:
+            state["decisions"].append({
+                "id": f"D-{len(state['decisions']) + 1:03d}",
+                "action": "cleanup_verification_rejected", "phase": "cleanup",
+                "rejection": str(exc)[:500],
+            })
+            return False
+        verification_result.pop("_response_text", None)
+        state["decisions"].append({
+            "id": f"D-{len(state['decisions']) + 1:03d}",
+            "action": "cleanup_verification", "phase": "cleanup",
+            "experiment": verification_result["request"],
+            "observation": verification_result["observation"],
+            "workflow_record": verification_record,
+        })
+        close_journal_cleanup(cleanup_record)
+        return cleanup_record.get("outcome") == "compensation_observed"
+
     previous_hypothesis: str | None = None
     calls = 0
-    while calls < max_experiments + 6:
+    interruption: dict[str, str] | None = ({
+        "type": "DurableRecoveryRequired",
+        "message": "A prior state-changing request has an unresolved durable journal entry",
+    } if startup_unresolved else None)
+    if interruption:
+        state["interruption"] = interruption
+        state["phase"] = "recovery_required"
+    while calls < max_experiments + 6 and interruption is None:
         calls += 1
         experiment_count = len([row for row in state["decisions"] if row.get("action") == "experiment"])
-        decision = safe_decide(state["phase"], max_experiments - experiment_count)
-        action = decision.get("action") if isinstance(decision, dict) else None
-        if action not in {"experiment", "submit_candidate", "cleanup", "stop"}:
-            raise ValueError("Planner returned an invalid research action")
-        hypothesis = _bounded_text(decision.get("hypothesis"), minimum=8, maximum=600)
-        reason = _bounded_text(decision.get("reason"), maximum=600)
-        expected = _bounded_text(decision.get("expected_invariant"), maximum=600)
-        control = _bounded_text(decision.get("negative_control"), maximum=600)
+        try:
+            decision = safe_decide(state["phase"], max_experiments - experiment_count)
+            action = decision.get("action") if isinstance(decision, dict) else None
+            if action not in {"experiment", "submit_candidate", "cleanup", "stop"}:
+                raise ValueError("Planner returned an invalid research action")
+            hypothesis = _bounded_text(decision.get("hypothesis"), minimum=8, maximum=600)
+            reason = _bounded_text(decision.get("reason"), maximum=600)
+            expected = _bounded_text(decision.get("expected_invariant"), maximum=600)
+            control = _bounded_text(decision.get("negative_control"), maximum=600)
+        except Exception as exc:
+            interruption = {"type": type(exc).__name__, "message": str(exc)[:500]}
+            state["interruption"] = interruption
+            state["phase"] = "interrupted"
+            break
         if previous_hypothesis and hypothesis != previous_hypothesis:
             state["hypothesis_revisions"].append({"from": previous_hypothesis, "to": hypothesis,
                                                    "after_decision": len(state["decisions"])})
@@ -236,16 +326,22 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
             decision_id = str(raw.get("decision_id") or "")
             source = next((row for row in state["decisions"]
                            if row.get("id") == decision_id and row.get("action") == "experiment"), None)
-            candidate = {
-                "id": f"C-{len(state['candidates']) + 1:03d}", "decision_id": decision_id,
-                "source_endpoint": (source or {}).get("experiment", {}).get("endpoint", ""),
-                "resource_ref": str(raw.get("resource_ref") or ""),
-                "owner_actor": str(raw.get("owner_actor") or ""),
-                "reader_actor": str(raw.get("reader_actor") or ""),
-                "claim": _bounded_text(raw.get("claim"), minimum=8, maximum=600),
-                "expected_invariant": expected, "negative_control": control,
-                "model_status": "candidate_only",
-            }
+            try:
+                candidate = {
+                    "id": f"C-{len(state['candidates']) + 1:03d}", "decision_id": decision_id,
+                    "source_endpoint": (source or {}).get("experiment", {}).get("endpoint", ""),
+                    "resource_ref": str(raw.get("resource_ref") or ""),
+                    "owner_actor": str(raw.get("owner_actor") or ""),
+                    "reader_actor": str(raw.get("reader_actor") or ""),
+                    "claim": _bounded_text(raw.get("claim"), minimum=8, maximum=600),
+                    "expected_invariant": expected, "negative_control": control,
+                    "model_status": "candidate_only",
+                }
+            except Exception as exc:
+                interruption = {"type": type(exc).__name__, "message": str(exc)[:500]}
+                state["interruption"] = interruption
+                state["phase"] = "interrupted"
+                break
             duplicate = next((row for row in state["candidates"] if
                               row.get("source_endpoint") == candidate["source_endpoint"] and
                               row.get("resource_ref") == candidate["resource_ref"] and
@@ -292,7 +388,11 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
                       ledger.replay_allowed(actor, endpoint_id, catalog))
         legitimate = True if ledger and state["phase"] == "workflow_bootstrap" and method not in READ_METHODS else None
         try:
-            result = executor.execute(experiment, replay=replay, legitimate_workflow=legitimate)
+            prepared = executor.prepare(experiment, replay=replay)
+            if journal and method not in READ_METHODS:
+                journal.prepare(prepared)
+            result = executor.execute_prepared(
+                prepared, replay=replay, legitimate_workflow=legitimate)
         except ValueError as exc:
             state["decisions"].append({"id": f"D-{len(state['decisions']) + 1:03d}",
                                        "action": "rejected", "phase": state["phase"],
@@ -314,6 +414,20 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
             action=workflow_action, result=result, catalog=catalog, graph=graph,
             known_handles_before=known_handles,
         ) if ledger else None
+        if journal and method not in READ_METHODS:
+            created_resources = []
+            for ref in (workflow_record or {}).get("created_resources") or []:
+                resource = graph.resource(ref)
+                created_resources.append({"ref": ref, "field": resource["field"],
+                                          "value": graph.resolve(ref)})
+            journal.response_observed(
+                result["request"]["key"], status=result["observation"]["status"],
+                workflow_action_id=(workflow_record or {}).get("id"),
+                cleanup_obligation=({
+                    "actor": actor, "resources": created_resources,
+                    "status": (workflow_record or {}).get("cleanup_status"),
+                } if created_resources else None),
+            )
         result.pop("_response_text", None)
         row = {
             "id": f"D-{len(state['decisions']) + 1:03d}", "action": "experiment",
@@ -333,14 +447,39 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
 
     research_outcome = state["phase"]
     cleanup_calls = 0
+    recovery_intentions = ledger.recovery_cleanup_intentions(catalog, graph) \
+        if ledger and interruption else []
     if ledger and ledger.outstanding() and cleanup_budget:
         state["phase_history"].append({"phase": "cleanup", "after_decision": len(state["decisions"])})
         while cleanup_calls < cleanup_budget and ledger.outstanding():
+            pending_cleanup = next((row for row in reversed(ledger.actions)
+                                    if row.get("kind") == "cleanup" and
+                                    row.get("outcome") == "pending_verification"), None)
+            if pending_cleanup is not None:
+                cleanup_calls += 1
+                if not verify_cleanup(pending_cleanup) and \
+                        ledger.cleanup_verification_intention(pending_cleanup, catalog, graph) is None:
+                    break
+                continue
             cleanup_calls += 1
-            decision = safe_decide("cleanup", cleanup_budget - cleanup_calls + 1)
-            action = decision.get("action") if isinstance(decision, dict) else None
-            hypothesis = _bounded_text(decision.get("hypothesis"), minimum=8, maximum=600)
-            reason = _bounded_text(decision.get("reason"), maximum=600)
+            if recovery_intentions:
+                experiment = recovery_intentions.pop(0)
+                action = "cleanup"
+                hypothesis = "Recover interrupted workflow state with same-actor compensation."
+                reason = "Deterministic recovery derived from durable creation provenance."
+            else:
+                if interruption:
+                    break
+                try:
+                    decision = safe_decide("cleanup", cleanup_budget - cleanup_calls + 1)
+                    action = decision.get("action") if isinstance(decision, dict) else None
+                    hypothesis = _bounded_text(decision.get("hypothesis"), minimum=8, maximum=600)
+                    reason = _bounded_text(decision.get("reason"), maximum=600)
+                except Exception as exc:
+                    state["cleanup_interruption"] = {
+                        "type": type(exc).__name__, "message": str(exc)[:500],
+                    }
+                    break
             if action == "stop":
                 state["decisions"].append({"id": f"D-{len(state['decisions']) + 1:03d}",
                                            "action": "stop", "phase": "cleanup",
@@ -352,15 +491,24 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
                                            "hypothesis": hypothesis, "reason": reason,
                                            "rejection": "Only cleanup or stop is valid in the cleanup phase"})
                 continue
-            experiment = decision.get("experiment") or {}
+            if not recovery_intentions and not interruption:
+                experiment = decision.get("experiment") or {}
             known_handles = set(graph.resources)
             try:
                 ledger.authorize_cleanup(experiment, catalog, graph)
-                result = executor.execute(experiment, legitimate_workflow=False)
+                prepared = executor.prepare(experiment)
+                if journal:
+                    journal.prepare(prepared, kind="cleanup")
+                result = executor.execute_prepared(prepared, legitimate_workflow=False)
                 workflow_record = ledger.record(
                     action="cleanup", result=result, catalog=catalog, graph=graph,
                     known_handles_before=known_handles,
                 )
+                if journal:
+                    journal.response_observed(
+                        result["request"]["key"], status=result["observation"]["status"],
+                        workflow_action_id=workflow_record["id"],
+                    )
             except ValueError as exc:
                 state["decisions"].append({"id": f"D-{len(state['decisions']) + 1:03d}",
                                            "action": "rejected", "phase": "cleanup",
@@ -374,6 +522,7 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
                 "experiment": result["request"], "observation": result["observation"],
                 "workflow_record": workflow_record,
             })
+            verify_cleanup(workflow_record)
     state["research_outcome"] = research_outcome
     state["cleanup"] = {
         "budget": cleanup_budget, "planner_calls": cleanup_calls,
@@ -386,9 +535,22 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
     if ledger:
         state["workflow_ledger"] = ledger.to_dict()
         state["workflows_discovered"] = workflows
+    if journal:
+        state["workflow_recovery"] = {
+            "journal_schema": journal.SCHEMA,
+            "unresolved": journal.public_unresolved(),
+            "requires_operator_review": bool(journal.unresolved()),
+        }
     state["planner_invocations"] = list(getattr(planner, "invocations", []))
     state["metrics"] = _metrics(state, planner, executor, started, len(surface_observations),
                                 ledger, len(workflows))
+    if journal:
+        unresolved_journal = journal.unresolved()
+        state["metrics"]["durable_unresolved_actions"] = len(unresolved_journal)
+        state["metrics"]["outstanding_cleanup_obligations"] = max(
+            state["metrics"]["outstanding_cleanup_obligations"],
+            sum(row.get("kind") == "write" for row in unresolved_journal),
+        )
     state["updated_utc"] = utc_now()
     serialized = json.dumps(state, ensure_ascii=False)
     if auth.contains_secret(serialized):

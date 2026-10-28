@@ -15,6 +15,7 @@ import libbb
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
 MAX_ENDPOINTS = 160
 METHODS = {"GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"}
+ACCESS_INTENTS = {"owner_only", "authenticated_shared", "public", "unknown"}
 _SLOT = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,63}\Z")
 _TEMPLATE = re.compile(r"[$][{]([A-Za-z][A-Za-z0-9_]*)[}]")
 _COLON_SLOT = re.compile(r"(?<=/):([A-Za-z][A-Za-z0-9_]*)(?=/|$)")
@@ -111,6 +112,8 @@ class SurfaceCatalog:
             "id": endpoint_id, "path_template": path, "methods": set(),
             "path_slots": path_slots, "query_slots": set(), "body_slots": set(),
             "sources": [], "confidence": "inferred", "observations": [],
+            "access_intent": "unknown", "access_intent_evidence": [],
+            "access_intent_conflict": False,
         })
         row["methods"].update(verbs)
         row["query_slots"].update(query)
@@ -122,6 +125,32 @@ class SurfaceCatalog:
         if confidence == "observed":
             row["confidence"] = "observed"
         return row
+
+    def classify_access_intent(self, path_template: str, *, intent: str,
+                               source: str, evidence_kind: str, lab: bool = False) -> None:
+        normalized = normalize_template(path_template)
+        if normalized is None or intent not in ACCESS_INTENTS or intent == "unknown":
+            raise ValueError("Invalid access-intent classification")
+        endpoint_id = _endpoint_id(normalized[0])
+        if endpoint_id not in self._rows:
+            raise ValueError("Access intent references an undiscovered endpoint")
+        if evidence_kind not in {"operator_policy", "openapi_security", "fixture_oracle"}:
+            raise ValueError("Access intent requires independent policy evidence")
+        if evidence_kind == "fixture_oracle" and not lab:
+            raise ValueError("Fixture-oracle access intent is allowed only for local lab evaluation")
+        source_text = str(source).strip()
+        if not source_text:
+            raise ValueError("Access intent evidence requires a non-empty source")
+        row = self._rows[endpoint_id]
+        evidence = {"kind": evidence_kind, "source": source_text[:240]}
+        if row["access_intent_conflict"] or row["access_intent"] not in {"unknown", intent}:
+            row["access_intent"] = "unknown"
+            row["access_intent_conflict"] = True
+            row["access_intent_evidence"].append({**evidence, "conflict": True})
+            return
+        row["access_intent"] = intent
+        if evidence not in row["access_intent_evidence"]:
+            row["access_intent_evidence"].append(evidence)
 
     def mark_observed(self, endpoint_id: str, method: str, status: int, actor: str) -> None:
         row = self._rows.get(endpoint_id)

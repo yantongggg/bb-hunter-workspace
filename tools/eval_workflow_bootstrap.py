@@ -5,9 +5,13 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import platform
 import secrets
+import subprocess
+import sys
 import tempfile
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -77,7 +81,7 @@ def _private_identities(base_url: str, target: str, signup: str, login: str) -> 
 
 
 def trial(*, mode: str, base_url: str, budget: int, cleanup_budget: int,
-          model_timeout: int) -> dict:
+          model_timeout: int, model: str | None = None) -> dict:
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="bb-workflow-bootstrap-") as tmp, patch.object(core, "ROOT", Path(tmp)):
         target_name = "crapi-workflow-" + mode
@@ -96,14 +100,16 @@ def trial(*, mode: str, base_url: str, budget: int, cleanup_budget: int,
             "retrieval_status": "recorded", "in_scope": [{"kind": "host", "value": "127.0.0.1"}]})
         signup, login, auth_surface_requests = _auth_routes(base_url, target_name)
         tokens, identity_requests = _private_identities(base_url, target_name, signup, login)
-        planner = CodexResearchPlanner(timeout=model_timeout) if mode == "codex" else DeterministicResearchPlanner()
+        planner = CodexResearchPlanner(timeout=model_timeout, model=model) \
+            if mode == "codex" else DeterministicResearchPlanner()
         with patch.dict(os.environ, {"PHASE31_AUTH_A": tokens["A"],
                                      "PHASE31_AUTH_B": tokens["B"]}, clear=False):
             try:
                 state = run_web_research(
                     "lab", target_name, max_experiments=budget, planner=planner, validate=True,
                 )
-                failure = None
+                failure = ("Interrupted: " + str(state["interruption"])
+                           if state.get("interruption") else None)
             except (RuntimeError, ValueError) as exc:
                 state = None
                 failure = f"{type(exc).__name__}: {exc}"
@@ -127,6 +133,9 @@ def trial(*, mode: str, base_url: str, budget: int, cleanup_budget: int,
                 metrics.get("http_requests_total", 0) + identity_requests + auth_surface_requests
             ),
             "runtime_seconds": round(time.monotonic() - started, 3),
+            "completion": bool(state and not failure and
+                               any(row.get("action") == "stop"
+                                   for row in state.get("decisions", []))),
             "state": state,
         }
 
@@ -137,18 +146,42 @@ def main() -> None:
     parser.add_argument("--budget", type=int, default=16)
     parser.add_argument("--cleanup-budget", type=int, default=4)
     parser.add_argument("--model-timeout", type=int, default=120)
+    parser.add_argument("--model", help="Exact Codex model name; required for model benchmarks")
     parser.add_argument("--base-url", default="http://127.0.0.1:8888")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     libbb.require_base(args.base_url, lab=True)
     modes = ("deterministic", "codex") if args.mode == "both" else (args.mode,)
+    if "codex" in modes and not args.model:
+        parser.error("--model is required for exact model benchmark provenance")
     rows = [trial(mode=mode, base_url=args.base_url.rstrip("/"), budget=args.budget,
-                  cleanup_budget=args.cleanup_budget, model_timeout=args.model_timeout)
+                  cleanup_budget=args.cleanup_budget, model_timeout=args.model_timeout,
+                  model=args.model)
             for mode in modes]
+    repo = Path(__file__).resolve().parents[1]
+
+    def command_output(command):
+        try:
+            result = subprocess.run(command, cwd=repo, capture_output=True, text=True,
+                                    timeout=10, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        return result.stdout.strip() if result.returncode == 0 else None
+
     report = {
         "schema": "bbintel.workflow_bootstrap_benchmark.v1",
         "target": "private_loopback_crapi", "budget": args.budget,
         "cleanup_budget": args.cleanup_budget, "rows": rows,
+        "provenance": {
+            "generated_utc": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+            "command": [sys.executable, *sys.argv],
+            "commit_sha": command_output(["git", "rev-parse", "HEAD"]),
+            "tree_sha": command_output(["git", "rev-parse", "HEAD^{tree}"]),
+            "worktree_dirty": bool(command_output(["git", "status", "--porcelain"])),
+            "python_version": platform.python_version(),
+            "codex_version": command_output(["codex", "--version"]),
+            "model": args.model,
+        },
         "integrity": {
             "first_party_surface_only": True,
             "operator_route_manifest": False,

@@ -177,8 +177,8 @@ class WorkflowLedgerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "same identity"):
             self.ledger.authorize_cleanup(wrong_actor, self.catalog, self.graph)
         cleanup_row = self.execute_record("cleanup", cleanup)
-        self.assertEqual(cleanup_row["outcome"], "compensation_observed")
-        self.assertEqual(self.ledger.outstanding(), [])
+        self.assertEqual(cleanup_row["outcome"], "pending_verification")
+        self.assertEqual(len(self.ledger.outstanding()), 1)
 
     def test_write_is_rejected_without_explicit_authorization(self):
         read_only = ExperimentExecutor(
@@ -193,10 +193,12 @@ class WorkflowLedgerTests(unittest.TestCase):
 
 
 class BootstrapResearchFixture:
-    def __init__(self, vulnerable: bool):
+    def __init__(self, vulnerable: bool, async_cleanup_reads: int = 0):
         fixture = self
         self.vulnerable = vulnerable
         self.resources = {"A": [], "B": []}
+        self.async_cleanup_reads = async_cleanup_reads
+        self.pending_cleanup = {}
         self.request_count = 0
 
         class Handler(BaseHTTPRequestHandler):
@@ -228,6 +230,14 @@ class BootstrapResearchFixture:
                     return self.reply(200, {"resources": fixture.resources[actor]})
                 if self.path.startswith("/api/resources/") and actor:
                     resource_id = self.path.rsplit("/", 1)[-1]
+                    pending = fixture.pending_cleanup.get((actor, resource_id))
+                    if pending is not None:
+                        if pending > 0:
+                            fixture.pending_cleanup[(actor, resource_id)] = pending - 1
+                        else:
+                            fixture.resources[actor] = [row for row in fixture.resources[actor]
+                                                        if row["resourceId"] != resource_id]
+                            del fixture.pending_cleanup[(actor, resource_id)]
                     row = next((item for rows in fixture.resources.values() for item in rows
                                 if item["resourceId"] == resource_id), None)
                     if row is None:
@@ -251,10 +261,15 @@ class BootstrapResearchFixture:
                     from urllib.parse import parse_qs, urlsplit
                     resource_id = parse_qs(urlsplit(self.path).query).get("resource_id", [""])[0]
                     before = len(fixture.resources[actor])
-                    fixture.resources[actor] = [row for row in fixture.resources[actor]
-                                                if row["resourceId"] != resource_id]
-                    return self.reply(202 if len(fixture.resources[actor]) < before else 404,
-                                      {"removed": len(fixture.resources[actor]) < before})
+                    if fixture.async_cleanup_reads:
+                        fixture.pending_cleanup[(actor, resource_id)] = fixture.async_cleanup_reads
+                    else:
+                        fixture.resources[actor] = [row for row in fixture.resources[actor]
+                                                    if row["resourceId"] != resource_id]
+                    return self.reply(202 if fixture.async_cleanup_reads or
+                                      len(fixture.resources[actor]) < before else 404,
+                                      {"removed": len(fixture.resources[actor]) < before,
+                                       "accepted": bool(fixture.async_cleanup_reads)})
                 return self.reply(404, {"error": "missing"})
 
             def reply(self, status, body, content_type="application/json"):
@@ -279,8 +294,9 @@ class BootstrapResearchFixture:
 
 
 class EndToEndBootstrapTests(unittest.TestCase):
-    def run_fixture(self, vulnerable: bool):
-        fixture = BootstrapResearchFixture(vulnerable)
+    def run_fixture(self, vulnerable: bool, planner=None, async_cleanup_reads: int = 0,
+                    cleanup_budget: int = 3):
+        fixture = BootstrapResearchFixture(vulnerable, async_cleanup_reads=async_cleanup_reads)
         base = fixture.start()
         self.addCleanup(fixture.stop)
         temp = tempfile.TemporaryDirectory()
@@ -293,14 +309,17 @@ class EndToEndBootstrapTests(unittest.TestCase):
             (target / "target.json").write_text(json.dumps({
                 "base_url": base, "lab": True, "research_mode": "generalized",
                 "entrypoints": ["/"], "autonomous_workflow_bootstrap": True,
-                "allow_self_owned_writes": True, "workflow_cleanup_budget": 3,
+                "allow_self_owned_writes": True, "workflow_cleanup_budget": cleanup_budget,
+                "access_intents": [{"path_template": "/api/resources/{resourceId}",
+                                    "intent": "owner_only", "source": "fixture policy",
+                                    "evidence_kind": "fixture_oracle"}],
                 "actors": {"A": {"token_env": "BOOT_AUTH_A"},
                            "B": {"token_env": "BOOT_AUTH_B"}},
             }))
             record_scope("lab", "workflow-e2e", {"source_kind": "local-lab",
                 "retrieval_status": "recorded", "in_scope": [{"kind": "host", "value": "127.0.0.1"}]})
             state = run_web_research("lab", "workflow-e2e", max_experiments=14,
-                                     planner=DeterministicResearchPlanner(), validate=True)
+                                     planner=planner or DeterministicResearchPlanner(), validate=True)
             persisted = (target / "research/web_research.json").read_text()
         self.assertNotIn("alpha", persisted)
         self.assertNotIn("beta", persisted)
@@ -310,7 +329,8 @@ class EndToEndBootstrapTests(unittest.TestCase):
         state, fixture = self.run_fixture(True)
         self.assertTrue(state["workflow_ledger"]["bootstrap_complete"])
         self.assertEqual(state["metrics"]["resources_created"], 2)
-        self.assertEqual(state["metrics"]["independently_verified_root_causes"], 1)
+        self.assertEqual(state["metrics"]["independently_validated_root_causes"], 1)
+        self.assertEqual(state["metrics"]["independently_verified_root_causes"], 0)
         self.assertEqual(state["metrics"]["successful_cleanup_actions"], 2)
         self.assertEqual(state["metrics"]["outstanding_cleanup_obligations"], 0)
         self.assertEqual(fixture.resources, {"A": [], "B": []})
@@ -318,8 +338,64 @@ class EndToEndBootstrapTests(unittest.TestCase):
     def test_secure_twin_has_no_false_confirmation_and_is_cleaned(self):
         state, fixture = self.run_fixture(False)
         self.assertEqual(state["metrics"]["independently_verified_root_causes"], 0)
-        self.assertEqual(state["metrics"]["false_confirmations"], 0)
+        self.assertIsNone(state["metrics"]["false_confirmations"])
         self.assertEqual(state["metrics"]["successful_cleanup_actions"], 2)
+        self.assertEqual(fixture.resources, {"A": [], "B": []})
+
+    def test_planner_crash_after_write_persists_and_runs_deterministic_compensation(self):
+        class CrashAfterWrite:
+            decision_source = "scripted"
+
+            def __init__(self):
+                self.delegate = DeterministicResearchPlanner()
+                self.invocations = []
+
+            def decide(self, context):
+                created = context.get("workflow_state", {}).get("created_resources_by_actor", {})
+                if any(created.values()):
+                    raise RuntimeError("simulated planner crash after committed write")
+                return self.delegate.decide(context)
+
+        state, fixture = self.run_fixture(True, planner=CrashAfterWrite())
+
+        self.assertEqual(state["interruption"]["type"], "RuntimeError")
+        self.assertTrue((state.get("workflow_recovery") or {}).get("unresolved") == [])
+        self.assertEqual(state["metrics"]["successful_cleanup_actions"], 1)
+        self.assertEqual(fixture.resources, {"A": [], "B": []})
+
+    def test_invalid_planner_output_after_write_runs_deterministic_compensation(self):
+        class InvalidAfterWrite:
+            decision_source = "scripted"
+
+            def __init__(self):
+                self.delegate = DeterministicResearchPlanner()
+                self.invocations = []
+
+            def decide(self, context):
+                created = context.get("workflow_state", {}).get("created_resources_by_actor", {})
+                if any(created.values()):
+                    return {"action": "stop", "hypothesis": "short", "reason": "",
+                            "expected_invariant": "", "negative_control": "",
+                            "experiment": {"endpoint": "", "method": "", "actor": "",
+                                           "bindings": []},
+                            "candidate": {"decision_id": "", "resource_ref": "",
+                                          "owner_actor": "", "reader_actor": "", "claim": ""}}
+                return self.delegate.decide(context)
+
+        state, fixture = self.run_fixture(True, planner=InvalidAfterWrite())
+
+        self.assertEqual(state["interruption"]["type"], "ValueError")
+        self.assertEqual(state["workflow_recovery"]["unresolved"], [])
+        self.assertEqual(state["metrics"]["successful_cleanup_actions"], 1)
+        self.assertEqual(fixture.resources, {"A": [], "B": []})
+
+    def test_async_cleanup_retries_readback_without_replaying_mutation(self):
+        state, fixture = self.run_fixture(
+            True, async_cleanup_reads=1, cleanup_budget=6)
+
+        self.assertEqual(state["metrics"]["successful_cleanup_actions"], 2)
+        self.assertEqual(state["metrics"]["cleanup_actions"], 2)
+        self.assertEqual(state["metrics"]["outstanding_cleanup_obligations"], 0)
         self.assertEqual(fixture.resources, {"A": [], "B": []})
 
 

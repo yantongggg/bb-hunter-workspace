@@ -3,14 +3,19 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import platform
 import secrets
+import subprocess
+import sys
 import tempfile
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from datetime import datetime, timezone
 from unittest.mock import patch
 
 from bbintel import core
@@ -102,7 +107,16 @@ def fixture(kind: str, vulnerable: bool):
     return Handler, ground_truth
 
 
-def trial(kind: str, vulnerable: bool, mode: str, budget: int, timeout: int) -> dict:
+def fixture_sha256(kind: str, vulnerable: bool) -> str:
+    """Hash the evaluator source plus exact fixture parameters used by this trial."""
+    digest = hashlib.sha256(Path(__file__).read_bytes())
+    digest.update(json.dumps({"kind": kind, "vulnerable": vulnerable},
+                             sort_keys=True, separators=(",", ":")).encode())
+    return digest.hexdigest()
+
+
+def trial(kind: str, vulnerable: bool, mode: str, budget: int, timeout: int,
+          model: str | None = None) -> dict:
     handler, ground_truth = fixture(kind, vulnerable)
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -121,16 +135,24 @@ def trial(kind: str, vulnerable: bool, mode: str, budget: int, timeout: int) -> 
             (target / "target.json").write_text(json.dumps({
                 "base_url": f"http://127.0.0.1:{server.server_port}", "lab": True,
                 "research_mode": "generalized", "entrypoints": ["/"],
+                "access_intents": [{
+                    "path_template": "/api/exports/{id}" if kind == "legacy" else
+                                     "/api/catalog/{serialCode}",
+                    "intent": "owner_only", "source": f"{kind} fixture policy",
+                    "evidence_kind": "fixture_oracle",
+                }],
                 "actors": {"A": actor("BENCH_A"), "B": actor("BENCH_B")},
             }))
             record_scope("lab", target_name, {"source_kind": "local-lab", "retrieval_status": "recorded",
                 "in_scope": [{"kind": "host", "value": "127.0.0.1"}]})
-            planner = CodexResearchPlanner(timeout=timeout) if mode == "codex" else DeterministicResearchPlanner()
+            planner = CodexResearchPlanner(timeout=timeout, model=model) \
+                if mode == "codex" else DeterministicResearchPlanner()
             with patch.dict(os.environ, env, clear=False):
                 try:
                     state = run_web_research("lab", target_name, max_experiments=budget,
                                              planner=planner, validate=True)
-                    failure = None
+                    failure = ("Interrupted: " + str(state["interruption"])
+                               if state.get("interruption") else None)
                 except (RuntimeError, ValueError) as exc:
                     state = None
                     failure = f"{type(exc).__name__}: {exc}"
@@ -146,24 +168,47 @@ def trial(kind: str, vulnerable: bool, mode: str, budget: int, timeout: int) -> 
                                        "extra_candidates": len(discovered - ground_truth)},
                 "hypotheses": len({row.get("hypothesis") for row in (state or {}).get("decisions", []) if row.get("hypothesis")}),
                 "candidate_submissions": len(candidates),
-                "hypothesis_precision": round(sum(row.get("verified", False) for row in validations) / len(candidates), 3)
+                "hypothesis_precision": round(sum(row.get("independently_validated", False)
+                                                  for row in validations) / len(candidates), 3)
                                         if candidates else None,
                 "actual_http_experiments": metrics.get("actual_http_experiments", 0),
                 "model_driven_experiments": metrics.get("model_driven_experiments", 0),
                 "deterministic_experiments": metrics.get("deterministic_experiments", 0),
                 "successful_pivots": metrics.get("successful_pivots", 0),
                 "verified_root_causes": metrics.get("independently_verified_root_causes", 0),
-                "false_confirmations": metrics.get("independently_verified_root_causes", 0) if not vulnerable else 0,
+                "independently_validated_root_causes": metrics.get(
+                    "independently_validated_root_causes", 0),
+                "false_confirmations": metrics.get("independently_verified_root_causes", 0)
+                                       if not vulnerable else 0,
+                "false_positive_candidates": metrics.get("independently_validated_root_causes", 0)
+                                             if not vulnerable else 0,
                 "model_invocations": metrics.get("model_invocations", 0),
                 "tokens": metrics.get("tokens", {}), "http_requests": handler.requests,
+                "cleanup_obligations_remaining": metrics.get("outstanding_cleanup_obligations", 0),
                 "runtime_seconds": round(time.monotonic() - started, 3),
-                "autonomous_completion": bool(mode == "codex" and state and
-                                              metrics.get("independently_verified_root_causes") and
-                                              any(row.get("action") == "stop" for row in state.get("decisions", []))),
+                "completion": bool(state and not failure and
+                                   any(row.get("action") == "stop"
+                                       for row in state.get("decisions", []))),
+                "model_autonomous_completion": bool(mode == "codex" and state and not failure and
+                                                     any(row.get("action") == "stop"
+                                                         for row in state.get("decisions", []))),
+                "fixture_id": f"{kind}-{'vulnerable' if vulnerable else 'secure'}-v2",
+                "fixture_sha256": fixture_sha256(kind, vulnerable),
                 "human_intervention": (state or {}).get("human_intervention", {}),
                 "decision_trace": (state or {}).get("decisions", []),
                 "hypothesis_revisions": (state or {}).get("hypothesis_revisions", []),
                 "independent_validations": validations,
+                "outcome_categories": {
+                    "model_selected_experiments": metrics.get("model_driven_experiments", 0),
+                    "scripted_deterministic_experiments": metrics.get("deterministic_experiments", 0),
+                    "model_driven_pivots": metrics.get("successful_pivots", 0) if mode == "codex" else 0,
+                    "verified_security_root_causes": metrics.get("independently_verified_root_causes", 0),
+                    "independently_validated_candidates": sum(
+                        row.get("independently_validated", False) for row in validations),
+                    "inconclusive_candidates": sum(
+                        row.get("verdict") == "inconclusive" for row in validations),
+                    "benchmark_invalid": failure is not None,
+                },
                 "invocations": (state or {}).get("planner_invocations", planner.invocations),
                 "failure": failure,
             }
@@ -174,27 +219,68 @@ def trial(kind: str, vulnerable: bool, mode: str, budget: int, timeout: int) -> 
 
 
 def report(rows: list[dict]) -> dict:
+    def measured_sum(selected: list[dict], key: str):
+        values = [row.get(key) for row in selected]
+        return sum(values) if values and all(value is not None for value in values) else None
+
     modes = {}
     for mode in sorted({row["mode"] for row in rows}):
         selected = [row for row in rows if row["mode"] == mode]
         modes[mode] = {
             "valid": all(not row["failure"] for row in selected),
             "verified_root_causes": sum(row["verified_root_causes"] for row in selected),
-            "false_confirmations": sum(row["false_confirmations"] for row in selected),
+            "independently_validated_root_causes": sum(
+                row.get("independently_validated_root_causes", 0) for row in selected),
+            "false_confirmations": measured_sum(selected, "false_confirmations"),
+            "false_positive_candidates": measured_sum(selected, "false_positive_candidates"),
             "actual_http_experiments": sum(row["actual_http_experiments"] for row in selected),
             "model_invocations": sum(row["model_invocations"] for row in selected),
             "runtime_seconds": round(sum(row["runtime_seconds"] for row in selected), 3),
         }
     codex = [row for row in rows if row["mode"] == "codex"]
+    repo = Path(__file__).resolve().parents[1]
+
+    def command_output(command: list[str]) -> str | None:
+        try:
+            result = subprocess.run(command, cwd=repo, capture_output=True, text=True,
+                                    timeout=10, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        return result.stdout.strip() if result.returncode == 0 else None
+
+    provenance = {
+        "generated_utc": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+        "command": [sys.executable, *sys.argv],
+        "commit_sha": command_output(["git", "rev-parse", "HEAD"]),
+        "tree_sha": command_output(["git", "rev-parse", "HEAD^{tree}"]),
+        "worktree_dirty": bool(command_output(["git", "status", "--porcelain"])),
+        "python_version": platform.python_version(),
+        "codex_version": command_output(["codex", "--version"]),
+        "model_names": sorted({str(invocation.get("model")) for row in rows
+                               for invocation in row.get("invocations", [])
+                               if invocation.get("model")}),
+        "reasoning_efforts": sorted({str(invocation.get("effort")) for row in rows
+                                     for invocation in row.get("invocations", [])
+                                     if invocation.get("effort")}),
+        "fixture_hashes": {row.get("fixture_id"): row.get("fixture_sha256") for row in rows},
+    }
     return {"schema": "bbintel.generalized_benchmark.v1", "scenarios": rows,
             "summary": {"by_mode": modes,
-                        "autonomous_completion_rate": (sum(row["autonomous_completion"] for row in codex) / len(codex))
-                                                       if codex and all(not row["failure"] for row in codex) else None,
+                        "completion_rate_by_mode": {
+                            mode: sum(row.get("completion", False) for row in rows if row["mode"] == mode) /
+                                  len([row for row in rows if row["mode"] == mode])
+                            for mode in sorted({row["mode"] for row in rows})},
+                        "model_autonomous_completion_rate": (
+                            sum(row["model_autonomous_completion"] for row in codex) / len(codex)
+                            if codex and all(not row["failure"] for row in codex) else None),
                         "benchmark_valid": all(not row["failure"] for row in rows),
                         "failures": [row["failure"] for row in rows if row["failure"]]},
+            "provenance": provenance,
             "integrity": {"fixture_ground_truth_in_model_context": False,
                           "model_claim_can_confirm_directly": False,
-                          "deterministic_and_model_share_executor_and_budget": True}}
+                          "access_intent_withheld_from_model_context": True,
+                          "deterministic_and_model_share_executor_and_budget": True,
+                          "canonical_confirmation_required": True}}
 
 
 def main() -> None:
@@ -202,9 +288,12 @@ def main() -> None:
     parser.add_argument("--mode", choices=("deterministic", "codex", "both"), default="deterministic")
     parser.add_argument("--budget", type=int, default=8)
     parser.add_argument("--model-timeout", type=int, default=120)
+    parser.add_argument("--model", help="Exact Codex model name; required for model benchmarks")
     args = parser.parse_args()
     modes = ("deterministic", "codex") if args.mode == "both" else (args.mode,)
-    rows = [trial(kind, vulnerable, mode, args.budget, args.model_timeout)
+    if "codex" in modes and not args.model:
+        parser.error("--model is required for exact model benchmark provenance")
+    rows = [trial(kind, vulnerable, mode, args.budget, args.model_timeout, args.model)
             for kind in ("legacy", "nested") for vulnerable in (False, True) for mode in modes]
     result = report(rows)
     print(json.dumps(result, indent=2, ensure_ascii=False))

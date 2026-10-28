@@ -17,7 +17,17 @@ from .surface import SurfaceCatalog
 
 _NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,63}\Z")
 _FORBIDDEN = re.compile(r"token|secret|password|cookie|authorization|api[_-]?key|host", re.I)
+_IDENTIFIER_TARGET = re.compile(
+    r"(?:^id$|(?:^|[_-])id$|uuid$|guid$|vin$|(?:^|[_-])ref(?:erence)?$|number$|code$)",
+    re.I,
+)
+_CAMEL_IDENTIFIER_TARGET = re.compile(r"Id$")
+_ORDINARY_CODE_OR_NUMBER = re.compile(r"^(?:postalCode|phoneNumber|verificationCode)$", re.I)
 _READ_METHODS = {"GET", "HEAD", "OPTIONS"}
+
+
+def _identifier_target(name: str) -> bool:
+    return bool(_IDENTIFIER_TARGET.search(name) or _CAMEL_IDENTIFIER_TARGET.search(name))
 
 
 class ExperimentExecutor:
@@ -99,6 +109,9 @@ class ExperimentExecutor:
         query_values: dict[str, Any] = {}
         body_values: dict[str, Any] = {}
         refs: list[str] = []
+        path_refs: list[str] = []
+        target_binding_count = 0
+        target_ref_count = 0
         for binding in bindings:
             if not isinstance(binding, dict) or set(binding) != {
                     "location", "name", "value_ref", "literal", "value_type"}:
@@ -114,10 +127,31 @@ class ExperimentExecutor:
             if name in bucket:
                 raise ValueError("Duplicate experiment binding")
             bucket[name] = self._value(binding)
+            is_target = location == "path" or (
+                not endpoint["path_slots"] and location in {"query", "json"} and
+                _identifier_target(name) and not _ORDINARY_CODE_OR_NUMBER.fullmatch(name)
+            )
+            if is_target:
+                target_binding_count += 1
             if binding["value_ref"]:
                 refs.append(binding["value_ref"])
+                if is_target:
+                    target_ref_count += 1
+                if location == "path":
+                    path_refs.append(binding["value_ref"])
         if set(path_values) != set(endpoint["path_slots"]):
             raise ValueError("Every path slot must be bound exactly once")
+        if method not in _READ_METHODS:
+            if target_ref_count != target_binding_count:
+                raise ValueError("State-changing targets require observed resource references")
+            for ref in refs:
+                associated = set(self.graph.resource(ref).get("associated_actors") or [])
+                if actor not in associated:
+                    raise ValueError("State-changing references must belong to the same actor workflow")
+            for ref in path_refs:
+                associated = set(self.graph.resource(ref).get("associated_actors") or [])
+                if associated & (set(self.auth.actors()) - {actor}):
+                    raise ValueError("State-changing targets must be exclusive to the same actor workflow")
         path = endpoint["path_template"]
         for name in endpoint["path_slots"]:
             value = urllib_quote(path_values[name])
@@ -138,6 +172,12 @@ class ExperimentExecutor:
     def execute(self, intention: dict[str, Any], *, replay: bool = False,
                 legitimate_workflow: bool | None = None) -> dict[str, Any]:
         request = self.prepare(intention, replay=replay)
+        return self.execute_prepared(request, replay=replay,
+                                     legitimate_workflow=legitimate_workflow)
+
+    def execute_prepared(self, request: dict[str, Any], *, replay: bool = False,
+                         legitimate_workflow: bool | None = None) -> dict[str, Any]:
+        """Execute a validated request, allowing callers to journal it first."""
         response = libbb.http_exchange(
             self.base_url, request["method"], request["path"],
             self.auth.headers_for(request["actor"]), request["body"], self.timeout,
