@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from bbintel import core
+from bbintel.agent_runner import _normalize_decision, decision_schema
 from bbintel.model_investigator import _classify, _request_for, run_model_lab
 from bbintel.report import list_findings
 from bbintel.scope import record_scope
@@ -56,6 +57,55 @@ class ObservationDrivenPlanner:
 
 
 class ModelLoopTests(unittest.TestCase):
+    def test_every_schema_object_is_strict_and_fully_required(self):
+        def visit(node):
+            if not isinstance(node, dict):
+                return
+            if node.get("type") == "object":
+                self.assertIsInstance(node.get("properties"), dict)
+                self.assertEqual(set(node["required"]), set(node["properties"]))
+                self.assertIs(node.get("additionalProperties"), False)
+                for child in node["properties"].values():
+                    visit(child)
+            if node.get("type") == "array":
+                visit(node["items"])
+        schema = decision_schema()
+        visit(schema)
+        self.assertEqual(schema["properties"]["experiment"]["properties"]["params"]["type"], "array")
+
+    def test_decoded_parameter_pairs_reach_scoped_request_builder(self):
+        answer = {"action": "experiment", "hypothesis": "Test the declared resource representation.",
+                  "reason": "The previous response was a denial.",
+                  "expected_invariant": "B cannot read A's private object.",
+                  "negative_control": "B can read its own object.",
+                  "experiment": {"endpoint": "detail", "method": "GET", "actor": "B",
+                                 "resource_id": "known", "params": [{"name": "view", "value": "compact&private"}]}}
+        decoded = _normalize_decision(answer)
+        endpoints = [{"id": "detail", "path_template": "/api/objects/{id}",
+                      "methods": ["GET"], "parameters": ["view"], "access_intent": "owner_only"}]
+        resources = {"A": [{"id": "known", "owner_id": 1}], "B": [{"id": "other", "owner_id": 2}]}
+        self.assertEqual(_request_for(decoded["experiment"], endpoints, resources, set())["path"],
+                         "/api/objects/known?view=compact%26private")
+        for pairs in ([{"name": "undeclared", "value": "x"}],
+                      [{"name": "view", "value": "x"}, {"name": "view", "value": "y"}]):
+            changed = {**answer, "experiment": {**answer["experiment"], "params": pairs}}
+            if pairs[0]["name"] == "undeclared":
+                with self.assertRaises(ValueError):
+                    _request_for(_normalize_decision(changed)["experiment"], endpoints, resources, set())
+            else:
+                with self.assertRaisesRegex(ValueError, "duplicate"):
+                    _normalize_decision(changed)
+        changed = {**answer, "experiment": {**answer["experiment"], "endpoint": "undeclared"}}
+        with self.assertRaises(ValueError):
+            _request_for(_normalize_decision(changed)["experiment"], endpoints, resources, set())
+
+    def test_stop_and_empty_params_normalize(self):
+        answer = {"action": "stop", "hypothesis": "Observed paths are exhausted.",
+                  "reason": "No allowed requests remain.", "expected_invariant": "", "negative_control": "",
+                  "experiment": {"endpoint": "", "method": "", "actor": "", "resource_id": "", "params": []}}
+        self.assertEqual(_normalize_decision(answer)["experiment"]["params"], {})
+        self.assertEqual(_normalize_decision({**answer, "action": "experiment"})["experiment"]["params"], {})
+
     def test_authenticated_shared_response_is_not_a_candidate(self):
         request = {"method": "GET", "actor": "B", "resource_id": "owned-a",
                    "access_intent": "authenticated_shared"}
@@ -87,13 +137,16 @@ class ModelLoopTests(unittest.TestCase):
                   "expected_invariant": "B cannot read A's object.",
                   "negative_control": "B can read its own object.",
                   "experiment": {"endpoint": "second", "method": "GET", "actor": "B",
-                                 "resource_id": "a1", "params": {}}}
+                                 "resource_id": "a1", "params": [{"name": "view", "value": "compact"}]}}
         def fake_run(cmd, **kwargs):
             seen.append(kwargs["input"])
+            self.assertEqual(json.loads(Path(cmd[cmd.index("--output-schema") + 1]).read_text()),
+                             decision_schema())
             Path(cmd[cmd.index("--output-last-message") + 1]).write_text(json.dumps(answer))
             return CompletedProcess(cmd, 0, '{"type":"turn.completed","usage":{"input_tokens":314,"output_tokens":25}}', "")
         context = {"endpoints": [{"id": "first", "path_template": "/api/first/{id}", "methods": ["GET"]},
-                                  {"id": "second", "path_template": "/api/second/{id}", "methods": ["GET"]}],
+                                  {"id": "second", "path_template": "/api/second/{id}", "methods": ["GET"],
+                                   "parameters": ["view"], "access_intent": "owner_only"}],
                    "resources": {"A": [{"id": "a1", "owner_id": 1}], "B": [{"id": "b1", "owner_id": 2}]},
                    "recent_experiments": [{"experiment": {"endpoint": "first"},
                                            "observation": {"status": 404, "response_sha256": "abc"},
@@ -102,11 +155,74 @@ class ModelLoopTests(unittest.TestCase):
         with patch("bbintel.agent_runner.shutil.which", return_value="/usr/bin/codex"), \
              patch("bbintel.agent_runner.subprocess.run", side_effect=fake_run):
             planner = CodexPlanner()
-            self.assertEqual(planner.decide(context), answer)
+            decoded = planner.decide(context)
+            self.assertEqual(decoded["experiment"]["params"], {"view": "compact"})
+            self.assertEqual(_request_for(decoded["experiment"], context["endpoints"],
+                                          context["resources"], set())["path"],
+                             "/api/second/a1?view=compact")
             self.assertIn('"status":404', seen[0])
             self.assertIn('"response_sha256":"abc"', seen[0])
             self.assertEqual(planner.invocations[0]["usage"]["input_tokens"], 314)
             self.assertLess(planner.invocations[0]["prompt_bytes"], 3000)
+
+    def test_schema_rejection_is_diagnostic_and_invalid_output_fails_closed(self):
+        from subprocess import CompletedProcess
+        from bbintel.agent_runner import CodexPlanner
+        bad_schema = "Invalid schema for response_format 'codex_output_schema':\n'schema.properties.experiment.properties.params.properties' is required for object schemas."
+        def rejected(cmd, **_kwargs):
+            return CompletedProcess(cmd, 1, "", bad_schema)
+        with patch("bbintel.agent_runner.shutil.which", return_value="/usr/bin/codex"), \
+             patch("bbintel.agent_runner.subprocess.run", side_effect=rejected):
+            planner = CodexPlanner()
+            with self.assertRaisesRegex(RuntimeError, "params.properties"):
+                planner.decide({"recent_experiments": []})
+            self.assertEqual(planner.invocations[0]["status"], "invalid_schema")
+            self.assertIn("params.properties", planner.invocations[0]["diagnostic"])
+        with self.assertRaises(ValueError):
+            _normalize_decision({"action": "stop", "experiment": {"params": []}})
+
+    def test_benchmark_marks_model_schema_failure_invalid(self):
+        from eval_model_loop_blind import build_report
+        row = {"scenario": "pivot_vulnerable", "mode": "codex", "verified_root_causes": 0,
+               "candidates": 0, "requests_total_including_validation": 2, "seconds": 15.0,
+               "false_confirmations": 0, "model_invocations": 1, "successful_model_pivots": 0,
+               "failed_model_pivots": 0, "autonomous_completion": False,
+               "failure": "RuntimeError: Codex planner schema rejected: Invalid schema for response_format"}
+        report = build_report([row], 8)
+        self.assertFalse(report["summary"]["benchmark_valid"])
+        self.assertFalse(report["summary"]["by_mode"]["codex"]["valid"])
+        self.assertIsNone(report["summary"]["autonomous_completion_rate"])
+        self.assertIn("schema rejected", report["summary"]["failures"][0]["error"])
+
+    def test_planner_failure_cannot_create_confirmed_finding(self):
+        from bbintel import lab
+        class BrokenPlanner:
+            invocations = [{"status": "invalid_schema"}]
+            def decide(self, _context):
+                raise RuntimeError("Codex planner schema rejected")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(core, "ROOT", Path(tmp)), \
+             patch.dict(os.environ, {"SCHEMA_A": "token-a", "SCHEMA_B": "token-b"}):
+            server = lab.LabServer("127.0.0.1", 0)
+            server.start()
+            try:
+                target = Path(tmp) / "platforms/lab/schema-failure"
+                target.mkdir(parents=True)
+                (target / "target.json").write_text(json.dumps({
+                    "base_url": server.base_url, "lab": True,
+                    "discovery_path": "/api/orders", "detail_path_template": "/api/orders/{id}",
+                    "research_endpoints": [{"id": "detail", "path_template": "/api/orders/{id}",
+                                            "methods": ["GET"], "access_intent": "owner_only"}],
+                    "actors": {"A": {"token_env": "SCHEMA_A"}, "B": {"token_env": "SCHEMA_B"}}}))
+                record_scope("lab", "schema-failure", {"source_kind": "local-lab",
+                    "retrieval_status": "recorded", "in_scope": [{"kind": "host", "value": "127.0.0.1"}]})
+                with self.assertRaisesRegex(RuntimeError, "schema rejected"):
+                    run_model_lab("schema-failure", max_probes=8, planner=BrokenPlanner(), validate=True)
+                state = json.loads((target / "research/model_investigator.json").read_text())
+                self.assertEqual(len(state["observations"]), 2)
+                self.assertEqual(state["candidates"], [])
+                self.assertEqual(list_findings("lab", "schema-failure"), [])
+            finally:
+                server.stop()
 
     def test_codex_adapter_rejects_tool_use_before_accepting_decision(self):
         from subprocess import CompletedProcess

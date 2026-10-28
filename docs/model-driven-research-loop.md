@@ -11,9 +11,12 @@ Only lab execution is supported. An endpoint must declare `access_intent: owner_
 From this branch, with `codex login status` reporting the existing ChatGPT login:
 
 ```bash
+python3 tools/smoke_planner_schema.py --timeout 60
 python3 -m unittest tests.test_model_investigator -v
 python3 tools/eval_model_loop_blind.py --mode both --budget 8 > /tmp/bb-model-loop-result.json
 ```
+
+The smoke command invokes `codex exec --output-schema` through the exact planner path using synthetic resource IDs. The strict schema represents query parameters as an array of required `name`/`value` string pairs; the adapter checks and normalizes them to the executor's parameter map. A schema rejection prints a bounded diagnostic and returns a failing exit status. The benchmark also exits unsuccessfully and marks `summary.benchmark_valid` false when a model call fails; zero candidates from a failed call are not a valid negative result.
 
 The evaluator starts only loopback HTTP services. It gives the planner the route manifest and owned collection responses, never the fixture implementation or the location of its source. The adapter rejects model tool calls; a run with any such call is invalid. Inspect `scenarios[*].actual_experiments`, `model_invocations`, `tokens`, `prompt_bytes`, `hypothesis_revisions`, `successful_model_pivots`, `failed_model_pivots`, `verified_root_causes`, `false_confirmations`, `autonomous_completion`, and `failure`. Preserve the full JSON artifact privately; do not commit raw captures or credentials. A successful pivot requires a real Codex-selected new route after a negative result and an independently confirmed outcome. A script test double is not evidence of model autonomy.
 
@@ -27,6 +30,6 @@ The `baseline` mode uses a generic deterministic route enumerator with the **sam
 
 ## Current measured limit
 
-The current cloud workspace cannot complete the Codex model request: a 20-second supported CLI probe timed out without a model decision. The authenticated Mac mini previously completed one model request with the old ordering-only planner. The new feedback loop has passed real HTTP tests with a scripted planner, but no real model-selected experiment followed by a model decision on its result has been measured yet. Therefore model pivot rate, autonomous completion rate, token cost, and runtime overhead for this revision remain unverified. Keep PR #2 Draft until the Mac run proves them.
+The current cloud workspace cannot complete the Codex model request: the strict-schema smoke call timed out after 20 seconds without a model decision. The authenticated Mac mini previously completed one model request with the old ordering-only planner and reported the arbitrary-key parameter schema error on the newer loop. The schema has been corrected, but a real strict-schema model response and an HTTP-feedback-driven second model decision remain pending on the Mac. Therefore model pivot rate, autonomous completion rate, token cost, and runtime overhead for this revision remain unverified. Keep PR #2 Draft until the Mac run proves them.
 
 This slice tests access control on two self-owned identities and collection-listed objects. Query parameters are supported only as declared query keys; request bodies, live bug bounty targets, stateful multi-step chains, and general vulnerability discovery are outside this measured slice.

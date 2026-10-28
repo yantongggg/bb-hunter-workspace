@@ -11,6 +11,59 @@ from pathlib import Path
 from .reasoning import recommend
 
 
+def decision_schema() -> dict:
+    """Strict Structured Outputs schema for an experiment intention or stop."""
+    return {"type": "object", "properties": {
+        "action": {"type": "string", "enum": ["experiment", "stop"]},
+        "hypothesis": {"type": "string"}, "reason": {"type": "string"},
+        "expected_invariant": {"type": "string"}, "negative_control": {"type": "string"},
+        "experiment": {"type": "object", "properties": {
+            "endpoint": {"type": "string"}, "method": {"type": "string"},
+            "actor": {"type": "string"}, "resource_id": {"type": "string"},
+            "params": {"type": "array", "items": {"type": "object", "properties": {
+                "name": {"type": "string"}, "value": {"type": "string"}},
+                "required": ["name", "value"], "additionalProperties": False}}},
+            "required": ["endpoint", "method", "actor", "resource_id", "params"],
+            "additionalProperties": False}},
+        "required": ["action", "hypothesis", "reason", "expected_invariant",
+                     "negative_control", "experiment"], "additionalProperties": False}
+
+
+def _normalize_decision(value: dict) -> dict:
+    """Convert wire parameter pairs to executor parameters without losing duplicates."""
+    if not isinstance(value, dict) or set(value) != set(decision_schema()["properties"]):
+        raise ValueError("Planner returned an invalid decision object")
+    if value["action"] not in ("experiment", "stop") or any(
+            not isinstance(value[key], str) for key in
+            ("hypothesis", "reason", "expected_invariant", "negative_control")):
+        raise ValueError("Planner returned invalid decision fields")
+    experiment = value["experiment"]
+    if not isinstance(experiment, dict) or set(experiment) != {
+            "endpoint", "method", "actor", "resource_id", "params"} or any(
+            not isinstance(experiment[key], str) for key in
+            ("endpoint", "method", "actor", "resource_id")):
+        raise ValueError("Planner returned an invalid experiment object")
+    pairs = experiment["params"]
+    if not isinstance(pairs, list) or len(pairs) > 8:
+        raise ValueError("Planner returned invalid parameter pairs")
+    params = {}
+    for pair in pairs:
+        if (not isinstance(pair, dict) or set(pair) != {"name", "value"} or
+                not isinstance(pair["name"], str) or not isinstance(pair["value"], str) or
+                pair["name"] in params):
+            raise ValueError("Planner returned malformed or duplicate parameters")
+        params[pair["name"]] = pair["value"]
+    return {**value, "experiment": {**experiment, "params": params}}
+
+
+def _schema_diagnostic(stdout: str, stderr: str) -> str | None:
+    output = stderr + "\n" + stdout
+    marker = "Invalid schema for response_format"
+    if marker not in output:
+        return None
+    return output[output.index(marker):output.index(marker) + 500].strip()
+
+
 class CodexPlanner:
     def __init__(self, timeout: int = 120):
         if not shutil.which("codex"):
@@ -24,28 +77,18 @@ class CodexPlanner:
                             if context.get("recent_experiments") else [])
         effort = {"low": "low", "moderate": "medium", "high": "high",
                   "very_high": "high", "maximum": "xhigh"}[profile["effort"]]
-        schema = {"type": "object", "properties": {
-            "action": {"type": "string", "enum": ["experiment", "stop"]},
-            "hypothesis": {"type": "string"}, "reason": {"type": "string"},
-            "expected_invariant": {"type": "string"}, "negative_control": {"type": "string"},
-            "experiment": {"type": "object", "properties": {
-                "endpoint": {"type": "string"}, "method": {"type": "string"},
-                "actor": {"type": "string"}, "resource_id": {"type": "string"},
-                "params": {"type": "object", "additionalProperties": {"type": "string"}}},
-                "required": ["endpoint", "method", "actor", "resource_id", "params"],
-                "additionalProperties": False}},
-            "required": ["action", "hypothesis", "reason", "expected_invariant",
-                         "negative_control", "experiment"], "additionalProperties": False}
+        schema = decision_schema()
         prompt = ("You are researching only self-owned lab resources. Choose one specific next HTTP "
                   "experiment from the declared endpoints and observed IDs, or stop. Interpret the last "
                   "actual observation and revise your hypothesis when contradicted. A 200 is not proof. "
                   "The executor will reject undeclared paths, identities and methods; it will validate "
                   "findings separately. A failed route is evidence to consider other declared routes; "
                   "do not stop after one dead end if untested routes and budget remain. "
-                  "Never request shell execution. For stop, fill experiment with "
-                  "empty strings and an empty params object. Return JSON only.\n" +
+                  "Never request shell execution. Use params as an array of name/value string objects; "
+                  "use [] when no query parameters are needed. For stop, fill experiment with "
+                  "empty strings and params []. Return JSON only.\n" +
                   json.dumps(context, ensure_ascii=False, separators=(",", ":")))
-        return self._invoke(prompt, schema, effort)
+        return _normalize_decision(self._invoke(prompt, schema, effort))
 
     def _invoke(self, prompt: str, schema: dict, effort: str) -> dict:
         with tempfile.TemporaryDirectory(prefix="bb-planner-") as tmp:
@@ -80,11 +123,17 @@ class CodexPlanner:
                     metric["tool_calls"] += 1
             if metric["tool_calls"]:
                 metric["status"] = "rejected_tool_use"
+            diagnostic = _schema_diagnostic(result.stdout, result.stderr) if result.returncode else None
+            if diagnostic:
+                metric["status"] = "invalid_schema"
+                metric["diagnostic"] = diagnostic
             self.invocations.append(metric)
             if metric["tool_calls"]:
                 raise RuntimeError("Codex planner attempted a tool call; this decision is invalid")
+            if diagnostic:
+                raise RuntimeError("Codex planner schema rejected: " + diagnostic)
             if result.returncode != 0 or not output_path.is_file():
-                raise RuntimeError("Codex planner invocation failed; no experiment was selected")
+                raise RuntimeError(f"Codex planner invocation failed (exit {result.returncode}); no experiment was selected")
             try:
                 return json.loads(output_path.read_text())
             except ValueError as exc:

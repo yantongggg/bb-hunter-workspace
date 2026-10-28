@@ -80,7 +80,8 @@ def fixture(vulnerable_export: bool, ids: tuple[str, str]):
     return Handler
 
 
-def trial(vulnerable_export: bool, ids: tuple[str, str], planner_kind: str, budget: int) -> dict:
+def trial(vulnerable_export: bool, ids: tuple[str, str], planner_kind: str, budget: int,
+          model_timeout: int = 90) -> dict:
     handler = fixture(vulnerable_export, ids)
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -103,7 +104,7 @@ def trial(vulnerable_export: bool, ids: tuple[str, str], planner_kind: str, budg
                 "actors": {"A": {"token_env": "BLIND_A"}, "B": {"token_env": "BLIND_B"}}}))
             record_scope("lab", "withheld", {"source_kind": "local-lab", "retrieval_status": "recorded",
                 "in_scope": [{"kind": "host", "value": "127.0.0.1"}]})
-            planner = (CodexPlanner(timeout=90) if planner_kind == "codex" else
+            planner = (CodexPlanner(timeout=model_timeout) if planner_kind == "codex" else
                        DeterministicPlanner() if planner_kind == "baseline" else None)
             try:
                 result = run_lab("lab", "withheld", max_probes=budget, planner=planner, validate=True)
@@ -168,28 +169,53 @@ def trial(vulnerable_export: bool, ids: tuple[str, str], planner_kind: str, budg
         thread.join(timeout=2)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=("baseline", "legacy", "codex", "both"), default="baseline")
-    parser.add_argument("--budget", type=int, default=8)
-    args = parser.parse_args()
-    ids = (secrets.token_hex(6), secrets.token_hex(6))
-    modes = ("baseline", "codex") if args.mode == "both" else (args.mode,)
-    scenarios = [trial(vulnerable, ids, mode, args.budget)
-                 for vulnerable in (False, True) for mode in modes]
+def build_report(scenarios: list[dict], budget: int) -> dict:
     codex_rows = [x for x in scenarios if x["mode"] == "codex"]
+    failures = [{"scenario": x["scenario"], "mode": x["mode"], "error": x["failure"]}
+                for x in scenarios if x["failure"]]
+    by_mode = {}
+    for mode in sorted({x["mode"] for x in scenarios}):
+        rows = [x for x in scenarios if x["mode"] == mode]
+        by_mode[mode] = {
+            "candidates": sum(x["candidates"] for x in rows),
+            "verified_root_causes": sum(x["verified_root_causes"] for x in rows),
+            "false_confirmations": sum(x["false_confirmations"] for x in rows),
+            "requests_total_including_validation": sum(x["requests_total_including_validation"] for x in rows),
+            "model_invocations": sum(x["model_invocations"] for x in rows),
+            "input_tokens": sum(x.get("tokens", {}).get("input_tokens", 0) for x in rows),
+            "output_tokens": sum(x.get("tokens", {}).get("output_tokens", 0) for x in rows),
+            "runtime_seconds": round(sum(x["seconds"] for x in rows), 3),
+            "valid": all(not x["failure"] for x in rows),
+        }
     summary = {"verified_root_causes": sum(x["verified_root_causes"] for x in scenarios),
                "false_confirmations": sum(x["false_confirmations"] for x in scenarios),
                "model_invocations": sum(x["model_invocations"] for x in scenarios),
                "successful_model_pivots": sum(x["successful_model_pivots"] for x in scenarios),
                "failed_model_pivots": sum(x["failed_model_pivots"] for x in scenarios),
                "autonomous_completion_rate": (sum(x["autonomous_completion"] for x in codex_rows) /
-                                              len(codex_rows)) if codex_rows else None}
-    print(json.dumps({"scenarios": scenarios, "summary": summary, "same_ids_and_route_manifest": True,
-        "same_investigator_probe_budget": args.budget,
+                                              len(codex_rows)) if codex_rows and not failures else None,
+               "benchmark_valid": not failures, "failures": failures, "by_mode": by_mode}
+    return {"scenarios": scenarios, "summary": summary, "same_ids_and_route_manifest": True,
+        "same_investigator_probe_budget": budget,
         "limitation": "The model receives route shapes and owned collection IDs, never fixture behavior. "
                       "Runner validation adds independent requests outside the investigator budget. "
-                      "Only a successful real Codex run demonstrates model-driven discovery."}, indent=2))
+                      "Only a successful real Codex run demonstrates model-driven discovery."}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mode", choices=("baseline", "legacy", "codex", "both"), default="baseline")
+    parser.add_argument("--budget", type=int, default=8)
+    parser.add_argument("--model-timeout", type=int, default=90)
+    args = parser.parse_args()
+    ids = (secrets.token_hex(6), secrets.token_hex(6))
+    modes = ("baseline", "codex") if args.mode == "both" else (args.mode,)
+    scenarios = [trial(vulnerable, ids, mode, args.budget, args.model_timeout)
+                 for vulnerable in (False, True) for mode in modes]
+    report = build_report(scenarios, args.budget)
+    print(json.dumps(report, indent=2))
+    if not report["summary"]["benchmark_valid"]:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
