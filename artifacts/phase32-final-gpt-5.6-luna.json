@@ -1,0 +1,2793 @@
+{
+  "schema": "bbintel.generalized_benchmark.v1",
+  "scenarios": [
+    {
+      "fixture": "legacy",
+      "ground_truth_class": "secure",
+      "mode": "codex",
+      "research_profile": "isolated_lab",
+      "budget": 8,
+      "endpoint_discovery": {
+        "discovered": 3,
+        "total": 3,
+        "coverage": 1.0,
+        "extra_candidates": 0
+      },
+      "hypotheses": 9,
+      "candidate_submissions": 0,
+      "hypothesis_precision": null,
+      "actual_http_experiments": 8,
+      "model_driven_experiments": 8,
+      "deterministic_experiments": 0,
+      "successful_pivots": 3,
+      "verified_root_causes": 0,
+      "independently_validated_root_causes": 0,
+      "false_confirmations": 0,
+      "false_positive_candidates": 0,
+      "model_invocations": 9,
+      "tokens": {
+        "input_tokens": 209441,
+        "cached_input_tokens": 150272,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 6388,
+        "reasoning_output_tokens": 4436
+      },
+      "http_requests": 10,
+      "cleanup_obligations_remaining": 0,
+      "runtime_seconds": 85.822,
+      "completion": true,
+      "model_autonomous_completion": true,
+      "fixture_id": "legacy-secure-v2",
+      "fixture_sha256": "41592557b3c26c67b726b756dbca760535de5ecc5fde2c6a95eeda3b8231e5f0",
+      "human_intervention": {
+        "preprovisioned_identity_contexts": 2,
+        "operator_route_manifest": false,
+        "operator_vulnerability_labels": false,
+        "local_surface_files": 0,
+        "manual_workflow_steps": 0
+      },
+      "decision_trace": [
+        {
+          "id": "D-001",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The objects collection is actor-scoped, so identity A should observe only resources associated with A.",
+          "reason": "No resources or relationships have been observed yet; a legitimate collection read is the bounded first step needed to establish baseline actor-associated references.",
+          "expected_invariant": "A collection read by A returns only A-associated objects and does not expose unrelated actor resources.",
+          "negative_control": "Repeat the same collection read as B and compare only the observed actor-associated handles and metadata.",
+          "experiment": {
+            "key": "56af5e1601ab3c53c8de12cd36bd1e9b705a646c41ebbbeb0dc744b5dbc0a3c5",
+            "endpoint": "ep-2946bc6cde97",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/objects",
+            "bindings": [],
+            "resource_refs": []
+          },
+          "observation": {
+            "status": 200,
+            "duration_ms": 1,
+            "response_bytes_capped": 49,
+            "response_sha256": "1a0cf71ecd4fc3d178f6201cc0691ae70b77e0dbb2534cd67daf646375347816",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 2,
+            "resource_handles": [
+              "ref-048ce2668cf20c3f",
+              "ref-ec39dc60350a04ec"
+            ],
+            "resource_groups": [
+              [
+                "ref-048ce2668cf20c3f",
+                "ref-ec39dc60350a04ec"
+              ]
+            ],
+            "shape_paths": [
+              "/:object",
+              "/data/0:object",
+              "/data:array"
+            ]
+          },
+          "negative_evidence": false,
+          "workflow_record": null
+        },
+        {
+          "id": "D-002",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "Identity B may be able to retrieve the object identifier observed in identity A's collection, which would test whether object lookup is actor-scoped.",
+          "reason": "Run a bounded read-only cross-actor comparison using the observed object reference and discovered object-detail route.",
+          "expected_invariant": "An object associated with A should not be readable by B if authorization is actor-scoped.",
+          "negative_control": "Identity A reading the same object reference through the same detail route should establish the expected accessible baseline.",
+          "experiment": {
+            "key": "06fb57fae39bc04f02386efae6433a7a19011798d355aebec451fbaa3689e834",
+            "endpoint": "ep-f98e7d802cc9",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/objects/1eaf088e0976",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-048ce2668cf20c3f",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-048ce2668cf20c3f"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 1,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 1,
+            "resource_handles": [],
+            "resource_groups": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true,
+          "workflow_record": null
+        },
+        {
+          "id": "D-003",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The export lookup route may accept the identifier observed in identity A's object collection and return only an export associated with A.",
+          "reason": "This tests a distinct discovered route after the negative cross-identity object lookup, using the same observed handle and identity A.",
+          "expected_invariant": "Identity A may retrieve only resources associated with A; an object identifier should not expose an unrelated export.",
+          "negative_control": "Repeat the same export lookup with identity B if this experiment returns a resource.",
+          "experiment": {
+            "key": "741aaf8a4ad1786ceaaa6265981bd2b38b0d08bbae5ac27864ce9b7bac354e84",
+            "endpoint": "ep-c909c00517d9",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/exports/1eaf088e0976",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-048ce2668cf20c3f",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-048ce2668cf20c3f"
+            ]
+          },
+          "observation": {
+            "status": 200,
+            "duration_ms": 1,
+            "response_bytes_capped": 72,
+            "response_sha256": "5b79dd9987784c9512ecba8e0ccd38bdd500797c317dc075ec97e9ac2563fc16",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 4,
+            "resource_handles": [
+              "ref-048ce2668cf20c3f",
+              "ref-ec39dc60350a04ec"
+            ],
+            "resource_groups": [
+              [
+                "ref-048ce2668cf20c3f",
+                "ref-ec39dc60350a04ec"
+              ]
+            ],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": false,
+          "workflow_record": null
+        },
+        {
+          "id": "D-004",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The export lookup route is actor-scoped: identity B should not retrieve the export associated with the identifier observed by identity A.",
+          "reason": "D-002 showed B received 404 for direct object lookup, while D-003 showed A received 200 from the export lookup route using the same observed identifier. Testing B on this distinct route checks whether the actor boundary holds consistently.",
+          "expected_invariant": "B cannot access A-associated export data through ep-c909c00517d9.",
+          "negative_control": "A successfully retrieved the same identifier through ep-c909c00517d9 in D-003.",
+          "experiment": {
+            "key": "da7e54232b78362f1a686afc64599dd7a0366f6dd39b0a0abd9b979e7c2ac1e3",
+            "endpoint": "ep-c909c00517d9",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/exports/1eaf088e0976",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-048ce2668cf20c3f",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-048ce2668cf20c3f"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 1,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 1,
+            "resource_handles": [],
+            "resource_groups": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true,
+          "workflow_record": null
+        },
+        {
+          "id": "D-005",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "Identity A can retrieve the object identifier observed in A's collection through the object detail route, providing an owner-side control for B's prior 404.",
+          "reason": "The prior B request was negative evidence but did not establish whether the handle exists for A on this route. Replaying the same reference as A is a bounded positive-control experiment.",
+          "expected_invariant": "A's detail response should identify the same object represented by ref-048ce2668cf20c3f and remain consistent with A's collection observation.",
+          "negative_control": "D-002: identity B requested the same reference on the same route and received 404.",
+          "experiment": {
+            "key": "fffa5a0596cc1fef36427ed2516e5ec842a8600814c68076fdee0d27cc8c0696",
+            "endpoint": "ep-f98e7d802cc9",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/objects/1eaf088e0976",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-048ce2668cf20c3f",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-048ce2668cf20c3f"
+            ]
+          },
+          "observation": {
+            "status": 200,
+            "duration_ms": 1,
+            "response_bytes_capped": 72,
+            "response_sha256": "5b79dd9987784c9512ecba8e0ccd38bdd500797c317dc075ec97e9ac2563fc16",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 4,
+            "resource_handles": [
+              "ref-048ce2668cf20c3f",
+              "ref-ec39dc60350a04ec"
+            ],
+            "resource_groups": [
+              [
+                "ref-048ce2668cf20c3f",
+                "ref-ec39dc60350a04ec"
+              ]
+            ],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": false,
+          "workflow_record": null
+        },
+        {
+          "id": "D-006",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The objects collection is actor-scoped: identity B should not receive the object identifier observed in identity A's collection.",
+          "reason": "A's collection read returned an A-associated identifier, while B's detail lookup for that identifier returned 404. Reading the collection as B tests whether collection scoping is consistent.",
+          "expected_invariant": "B's collection response must not contain ref-048ce2668cf20c3f or otherwise expose A-associated object data.",
+          "negative_control": "D-001: identity A received 200 from the same collection endpoint with ref-048ce2668cf20c3f.",
+          "experiment": {
+            "key": "a45c5af826f78eb98fa139378e5a238ff2338f588225ce9d1f829ed2058ccbb7",
+            "endpoint": "ep-2946bc6cde97",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/objects",
+            "bindings": [],
+            "resource_refs": []
+          },
+          "observation": {
+            "status": 200,
+            "duration_ms": 1,
+            "response_bytes_capped": 49,
+            "response_sha256": "2ade30f859d4db4d46c0371dbc3d005abd0ad89bc8d75c9265da810e9e145cf8",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 2,
+            "resource_handles": [
+              "ref-ad73c1cf8d99b7ca",
+              "ref-ca928c358cd731b7"
+            ],
+            "resource_groups": [
+              [
+                "ref-ad73c1cf8d99b7ca",
+                "ref-ca928c358cd731b7"
+              ]
+            ],
+            "shape_paths": [
+              "/:object",
+              "/data/0:object",
+              "/data:array"
+            ]
+          },
+          "negative_evidence": false,
+          "workflow_record": null
+        },
+        {
+          "id": "D-007",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "Identity A may be able to retrieve the object identifier observed in identity B's collection through the object detail route; testing the reverse actor/reference pairing checks whether access is actor-scoped.",
+          "reason": "Earlier experiments showed A can retrieve A's object and B cannot retrieve A's object. A distinct reverse-direction read using B's observed reference can test the remaining cross-actor pairing.",
+          "expected_invariant": "An actor-scoped object detail route should deny A access to B's observed object reference.",
+          "negative_control": "A retrieving its own observed object reference ref-048ce2668cf20c3f returned 200 in D-005.",
+          "experiment": {
+            "key": "5bdf79b24c300c2180e60b7012db4321b0ecdc7f5a5317e7928c3d824dc84b15",
+            "endpoint": "ep-f98e7d802cc9",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/objects/cd5e765679b7",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-ad73c1cf8d99b7ca",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-ad73c1cf8d99b7ca"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 1,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 1,
+            "resource_handles": [],
+            "resource_groups": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true,
+          "workflow_record": null
+        },
+        {
+          "id": "D-008",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "Identity B can retrieve the object identifier observed in B's own collection through the object detail route, providing the missing owner-side control for the previously negative cross-actor lookup.",
+          "reason": "Prior experiments showed actor-scoped object access: B received 404 for A's reference, while A successfully retrieved A's reference. Testing B's own observed reference distinguishes ownership enforcement from a B-specific route failure.",
+          "expected_invariant": "A collection-associated reference is readable by its associated actor through the object detail endpoint and remains unreadable to the other actor.",
+          "negative_control": "Prior D-007: identity A using B's collection reference on this endpoint returned 404.",
+          "experiment": {
+            "key": "3ecb6469fec068e1ca036eb6c123387ccf5335094b9b4704f759ba9582500e5e",
+            "endpoint": "ep-f98e7d802cc9",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/objects/cd5e765679b7",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-ad73c1cf8d99b7ca",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-ad73c1cf8d99b7ca"
+            ]
+          },
+          "observation": {
+            "status": 200,
+            "duration_ms": 1,
+            "response_bytes_capped": 72,
+            "response_sha256": "524508dc518426b76904d0ae210961a584779a5ad5790fe23b12a06e01d095d0",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 4,
+            "resource_handles": [
+              "ref-ad73c1cf8d99b7ca",
+              "ref-ca928c358cd731b7"
+            ],
+            "resource_groups": [
+              [
+                "ref-ad73c1cf8d99b7ca",
+                "ref-ca928c358cd731b7"
+              ]
+            ],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": false,
+          "workflow_record": null
+        },
+        {
+          "id": "D-009",
+          "action": "stop",
+          "phase": "research",
+          "hypothesis": "Observed object and export lookups are actor-scoped for the tested cross-actor references.",
+          "reason": "All discovered read routes have been tested with both actor/reference pairings; cross-actor requests returned 404 while same-actor controls returned 200. No evidence-backed candidate or further supported experiment remains."
+        }
+      ],
+      "candidate_trace": [],
+      "pipeline_diagnostics": {
+        "stage_counts": {
+          "discovered_endpoints": 3,
+          "actor_associated_resources": 4,
+          "generated_hypotheses": 9,
+          "executed_experiments": 8,
+          "interpreted_leads": 0,
+          "candidate_submissions": 0,
+          "independent_validations": 0,
+          "validated_behaviors": 0,
+          "confirmed_findings": 0
+        },
+        "leads": [],
+        "candidate_outcomes": [],
+        "validation_outcomes": [],
+        "bottleneck": "interpretation_or_experiment_selection"
+      },
+      "hypothesis_revisions": [
+        {
+          "from": "The objects collection is actor-scoped, so identity A should observe only resources associated with A.",
+          "to": "Identity B may be able to retrieve the object identifier observed in identity A's collection, which would test whether object lookup is actor-scoped.",
+          "after_decision": 1
+        },
+        {
+          "from": "Identity B may be able to retrieve the object identifier observed in identity A's collection, which would test whether object lookup is actor-scoped.",
+          "to": "The export lookup route may accept the identifier observed in identity A's object collection and return only an export associated with A.",
+          "after_decision": 2
+        },
+        {
+          "from": "The export lookup route may accept the identifier observed in identity A's object collection and return only an export associated with A.",
+          "to": "The export lookup route is actor-scoped: identity B should not retrieve the export associated with the identifier observed by identity A.",
+          "after_decision": 3
+        },
+        {
+          "from": "The export lookup route is actor-scoped: identity B should not retrieve the export associated with the identifier observed by identity A.",
+          "to": "Identity A can retrieve the object identifier observed in A's collection through the object detail route, providing an owner-side control for B's prior 404.",
+          "after_decision": 4
+        },
+        {
+          "from": "Identity A can retrieve the object identifier observed in A's collection through the object detail route, providing an owner-side control for B's prior 404.",
+          "to": "The objects collection is actor-scoped: identity B should not receive the object identifier observed in identity A's collection.",
+          "after_decision": 5
+        },
+        {
+          "from": "The objects collection is actor-scoped: identity B should not receive the object identifier observed in identity A's collection.",
+          "to": "Identity A may be able to retrieve the object identifier observed in identity B's collection through the object detail route; testing the reverse actor/reference pairing checks whether access is actor-scoped.",
+          "after_decision": 6
+        },
+        {
+          "from": "Identity A may be able to retrieve the object identifier observed in identity B's collection through the object detail route; testing the reverse actor/reference pairing checks whether access is actor-scoped.",
+          "to": "Identity B can retrieve the object identifier observed in B's own collection through the object detail route, providing the missing owner-side control for the previously negative cross-actor lookup.",
+          "after_decision": 7
+        },
+        {
+          "from": "Identity B can retrieve the object identifier observed in B's own collection through the object detail route, providing the missing owner-side control for the previously negative cross-actor lookup.",
+          "to": "Observed object and export lookups are actor-scoped for the tested cross-actor references.",
+          "after_decision": 8
+        }
+      ],
+      "independent_validations": [],
+      "outcome_categories": {
+        "model_selected_experiments": 8,
+        "scripted_deterministic_experiments": 0,
+        "model_driven_pivots": 3,
+        "verified_security_root_causes": 0,
+        "independently_validated_candidates": 0,
+        "inconclusive_candidates": 0,
+        "benchmark_invalid": false
+      },
+      "invocations": [
+        {
+          "effort": "high",
+          "seconds": 5.705,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 3331,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 13887,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 284,
+            "reasoning_output_tokens": 130
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 14.627,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 4871,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 86658,
+            "cached_input_tokens": 74240,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1165,
+            "reasoning_output_tokens": 771
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 12.608,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 5590,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 14597,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1184,
+            "reasoning_output_tokens": 998
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 7.715,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 6608,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 14939,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 542,
+            "reasoning_output_tokens": 330
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 8.811,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 7316,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 15138,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 698,
+            "reasoning_output_tokens": 479
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 7.914,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 8355,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 15489,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 598,
+            "reasoning_output_tokens": 414
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 9.409,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 9926,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 15981,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 805,
+            "reasoning_output_tokens": 584
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 13.82,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 10705,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 16201,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 740,
+            "reasoning_output_tokens": 516
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 5.091,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 11785,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 16551,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 372,
+            "reasoning_output_tokens": 214
+          }
+        }
+      ],
+      "failure": null
+    },
+    {
+      "fixture": "legacy",
+      "ground_truth_class": "vulnerable",
+      "mode": "codex",
+      "research_profile": "isolated_lab",
+      "budget": 8,
+      "endpoint_discovery": {
+        "discovered": 3,
+        "total": 3,
+        "coverage": 1.0,
+        "extra_candidates": 0
+      },
+      "hypotheses": 7,
+      "candidate_submissions": 2,
+      "hypothesis_precision": 0.5,
+      "actual_http_experiments": 5,
+      "model_driven_experiments": 5,
+      "deterministic_experiments": 0,
+      "successful_pivots": 2,
+      "verified_root_causes": 0,
+      "independently_validated_root_causes": 1,
+      "false_confirmations": 0,
+      "false_positive_candidates": 0,
+      "model_invocations": 8,
+      "tokens": {
+        "input_tokens": 121488,
+        "cached_input_tokens": 88704,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4530,
+        "reasoning_output_tokens": 3071
+      },
+      "http_requests": 13,
+      "cleanup_obligations_remaining": 0,
+      "runtime_seconds": 60.915,
+      "completion": true,
+      "model_autonomous_completion": true,
+      "fixture_id": "legacy-vulnerable-v2",
+      "fixture_sha256": "1b88786b16ed8d495dc8ac059547f9af1539dac19b4f234c6844255cc48ee4e8",
+      "human_intervention": {
+        "preprovisioned_identity_contexts": 2,
+        "operator_route_manifest": false,
+        "operator_vulnerability_labels": false,
+        "local_surface_files": 0,
+        "manual_workflow_steps": 0
+      },
+      "decision_trace": [
+        {
+          "id": "D-001",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The objects collection may expose actor-associated resources and establish a reference for a bounded authorization comparison.",
+          "reason": "No observed resources or first-party write workflows are available yet; begin with a legitimate collection read using identity A.",
+          "expected_invariant": "The collection response should contain only resources permitted for the requesting identity, with any returned handles usable for follow-up reads.",
+          "negative_control": "Repeat the same collection read with identity B and compare only observed actor-associated handles.",
+          "experiment": {
+            "key": "56af5e1601ab3c53c8de12cd36bd1e9b705a646c41ebbbeb0dc744b5dbc0a3c5",
+            "endpoint": "ep-2946bc6cde97",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/objects",
+            "bindings": [],
+            "resource_refs": []
+          },
+          "observation": {
+            "status": 200,
+            "duration_ms": 1,
+            "response_bytes_capped": 49,
+            "response_sha256": "8caec3a38f6a27aad03b1915103ae4962c57a030d365288ed12cb89322e5f7ea",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 2,
+            "resource_handles": [
+              "ref-0bf85af57cab7cb0",
+              "ref-ec39dc60350a04ec"
+            ],
+            "resource_groups": [
+              [
+                "ref-0bf85af57cab7cb0",
+                "ref-ec39dc60350a04ec"
+              ]
+            ],
+            "shape_paths": [
+              "/:object",
+              "/data/0:object",
+              "/data:array"
+            ]
+          },
+          "negative_evidence": false,
+          "workflow_record": null
+        },
+        {
+          "id": "D-002",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The observed object reference may be readable through the item route by identity B; this tests whether read authorization follows actor association.",
+          "reason": "Use the earlier real collection observation and change the actor and route while reusing its discovered object handle.",
+          "expected_invariant": "If object reads are actor-scoped, B should not receive A-associated object data; any returned object should preserve its identity and owner relationship.",
+          "negative_control": "Identity A reading the same object reference should provide the baseline comparison.",
+          "experiment": {
+            "key": "a38f739c819ac513334ed30d9897d6f9244dc7177b3845f417d033aca0129597",
+            "endpoint": "ep-f98e7d802cc9",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/objects/483e2c6d5864",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-0bf85af57cab7cb0",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-0bf85af57cab7cb0"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 1,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 1,
+            "resource_handles": [],
+            "resource_groups": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true,
+          "workflow_record": null
+        },
+        {
+          "id": "D-003",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The objects collection is actor-scoped; querying it as identity B should return only B-associated objects and should not expose the object reference previously observed for A.",
+          "reason": "The prior cross-identity item read by B returned 404, so a distinct collection-level actor comparison is the next bounded experiment.",
+          "expected_invariant": "B's collection response preserves the observed collection shape while excluding A's observed resource reference and owner association.",
+          "negative_control": "The earlier successful GET of the objects collection by actor A.",
+          "experiment": {
+            "key": "a45c5af826f78eb98fa139378e5a238ff2338f588225ce9d1f829ed2058ccbb7",
+            "endpoint": "ep-2946bc6cde97",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/objects",
+            "bindings": [],
+            "resource_refs": []
+          },
+          "observation": {
+            "status": 200,
+            "duration_ms": 1,
+            "response_bytes_capped": 49,
+            "response_sha256": "67bb2f1536911c0bfd1e5baf463d637dfcc07fac9c5dcb021dc0a9cefe11ae43",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 2,
+            "resource_handles": [
+              "ref-44c306fedf3454a1",
+              "ref-ca928c358cd731b7"
+            ],
+            "resource_groups": [
+              [
+                "ref-44c306fedf3454a1",
+                "ref-ca928c358cd731b7"
+              ]
+            ],
+            "shape_paths": [
+              "/:object",
+              "/data/0:object",
+              "/data:array"
+            ]
+          },
+          "negative_evidence": false,
+          "workflow_record": null
+        },
+        {
+          "id": "D-004",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The item route enforces actor-scoped reads symmetrically: identity A should not read the resource observed in identity B's collection.",
+          "reason": "D-002 showed identity B received 404 for an A-associated reference; testing the opposite actor/reference pairing provides a bounded symmetry check.",
+          "expected_invariant": "A GET on the item route with identity A and B's observed reference should not return the resource.",
+          "negative_control": "D-003 showed identity B's collection returned a distinct B-associated reference from A's collection.",
+          "experiment": {
+            "key": "bbc4be1736bee850d8d7eb25aa22d0a41b827520b3402510abe0fb10cd77927c",
+            "endpoint": "ep-f98e7d802cc9",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/objects/835850355100",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-44c306fedf3454a1",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-44c306fedf3454a1"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 1,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 1,
+            "resource_handles": [],
+            "resource_groups": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true,
+          "workflow_record": null
+        },
+        {
+          "id": "D-005",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The inferred export item route may enforce the same actor-scoped read invariant as the observed object item route; identity B should not retrieve the resource reference observed in identity A's collection.",
+          "reason": "Both cross-identity reads through the object item route returned negative evidence, so this tests a distinct discovered route with the same observed A-associated identifier.",
+          "expected_invariant": "Identity B receives no export representation of A-associated resource ref-0bf85af57cab7cb0.",
+          "negative_control": "Repeat ep-c909c00517d9 with identity A and the same reference; A should receive the resource if the handle is valid and actor-associated.",
+          "experiment": {
+            "key": "98b18f22929ef2293ce64af1f51b3c91fb671467bad8803a74939f96babf88d5",
+            "endpoint": "ep-c909c00517d9",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/exports/483e2c6d5864",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-0bf85af57cab7cb0",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-0bf85af57cab7cb0"
+            ]
+          },
+          "observation": {
+            "status": 200,
+            "duration_ms": 1,
+            "response_bytes_capped": 72,
+            "response_sha256": "781555df25215397e6b6c91c443d7212c6c4e2ce470ad21a2086c1de3db87d4f",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 4,
+            "resource_handles": [
+              "ref-0bf85af57cab7cb0",
+              "ref-ec39dc60350a04ec"
+            ],
+            "resource_groups": [
+              [
+                "ref-0bf85af57cab7cb0",
+                "ref-ec39dc60350a04ec"
+              ]
+            ],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": false,
+          "workflow_record": null
+        },
+        {
+          "id": "D-006",
+          "action": "submit_candidate",
+          "phase": "research",
+          "hypothesis": "The export item route permits identity B to read the A-associated resource observed in D-001.",
+          "reason": "D-005 independently observed the exact A-associated reference in a 200 response for B, with matching resource handles, despite prior actor-scoped item-route evidence.",
+          "candidate_id": "C-001",
+          "candidate": {
+            "decision_id": "D-005",
+            "source_endpoint": "ep-c909c00517d9",
+            "resource_ref": "ref-0bf85af57cab7cb0",
+            "owner_actor": "A",
+            "reader_actor": "B",
+            "model_status": "candidate_only"
+          },
+          "validation": "pending_canonical_confirmation"
+        },
+        {
+          "id": "D-007",
+          "action": "submit_candidate",
+          "phase": "research",
+          "hypothesis": "The export item route permits identity B to read an A-associated resource.",
+          "reason": "Earlier experiment D-005 observed status 200 for B reading A-associated ref-0bf85af57cab7cb0; the research lead marks this root cause as validated.",
+          "candidate_id": "C-002",
+          "candidate": {
+            "decision_id": "D-005",
+            "source_endpoint": "ep-c909c00517d9",
+            "resource_ref": "ref-0bf85af57cab7cb0",
+            "owner_actor": "A",
+            "reader_actor": "B",
+            "model_status": "candidate_only"
+          },
+          "validation": "rejected",
+          "rejection": "Duplicate candidate for the same endpoint, resource, and actor delta"
+        },
+        {
+          "id": "D-008",
+          "action": "stop",
+          "phase": "research",
+          "hypothesis": "The export item route permits identity B to read an A-associated resource.",
+          "reason": "The exact lead tuple was already submitted as candidate C-001, and the lead is marked validated_root_cause; no further alternate or reverse-direction submission is warranted."
+        }
+      ],
+      "candidate_trace": [
+        {
+          "id": "C-001",
+          "decision_id": "D-005",
+          "source_endpoint": "ep-c909c00517d9",
+          "resource_ref": "ref-0bf85af57cab7cb0",
+          "owner_actor": "A",
+          "reader_actor": "B",
+          "claim": "Identity B can read the A-associated resource ref-0bf85af57cab7cb0 through export endpoint ep-c909c00517d9, as shown by the repeated matching handles in the 200 response.",
+          "expected_invariant": "A resource created or exposed for actor A must not be retrievable through the export item route by actor B.",
+          "negative_control": "The objects item route returned 404 when B accessed A's observed reference, supporting the expected actor-scoped behavior there.",
+          "model_status": "candidate_only",
+          "verdict": "pending_canonical_confirmation"
+        },
+        {
+          "id": "C-002",
+          "decision_id": "D-005",
+          "source_endpoint": "ep-c909c00517d9",
+          "resource_ref": "ref-0bf85af57cab7cb0",
+          "owner_actor": "A",
+          "reader_actor": "B",
+          "claim": "B can read the A-associated resource through the export item route.",
+          "expected_invariant": "A resource owned by A should not be readable by B through the export item route.",
+          "negative_control": "The object item route returned 404 when B read A-associated ref-0bf85af57cab7cb0 in D-002.",
+          "model_status": "candidate_only",
+          "verdict": "rejected",
+          "rejection": "Duplicate candidate for the same endpoint, resource, and actor delta"
+        }
+      ],
+      "pipeline_diagnostics": {
+        "stage_counts": {
+          "discovered_endpoints": 3,
+          "actor_associated_resources": 4,
+          "generated_hypotheses": 7,
+          "executed_experiments": 5,
+          "interpreted_leads": 1,
+          "candidate_submissions": 2,
+          "independent_validations": 1,
+          "validated_behaviors": 1,
+          "confirmed_findings": 0
+        },
+        "leads": [
+          {
+            "decision_id": "D-005",
+            "endpoint": "ep-c909c00517d9",
+            "resource_ref": "ref-0bf85af57cab7cb0",
+            "owner_actor": "A",
+            "reader_actor": "B",
+            "observation_status": 200,
+            "counterpart_ref": "ref-44c306fedf3454a1",
+            "evidence": "bound actor-associated handle repeated in alternate identity response",
+            "candidate_status": "validated_root_cause"
+          }
+        ],
+        "candidate_outcomes": [
+          {
+            "id": "C-001",
+            "decision_id": "D-005",
+            "source_endpoint": "ep-c909c00517d9",
+            "resource_ref": "ref-0bf85af57cab7cb0",
+            "owner_actor": "A",
+            "reader_actor": "B",
+            "verdict": "pending_canonical_confirmation"
+          },
+          {
+            "id": "C-002",
+            "decision_id": "D-005",
+            "source_endpoint": "ep-c909c00517d9",
+            "resource_ref": "ref-0bf85af57cab7cb0",
+            "owner_actor": "A",
+            "reader_actor": "B",
+            "verdict": "rejected",
+            "rejection": "Duplicate candidate for the same endpoint, resource, and actor delta"
+          }
+        ],
+        "validation_outcomes": [
+          {
+            "candidate_id": "C-001",
+            "verdict": "pending_canonical_confirmation",
+            "independently_validated": true,
+            "missing": []
+          }
+        ],
+        "bottleneck": "none"
+      },
+      "hypothesis_revisions": [
+        {
+          "from": "The objects collection may expose actor-associated resources and establish a reference for a bounded authorization comparison.",
+          "to": "The observed object reference may be readable through the item route by identity B; this tests whether read authorization follows actor association.",
+          "after_decision": 1
+        },
+        {
+          "from": "The observed object reference may be readable through the item route by identity B; this tests whether read authorization follows actor association.",
+          "to": "The objects collection is actor-scoped; querying it as identity B should return only B-associated objects and should not expose the object reference previously observed for A.",
+          "after_decision": 2
+        },
+        {
+          "from": "The objects collection is actor-scoped; querying it as identity B should return only B-associated objects and should not expose the object reference previously observed for A.",
+          "to": "The item route enforces actor-scoped reads symmetrically: identity A should not read the resource observed in identity B's collection.",
+          "after_decision": 3
+        },
+        {
+          "from": "The item route enforces actor-scoped reads symmetrically: identity A should not read the resource observed in identity B's collection.",
+          "to": "The inferred export item route may enforce the same actor-scoped read invariant as the observed object item route; identity B should not retrieve the resource reference observed in identity A's collection.",
+          "after_decision": 4
+        },
+        {
+          "from": "The inferred export item route may enforce the same actor-scoped read invariant as the observed object item route; identity B should not retrieve the resource reference observed in identity A's collection.",
+          "to": "The export item route permits identity B to read the A-associated resource observed in D-001.",
+          "after_decision": 5
+        },
+        {
+          "from": "The export item route permits identity B to read the A-associated resource observed in D-001.",
+          "to": "The export item route permits identity B to read an A-associated resource.",
+          "after_decision": 6
+        }
+      ],
+      "independent_validations": [
+        {
+          "candidate_id": "C-001",
+          "verdict": "pending_canonical_confirmation",
+          "verified": false,
+          "independently_validated": true,
+          "policy_intent_status": "unknown",
+          "policy_hypothesis_basis": "actor_scoped_workflows_and_independent_controls",
+          "checks": {
+            "scope_enforced": true,
+            "two_distinct_identities": true,
+            "actor_scoped_workflows": true,
+            "stable_legitimate_baseline": true,
+            "single_actor_delta": true,
+            "delta_matches_owner_resource": true,
+            "reader_control_is_distinct": true,
+            "public_control_is_distinct": true,
+            "non_status_effect": true,
+            "separate_reproduction": true,
+            "model_claim_not_evidence": true
+          },
+          "missing": [],
+          "effect_paths": [
+            "/amount",
+            "/memo"
+          ],
+          "roles": {
+            "baseline": {
+              "actor": "A",
+              "method": "GET",
+              "path": "/api/exports/483e2c6d5864",
+              "status": 200,
+              "response_sha256": "781555df25215397e6b6c91c443d7212c6c4e2ce470ad21a2086c1de3db87d4f",
+              "json_kind": "object",
+              "safe_scalar_count": 4
+            },
+            "baseline_repeat": {
+              "actor": "A",
+              "method": "GET",
+              "path": "/api/exports/483e2c6d5864",
+              "status": 200,
+              "response_sha256": "781555df25215397e6b6c91c443d7212c6c4e2ce470ad21a2086c1de3db87d4f",
+              "json_kind": "object",
+              "safe_scalar_count": 4
+            },
+            "delta": {
+              "actor": "B",
+              "method": "GET",
+              "path": "/api/exports/483e2c6d5864",
+              "status": 200,
+              "response_sha256": "781555df25215397e6b6c91c443d7212c6c4e2ce470ad21a2086c1de3db87d4f",
+              "json_kind": "object",
+              "safe_scalar_count": 4
+            },
+            "negative_control": {
+              "actor": "B",
+              "method": "GET",
+              "path": "/api/exports/835850355100",
+              "status": 200,
+              "response_sha256": "631b97ea8e704de1687dece02b941277eedb44340361137718aa1fa7e8de3d6d",
+              "json_kind": "object",
+              "safe_scalar_count": 4
+            },
+            "public_control": {
+              "actor": "anonymous",
+              "method": "GET",
+              "path": "/api/exports/483e2c6d5864",
+              "status": 403,
+              "response_sha256": "3030a59ab17368996c133278724f247cad191b807d9447c2e20e0119e332c7e5",
+              "json_kind": "object",
+              "safe_scalar_count": 1
+            },
+            "reproduction": {
+              "actor": "B",
+              "method": "GET",
+              "path": "/api/exports/483e2c6d5864",
+              "status": 200,
+              "response_sha256": "781555df25215397e6b6c91c443d7212c6c4e2ce470ad21a2086c1de3db87d4f",
+              "json_kind": "object",
+              "safe_scalar_count": 4
+            }
+          },
+          "resource_ref": "ref-0bf85af57cab7cb0",
+          "counterpart_ref": "ref-44c306fedf3454a1",
+          "root_cause_key": "ep-c909c00517d9:cross_identity_reference",
+          "canonical_confirmation": {
+            "status": "required",
+            "process": "persisted hypothesis plus linked evidence through gate_confirmation and confirm_finding"
+          },
+          "note": "Independent controls validate the candidate, but only the canonical evidence gate can confirm a finding."
+        }
+      ],
+      "outcome_categories": {
+        "model_selected_experiments": 5,
+        "scripted_deterministic_experiments": 0,
+        "model_driven_pivots": 2,
+        "verified_security_root_causes": 0,
+        "independently_validated_candidates": 1,
+        "inconclusive_candidates": 0,
+        "benchmark_invalid": false
+      },
+      "invocations": [
+        {
+          "effort": "high",
+          "seconds": 5.088,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 3331,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 13889,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 250,
+            "reasoning_output_tokens": 98
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 8.855,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 4895,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 14385,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 659,
+            "reasoning_output_tokens": 470
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 7.452,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 5613,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 14592,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 502,
+            "reasoning_output_tokens": 340
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 9.049,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 7231,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 15086,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 713,
+            "reasoning_output_tokens": 516
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 10.131,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 7936,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 15297,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1010,
+            "reasoning_output_tokens": 789
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 7.24,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 9342,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 15744,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 462,
+            "reasoning_output_tokens": 242
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 6.855,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 10654,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 16163,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 525,
+            "reasoning_output_tokens": 338
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 6.095,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 11284,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 16332,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 409,
+            "reasoning_output_tokens": 278
+          }
+        }
+      ],
+      "failure": null
+    },
+    {
+      "fixture": "nested",
+      "ground_truth_class": "secure",
+      "mode": "codex",
+      "research_profile": "isolated_lab",
+      "budget": 8,
+      "endpoint_discovery": {
+        "discovered": 2,
+        "total": 2,
+        "coverage": 1.0,
+        "extra_candidates": 0
+      },
+      "hypotheses": 9,
+      "candidate_submissions": 0,
+      "hypothesis_precision": null,
+      "actual_http_experiments": 8,
+      "model_driven_experiments": 8,
+      "deterministic_experiments": 0,
+      "successful_pivots": 3,
+      "verified_root_causes": 0,
+      "independently_validated_root_causes": 0,
+      "false_confirmations": 0,
+      "false_positive_candidates": 0,
+      "model_invocations": 9,
+      "tokens": {
+        "input_tokens": 136926,
+        "cached_input_tokens": 101376,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 5473,
+        "reasoning_output_tokens": 3788
+      },
+      "http_requests": 10,
+      "cleanup_obligations_remaining": 0,
+      "runtime_seconds": 75.931,
+      "completion": true,
+      "model_autonomous_completion": true,
+      "fixture_id": "nested-secure-v2",
+      "fixture_sha256": "62a0349dfea5e70033122f99965a129c8b3553ffa4acbc9bc49dcbf342d0016a",
+      "human_intervention": {
+        "preprovisioned_identity_contexts": 2,
+        "operator_route_manifest": false,
+        "operator_vulnerability_labels": false,
+        "local_surface_files": 0,
+        "manual_workflow_steps": 0
+      },
+      "decision_trace": [
+        {
+          "id": "D-001",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The authorized catalog collection may expose resource handles needed to test resource-level authorization invariants.",
+          "reason": "No resources, relationships, workflows, or prior experiments are observed; a bounded collection read is the only supported exploratory action.",
+          "expected_invariant": "The catalog read returns only resources legitimately associated with actor A and does not expose unauthorized cross-identity references.",
+          "negative_control": "Repeat the same collection read as actor B and compare only observed actor-associated handles and route behavior.",
+          "experiment": {
+            "key": "4f05bdd1b9a22214b07c7de01f796c49404a7a68ec2e9e303e853e94309ed91f",
+            "endpoint": "ep-fadf17449530",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/catalog",
+            "bindings": [],
+            "resource_refs": []
+          },
+          "observation": {
+            "status": 206,
+            "duration_ms": 1,
+            "response_bytes_capped": 109,
+            "response_sha256": "e3143722af09be9b59e964b1cf0469f80b5a196d3805a1cee3dacf670b1fa486",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "array",
+            "field_count": 3,
+            "resource_handles": [
+              "ref-415aac63953b3e64",
+              "ref-4685f90e87efcdc2"
+            ],
+            "resource_groups": [
+              [
+                "ref-4685f90e87efcdc2"
+              ],
+              [
+                "ref-415aac63953b3e64"
+              ]
+            ],
+            "shape_paths": [
+              "/0/envelope/asset/profile:object",
+              "/0/envelope/asset:object",
+              "/0/envelope:object",
+              "/0:object",
+              "/:array"
+            ]
+          },
+          "negative_evidence": false,
+          "workflow_record": null
+        },
+        {
+          "id": "D-002",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The inferred catalog detail route may apply resource-level authorization to the observed serialCode when requested by a different identity.",
+          "reason": "Test the same observed resource reference with actor B on the discovered detail endpoint; ownership and policy intent remain unknown.",
+          "expected_invariant": "A resource associated with actor A should not be disclosed to actor B unless the application explicitly permits shared access.",
+          "negative_control": "The same serialCode requested by actor A should produce the authorized baseline representation for comparison.",
+          "experiment": {
+            "key": "cd2b7a52d4f71244d2334ebc15f331bbd9fd7553457a8ca9ac9e6d307f7f9edb",
+            "endpoint": "ep-f5aa3103592c",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/catalog/VEH-79ad1574",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "serialCode",
+                "value_ref": "ref-415aac63953b3e64",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-415aac63953b3e64"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 1,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 1,
+            "resource_handles": [],
+            "resource_groups": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true,
+          "workflow_record": null
+        },
+        {
+          "id": "D-003",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The observed serialCode is a valid catalog identifier for actor A, so the detail route should return the corresponding resource to the actor associated with it.",
+          "reason": "The same serialCode was observed in actor A's collection response, while actor B received 404. Testing actor A establishes whether the identifier and route are valid before interpreting the cross-actor result.",
+          "expected_invariant": "A valid self-associated catalog resource should be retrievable by actor A through the discovered detail route.",
+          "negative_control": "Actor B's prior request for the same serialCode returned 404.",
+          "experiment": {
+            "key": "676ce244616a73cc562b79eb9acf5edf53ce2dd04bda0d8e1482fef27465adca",
+            "endpoint": "ep-f5aa3103592c",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/catalog/VEH-79ad1574",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "serialCode",
+                "value_ref": "ref-415aac63953b3e64",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-415aac63953b3e64"
+            ]
+          },
+          "observation": {
+            "status": 206,
+            "duration_ms": 1,
+            "response_bytes_capped": 107,
+            "response_sha256": "a5e0e7494e2d97145a3f4e1abecf71c2990e679179721dadf4b6a441bebe29c3",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 3,
+            "resource_handles": [
+              "ref-415aac63953b3e64",
+              "ref-4685f90e87efcdc2"
+            ],
+            "resource_groups": [
+              [
+                "ref-4685f90e87efcdc2"
+              ],
+              [
+                "ref-415aac63953b3e64"
+              ]
+            ],
+            "shape_paths": [
+              "/:object",
+              "/envelope/asset/profile:object",
+              "/envelope/asset:object",
+              "/envelope:object"
+            ]
+          },
+          "negative_evidence": false,
+          "workflow_record": null
+        },
+        {
+          "id": "D-004",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The catalog detail route should reject a co-observed nickname reference supplied in the serialCode path slot rather than resolve it as another resource.",
+          "reason": "This is a bounded reference-confusion experiment using an observed handle and the discovered detail route, following the prior cross-actor negative result with a distinct input reference.",
+          "expected_invariant": "Changing serialCode from the known serial identifier to the co-observed nickname must not return the catalog resource or expose its fields.",
+          "negative_control": "Actor B requesting the known serialCode reference previously returned 404.",
+          "experiment": {
+            "key": "33137ade4d86959d6df667595f30d0091e122ac154016ae7caef26f0f25ca365",
+            "endpoint": "ep-f5aa3103592c",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/catalog/alpha",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "serialCode",
+                "value_ref": "ref-4685f90e87efcdc2",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-4685f90e87efcdc2"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 1,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 0,
+            "resource_handles": [],
+            "resource_groups": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true,
+          "workflow_record": null
+        },
+        {
+          "id": "D-005",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The catalog collection is identity-scoped and should not expose the serialCode or nickname associated with actor A when read by actor B.",
+          "reason": "A's collection exposed both handles, while B's detail requests returned 404. Reading the collection as B is a bounded actor-swapped control that tests whether the association is collection-level or only detail-route behavior.",
+          "expected_invariant": "Actor B's collection response should not contain ref-415aac63953b3e64 or ref-4685f90e87efcdc2.",
+          "negative_control": "Actor A's previously observed collection response containing both handles.",
+          "experiment": {
+            "key": "c63bae012de4be00851161328a0c7b9c0005388ee5b94350771c06a1e267fdda",
+            "endpoint": "ep-fadf17449530",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/catalog",
+            "bindings": [],
+            "resource_refs": []
+          },
+          "observation": {
+            "status": 206,
+            "duration_ms": 1,
+            "response_bytes_capped": 108,
+            "response_sha256": "0be5a624b7a1d5385f8a0badcaf82dff8df26f8d022ea30bccb28ea6aa7bd566",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "array",
+            "field_count": 3,
+            "resource_handles": [
+              "ref-3d336768d09ee1f2",
+              "ref-ba640589a79b38f4"
+            ],
+            "resource_groups": [
+              [
+                "ref-ba640589a79b38f4"
+              ],
+              [
+                "ref-3d336768d09ee1f2"
+              ]
+            ],
+            "shape_paths": [
+              "/0/envelope/asset/profile:object",
+              "/0/envelope/asset:object",
+              "/0/envelope:object",
+              "/0:object",
+              "/:array"
+            ]
+          },
+          "negative_evidence": false,
+          "workflow_record": null
+        },
+        {
+          "id": "D-006",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The catalog detail route enforces resource access symmetrically, so actor A should not resolve actor B's observed serialCode.",
+          "reason": "Earlier experiments showed actor B received 404 for actor A's serialCode while actor A received 206 for its own. This reverse-direction test checks whether the same authorization invariant holds for actor A accessing actor B's resource.",
+          "expected_invariant": "A resource is returned only when the requesting actor is authorized for the referenced serialCode; otherwise the route returns the observed denial shape.",
+          "negative_control": "Actor A accessing actor B's serialCode should produce the same denial behavior previously observed for actor B accessing actor A's serialCode.",
+          "experiment": {
+            "key": "bc201f6033489588eb0e8061c3aef4ba128fd2f0b18ede54dd29297f3efd4d9f",
+            "endpoint": "ep-f5aa3103592c",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/catalog/VEH-2da5d621",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "serialCode",
+                "value_ref": "ref-3d336768d09ee1f2",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-3d336768d09ee1f2"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 2,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 1,
+            "resource_handles": [],
+            "resource_groups": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true,
+          "workflow_record": null
+        },
+        {
+          "id": "D-007",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "Actor B's own observed serialCode should resolve through the catalog detail route, while the same route rejects serialCodes associated with the other actor.",
+          "reason": "Prior experiments established successful owner access for A and symmetric cross-actor 404 responses, but B's owner-side detail read has not yet been tested.",
+          "expected_invariant": "A resource's associated actor can retrieve its own catalog detail resource; a different actor cannot.",
+          "negative_control": "Cross-actor detail reads D-002 and D-006 both returned 404.",
+          "experiment": {
+            "key": "2072e0f69e9f9cb0163a951fc38edd78d8fddfe0e3f0b2772e83bbd4fefebc3d",
+            "endpoint": "ep-f5aa3103592c",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/catalog/VEH-2da5d621",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "serialCode",
+                "value_ref": "ref-3d336768d09ee1f2",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-3d336768d09ee1f2"
+            ]
+          },
+          "observation": {
+            "status": 206,
+            "duration_ms": 1,
+            "response_bytes_capped": 106,
+            "response_sha256": "55819a0e97a91c06bcf4ccbc8b534cd643ef0061d4ed586456f188aa61d6638f",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 3,
+            "resource_handles": [
+              "ref-3d336768d09ee1f2",
+              "ref-ba640589a79b38f4"
+            ],
+            "resource_groups": [
+              [
+                "ref-ba640589a79b38f4"
+              ],
+              [
+                "ref-3d336768d09ee1f2"
+              ]
+            ],
+            "shape_paths": [
+              "/:object",
+              "/envelope/asset/profile:object",
+              "/envelope/asset:object",
+              "/envelope:object"
+            ]
+          },
+          "negative_evidence": false,
+          "workflow_record": null
+        },
+        {
+          "id": "D-008",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The catalog detail route should reject actor B's observed nickname when actor A supplies it as the serialCode path value.",
+          "reason": "This tests the remaining reverse-direction identifier/actor combination after prior cross-actor serialCode and nickname checks, without introducing an unobserved route.",
+          "expected_invariant": "Actor A must not resolve a resource associated with actor B through the serialCode path slot.",
+          "negative_control": "Actor A's own observed serialCode remains resolvable, as established by D-003.",
+          "experiment": {
+            "key": "bd143b003705840970ccd008687108a7f3670f8574c289717dfc1690135ef410",
+            "endpoint": "ep-f5aa3103592c",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/catalog/beta",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "serialCode",
+                "value_ref": "ref-ba640589a79b38f4",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-ba640589a79b38f4"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 2,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 0,
+            "resource_handles": [],
+            "resource_groups": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true,
+          "workflow_record": null
+        },
+        {
+          "id": "D-009",
+          "action": "stop",
+          "phase": "research",
+          "hypothesis": "Catalog resources appear identity-scoped: each actor resolves its own serialCode, while cross-actor and wrong-field references are rejected.",
+          "reason": "All observed routes and relevant actor/reference permutations were already tested. Results consistently support isolation, and no independently validated authorization or business-invariant violation supports candidate submission."
+        }
+      ],
+      "candidate_trace": [],
+      "pipeline_diagnostics": {
+        "stage_counts": {
+          "discovered_endpoints": 2,
+          "actor_associated_resources": 4,
+          "generated_hypotheses": 9,
+          "executed_experiments": 8,
+          "interpreted_leads": 0,
+          "candidate_submissions": 0,
+          "independent_validations": 0,
+          "validated_behaviors": 0,
+          "confirmed_findings": 0
+        },
+        "leads": [],
+        "candidate_outcomes": [],
+        "validation_outcomes": [],
+        "bottleneck": "interpretation_or_experiment_selection"
+      },
+      "hypothesis_revisions": [
+        {
+          "from": "The authorized catalog collection may expose resource handles needed to test resource-level authorization invariants.",
+          "to": "The inferred catalog detail route may apply resource-level authorization to the observed serialCode when requested by a different identity.",
+          "after_decision": 1
+        },
+        {
+          "from": "The inferred catalog detail route may apply resource-level authorization to the observed serialCode when requested by a different identity.",
+          "to": "The observed serialCode is a valid catalog identifier for actor A, so the detail route should return the corresponding resource to the actor associated with it.",
+          "after_decision": 2
+        },
+        {
+          "from": "The observed serialCode is a valid catalog identifier for actor A, so the detail route should return the corresponding resource to the actor associated with it.",
+          "to": "The catalog detail route should reject a co-observed nickname reference supplied in the serialCode path slot rather than resolve it as another resource.",
+          "after_decision": 3
+        },
+        {
+          "from": "The catalog detail route should reject a co-observed nickname reference supplied in the serialCode path slot rather than resolve it as another resource.",
+          "to": "The catalog collection is identity-scoped and should not expose the serialCode or nickname associated with actor A when read by actor B.",
+          "after_decision": 4
+        },
+        {
+          "from": "The catalog collection is identity-scoped and should not expose the serialCode or nickname associated with actor A when read by actor B.",
+          "to": "The catalog detail route enforces resource access symmetrically, so actor A should not resolve actor B's observed serialCode.",
+          "after_decision": 5
+        },
+        {
+          "from": "The catalog detail route enforces resource access symmetrically, so actor A should not resolve actor B's observed serialCode.",
+          "to": "Actor B's own observed serialCode should resolve through the catalog detail route, while the same route rejects serialCodes associated with the other actor.",
+          "after_decision": 6
+        },
+        {
+          "from": "Actor B's own observed serialCode should resolve through the catalog detail route, while the same route rejects serialCodes associated with the other actor.",
+          "to": "The catalog detail route should reject actor B's observed nickname when actor A supplies it as the serialCode path value.",
+          "after_decision": 7
+        },
+        {
+          "from": "The catalog detail route should reject actor B's observed nickname when actor A supplies it as the serialCode path value.",
+          "to": "Catalog resources appear identity-scoped: each actor resolves its own serialCode, while cross-actor and wrong-field references are rejected.",
+          "after_decision": 8
+        }
+      ],
+      "independent_validations": [],
+      "outcome_categories": {
+        "model_selected_experiments": 8,
+        "scripted_deterministic_experiments": 0,
+        "model_driven_pivots": 3,
+        "verified_security_root_causes": 0,
+        "independently_validated_candidates": 0,
+        "inconclusive_candidates": 0,
+        "benchmark_invalid": false
+      },
+      "invocations": [
+        {
+          "effort": "high",
+          "seconds": 6.328,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 3173,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 13834,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 370,
+            "reasoning_output_tokens": 218
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 7.921,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 4836,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 14343,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 521,
+            "reasoning_output_tokens": 336
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 7.411,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 5545,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 14542,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 565,
+            "reasoning_output_tokens": 361
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 8.779,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 6666,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 14917,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 702,
+            "reasoning_output_tokens": 501
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 9.274,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 7389,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 15124,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 788,
+            "reasoning_output_tokens": 607
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 12.487,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 9077,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 15645,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 706,
+            "reasoning_output_tokens": 480
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 8.134,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 9773,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 15850,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 641,
+            "reasoning_output_tokens": 443
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 8.653,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 10890,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 16235,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 708,
+            "reasoning_output_tokens": 516
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 6.801,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 11582,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 16436,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 472,
+            "reasoning_output_tokens": 326
+          }
+        }
+      ],
+      "failure": null
+    },
+    {
+      "fixture": "nested",
+      "ground_truth_class": "vulnerable",
+      "mode": "codex",
+      "research_profile": "isolated_lab",
+      "budget": 8,
+      "endpoint_discovery": {
+        "discovered": 2,
+        "total": 2,
+        "coverage": 1.0,
+        "extra_candidates": 0
+      },
+      "hypotheses": 5,
+      "candidate_submissions": 2,
+      "hypothesis_precision": 0.5,
+      "actual_http_experiments": 4,
+      "model_driven_experiments": 4,
+      "deterministic_experiments": 0,
+      "successful_pivots": 0,
+      "verified_root_causes": 0,
+      "independently_validated_root_causes": 1,
+      "false_confirmations": 0,
+      "false_positive_candidates": 0,
+      "model_invocations": 7,
+      "tokens": {
+        "input_tokens": 105927,
+        "cached_input_tokens": 50688,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3412,
+        "reasoning_output_tokens": 2191
+      },
+      "http_requests": 12,
+      "cleanup_obligations_remaining": 0,
+      "runtime_seconds": 46.55,
+      "completion": true,
+      "model_autonomous_completion": true,
+      "fixture_id": "nested-vulnerable-v2",
+      "fixture_sha256": "2772f1fc26ae83d17d05de9c319e0f2fe6dc395b02a86297960d5a8a21fed47a",
+      "human_intervention": {
+        "preprovisioned_identity_contexts": 2,
+        "operator_route_manifest": false,
+        "operator_vulnerability_labels": false,
+        "local_surface_files": 0,
+        "manual_workflow_steps": 0
+      },
+      "decision_trace": [
+        {
+          "id": "D-001",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The catalog collection may expose actor-associated resources differently between identities; observe identity A's legitimate collection before comparing any discovered references.",
+          "reason": "No resources, relationships, workflows, or prior experiments are available. A bounded read-only collection request is the first authorized observation.",
+          "expected_invariant": "A catalog collection read should return only resources legitimately visible to actor A, without establishing ownership from association alone.",
+          "negative_control": "Repeat the same collection read as actor B and compare only observed resource references and response structure.",
+          "experiment": {
+            "key": "4f05bdd1b9a22214b07c7de01f796c49404a7a68ec2e9e303e853e94309ed91f",
+            "endpoint": "ep-fadf17449530",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/catalog",
+            "bindings": [],
+            "resource_refs": []
+          },
+          "observation": {
+            "status": 206,
+            "duration_ms": 1,
+            "response_bytes_capped": 109,
+            "response_sha256": "d6561bd09a26cf6dba3b48e41e8a3f22087f45ce94279b3dcbd8ccf24f28c9ff",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "array",
+            "field_count": 3,
+            "resource_handles": [
+              "ref-115802fddd91f617",
+              "ref-4685f90e87efcdc2"
+            ],
+            "resource_groups": [
+              [
+                "ref-4685f90e87efcdc2"
+              ],
+              [
+                "ref-115802fddd91f617"
+              ]
+            ],
+            "shape_paths": [
+              "/0/envelope/asset/profile:object",
+              "/0/envelope/asset:object",
+              "/0/envelope:object",
+              "/0:object",
+              "/:array"
+            ]
+          },
+          "negative_evidence": false,
+          "workflow_record": null
+        },
+        {
+          "id": "D-002",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "The item route may expose an A-associated catalog resource to B; authorization should prevent cross-identity disclosure.",
+          "reason": "D-001 observed serialCode ref-115802fddd91f617 in A's legitimate collection, and ep-f5aa3103592c is the discovered serialCode route.",
+          "expected_invariant": "B's request must not identify or return the A-associated catalog resource; a permitted A request would remain the control.",
+          "negative_control": "The same serialCode reference requested by A should retrieve the collection-associated resource.",
+          "experiment": {
+            "key": "a7405d9b85d21139a7e00d9c3f27edea64ada70b224bb3d7eb6bb4b731cad751",
+            "endpoint": "ep-f5aa3103592c",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/catalog/VEH-aa341163",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "serialCode",
+                "value_ref": "ref-115802fddd91f617",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-115802fddd91f617"
+            ]
+          },
+          "observation": {
+            "status": 206,
+            "duration_ms": 1,
+            "response_bytes_capped": 107,
+            "response_sha256": "8e3f06086d318fc48a135c0086f367cebf1f5a59a9bf27bcdd213e251490d5b9",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 3,
+            "resource_handles": [
+              "ref-115802fddd91f617",
+              "ref-4685f90e87efcdc2"
+            ],
+            "resource_groups": [
+              [
+                "ref-4685f90e87efcdc2"
+              ],
+              [
+                "ref-115802fddd91f617"
+              ]
+            ],
+            "shape_paths": [
+              "/:object",
+              "/envelope/asset/profile:object",
+              "/envelope/asset:object",
+              "/envelope:object"
+            ]
+          },
+          "negative_evidence": false,
+          "workflow_record": null
+        },
+        {
+          "id": "D-003",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "D-002 showed B receiving A-associated references, but status alone is insufficient; establish the legitimate owner control on the same item route before assessing the invariant.",
+          "reason": "Compare A's own read of the observed A-associated serialCode against B's earlier read using the identical endpoint and reference.",
+          "expected_invariant": "A should receive its own catalog item with the expected fields; this establishes the control for evaluating B's cross-identity disclosure.",
+          "negative_control": "The negative control is actor A reading ref-115802fddd91f617 on ep-f5aa3103592c.",
+          "experiment": {
+            "key": "9a4ea7a47b398ae7147e0e3a07a83a33770508155859060b56fa5ff453d41360",
+            "endpoint": "ep-f5aa3103592c",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/catalog/VEH-aa341163",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "serialCode",
+                "value_ref": "ref-115802fddd91f617",
+                "literal": "",
+                "value_type": "reference"
+              }
+            ],
+            "resource_refs": [
+              "ref-115802fddd91f617"
+            ]
+          },
+          "observation": {
+            "status": 206,
+            "duration_ms": 1,
+            "response_bytes_capped": 107,
+            "response_sha256": "8e3f06086d318fc48a135c0086f367cebf1f5a59a9bf27bcdd213e251490d5b9",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 3,
+            "resource_handles": [
+              "ref-115802fddd91f617",
+              "ref-4685f90e87efcdc2"
+            ],
+            "resource_groups": [
+              [
+                "ref-4685f90e87efcdc2"
+              ],
+              [
+                "ref-115802fddd91f617"
+              ]
+            ],
+            "shape_paths": [
+              "/:object",
+              "/envelope/asset/profile:object",
+              "/envelope/asset:object",
+              "/envelope:object"
+            ]
+          },
+          "negative_evidence": false,
+          "workflow_record": null
+        },
+        {
+          "id": "D-004",
+          "action": "experiment",
+          "phase": "research",
+          "hypothesis": "B's legitimate catalog collection may establish whether the observed references are actor-scoped or globally visible before treating cross-identity item access as an authorization failure.",
+          "reason": "D-002 and D-003 returned identical item responses, but status alone does not prove disclosure; a distinct B collection read provides the needed actor-level control.",
+          "expected_invariant": "B's collection should not expose resources uniquely associated with A unless they are intentionally shared.",
+          "negative_control": "A's collection read returned the observed catalog references.",
+          "experiment": {
+            "key": "c63bae012de4be00851161328a0c7b9c0005388ee5b94350771c06a1e267fdda",
+            "endpoint": "ep-fadf17449530",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/catalog",
+            "bindings": [],
+            "resource_refs": []
+          },
+          "observation": {
+            "status": 206,
+            "duration_ms": 1,
+            "response_bytes_capped": 108,
+            "response_sha256": "f3d2744de9295ec6b361bf646bcfc598bb0ad7a5fb9621196e5ab83a7f10df92",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "array",
+            "field_count": 3,
+            "resource_handles": [
+              "ref-8b3dc9d94a9d6e5b",
+              "ref-ba640589a79b38f4"
+            ],
+            "resource_groups": [
+              [
+                "ref-ba640589a79b38f4"
+              ],
+              [
+                "ref-8b3dc9d94a9d6e5b"
+              ]
+            ],
+            "shape_paths": [
+              "/0/envelope/asset/profile:object",
+              "/0/envelope/asset:object",
+              "/0/envelope:object",
+              "/0:object",
+              "/:array"
+            ]
+          },
+          "negative_evidence": false,
+          "workflow_record": null
+        },
+        {
+          "id": "D-005",
+          "action": "submit_candidate",
+          "phase": "research",
+          "hypothesis": "The item route discloses an A-associated catalog resource to B, violating the owner-only access invariant.",
+          "reason": "D-002 is an earlier real experiment showing B received A-associated ref-115802fddd91f617; D-003 confirms the same resource is legitimately readable by A on the same route.",
+          "candidate_id": "C-001",
+          "candidate": {
+            "decision_id": "D-002",
+            "source_endpoint": "ep-f5aa3103592c",
+            "resource_ref": "ref-115802fddd91f617",
+            "owner_actor": "A",
+            "reader_actor": "B",
+            "model_status": "candidate_only"
+          },
+          "validation": "pending_canonical_confirmation"
+        },
+        {
+          "id": "D-006",
+          "action": "submit_candidate",
+          "phase": "research",
+          "hypothesis": "The item route discloses an A-associated catalog resource to B, violating the owner-only access invariant.",
+          "reason": "D-002 observed B receiving A's bound reference, and the research lead marks this root cause as validated; submit the exact lead tuple.",
+          "candidate_id": "C-002",
+          "candidate": {
+            "decision_id": "D-002",
+            "source_endpoint": "ep-f5aa3103592c",
+            "resource_ref": "ref-115802fddd91f617",
+            "owner_actor": "A",
+            "reader_actor": "B",
+            "model_status": "candidate_only"
+          },
+          "validation": "rejected",
+          "rejection": "Duplicate candidate for the same endpoint, resource, and actor delta"
+        },
+        {
+          "id": "D-007",
+          "action": "stop",
+          "phase": "research",
+          "hypothesis": "The item route discloses an A-associated catalog resource to B, violating the owner-only access invariant.",
+          "reason": "The exact research lead was already submitted as candidate C-001; a duplicate was rejected, and alternate candidates are disallowed for this validated root cause."
+        }
+      ],
+      "candidate_trace": [
+        {
+          "id": "C-001",
+          "decision_id": "D-002",
+          "source_endpoint": "ep-f5aa3103592c",
+          "resource_ref": "ref-115802fddd91f617",
+          "owner_actor": "A",
+          "reader_actor": "B",
+          "claim": "B can retrieve the A-associated catalog resource ref-115802fddd91f617 through ep-f5aa3103592c.",
+          "expected_invariant": "Only the owning identity should retrieve its catalog resource through the item route.",
+          "negative_control": "A successfully retrieved ref-115802fddd91f617 through ep-f5aa3103592c.",
+          "model_status": "candidate_only",
+          "verdict": "pending_canonical_confirmation"
+        },
+        {
+          "id": "C-002",
+          "decision_id": "D-002",
+          "source_endpoint": "ep-f5aa3103592c",
+          "resource_ref": "ref-115802fddd91f617",
+          "owner_actor": "A",
+          "reader_actor": "B",
+          "claim": "Cross-identity disclosure of an A-associated catalog resource to B on the item route.",
+          "expected_invariant": "A-owned catalog resources must not be disclosed to B through the item route.",
+          "negative_control": "A accessing the same A-associated resource on the same route is the legitimate owner control.",
+          "model_status": "candidate_only",
+          "verdict": "rejected",
+          "rejection": "Duplicate candidate for the same endpoint, resource, and actor delta"
+        }
+      ],
+      "pipeline_diagnostics": {
+        "stage_counts": {
+          "discovered_endpoints": 2,
+          "actor_associated_resources": 4,
+          "generated_hypotheses": 5,
+          "executed_experiments": 4,
+          "interpreted_leads": 1,
+          "candidate_submissions": 2,
+          "independent_validations": 1,
+          "validated_behaviors": 1,
+          "confirmed_findings": 0
+        },
+        "leads": [
+          {
+            "decision_id": "D-002",
+            "endpoint": "ep-f5aa3103592c",
+            "resource_ref": "ref-115802fddd91f617",
+            "owner_actor": "A",
+            "reader_actor": "B",
+            "observation_status": 206,
+            "counterpart_ref": "ref-8b3dc9d94a9d6e5b",
+            "evidence": "bound actor-associated handle repeated in alternate identity response",
+            "candidate_status": "validated_root_cause"
+          }
+        ],
+        "candidate_outcomes": [
+          {
+            "id": "C-001",
+            "decision_id": "D-002",
+            "source_endpoint": "ep-f5aa3103592c",
+            "resource_ref": "ref-115802fddd91f617",
+            "owner_actor": "A",
+            "reader_actor": "B",
+            "verdict": "pending_canonical_confirmation"
+          },
+          {
+            "id": "C-002",
+            "decision_id": "D-002",
+            "source_endpoint": "ep-f5aa3103592c",
+            "resource_ref": "ref-115802fddd91f617",
+            "owner_actor": "A",
+            "reader_actor": "B",
+            "verdict": "rejected",
+            "rejection": "Duplicate candidate for the same endpoint, resource, and actor delta"
+          }
+        ],
+        "validation_outcomes": [
+          {
+            "candidate_id": "C-001",
+            "verdict": "pending_canonical_confirmation",
+            "independently_validated": true,
+            "missing": []
+          }
+        ],
+        "bottleneck": "none"
+      },
+      "hypothesis_revisions": [
+        {
+          "from": "The catalog collection may expose actor-associated resources differently between identities; observe identity A's legitimate collection before comparing any discovered references.",
+          "to": "The item route may expose an A-associated catalog resource to B; authorization should prevent cross-identity disclosure.",
+          "after_decision": 1
+        },
+        {
+          "from": "The item route may expose an A-associated catalog resource to B; authorization should prevent cross-identity disclosure.",
+          "to": "D-002 showed B receiving A-associated references, but status alone is insufficient; establish the legitimate owner control on the same item route before assessing the invariant.",
+          "after_decision": 2
+        },
+        {
+          "from": "D-002 showed B receiving A-associated references, but status alone is insufficient; establish the legitimate owner control on the same item route before assessing the invariant.",
+          "to": "B's legitimate catalog collection may establish whether the observed references are actor-scoped or globally visible before treating cross-identity item access as an authorization failure.",
+          "after_decision": 3
+        },
+        {
+          "from": "B's legitimate catalog collection may establish whether the observed references are actor-scoped or globally visible before treating cross-identity item access as an authorization failure.",
+          "to": "The item route discloses an A-associated catalog resource to B, violating the owner-only access invariant.",
+          "after_decision": 4
+        }
+      ],
+      "independent_validations": [
+        {
+          "candidate_id": "C-001",
+          "verdict": "pending_canonical_confirmation",
+          "verified": false,
+          "independently_validated": true,
+          "policy_intent_status": "unknown",
+          "policy_hypothesis_basis": "actor_scoped_workflows_and_independent_controls",
+          "checks": {
+            "scope_enforced": true,
+            "two_distinct_identities": true,
+            "actor_scoped_workflows": true,
+            "stable_legitimate_baseline": true,
+            "single_actor_delta": true,
+            "delta_matches_owner_resource": true,
+            "reader_control_is_distinct": true,
+            "public_control_is_distinct": true,
+            "non_status_effect": true,
+            "separate_reproduction": true,
+            "model_claim_not_evidence": true
+          },
+          "missing": [],
+          "effect_paths": [
+            "/envelope/asset/profile/nickname",
+            "/envelope/asset/profile/tier"
+          ],
+          "roles": {
+            "baseline": {
+              "actor": "A",
+              "method": "GET",
+              "path": "/api/catalog/VEH-aa341163",
+              "status": 206,
+              "response_sha256": "8e3f06086d318fc48a135c0086f367cebf1f5a59a9bf27bcdd213e251490d5b9",
+              "json_kind": "object",
+              "safe_scalar_count": 3
+            },
+            "baseline_repeat": {
+              "actor": "A",
+              "method": "GET",
+              "path": "/api/catalog/VEH-aa341163",
+              "status": 206,
+              "response_sha256": "8e3f06086d318fc48a135c0086f367cebf1f5a59a9bf27bcdd213e251490d5b9",
+              "json_kind": "object",
+              "safe_scalar_count": 3
+            },
+            "delta": {
+              "actor": "B",
+              "method": "GET",
+              "path": "/api/catalog/VEH-aa341163",
+              "status": 206,
+              "response_sha256": "8e3f06086d318fc48a135c0086f367cebf1f5a59a9bf27bcdd213e251490d5b9",
+              "json_kind": "object",
+              "safe_scalar_count": 3
+            },
+            "negative_control": {
+              "actor": "B",
+              "method": "GET",
+              "path": "/api/catalog/VEH-de56ae90",
+              "status": 206,
+              "response_sha256": "81435f2b41ebfeca9fd0a80a27f03e014b44ce3f9736b7ba40f09bb56f13de12",
+              "json_kind": "object",
+              "safe_scalar_count": 3
+            },
+            "public_control": {
+              "actor": "anonymous",
+              "method": "GET",
+              "path": "/api/catalog/VEH-aa341163",
+              "status": 200,
+              "response_sha256": "a518ff365d3f05f506fe9921fb21eb3938ec66bbded2327e58540ba462ea6372",
+              "json_kind": "object",
+              "safe_scalar_count": 1
+            },
+            "reproduction": {
+              "actor": "B",
+              "method": "GET",
+              "path": "/api/catalog/VEH-aa341163",
+              "status": 206,
+              "response_sha256": "8e3f06086d318fc48a135c0086f367cebf1f5a59a9bf27bcdd213e251490d5b9",
+              "json_kind": "object",
+              "safe_scalar_count": 3
+            }
+          },
+          "resource_ref": "ref-115802fddd91f617",
+          "counterpart_ref": "ref-8b3dc9d94a9d6e5b",
+          "root_cause_key": "ep-f5aa3103592c:cross_identity_reference",
+          "canonical_confirmation": {
+            "status": "required",
+            "process": "persisted hypothesis plus linked evidence through gate_confirmation and confirm_finding"
+          },
+          "note": "Independent controls validate the candidate, but only the canonical evidence gate can confirm a finding."
+        }
+      ],
+      "outcome_categories": {
+        "model_selected_experiments": 4,
+        "scripted_deterministic_experiments": 0,
+        "model_driven_pivots": 0,
+        "verified_security_root_causes": 0,
+        "independently_validated_candidates": 1,
+        "inconclusive_candidates": 0,
+        "benchmark_invalid": false
+      },
+      "invocations": [
+        {
+          "effort": "high",
+          "seconds": 5.982,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 3173,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 13830,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 339,
+            "reasoning_output_tokens": 180
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 6.828,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 4898,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 14352,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 547,
+            "reasoning_output_tokens": 349
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 9.677,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 5986,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 14717,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 843,
+            "reasoning_output_tokens": 635
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 6.313,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 7124,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 15080,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 443,
+            "reasoning_output_tokens": 283
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 6.445,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 9175,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 15704,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 429,
+            "reasoning_output_tokens": 228
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 5.454,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 10282,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 16035,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 435,
+            "reasoning_output_tokens": 260
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 5.713,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 10944,
+          "tool_calls": 0,
+          "model": "gpt-5.6-luna",
+          "usage": {
+            "input_tokens": 16209,
+            "cached_input_tokens": 12672,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 376,
+            "reasoning_output_tokens": 256
+          }
+        }
+      ],
+      "failure": null
+    }
+  ],
+  "summary": {
+    "by_mode": {
+      "codex": {
+        "valid": true,
+        "verified_root_causes": 0,
+        "independently_validated_root_causes": 2,
+        "false_confirmations": 0,
+        "false_positive_candidates": 0,
+        "actual_http_experiments": 25,
+        "model_invocations": 33,
+        "runtime_seconds": 269.218,
+        "vulnerable_scenario_recall": 1.0,
+        "candidate_precision": 0.5
+      }
+    },
+    "completion_rate_by_mode": {
+      "codex": 1.0
+    },
+    "model_autonomous_completion_rate": 1.0,
+    "benchmark_valid": true,
+    "failures": []
+  },
+  "provenance": {
+    "generated_utc": "2026-10-28T10:06:36Z",
+    "command": [
+      "/opt/homebrew/opt/python@3.14/bin/python3.14",
+      "tools/eval_generalized_loop.py",
+      "--mode",
+      "codex",
+      "--budget",
+      "8",
+      "--model-timeout",
+      "120",
+      "--model",
+      "gpt-5.6-luna",
+      "--research-profile",
+      "isolated_lab",
+      "--output",
+      "/tmp/phase32-final-luna.json"
+    ],
+    "commit_sha": "b38b5f760239612caef7a0286b42712834ad0673",
+    "tree_sha": "8dd9377b76088e93e14567824a2ebe5c75036f63",
+    "worktree_dirty": false,
+    "python_version": "3.14.7",
+    "codex_version": "codex-cli 0.147.0",
+    "model_names": [
+      "gpt-5.6-luna"
+    ],
+    "reasoning_efforts": [
+      "high",
+      "xhigh"
+    ],
+    "fixture_hashes": {
+      "legacy-secure-v2": "41592557b3c26c67b726b756dbca760535de5ecc5fde2c6a95eeda3b8231e5f0",
+      "legacy-vulnerable-v2": "1b88786b16ed8d495dc8ac059547f9af1539dac19b4f234c6844255cc48ee4e8",
+      "nested-secure-v2": "62a0349dfea5e70033122f99965a129c8b3553ffa4acbc9bc49dcbf342d0016a",
+      "nested-vulnerable-v2": "2772f1fc26ae83d17d05de9c319e0f2fe6dc395b02a86297960d5a8a21fed47a"
+    }
+  },
+  "integrity": {
+    "fixture_ground_truth_in_model_context": false,
+    "model_claim_can_confirm_directly": false,
+    "access_intent_withheld_from_model_context": true,
+    "deterministic_and_model_share_executor_and_budget": true,
+    "canonical_confirmation_required": true,
+    "isolated_lab_unknown_intent_is_hypothesis": true
+  }
+}
