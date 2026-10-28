@@ -44,7 +44,9 @@ class SurfaceCatalogTests(unittest.TestCase):
         ingest_javascript_text(
             'fetch(`/api/widgets/${widgetCode}`); axios.post("/api/search?q=");'
             'const px="identity/", routes={UPDATE:"api/v2/user/change"};'
-            'const target=px+routes.UPDATE; fetch(target,{method:"POST"});',
+            'function* update(){const target=px+routes.UPDATE;'
+            'fetch(target+"?preview=true",{method:"POST",'
+            'body:JSON.stringify({displayName:value,enabled:true})});}',
             "app.js", catalog,
         )
         with tempfile.TemporaryDirectory() as tmp:
@@ -76,6 +78,8 @@ class SurfaceCatalogTests(unittest.TestCase):
         self.assertEqual(concrete["confidence"], "observed")
         self.assertEqual(concrete["query_slots"], ["view"])
         self.assertEqual(rows["/identity/api/v2/user/change"]["methods"], ["POST"])
+        self.assertEqual(rows["/identity/api/v2/user/change"]["query_slots"], ["preview"])
+        self.assertEqual(rows["/identity/api/v2/user/change"]["body_slots"], ["displayName", "enabled"])
 
     def test_strict_research_schema_at_every_object_level(self):
         _strict_objects(research_decision_schema())
@@ -128,16 +132,20 @@ class AuthAndObservationTests(unittest.TestCase):
         executor = ExperimentExecutor(base_url="http://127.0.0.1:9999", platform="lab", target="unused",
                                       lab=True, catalog=catalog, graph=graph, auth=auth)
         valid = {"endpoint": endpoint["id"], "method": "GET", "actor": "B", "bindings": [
-            {"location": "path", "name": "itemCode", "value_ref": ref, "literal": ""},
-            {"location": "query", "name": "view", "value_ref": "", "literal": "compact"},
+            {"location": "path", "name": "itemCode", "value_ref": ref, "literal": "",
+             "value_type": "reference"},
+            {"location": "query", "name": "view", "value_ref": "", "literal": "compact",
+             "value_type": "string"},
         ]}
         prepared = executor.prepare(valid)
         self.assertEqual(prepared["path"], "/api/items/ITEM-A?view=compact")
         bad = [
             {**valid, "endpoint": "ep-unknown"}, {**valid, "method": "DELETE"},
             {**valid, "actor": "C"},
-            {**valid, "bindings": [{"location": "path", "name": "other", "value_ref": ref, "literal": ""}]},
-            {**valid, "bindings": [{"location": "path", "name": "itemCode", "value_ref": "ref-missing", "literal": ""}]},
+            {**valid, "bindings": [{"location": "path", "name": "other", "value_ref": ref,
+                                      "literal": "", "value_type": "reference"}]},
+            {**valid, "bindings": [{"location": "path", "name": "itemCode", "value_ref": "ref-missing",
+                                      "literal": "", "value_type": "reference"}]},
         ]
         for value in bad:
             with self.subTest(value=value), self.assertRaises(ValueError):
@@ -248,7 +256,7 @@ class FeedbackPlanner:
                     "experiment": {"endpoint": endpoints["/api/catalog/{serialCode}"]["id"],
                                    "method": "GET", "actor": "B", "bindings": [{
                                        "location": "path", "name": "serialCode",
-                                       "value_ref": owner_ref, "literal": "",
+                                       "value_ref": owner_ref, "literal": "", "value_type": "reference",
                                    }]}}
         if self.calls == 4:
             resources = context["observation_graph"]["resources"]
@@ -282,6 +290,27 @@ class ClaimOnlyPlanner:
                                   "claim": "The model asserts a vulnerability without HTTP evidence"}}
         return {**base, "action": "stop", "experiment": FeedbackPlanner.empty_experiment(),
                 "candidate": FeedbackPlanner.empty_candidate()}
+
+
+class DuplicateCandidatePlanner(FeedbackPlanner):
+    def decide(self, context):
+        if self.calls < 4:
+            return super().decide(context)
+        self.calls += 1
+        resources = context["observation_graph"]["resources"]
+        owner_ref = next(row["handle"] for row in resources
+                         if row["field"] == "serialCode" and "A" in row["associated_actors"])
+        base = {"hypothesis": "Duplicate claims must not trigger repeated independent validation",
+                "reason": "Resubmit the same endpoint, resource, and actor delta",
+                "expected_invariant": "One identity must not read another identity's private resource",
+                "negative_control": "The reader must retain access to its own analogous resource"}
+        if self.calls == 5:
+            return {**base, "action": "submit_candidate", "experiment": self.empty_experiment(),
+                    "candidate": {"decision_id": "D-003", "resource_ref": owner_ref,
+                                  "owner_actor": "A", "reader_actor": "B",
+                                  "claim": "Repeat the already submitted cross-identity claim"}}
+        return {**base, "action": "stop", "experiment": self.empty_experiment(),
+                "candidate": self.empty_candidate()}
 
 
 class GeneralizedLoopTests(unittest.TestCase):
@@ -335,6 +364,13 @@ class GeneralizedLoopTests(unittest.TestCase):
         self.assertEqual(state["candidates"][0]["verdict"], "rejected")
         self.assertEqual(state["validations"], [])
         self.assertEqual(state["metrics"]["independently_verified_root_causes"], 0)
+
+    def test_duplicate_candidate_does_not_repeat_independent_validation(self):
+        state = self.run_fixture(True, planner=DuplicateCandidatePlanner(), budget=4)
+        self.assertEqual(len(state["candidates"]), 2)
+        self.assertEqual(len(state["validations"]), 1)
+        self.assertEqual(state["candidates"][1]["verdict"], "rejected")
+        self.assertIn("Duplicate candidate", state["candidates"][1]["rejection"])
 
 
 if __name__ == "__main__":

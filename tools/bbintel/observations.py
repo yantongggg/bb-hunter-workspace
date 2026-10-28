@@ -98,7 +98,8 @@ class ObservationGraph:
                 "handle": handle, "kind": "inferred_identifier", "field": field,
                 "value_type": type(value).__name__, "source_endpoint": endpoint_id,
                 "source_pointer": pointer, "associated_actors": [], "seen_by": [],
-                "ownership": "unknown", "basis": [],
+                "ownership": "unknown", "basis": [], "created_by": [],
+                "workflow_dependencies": [], "cleanup": [],
             })
             if actor not in row["seen_by"]:
                 row["seen_by"].append(actor)
@@ -126,6 +127,34 @@ class ObservationGraph:
             "resource_handles": unique_handles,
             "shape_paths": sorted(shapes)[:80],
         }
+
+    def mark_created(self, handle: str, *, actor: str, action_id: str, request_key: str,
+                     basis_kind: str, dependencies: list[str] | None = None) -> None:
+        """Record workflow provenance without converting association into ownership."""
+        row = self.resources.get(handle)
+        if row is None:
+            raise ValueError("Unknown observed resource handle")
+        if basis_kind not in {"observed_write_response", "inferred_before_after"}:
+            raise ValueError("Invalid workflow creation basis")
+        provenance = {"actor": actor, "action_id": action_id, "request_key": request_key,
+                      "basis": basis_kind}
+        if provenance not in row["created_by"]:
+            row["created_by"].append(provenance)
+        if actor not in row["associated_actors"]:
+            row["associated_actors"].append(actor)
+        for dependency in dependencies or []:
+            relation = {"action_id": action_id, "resource_ref": dependency,
+                        "kind": "workflow_dependency"}
+            if relation not in row["workflow_dependencies"]:
+                row["workflow_dependencies"].append(relation)
+
+    def mark_cleanup(self, handle: str, *, actor: str, action_id: str, request_key: str,
+                     status: int) -> None:
+        row = self.resources.get(handle)
+        if row is None:
+            raise ValueError("Unknown observed resource handle")
+        row["cleanup"].append({"actor": actor, "action_id": action_id,
+                               "request_key": request_key, "status": int(status)})
 
     def resolve(self, handle: str) -> Any:
         if handle not in self._values:
@@ -155,6 +184,7 @@ class ObservationGraph:
             resources.append({key: row[key] for key in (
                 "handle", "kind", "field", "value_type", "source_endpoint",
                 "source_pointer", "associated_actors", "seen_by", "ownership",
+                "created_by", "workflow_dependencies", "cleanup",
             )})
         facts = [{key: row[key] for key in (
             "id", "kind", "actor", "endpoint", "method", "json_pointer",

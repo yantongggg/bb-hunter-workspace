@@ -88,6 +88,8 @@ class IndependentComparisonValidator:
         self.graph = graph
 
     def validate(self, candidate: dict[str, Any], experiment: dict[str, Any]) -> dict[str, Any]:
+        if str(experiment.get("method") or "").upper() not in {"GET", "HEAD"}:
+            return self._inconclusive(["state_changing_candidate_requires_persisted_effect_validator"])
         resource_ref = str(candidate.get("resource_ref") or "")
         owner = str(candidate.get("owner_actor") or "")
         reader = str(candidate.get("reader_actor") or "")

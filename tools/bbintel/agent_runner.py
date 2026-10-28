@@ -34,8 +34,11 @@ def research_decision_schema() -> dict:
     binding = {"type": "object", "properties": {
         "location": {"type": "string", "enum": ["path", "query", "json"]},
         "name": {"type": "string"}, "value_ref": {"type": "string"},
-        "literal": {"type": "string"}},
-        "required": ["location", "name", "value_ref", "literal"],
+        "literal": {"type": "string"},
+        "value_type": {"type": "string", "enum": [
+            "reference", "string", "integer", "number", "boolean", "null",
+        ]}},
+        "required": ["location", "name", "value_ref", "literal", "value_type"],
         "additionalProperties": False}
     experiment = {"type": "object", "properties": {
         "endpoint": {"type": "string"}, "method": {"type": "string"},
@@ -49,7 +52,7 @@ def research_decision_schema() -> dict:
         "required": ["decision_id", "resource_ref", "owner_actor", "reader_actor", "claim"],
         "additionalProperties": False}
     return {"type": "object", "properties": {
-        "action": {"type": "string", "enum": ["experiment", "submit_candidate", "stop"]},
+        "action": {"type": "string", "enum": ["experiment", "submit_candidate", "cleanup", "stop"]},
         "hypothesis": {"type": "string"}, "reason": {"type": "string"},
         "expected_invariant": {"type": "string"}, "negative_control": {"type": "string"},
         "experiment": experiment, "candidate": candidate},
@@ -89,7 +92,7 @@ def _normalize_research_decision(value: dict) -> dict:
     schema = research_decision_schema()
     if not isinstance(value, dict) or set(value) != set(schema["properties"]):
         raise ValueError("Planner returned an invalid research decision object")
-    if value.get("action") not in {"experiment", "submit_candidate", "stop"} or any(
+    if value.get("action") not in {"experiment", "submit_candidate", "cleanup", "stop"} or any(
             not isinstance(value.get(key), str) for key in
             ("hypothesis", "reason", "expected_invariant", "negative_control")):
         raise ValueError("Planner returned invalid research decision fields")
@@ -102,9 +105,13 @@ def _normalize_research_decision(value: dict) -> dict:
     if not isinstance(bindings, list) or len(bindings) > 16:
         raise ValueError("Planner returned invalid experiment bindings")
     for binding in bindings:
-        if (not isinstance(binding, dict) or set(binding) != {"location", "name", "value_ref", "literal"} or
+        if (not isinstance(binding, dict) or set(binding) != {
+                "location", "name", "value_ref", "literal", "value_type"} or
                 binding.get("location") not in {"path", "query", "json"} or
-                any(not isinstance(binding.get(key), str) for key in ("name", "value_ref", "literal"))):
+                binding.get("value_type") not in {
+                    "reference", "string", "integer", "number", "boolean", "null"} or
+                any(not isinstance(binding.get(key), str) for key in
+                    ("name", "value_ref", "literal", "value_type"))):
             raise ValueError("Planner returned a malformed experiment binding")
     if not isinstance(candidate, dict) or set(candidate) != {
             "decision_id", "resource_ref", "owner_actor", "reader_actor", "claim"} or any(
@@ -228,15 +235,23 @@ class CodexResearchPlanner(CodexPlanner):
                   "very_high": "high", "maximum": "xhigh"}[profile["effort"]]
         prompt = (
             "Research only the authorized local application represented by this sanitized catalog. "
-            "Choose one bounded experiment, submit a candidate based on an earlier real experiment, "
-            "or stop. Endpoint IDs, identity refs, methods, slot names, and resource handles must come "
+            "Obey the current phase. During workflow_bootstrap, first observe legitimate collections and "
+            "workflow inputs, then use discovered first-party write endpoints to create ordinary self-owned "
+            "resources for both identities, and repeat relevant collection reads to observe the resulting "
+            "references. During research, choose a bounded experiment or submit a candidate based on an "
+            "earlier real experiment. During cleanup, use action=cleanup only for a discovered compensating "
+            "operation on a resource created by that same identity, or stop if none is supported. Endpoint "
+            "IDs, identity refs, methods, slot names, and resource handles must come "
             "from context. The executor privately resolves handles and credentials, rejects arbitrary "
             "paths and headers, and independently validates every candidate. Seeing a handle in an "
             "actor workflow is association evidence, not proof of ownership. A status code alone is not "
-            "proof. Use actual feedback, revise contradicted hypotheses, and try a distinct useful route "
+            "proof. Never resubmit the same endpoint/resource/actor candidate after independent validation. "
+            "Use actual feedback, revise contradicted hypotheses, and try a distinct useful route "
             "after negative evidence. For an experiment, fill candidate fields with empty strings. For a "
-            "candidate or stop, fill experiment strings with empty strings and bindings []. A binding uses "
-            "either value_ref or literal and leaves the other as an empty string. Return JSON only.\n" +
+            "candidate or stop, fill experiment strings with empty strings and bindings []. A cleanup action "
+            "uses the experiment object and empty candidate fields. A binding uses "
+            "value_type=reference with value_ref, or a typed literal with value_ref empty. Never put "
+            "credentials or externally controlled URLs in literals. Return JSON only.\n" +
             json.dumps(context, ensure_ascii=False, separators=(",", ":"))
         )
         return _normalize_research_decision(self._invoke(prompt, research_decision_schema(), effort))

@@ -27,6 +27,12 @@ _AXIOS = re.compile(
 _FETCH = re.compile(r'''fetch\s*\(\s*[\"'`]([^\"'`]+)[\"'`](?:\s*,\s*\{(.{0,500}?)\})?''', re.I | re.S)
 _METHOD_IN_OPTIONS = re.compile(r'''method\s*:\s*[\"'`](GET|HEAD|OPTIONS|POST|PUT|PATCH|DELETE)[\"'`]''', re.I)
 _SECRET_NAME = re.compile(r"token|secret|password|cookie|authorization|api[_-]?key", re.I)
+_ROUTE_USE = re.compile(
+    r'''\b([A-Za-z_$][A-Za-z0-9_$]*)\+([A-Za-z_$][A-Za-z0-9_$]*)\.([A-Z][A-Z0-9_]{1,})'''
+)
+_BODY_OBJECT = re.compile(r'''body\s*:\s*JSON\.stringify\s*\(\s*\{(.{0,1600}?)\}\s*\)''', re.I | re.S)
+_OBJECT_KEY = re.compile(r'''(?:^|,)\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*:''')
+_QUERY_NAME = re.compile(r'''[?&]([A-Za-z][A-Za-z0-9_]{0,63})=''')
 
 
 def _interesting(path: str) -> bool:
@@ -191,6 +197,27 @@ def ingest_javascript_text(text: str, source: str, catalog: SurfaceCatalog) -> d
     properties = {match.group(1): match.group(2) for match in re.finditer(
         r'''\b([A-Z][A-Z0-9_]{1,})\s*:\s*[\"']([^\"']{1,240})[\"']''', text)}
     direct_methods: dict[tuple[str, str, str], set[str]] = {}
+    route_body_fields: dict[tuple[str, str, str], set[str]] = {}
+    route_query_fields: dict[tuple[str, str, str], set[str]] = {}
+    # Associate minified first-party fetch options with their symbolic route.
+    # The bounded function window deliberately handles only flat JSON bodies;
+    # nested/request-specific values remain unknown instead of being guessed.
+    for match in _ROUTE_USE.finditer(text):
+        route_key = match.groups()
+        window = text[match.end():match.end() + 3000]
+        boundaries = [index for marker in ("function*", "function ")
+                      if (index := window.find(marker)) >= 0]
+        if boundaries:
+            window = window[:min(boundaries)]
+        method_match = _METHOD_IN_OPTIONS.search(window)
+        if method_match:
+            direct_methods.setdefault(route_key, set()).add(method_match.group(1).upper())
+        body_match = _BODY_OBJECT.search(window)
+        if body_match:
+            fields = {_clean_name(name) for name in _OBJECT_KEY.findall(body_match.group(1))}
+            route_body_fields.setdefault(route_key, set()).update(name for name in fields if name)
+        query = {_clean_name(name) for name in _QUERY_NAME.findall(window)}
+        route_query_fields.setdefault(route_key, set()).update(name for name in query if name)
     for match in re.finditer(
             r'''(?:\.|\b)(get|post|put|patch|delete|head|options)\s*\(\s*([A-Za-z_$][A-Za-z0-9_$]*)\+([A-Za-z_$][A-Za-z0-9_$]*)\.([A-Z][A-Z0-9_]{1,})''',
             text, re.I):
@@ -205,8 +232,13 @@ def ingest_javascript_text(text: str, source: str, catalog: SurfaceCatalog) -> d
         if prefix not in constants or key not in properties:
             continue
         raw = "/" + constants[prefix].strip("/") + "/" + properties[key].lstrip("/")
-        row = catalog.add(raw, methods=direct_methods.get((prefix, obj, key), ()), source=source,
-                          source_type="javascript", confidence="inferred")
+        route_key = (prefix, obj, key)
+        row = catalog.add(
+            raw, methods=direct_methods.get(route_key, ()), source=source,
+            source_type="javascript", confidence="inferred",
+            query_params=route_query_fields.get(route_key, ()),
+            body_fields=route_body_fields.get(route_key, ()),
+        )
         if row:
             added.add(row["id"])
     for match in _AXIOS.finditer(text):

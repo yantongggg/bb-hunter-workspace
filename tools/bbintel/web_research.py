@@ -13,6 +13,7 @@ from .experiment import ExperimentExecutor
 from .generic_validation import IndependentComparisonValidator
 from .observations import ObservationGraph
 from .surface import SurfaceCatalog, discover_live, ingest_file, merge_catalogs
+from .workflow import READ_METHODS, WorkflowLedger, discovered_workflows
 
 
 def _file_hash(path: Path) -> str:
@@ -55,7 +56,8 @@ def _negative(observation: dict[str, Any]) -> bool:
 
 
 def _metrics(state: dict[str, Any], planner: Any, executor: ExperimentExecutor,
-             started: float, surface_requests: int) -> dict[str, Any]:
+             started: float, surface_requests: int, ledger: WorkflowLedger | None = None,
+             workflow_count: int = 0) -> dict[str, Any]:
     invocations = list(getattr(planner, "invocations", []))
     usage: dict[str, float] = {}
     for invocation in invocations:
@@ -71,11 +73,15 @@ def _metrics(state: dict[str, Any], planner: Any, executor: ExperimentExecutor,
             pivots += 1
     verified = [row for row in state.get("validations", []) if row.get("verified")]
     source = str(getattr(planner, "decision_source", "model"))
+    workflow_rows = ledger.actions if ledger else []
+    writes = [row for row in workflow_rows if row.get("kind") == "write"]
+    cleanup = [row for row in workflow_rows if row.get("kind") == "cleanup"]
+    created = {handle for row in writes for handle in row.get("created_resources") or []}
     return {
         "decision_source": source,
         "surface_requests": surface_requests,
         "investigation_requests": len(experiments),
-        "validation_requests": max(0, executor.request_count - len(experiments)),
+        "validation_requests": max(0, executor.request_count - len(experiments) - len(cleanup)),
         "http_requests_total": surface_requests + executor.request_count,
         "model_invocations": len(invocations),
         "successful_model_responses": sum(row.get("status") == "ok" for row in invocations),
@@ -89,6 +95,13 @@ def _metrics(state: dict[str, Any], planner: Any, executor: ExperimentExecutor,
         "candidate_submissions": len(state.get("candidates", [])),
         "independently_verified_root_causes": len({row["root_cause_key"] for row in verified}),
         "false_confirmations": 0,
+        "workflows_discovered": workflow_count,
+        "workflow_write_attempts": len(writes),
+        "state_changing_workflow_steps": sum(row.get("status") != "write_failed" for row in writes),
+        "resources_created": len(created),
+        "cleanup_actions": len(cleanup),
+        "successful_cleanup_actions": sum(row.get("outcome") == "compensation_observed" for row in cleanup),
+        "outstanding_cleanup_obligations": len(ledger.outstanding()) if ledger else 0,
         "seconds": round(time.monotonic() - started, 3),
     }
 
@@ -98,6 +111,7 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
     """Run a fresh generalized research session; credentials never enter state."""
     if not 2 <= max_experiments <= 100:
         raise ValueError("Research budget must be 2 to 100 model-driven experiments")
+    surface_files = tuple(Path(path) for path in surface_files)
     root = target_dir(platform, target)
     config_path = root / "target.json"
     scope_path = research_dir(platform, target) / "scope.json"
@@ -109,6 +123,16 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
     started = time.monotonic()
     catalog, surface_observations = build_surface(platform, target, config, surface_files)
     graph = ObservationGraph()
+    workflow_enabled = bool(config.get("autonomous_workflow_bootstrap", False))
+    cleanup_budget = config.get("workflow_cleanup_budget", 4 if workflow_enabled else 0)
+    if not isinstance(cleanup_budget, int) or not 0 <= cleanup_budget <= 20:
+        raise ValueError("workflow_cleanup_budget must be 0 to 20")
+    if workflow_enabled and not config.get("allow_self_owned_writes", False):
+        raise ValueError("Autonomous workflow bootstrap requires explicit self-owned write authorization")
+    workflows = discovered_workflows(catalog) if workflow_enabled else []
+    if workflow_enabled and not workflows:
+        raise ValueError("No first-party state-changing workflows were discovered")
+    ledger = WorkflowLedger(auth.actors()) if workflow_enabled else None
     executor = ExperimentExecutor(
         base_url=str(config["base_url"]), platform=platform, target=target,
         lab=bool(config.get("lab")), catalog=catalog, graph=graph, auth=auth,
@@ -117,8 +141,11 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
     )
     validator = IndependentComparisonValidator(executor, graph)
     state: dict[str, Any] = {
-        "schema": "bbintel.web_research.v1", "platform": platform, "target": target,
-        "phase": "research", "started_utc": utc_now(),
+        "schema": "bbintel.web_research.v2" if workflow_enabled else "bbintel.web_research.v1",
+        "platform": platform, "target": target,
+        "phase": "workflow_bootstrap" if workflow_enabled else "research", "started_utc": utc_now(),
+        "phase_history": [{"phase": "workflow_bootstrap" if workflow_enabled else "research",
+                           "after_decision": 0}],
         "config_sha256": _file_hash(config_path), "scope_sha256": _file_hash(scope_path),
         "scope_retrieval_status": scope.get("retrieval_status"),
         "surface_observations": surface_observations, "decisions": [],
@@ -127,33 +154,63 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
             "preprovisioned_identity_contexts": len(auth.actors()),
             "operator_route_manifest": False,
             "operator_vulnerability_labels": False,
-            "local_surface_files": len(list(surface_files)) + len(config.get("surface_sources") or []),
+            "local_surface_files": len(surface_files) + len(config.get("surface_sources") or []),
+            "manual_workflow_steps": 0,
         },
     }
+
+    def context_for(phase: str, remaining: int) -> dict[str, Any]:
+        objectives = {
+            "workflow_bootstrap": (
+                "Establish legitimate state for both identities from first-party workflows. Observe "
+                "workflow inputs and each actor's baseline collection before a bounded ordinary write; "
+                "then repeat the related collection to learn newly created resource references."
+            ),
+            "research": (
+                "Use the self-created resources to test authorization and business invariants with one "
+                "changed actor, reference, field, or transition. A response status alone is not proof."
+            ),
+            "cleanup": (
+                "Compensate test-generated state using discovered first-party cleanup operations. Only "
+                "the identity that created a resource may clean it up."
+            ),
+        }
+        return {
+            "phase": phase, "objective": objectives[phase],
+            "identities": [{"actor": row["actor"], "kind": row["kind"]} for row in auth.public_context()],
+            "endpoints": catalog.prompt_view(), "first_party_workflows": workflows,
+            "observation_graph": graph.prompt_view(),
+            "workflow_state": ledger.prompt_view() if ledger else {},
+            "recent_decisions": state["decisions"][-10:],
+            "attempted_experiments": [{"endpoint": row["experiment"]["endpoint"],
+                                       "actor": row["experiment"]["actor"],
+                                       "method": row["experiment"]["method"],
+                                       "resource_refs": row["experiment"].get("resource_refs", [])}
+                                      for row in state["decisions"]
+                                      if row.get("action") in {"experiment", "cleanup"} and row.get("experiment")],
+            "submitted_candidates": [{key: row.get(key) for key in (
+                                        "id", "decision_id", "source_endpoint", "resource_ref",
+                                        "owner_actor", "reader_actor", "verdict")}
+                                     for row in state["candidates"][-10:]],
+            "steps_remaining": remaining,
+            "verification_replays_allowed": phase == "workflow_bootstrap",
+        }
+
+    def safe_decide(phase: str, remaining: int) -> dict[str, Any]:
+        context = context_for(phase, remaining)
+        serialized_context = json.dumps(context, ensure_ascii=False)
+        if auth.contains_secret(serialized_context):
+            raise RuntimeError("Credential material reached planner context")
+        return planner.decide(context)
+
     previous_hypothesis: str | None = None
     calls = 0
     while calls < max_experiments + 6:
         calls += 1
         experiment_count = len([row for row in state["decisions"] if row.get("action") == "experiment"])
-        context = {
-            "objective": "Find authorization weaknesses using only self-owned identities and independently validated controls.",
-            "identities": [{"actor": row["actor"], "kind": row["kind"]} for row in auth.public_context()],
-            "endpoints": catalog.prompt_view(), "observation_graph": graph.prompt_view(),
-            "recent_decisions": state["decisions"][-8:],
-            "attempted_experiments": [{"endpoint": row["experiment"]["endpoint"],
-                                       "actor": row["experiment"]["actor"],
-                                       "resource_refs": row["experiment"].get("resource_refs", [])}
-                                      for row in state["decisions"] if row.get("action") == "experiment"],
-            "submitted_candidates": [{key: row.get(key) for key in ("id", "decision_id", "verdict")}
-                                     for row in state["candidates"][-10:]],
-            "experiments_remaining": max_experiments - experiment_count,
-        }
-        serialized_context = json.dumps(context, ensure_ascii=False)
-        if auth.contains_secret(serialized_context):
-            raise RuntimeError("Credential material reached planner context")
-        decision = planner.decide(context)
+        decision = safe_decide(state["phase"], max_experiments - experiment_count)
         action = decision.get("action") if isinstance(decision, dict) else None
-        if action not in {"experiment", "submit_candidate", "stop"}:
+        if action not in {"experiment", "submit_candidate", "cleanup", "stop"}:
             raise ValueError("Planner returned an invalid research action")
         hypothesis = _bounded_text(decision.get("hypothesis"), minimum=8, maximum=600)
         reason = _bounded_text(decision.get("reason"), maximum=600)
@@ -164,16 +221,24 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
                                                    "after_decision": len(state["decisions"])})
         if action == "stop":
             state["decisions"].append({"id": f"D-{len(state['decisions']) + 1:03d}", "action": "stop",
-                                       "hypothesis": hypothesis, "reason": reason})
-            state["phase"] = "candidate_review"
+                                       "phase": state["phase"], "hypothesis": hypothesis, "reason": reason})
+            state["phase"] = "blocked_workflow_bootstrap" if state["phase"] == "workflow_bootstrap" \
+                else "candidate_review"
             break
         if action == "submit_candidate":
+            if state["phase"] != "research":
+                state["decisions"].append({"id": f"D-{len(state['decisions']) + 1:03d}",
+                                           "action": "rejected", "phase": state["phase"],
+                                           "hypothesis": hypothesis, "reason": reason,
+                                           "rejection": "Candidates are accepted only after workflow bootstrap"})
+                continue
             raw = decision.get("candidate") or {}
             decision_id = str(raw.get("decision_id") or "")
             source = next((row for row in state["decisions"]
                            if row.get("id") == decision_id and row.get("action") == "experiment"), None)
             candidate = {
                 "id": f"C-{len(state['candidates']) + 1:03d}", "decision_id": decision_id,
+                "source_endpoint": (source or {}).get("experiment", {}).get("endpoint", ""),
                 "resource_ref": str(raw.get("resource_ref") or ""),
                 "owner_actor": str(raw.get("owner_actor") or ""),
                 "reader_actor": str(raw.get("reader_actor") or ""),
@@ -181,9 +246,17 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
                 "expected_invariant": expected, "negative_control": control,
                 "model_status": "candidate_only",
             }
+            duplicate = next((row for row in state["candidates"] if
+                              row.get("source_endpoint") == candidate["source_endpoint"] and
+                              row.get("resource_ref") == candidate["resource_ref"] and
+                              row.get("owner_actor") == candidate["owner_actor"] and
+                              row.get("reader_actor") == candidate["reader_actor"]), None)
             if source is None:
                 candidate["verdict"] = "rejected"
                 candidate["rejection"] = "Candidate must reference a completed real experiment"
+            elif duplicate is not None:
+                candidate["verdict"] = "rejected"
+                candidate["rejection"] = "Duplicate candidate for the same endpoint, resource, and actor delta"
             elif validate:
                 validation = validator.validate(candidate, source["experiment"])
                 candidate["verdict"] = validation["verdict"]
@@ -192,10 +265,17 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
                 candidate["verdict"] = "pending_independent_validation"
             state["candidates"].append(candidate)
             state["decisions"].append({"id": f"D-{len(state['decisions']) + 1:03d}",
-                                       "action": "submit_candidate", "hypothesis": hypothesis,
+                                       "action": "submit_candidate", "phase": state["phase"],
+                                       "hypothesis": hypothesis,
                                        "reason": reason, "candidate_id": candidate["id"],
                                        "validation": candidate["verdict"]})
             previous_hypothesis = hypothesis
+            continue
+        if action == "cleanup":
+            state["decisions"].append({"id": f"D-{len(state['decisions']) + 1:03d}",
+                                       "action": "rejected", "phase": state["phase"],
+                                       "hypothesis": hypothesis, "reason": reason,
+                                       "rejection": "Cleanup actions are accepted only in the cleanup phase"})
             continue
         experiment = decision.get("experiment") or {}
         if experiment_count >= max_experiments:
@@ -204,22 +284,111 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
                                        "reason": reason, "rejection": "Investigation budget exhausted"})
             state["phase"] = "paused"
             break
-        result = executor.execute(experiment)
+        known_handles = set(graph.resources)
+        endpoint_id = str(experiment.get("endpoint") or "")
+        actor = str(experiment.get("actor") or "")
+        method = str(experiment.get("method") or "").upper()
+        replay = bool(ledger and method in READ_METHODS and
+                      ledger.replay_allowed(actor, endpoint_id, catalog))
+        legitimate = True if ledger and state["phase"] == "workflow_bootstrap" and method not in READ_METHODS else None
+        try:
+            result = executor.execute(experiment, replay=replay, legitimate_workflow=legitimate)
+        except ValueError as exc:
+            state["decisions"].append({"id": f"D-{len(state['decisions']) + 1:03d}",
+                                       "action": "rejected", "phase": state["phase"],
+                                       "hypothesis": hypothesis, "reason": reason,
+                                       "rejection": str(exc)[:500]})
+            if sum(row.get("action") == "rejected" for row in state["decisions"][-4:]) >= 3:
+                state["phase"] = "blocked"
+                break
+            continue
+        workflow_action = "experiment"
+        if ledger and state["phase"] == "research" and method not in READ_METHODS:
+            try:
+                ledger.authorize_cleanup(experiment, catalog, graph)
+            except ValueError:
+                pass
+            else:
+                workflow_action = "cleanup"
+        workflow_record = ledger.record(
+            action=workflow_action, result=result, catalog=catalog, graph=graph,
+            known_handles_before=known_handles,
+        ) if ledger else None
         result.pop("_response_text", None)
         row = {
             "id": f"D-{len(state['decisions']) + 1:03d}", "action": "experiment",
-            "hypothesis": hypothesis, "reason": reason, "expected_invariant": expected,
+            "phase": state["phase"], "hypothesis": hypothesis, "reason": reason,
+            "expected_invariant": expected,
             "negative_control": control, "experiment": result["request"],
             "observation": result["observation"], "negative_evidence": _negative(result["observation"]),
+            "workflow_record": workflow_record,
         }
         state["decisions"].append(row)
         previous_hypothesis = hypothesis
+        if ledger and state["phase"] == "workflow_bootstrap" and ledger.bootstrap_complete():
+            state["phase"] = "research"
+            state["phase_history"].append({"phase": "research", "after_decision": len(state["decisions"])})
     else:
-        state["phase"] = "blocked"
+        state["phase"] = "paused"
+
+    research_outcome = state["phase"]
+    cleanup_calls = 0
+    if ledger and ledger.outstanding() and cleanup_budget:
+        state["phase_history"].append({"phase": "cleanup", "after_decision": len(state["decisions"])})
+        while cleanup_calls < cleanup_budget and ledger.outstanding():
+            cleanup_calls += 1
+            decision = safe_decide("cleanup", cleanup_budget - cleanup_calls + 1)
+            action = decision.get("action") if isinstance(decision, dict) else None
+            hypothesis = _bounded_text(decision.get("hypothesis"), minimum=8, maximum=600)
+            reason = _bounded_text(decision.get("reason"), maximum=600)
+            if action == "stop":
+                state["decisions"].append({"id": f"D-{len(state['decisions']) + 1:03d}",
+                                           "action": "stop", "phase": "cleanup",
+                                           "hypothesis": hypothesis, "reason": reason})
+                break
+            if action != "cleanup":
+                state["decisions"].append({"id": f"D-{len(state['decisions']) + 1:03d}",
+                                           "action": "rejected", "phase": "cleanup",
+                                           "hypothesis": hypothesis, "reason": reason,
+                                           "rejection": "Only cleanup or stop is valid in the cleanup phase"})
+                continue
+            experiment = decision.get("experiment") or {}
+            known_handles = set(graph.resources)
+            try:
+                ledger.authorize_cleanup(experiment, catalog, graph)
+                result = executor.execute(experiment, legitimate_workflow=False)
+                workflow_record = ledger.record(
+                    action="cleanup", result=result, catalog=catalog, graph=graph,
+                    known_handles_before=known_handles,
+                )
+            except ValueError as exc:
+                state["decisions"].append({"id": f"D-{len(state['decisions']) + 1:03d}",
+                                           "action": "rejected", "phase": "cleanup",
+                                           "hypothesis": hypothesis, "reason": reason,
+                                           "rejection": str(exc)[:500]})
+                continue
+            result.pop("_response_text", None)
+            state["decisions"].append({
+                "id": f"D-{len(state['decisions']) + 1:03d}", "action": "cleanup",
+                "phase": "cleanup", "hypothesis": hypothesis, "reason": reason,
+                "experiment": result["request"], "observation": result["observation"],
+                "workflow_record": workflow_record,
+            })
+    state["research_outcome"] = research_outcome
+    state["cleanup"] = {
+        "budget": cleanup_budget, "planner_calls": cleanup_calls,
+        "outstanding": ledger.outstanding() if ledger else [],
+        "complete": not ledger.outstanding() if ledger else True,
+    }
+    state["phase"] = "cleanup_incomplete" if ledger and ledger.outstanding() else research_outcome
     state["surface_catalog"] = catalog.to_dict()
     state["observation_graph"] = graph.to_dict()
+    if ledger:
+        state["workflow_ledger"] = ledger.to_dict()
+        state["workflows_discovered"] = workflows
     state["planner_invocations"] = list(getattr(planner, "invocations", []))
-    state["metrics"] = _metrics(state, planner, executor, started, len(surface_observations))
+    state["metrics"] = _metrics(state, planner, executor, started, len(surface_observations),
+                                ledger, len(workflows))
     state["updated_utc"] = utc_now()
     serialized = json.dumps(state, ensure_ascii=False)
     if auth.contains_secret(serialized):

@@ -28,3 +28,24 @@ It is not an HTTP request until the scoped executor resolves and validates it.
 Fresh baseline, one-variable delta, legitimate negative control, public control,
 and separate reproduction performed outside the model. Unknown access intent or
 insufficient controls produces an inconclusive verdict.
+
+## First-Party Workflow
+
+A state transition inferred from observed HTML, JavaScript, HAR, OpenAPI, and
+actual responses. Its endpoint and input slots are evidence-backed; its business
+meaning remains a hypothesis until an authorized identity executes it.
+
+## Workflow Ledger
+
+The sanitized record of which identity executed each write, which observed
+resources it depended on, which identifiers appeared directly or through a
+before/after read, and which cleanup obligation remains. Creation provenance is
+recorded separately from ownership, which remains unknown unless independently
+established.
+
+## Cleanup Obligation
+
+A self-created test resource that has not yet received a same-identity,
+catalog-bound compensating action. Cleanup endpoints must carry observed delete,
+return, cancel, rollback, revoke, archive, or equivalent first-party semantics;
+an arbitrary state-changing request is not cleanup.
