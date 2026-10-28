@@ -18,12 +18,13 @@ def validate_lab_candidate(target: str, candidate: dict, state: dict) -> dict:
     config = read_json(root / "target.json")
     owner, reader = candidate["owner"], candidate["reader"]
     collection = str(config["discovery_path"])
-    detail = str(config["detail_path_template"])
+    detail = str(candidate.get("endpoint_template") or config["detail_path_template"])
+    suffix = "?" + candidate["path"].split("?", 1)[1] if "?" in candidate["path"] else ""
     owner_rows = next(x["owned_resources"] for x in state["observations"]
                       if x["actor"] == owner and x["path"] == collection)
     reader_rows = next(x["owned_resources"] for x in state["observations"]
                        if x["actor"] == reader and x["path"] == collection)
-    own = next(x for x in owner_rows if detail.replace("{id}", str(x["id"])) == candidate["path"])
+    own = next(x for x in owner_rows if detail.replace("{id}", str(x["id"])) + suffix == candidate["path"])
     if not reader_rows or not candidate.get("hypothesis_id"):
         raise ValueError("Independent owned control and persisted hypothesis required")
     reader_own = reader_rows[0]
@@ -36,7 +37,7 @@ def validate_lab_candidate(target: str, candidate: dict, state: dict) -> dict:
     specs = {
         "baseline": (owner, candidate["path"], 200, own["owner_id"]),
         "delta": (reader, candidate["path"], 200, own["owner_id"]),
-        "negative_control": (reader, detail.replace("{id}", str(reader_own["id"])), 200, reader_own["owner_id"]),
+        "negative_control": (reader, detail.replace("{id}", str(reader_own["id"])) + suffix, 200, reader_own["owner_id"]),
         "effect": (reader, candidate["path"], 200, own["owner_id"]),
         "public_control": (None, candidate["path"], 401, None),
     }

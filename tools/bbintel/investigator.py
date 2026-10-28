@@ -39,6 +39,9 @@ def run_lab(platform: str, target: str, *, max_probes: int = 8, planner=None, va
     """Discover owned IDs, test one-variable cross-actor reads, persist every step."""
     if platform != "lab" or not 1 <= max_probes <= 100:
         raise ValueError("This investigator slice requires a lab and a bounded probe budget")
+    if planner is not None and hasattr(planner, "decide"):
+        from .model_investigator import run_model_lab
+        return run_model_lab(target, max_probes=max_probes, planner=planner, validate=validate)
     config = read_json(target_dir(platform, target) / "target.json")
     config_digest = hashlib.sha256((target_dir(platform, target) / "target.json").read_bytes()).hexdigest()
     scope_path = research_dir(platform, target) / "scope.json"

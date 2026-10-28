@@ -245,6 +245,9 @@ def _dispatch(args: argparse.Namespace) -> None:
         _json({"phase": state["phase"], "observations": len(state["observations"]),
                "candidates": state["candidates"], "dead_ends": state["dead_ends"],
                "probes_this_invocation": state.get("probes_this_invocation", 0),
+               "decisions": state.get("decisions", []),
+               "hypothesis_revisions": state.get("hypothesis_revisions", []),
+               "planner_invocations": state.get("planner_invocations", []),
                "validation_results": state.get("validation_results", {})})
         return
     if args.cmd == "binary-inspect":
