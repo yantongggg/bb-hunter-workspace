@@ -4,7 +4,7 @@
   "platform": "hackerone",
   "target": "vercel",
   "created_utc": "2026-10-29T04:31:13Z",
-  "updated_utc": "2026-10-29T04:33:10Z",
+  "updated_utc": "2026-10-30T02:10:00Z",
   "title": "Prebuilt deployment paths follow symlinks outside the project root",
   "category": "source-assisted-hunter",
   "technique_id": "",
@@ -12,9 +12,9 @@
   "operation": "upload",
   "delta": "symlink_parent",
   "impact_class": "read",
-  "status": "hypothesis",
-  "confidence": 0.15,
-  "score": 0.75,
+  "status": "rejected",
+  "confidence": 0.98,
+  "score": 0.0,
   "target_context": {
     "asset": "vercel CLI / @vercel/client",
     "actor": "local researcher-owned deployment fixture"
@@ -30,6 +30,17 @@
       "matches_fp": false,
       "run": "20261029T042900Z-local-oss",
       "case_id": ""
+    },
+    {
+      "utc": "2026-10-30T02:05:00Z",
+      "summary": "Latest @vercel/client 18.10.1 uploaded its Linux deploy process environment through a filePathMap parent symlink and a reconstructed localhost function returned a fake VERCEL_TOKEN.",
+      "expected": "A lower-trust prebuilt artifact cannot cause the credential-bearing deploy process to add files outside the deployment root to a function bundle.",
+      "actual": "A /proc/self parent symlink crossed the split build/deploy boundary; all HTTP traffic and credentials were local fake fixtures.",
+      "supports": true,
+      "contradicts": false,
+      "matches_fp": false,
+      "run": "20261030-local-linux-ci-chain",
+      "case_id": ""
     }
   ],
   "assumptions": [
@@ -40,9 +51,14 @@
   "supporting_evidence": [
     "Exact uploaded bytes matched independently hashed outside canaries.",
     "Normal deployment and direct dot-dot traversal controls did not include the canary.",
-    "Published stable package and current upstream main share the root cause."
+    "Published stable package and current upstream main share the root cause.",
+    "The low-trust artifact did not contain the fake token before deploy; only the credential-bearing deploy process could supply it.",
+    "Ordinary scanning and direct dot-dot traversal controls did not read the deploy environment."
   ],
-  "contradicting_evidence": [],
+  "contradicting_evidence": [
+    "Vercel's public fix PR #17211 explicitly states that filePathMap symlink escape was intentionally not blocked.",
+    "PR #17211 references already-handled HackerOne report 3847792 for the same split build/deploy filePathMap secret-reintroduction root cause."
+  ],
   "expected_behavior": "A deployment client must not read or upload any file whose canonical path escapes the project root.",
   "actual_behavior": "The published createDeployment HTTP path uploaded exact out-of-root canary bytes through bulkRedirectsPath and filePathMap parent symlinks.",
   "negative_controls": [
@@ -64,14 +80,14 @@
     "Following symlinks is an explicitly documented deployment contract.",
     "Uploaded source is never exposed to the influencing principal."
   ],
-  "validation_status": "hypothesis",
+  "validation_status": "technically_confirmed_but_rejected_as_public_known_risk_or_duplicate",
   "potential_impact": "A malicious checkout can cause readable CI runner files outside the project to be uploaded as deployment source.",
-  "demonstrated_impact": "Exact out-of-root canary bytes were sent by the real published upload path to a researcher-owned localhost endpoint.",
-  "next_research_direction": "Confirm program asset eligibility and a minimal attacker-readable source workflow without using third-party data.",
+  "demonstrated_impact": "In an isolated Linux fixture, the real published client uploaded a fake VERCEL_TOKEN from the deploy process through /proc/self/environ; filePathMap hydration and a reconstructed localhost function returned the token.",
+  "next_research_direction": "Do not submit. Retain as regression evidence and pivot to a distinct root cause.",
   "testability": 1.0,
   "reachability": 0.7,
-  "novelty": 0.9,
-  "evidence_support": 0.9,
+  "novelty": 0.05,
+  "evidence_support": 0.98,
   "in_scope": true,
-  "notes": "Lexical containment is followed by symlink-following stat/readdir or lstat of a child below a symlinked parent."
+  "notes": "The exploit is real, but public PR #17211 explicitly documents the unblocked symlink case and links the canonical HackerOne report. Bounty acceptance is therefore too low to justify submission."
 }

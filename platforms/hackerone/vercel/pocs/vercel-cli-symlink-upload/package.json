@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "poc": "node poc.mjs"
+    "poc": "node poc.mjs",
+    "poc:ci-chain": "node ci-chain-poc.mjs"
   },
   "dependencies": {
-    "@vercel/client": "18.2.3"
+    "@vercel/client": "18.10.1"
   },
   "engines": {
     "node": ">=20"

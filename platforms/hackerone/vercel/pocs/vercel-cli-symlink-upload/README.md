@@ -1,6 +1,6 @@
 # Vercel CLI prebuilt symlink upload — isolated technical PoC
 
-This PoC runs the published `@vercel/client@18.2.3` deployment client against a
+This PoC runs the published `@vercel/client@18.10.1` deployment client against a
 localhost mock API. It generates all fixtures at runtime and demonstrates two
 paths sharing one canonicalization root cause:
 
@@ -30,9 +30,26 @@ Success exits zero and prints JSON with all boolean checks set to `true`.
 Everything stays on `127.0.0.1`; no Vercel service, account, deployment, or
 credential is used.
 
+The Linux-only CI-chain fixture additionally proves the missing impact link
+with a fake credential:
+
+```bash
+docker run --rm -v "$PWD:/audit" -w /audit \
+  -e VERCEL_TOKEN=BB_FAKE_VERCEL_TOKEN_local_canary \
+  node:24-bookworm npm run poc:ci-chain
+```
+
+It models a lower-trust build artifact containing only a `/proc/self` symlink,
+then runs the credential-bearing deploy client. The localhost mock captures the
+uploaded environment bytes, reconstructs the function according to the
+uploaded `filePathMap`, and invokes that function locally. It logs only boolean
+assertions and byte counts, never the captured environment.
+
 ## Reporting limitation
 
-This artifact proves an out-of-root read and actual upload. It does not by
-itself prove that a non-privileged attacker can trigger the victim workflow and
-subsequently retrieve the uploaded bytes. That final attacker-impact condition
-must be established separately before submission.
+The CI-chain artifact proves the technical split build/deploy credential leak,
+but this candidate should **not** be submitted. Vercel's public fix PR #17211
+explicitly documents that `filePathMap` symlink escape was left unblocked and
+links the already-handled HackerOne report 3847792 for the same secret
+reintroduction boundary. Treat this as regression evidence with high duplicate
+or known-risk probability, not as a new bounty claim.
