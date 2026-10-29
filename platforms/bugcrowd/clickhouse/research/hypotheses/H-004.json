@@ -1,0 +1,71 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-004",
+  "platform": "bugcrowd",
+  "target": "clickhouse",
+  "created_utc": "2026-10-29T09:21:38Z",
+  "updated_utc": "2026-10-29T09:24:11Z",
+  "title": "Client external table shadows a row-policy subquery dependency and bypasses row-level security",
+  "category": "authorization-row-policy-bypass",
+  "impact_class": "cross-identity-confidentiality",
+  "status": "hypothesis",
+  "confidence": 0.15,
+  "score": 0.95,
+  "target_context": {
+    "actor": "authenticated read-only SQL user subject to a row policy containing an unqualified table dependency",
+    "versions": [
+      "ClickHouse 26.10.3.7",
+      "ClickHouse 26.9.27.3",
+      "ClickHouse head image 26.11.1.880"
+    ]
+  },
+  "observations": [
+    "The attacker had only SELECT on the protected table and the policy's allowlist table.",
+    "The persistent policy allowed the attacker ID and denied the victim ID through a currentUser()-scoped allowlist subquery.",
+    "The baseline returned only ATTACKER_VISIBLE.",
+    "A client-supplied external table named like the unqualified policy dependency changed the policy result to the attacker-selected ID and returned VICTIM_SECRET.",
+    "The stored row policy and grants were unchanged by the request.",
+    "The behavior reproduced on 26.9.27.3, 26.10.3.7, and the current head image 26.11.1.880.",
+    "The same root cause also affects the id IN allowed_set form when allowed_set is a Set-engine table."
+    ,"The default HTTP API accepts the same external table through multipart form data and returns the protected victim row."
+  ],
+  "assumptions": [
+    "A deployment uses a row policy whose expression contains an unqualified table name.",
+    "The authenticated user can use the ClickHouse client protocol's external-table feature."
+  ],
+  "supporting_evidence": [
+    "26.10.3.7 baseline: 1 ATTACKER_VISIBLE; collision: 2 VICTIM_SECRET.",
+    "26.9.27.3 baseline: 1 ATTACKER_VISIBLE; collision: 2 VICTIM_SECRET.",
+    "26.11.1.880 head baseline: 1 ATTACKER_VISIBLE; collision: 2 VICTIM_SECRET.",
+    "HTTP multipart baseline: 1 ATTACKER_VISIBLE; same-name external table: 2 VICTIM_SECRET.",
+    "Context::resolveStorageIDImpl resolves an unqualified name against external_tables_mapping before the current database.",
+    "AddDefaultDatabaseVisitor intentionally leaves names matching external tables unqualified."
+  ],
+  "contradicting_evidence": [
+    "A policy that fully qualifies the dependency as default.allowed_ids is not bypassed by the same external table.",
+    "Policies without table dependencies are not affected by this mechanism."
+  ],
+  "expected_behavior": "A client-controlled temporary or external table must not replace a server-owned dependency while evaluating a persistent row-policy expression.",
+  "actual_behavior": "An external table supplied with the query shadows the unqualified allowlist table in the row policy and controls which protected rows pass the filter.",
+  "negative_controls": [
+    "An external table with a different name left the baseline result unchanged.",
+    "A same-name external table containing only the attacker's allowed ID left the baseline result unchanged.",
+    "Fully qualifying the policy dependency left the baseline result unchanged despite the same collision payload."
+  ],
+  "false_positive_conditions": [
+    "The row policy uses no subquery or dictionary/table dependency.",
+    "Every server-owned table dependency in the policy is fully database-qualified.",
+    "The client interface in use does not permit external tables."
+  ],
+  "distinguishing_tests": [
+    "Run the packaged PoC and require all four PASS assertions.",
+    "Verify SHOW GRANTS contains SELECT only.",
+    "Verify the fully-qualified counterfactual blocks the same payload."
+  ],
+  "validation_status": "hypothesis",
+  "potential_impact": "A low-privilege tenant can bypass row-level security over the native or default HTTP interface and read arbitrary rows from a shared protected table when the policy consults an unqualified server-side table.",
+  "demonstrated_impact": "Cross-identity disclosure of a synthetic victim secret from a MergeTree table on two release versions.",
+  "next_research_direction": "Prepare a conservative P2 report, perform a final exact-duplicate search, and test whether distributed query forwarding preserves or changes exploitability.",
+  "in_scope": true,
+  "notes": "Public searches found row-policy subquery bugs and a separate scalar-cache bypass, but no matching external-table shadowing report or fix. Novelty still requires Bugcrowd triage."
+}

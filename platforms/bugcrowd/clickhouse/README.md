@@ -4,7 +4,7 @@
 
 **Scope checked:** 2026-10-29 against ClickHouse's current GitHub Security Policy and the checked-out upstream source
 
-**Current status:** One independently reproduced candidate; clean-room PoC and program-exclusion review pending
+**Current status:** One high-confidence row-policy bypass candidate and one lower-impact source-grant candidate; clean-room validation continues
 
 ## Scope and safety boundaries
 
@@ -22,6 +22,7 @@
 | H-001 | `filesystem()` table function and symlinks | Direct outside path versus the same file through an in-root symlink | Rejected: upstream integration tests and changelog show this behavior is intentional |
 | H-002 | `DatabaseFilesystem` documented containment | Direct database path, symlink database root, then a legal root with a symlinked table path | Rejected: requires a host actor to pre-place the symlink |
 | H-003 | `DataLakeCatalog` source authorization | Direct `url()` negative control versus catalog GET/OAuth POST from the same source-unprivileged user | Validated candidate on 26.9 and 26.10 |
+| H-004 | Row-policy dependency binding | Baseline policy read versus a same-name client external table, wrong-name control, and fully-qualified counterfactual | Validated candidate on 26.9 and 26.10 |
 
 ## Evidence summary
 
@@ -32,10 +33,16 @@
 - No SQL-only method to create the required filesystem symlink was demonstrated, so H-002 is rejected.
 - A user with `CREATE DATABASE` but no URL/S3 source grant was denied a direct `url()` call, yet `DataLakeCatalog` issued GET and POST requests to a private-network mock and returned error response bodies.
 - H-003 reproduced on official versions 26.10.3.7 and 26.9.27.3. `remote_host_filter` remains enforced; the demonstrated bypass is of source-specific authorization, not the host filter.
+- A read-only user subject to a `currentUser()`-scoped allowlist row policy saw only `ATTACKER_VISIBLE` in the baseline.
+- Supplying a client external table with the same name as the policy's unqualified allowlist dependency changed the filter result and returned `VICTIM_SECRET` without changing grants or the stored policy.
+- Wrong-name and attacker-ID-only external tables did not bypass the policy. Fully qualifying the dependency as `default.allowed_ids` prevented the same payload.
+- H-004 independently reproduced on official versions 26.10.3.7, 26.9.27.3, and current `head` image 26.11.1.880.
+- The same root cause also affects a row policy written as `id IN allowed_set` when the server-owned dependency is a Set-engine table; this is treated as reachability evidence, not a second finding.
+- The bypass is reachable through both the native protocol and a multipart request to the default HTTP API; no `CREATE TEMPORARY TABLE` grant is needed.
 
 ## Next validation gates
 
-1. Run H-003's packaged PoC from a clean Docker state and preserve its output.
-2. Confirm the live Bugcrowd brief does not exclude DataLakeCatalog or beta/experimental components.
-3. Prepare a conservative Medium-severity report that states the `CREATE DATABASE` prerequisite and host-filter limitation.
-4. Treat the public source TODO as duplicate/known-issue risk; do not claim novelty until triage confirms it.
+1. Perform one final exact-duplicate search across public issues, pull requests, advisories, and the security changelog.
+2. Test distributed query forwarding to determine whether the bypass is node-local or cluster-wide.
+3. Prepare H-004 as the primary P2 candidate with the fully-qualified-name counterfactual as the suggested mitigation.
+4. Keep H-003 secondary because of its stronger prerequisites and known-issue risk.
