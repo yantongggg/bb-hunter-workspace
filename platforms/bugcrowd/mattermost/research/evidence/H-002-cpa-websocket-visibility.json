@@ -9,7 +9,7 @@
       {
         "version": "12.0.1",
         "build_hash": "987e57120dca630dadbcd2638064ab66a02bb81e",
-        "passes": 4
+        "passes": 5
       },
       {
         "version": "11.10.1",
@@ -52,6 +52,6 @@
       "Private duplicate status"
     ]
   },
-  "result": "PASS - cross-visibility CPA value disclosure reproduced five times across two stable releases",
+  "result": "PASS - cross-visibility CPA value disclosure reproduced six times across two stable releases",
   "sensitive_data": "No production data, customer instance, real credential, or persistent token was used or retained."
 }

@@ -66,7 +66,7 @@ Mattermost Server 12.0.1 and 11.10.1:
   returned HTTP 403;
 - the same guest nevertheless received the target's exact synthetic public CPA
   value through the global `cpa_values_updated` WebSocket event;
-- the result passed four times on 12.0.1 and once in a separate 11.10.1
+- the result passed five times on 12.0.1 and once in a separate 11.10.1
   worktree;
 - current master source retains the same global broadcast and guest
   default-allow path.
@@ -88,7 +88,7 @@ feature exclusions and package/test the final ZIP in a clean checkout.
 The project evidence gate intentionally leaves this live-program item at
 `hypothesis`: its mechanical runner cannot ingest the Go API/WebSocket test and
 it requires an external semantic-intent review. The separate technical
-validator verdict is `likely`, with five controlled reproductions.
+validator verdict is `likely`, with six controlled reproductions.
 
 ### H-001 — Card edit-history integration disclosure
 

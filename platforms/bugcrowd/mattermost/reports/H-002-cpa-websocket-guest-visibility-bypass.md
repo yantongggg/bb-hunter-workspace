@@ -11,7 +11,7 @@
 
 ## Validation verdict
 
-- **Technical reproduction:** strong; five passes across two stable releases.
+- **Technical reproduction:** strong; six passes across two stable releases.
 - **False-positive-validator:** `likely`, not `confirmed`.
 - **Canonical framework status:** `hypothesis`. The live-program gate only
   accepts linked canonical runner artifacts and deliberately requires an
@@ -86,7 +86,7 @@ synthetic marker. It does not contact a hosted Mattermost instance.
 PASS
 ```
 
-The test passed four independent times on 12.0.1 and once in a separate
+The test passed five independent times on 12.0.1 and once in a separate
 11.10.1 worktree. Current master source at
 `540a5d7b5cca9ee22720d7a6f2ec8befefddc585` retains the same paths.
 
