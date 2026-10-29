@@ -1,0 +1,28 @@
+{
+  "schema": "bbintel.session.v1",
+  "id": "S-20261029T154948",
+  "platform": "bugcrowd",
+  "target": "mattermost",
+  "status": "active",
+  "phase": "program_selection",
+  "created_utc": "2026-10-29T15:49:48Z",
+  "updated_utc": "2026-10-29T15:49:48Z",
+  "history": [],
+  "blockers": [],
+  "use_roles": true,
+  "roles": {
+    "researcher": {
+      "status": "idle",
+      "notes": ""
+    },
+    "skeptic": {
+      "status": "idle",
+      "notes": ""
+    },
+    "validator": {
+      "status": "idle",
+      "notes": ""
+    }
+  },
+  "reasoning_log": []
+}

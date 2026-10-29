@@ -1,0 +1,70 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-001",
+  "platform": "bugcrowd",
+  "target": "mattermost",
+  "created_utc": "2026-10-29T16:10:00Z",
+  "updated_utc": "2026-10-29T16:20:00Z",
+  "title": "Card edit history discloses stripped interactive-action integration data to another channel member",
+  "category": "sensitive-information-disclosure",
+  "impact_class": "cross-identity-confidentiality",
+  "status": "validated_candidate",
+  "confidence": 0.96,
+  "score": 0.84,
+  "target_context": {
+    "actor": "authenticated ordinary channel member who is not the Card author",
+    "versions": [
+      "Mattermost Team Edition 12.0.1",
+      "Mattermost Team Edition 11.10.1"
+    ],
+    "configuration": "FeatureFlags.IntegratedBoards enabled"
+  },
+  "observations": [
+    "PostAction.Integration is documented in the model as containing private plugin data and as stripped before a Post is sent to a client.",
+    "A Card author created and edited a Card containing a synthetic integration URL and context marker.",
+    "The ordinary member's live GET /api/v4/posts/{id} response did not contain an integration object or either marker.",
+    "The same member's GET /api/v4/posts/{id}/edit_history response returned the historical action integration object, URL marker, and context marker.",
+    "An authenticated user outside the team and channel received HTTP 403 from the edit-history endpoint.",
+    "The behavior reproduced both in the initial fixture and a separately initialized clean v12.0.1 database and server.",
+    "The same edit-history disclosure reproduced on 11.10.1, a version publicly listed as fixed for CVE-2026-19621."
+  ],
+  "assumptions": [
+    "A Card in a shared channel contains an interactive action whose server-side integration URL or context is sensitive.",
+    "The Card has at least one stored historical version after an edit."
+  ],
+  "supporting_evidence": [
+    "research/evidence/H-001-clean-reproduction.json",
+    "poc/reproduce_card_edit_history_integration_leak.py",
+    "server/public/model/integration_action.go documents Integration.Context as private plugin data.",
+    "server/public/model/post.go strips integrations in Post.ToJSON and Post.EncodeJSON.",
+    "server/channels/api4/post.go getEditHistoryForPost encodes []*model.Post directly without calling StripActionIntegrations."
+  ],
+  "contradicting_evidence": [
+    "Card edit history is intentionally visible to channel members with edit_post permission when IntegratedBoards is enabled.",
+    "A nonmember cannot reach the edit history.",
+    "CVE-2026-19621 fixed the same data class on post-deletion WebSocket events and thread REST responses, creating a material same-root-cause duplicate risk even though the edit-history path remains vulnerable in its listed fixed version 11.10.1."
+  ],
+  "expected_behavior": "A client authorized to view Card history receives the collaborative Card content but never the private PostAction.Integration URL or Context, matching the live-post serializer invariant.",
+  "actual_behavior": "The edit-history handler directly JSON-encodes historical Post objects and returns the full Integration URL and Context to another channel member.",
+  "negative_controls": [
+    "The same member's live post response omitted integration data and both synthetic secret markers.",
+    "An authenticated nonmember received HTTP 403 for the same edit-history resource.",
+    "Only a synthetic invalid-domain URL and synthetic context marker were used."
+  ],
+  "false_positive_conditions": [
+    "The returned value is an encrypted action cookie rather than the raw Integration object.",
+    "The reader is the action creator or a trusted plugin backend rather than another ordinary member.",
+    "The program treats every sibling serialization path covered by CVE-2026-19621 as the same already-known root cause."
+  ],
+  "distinguishing_tests": [
+    "Run the packaged PoC and require the live-post integration assertion to be false while all edit-history marker assertions are true.",
+    "Require the nonmember control to return HTTP 403.",
+    "Add StripActionIntegrations before edit-history serialization and require the markers to disappear without blocking legitimate Card history."
+  ],
+  "validation_status": "independently_reproduced_with_controls",
+  "potential_impact": "A channel member can obtain server-side webhook URLs, embedded credentials, or private plugin workflow context stored in another author's historical Card action, where the same data is intentionally removed from normal client responses.",
+  "demonstrated_impact": "Cross-identity disclosure of a synthetic integration URL token marker and private context marker from a Card history to a different ordinary channel member on v12.0.1.",
+  "next_research_direction": "Prepare a conservative incomplete-fix/variant report, explicitly disclose the CVE-2026-19621 relationship, and let triage determine whether the private original report covered edit history.",
+  "in_scope": true,
+  "notes": "This is a confirmed technical disclosure with a high duplicate-family risk. Do not claim command execution, SSRF, account takeover, or a specific real token without separate evidence."
+}

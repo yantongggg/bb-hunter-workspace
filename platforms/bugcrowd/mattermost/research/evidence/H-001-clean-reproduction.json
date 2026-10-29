@@ -1,0 +1,45 @@
+{
+  "schema": "bbintel.evidence.v1",
+  "hypothesis": "H-001",
+  "captured_utc": "2026-10-30T00:08:00+08:00",
+  "environment": {
+    "product": "Mattermost Team Edition",
+    "version": "12.0.1",
+    "build_hash": "987e57120dca630dadbcd2638064ab66a02bb81e",
+    "deployment": "fresh disposable localhost Docker fixture",
+    "host_binding": "127.0.0.1:18066"
+  },
+  "actors": {
+    "A": "system administrator and Card author",
+    "B": "ordinary member of the private test channel, not the Card author",
+    "C": "authenticated ordinary user who is not a member of the team or channel"
+  },
+  "assertions": {
+    "member_live_post_exposed_integration": false,
+    "member_edit_history_exposed_integration": true,
+    "history_exposed_url_marker": true,
+    "history_exposed_context_marker": true,
+    "history_versions": 1,
+    "nonmember_edit_history_status": 403
+  },
+  "synthetic_markers": {
+    "url": "https://integration.invalid/hook?token=SYNTHETIC-SECRET",
+    "context": "SYNTHETIC-CONTEXT"
+  },
+  "fixed-branch-counterfactual": {
+    "version": "11.10.1",
+    "public_status": "listed as fixed for CVE-2026-19621",
+    "member_live_post_exposed_integration": false,
+    "member_edit_history_exposed_integration": true,
+    "history_exposed_url_marker": true,
+    "history_exposed_context_marker": true,
+    "nonmember_edit_history_status": 403,
+    "result": "PASS - edit-history disclosure remains reproducible"
+  },
+  "packaged_poc_validation": {
+    "archive_sha256": "d256e7bdde61c3548d21883efb03a122b3689413dd6ef9c08afd5175311d89b8",
+    "fresh_extraction_result": "PASS - disclosure reproduced on 12.0.1"
+  },
+  "result": "PASS - disclosure reproduced on latest release and on a branch release containing the public sibling-CVE fix",
+  "sensitive_data": "No production data, real tokens, cookies, or customer information used or retained."
+}
