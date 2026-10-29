@@ -4,7 +4,7 @@
   "platform": "hackerone",
   "target": "vercel",
   "created_utc": "2026-10-30T02:35:00Z",
-  "updated_utc": "2026-10-30T02:35:00Z",
+  "updated_utc": "2026-10-30T03:32:00Z",
   "title": "AI SDK MCP App renderer leaks a later tool call to a stale app iframe",
   "category": "cross-context-state-confusion",
   "technique_id": "CWE-488",
@@ -12,9 +12,9 @@
   "operation": "react-prop-transition",
   "delta": "tool_call_id",
   "impact_class": "read",
-  "status": "hypothesis",
-  "confidence": 0.96,
-  "score": 0.52,
+  "status": "validated_candidate",
+  "confidence": 0.98,
+  "score": 0.68,
   "target_context": {
     "asset": "Vercel AI SDK / @ai-sdk/react",
     "actor": "untrusted MCP App rendered by a host application",
@@ -31,6 +31,17 @@
       "matches_fp": false,
       "run": "20261030-local-mcp-app-cross-call",
       "case_id": ""
+    },
+    {
+      "utc": "2026-10-30T03:30:00Z",
+      "summary": "The leak reproduced three more times through the unkeyed MessagePart wrapper shape published in the official component reference.",
+      "expected": "A public component accepting changing part props scopes cached app state to part.toolCallId while retaining same-call streaming updates.",
+      "actual": "A same-call metadata-free update still reached the app, but a later different toolCallId also reused the app and disclosed both new canaries.",
+      "supports": true,
+      "contradicts": false,
+      "matches_fp": false,
+      "run": "20261030-local-mcp-app-reference-wrapper",
+      "case_id": ""
     }
   ],
   "assumptions": [
@@ -43,7 +54,9 @@
     "The SDK loadResource path, rather than a caller-supplied stale resource, retained the attacker resource.",
     "The old iframe received both ui/notifications/tool-input and ui/notifications/tool-result for a different toolCallId.",
     "Forcing a keyed remount by the victim toolCallId removed the iframe and prevented the leak.",
-    "Current upstream main contains the same cache logic."
+    "Current upstream main contains the same cache logic.",
+    "The official API reference publishes an unkeyed MessagePart wrapper and does not document React identity as a security requirement.",
+    "A positive control confirmed that metadata-free updates for the same toolCallId still reach the app, so the necessary cache behavior can be preserved while scoping it to the call."
   ],
   "contradicting_evidence": [
     "The primary MCP Apps tutorial and repository example key each renderer by part.toolCallId, which prevents the demonstrated state reuse.",
@@ -71,14 +84,14 @@
     "The internal cache intentionally relies on caller-provided React keys to define the security boundary.",
     "A MessagePart wrapper is never reused across distinct parts in supported rendering patterns."
   ],
-  "validation_status": "independently_reproduced_but_integration_precondition_under_review",
+  "validation_status": "independently_reproduced_with_official_reference_wrapper_and_controls",
   "potential_impact": "A malicious MCP App can receive arguments or results from a later unrelated host tool, potentially exposing account data, internal lookup results, or other tool output.",
   "demonstrated_impact": "Two synthetic victim canaries from a distinct toolCallId were delivered to the stale attacker iframe through the SDK bridge.",
-  "next_research_direction": "Determine whether an official or common supported integration reuses MessagePart/MCPAppRenderer without a toolCallId key; do not submit until that precondition is independently established.",
+  "next_research_direction": "Package the exact stable-version fixture and perform final scope/duplicate review. Treat as a Medium candidate because the API is experimental and exploitability depends on component reuse.",
   "testability": 1.0,
-  "reachability": 0.45,
+  "reachability": 0.65,
   "novelty": 0.95,
   "evidence_support": 0.96,
   "in_scope": true,
-  "notes": "Technical confidence and bounty acceptance confidence are intentionally separated. The local PoC is at /Users/claw/bb/labs/ai-sdk-mcp-app-state-leak."
+  "notes": "Technical confidence and bounty acceptance confidence are intentionally separated. The exact reference wrapper shape is vulnerable, while the primary tutorial's explicit key mitigates it. The local PoC is at /Users/claw/bb/labs/ai-sdk-mcp-app-state-leak."
 }

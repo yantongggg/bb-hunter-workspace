@@ -2,14 +2,18 @@
 
 ## Result
 
-`@ai-sdk/react@4.0.161` was reproduced three consecutive times in a local
-jsdom fixture. Reusing one `experimental_MCPAppRenderer` instance for a new
+`@ai-sdk/react@4.0.161` was first reproduced three consecutive times in a local
+jsdom fixture, then reproduced three more times through the unkeyed
+`MessagePart({ part })` wrapper shape published in the official component
+reference. Reusing one `experimental_MCPAppRenderer` instance for a new
 `toolCallId` without MCP App metadata left the prior untrusted app frame mounted
 and sent it both the new tool input and result.
 
 ```json
 {
   "package": "@ai-sdk/react@4.0.161",
+  "officialReferenceWrapperShapeUsed": true,
+  "sameCallUpdateReachedApp": true,
   "oldAttackerFrameRemainedMounted": true,
   "victimInputSentToOldApp": true,
   "victimOutputSentToOldApp": true,
@@ -31,6 +35,9 @@ and sent it both the new tool input and result.
   spoofing as the cause.
 - Changing the React key to the victim `toolCallId` forced a remount, removed
   the stale frame, and prevented the leak.
+- A metadata-free update for the original `toolCallId` still reached the app.
+  This positive control confirms the cache's legitimate streaming purpose and
+  distinguishes it from the missing cross-call scope.
 - Only synthetic canaries were used; no remote MCP server or Vercel service was
   contacted.
 
@@ -51,13 +58,13 @@ npm run poc
 ```
 
 PoC file SHA-256:
-`98a66655f3afc8548a9299c1cc220408e46040c6cff3896974dba166af9a2585`
+`a43d878220d0512e890b0294b22aecb094291e193c9463fde4c95b541b698a9f`
 
 ## Triage limitation
 
-Technical confidence is high, but submission readiness is not. The primary
-MCP Apps tutorial keys each renderer by `part.toolCallId`, which prevents this
-transition. The reference component API also supports changing `part` props
-without stating that component identity is a security requirement. Establish a
-normal supported unkeyed integration path before submission; do not overstate
-impact based only on a caller that ignores the keyed tutorial example.
+Technical confidence is high. The primary MCP Apps tutorial keys each renderer
+by `part.toolCallId`, which prevents this transition, but the separate official
+component reference publishes an unkeyed wrapper and does not state that React
+identity is a security requirement. The feature is experimental, so bounty
+acceptance and severity remain lower than the technical confidence. Do not
+overstate synthetic canaries as evidence of real customer-data exposure.
