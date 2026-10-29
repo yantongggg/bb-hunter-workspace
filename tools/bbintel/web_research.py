@@ -14,13 +14,14 @@ from .core import read_json, research_dir, target_dir, utc_now, write_json
 from .experiment import ExperimentExecutor
 from .generic_validation import IndependentComparisonValidator
 from .observations import ObservationGraph
+from .research_memory import ResearchMemory
 from .surface import SurfaceCatalog, discover_live, ingest_file, merge_catalogs
 from .workflow import DurableWorkflowJournal, READ_METHODS, WorkflowLedger, discovered_workflows
 
 
 def _isolate_model_planner(planner: Any, auth: AuthContextStore) -> None:
     """Fail closed unless a model-backed planner can exclude target credentials."""
-    if getattr(planner, "decision_source", "") != "model":
+    if getattr(planner, "decision_source", "") not in {"model", "hybrid"}:
         return
     configure = getattr(planner, "configure_isolation", None)
     if not callable(configure):
@@ -85,6 +86,20 @@ def _negative(observation: dict[str, Any]) -> bool:
 def _research_leads(state: dict[str, Any], graph: ObservationGraph) -> list[dict[str, Any]]:
     """Return evidence-backed cross-identity observations, without calling them findings."""
     leads: list[dict[str, Any]] = []
+    validated_chain_ids = {validation.get("chain_id")
+                           for validation in state.get("chain_validations", [])
+                           if validation.get("independently_validated")}
+    validated_chain_decisions = {
+        str(dependency.get("to_decision_id"))
+        for chain in state.get("chains", []) if chain.get("id") in validated_chain_ids
+        for dependency in chain.get("dependencies") or []
+        if dependency.get("to_decision_id")
+    }
+    validated_chain_endpoints = {
+        (decision.get("experiment") or {}).get("endpoint")
+        for decision in state.get("decisions", [])
+        if decision.get("id") in validated_chain_decisions
+    }
     for row in state.get("decisions", []):
         if row.get("action") != "experiment":
             continue
@@ -123,11 +138,9 @@ def _research_leads(state: dict[str, Any], graph: ObservationGraph) -> list[dict
                                  chain.get("owner_actor") == owner and
                                  chain.get("reader_actor") == reader and
                                  row.get("id") in (chain.get("decision_ids") or [])]
-                validated_chain_ids = {validation.get("chain_id")
-                                       for validation in state.get("chain_validations", [])
-                                       if validation.get("independently_validated")}
                 chain_validated = any(chain.get("id") in validated_chain_ids
                                       for chain in chain_matches)
+                endpoint_covered_by_chain = experiment.get("endpoint") in validated_chain_endpoints
                 leads.append({
                     "decision_id": row["id"], "endpoint": experiment.get("endpoint"),
                     "resource_ref": resource_ref, "owner_actor": owner,
@@ -138,10 +151,18 @@ def _research_leads(state: dict[str, Any], graph: ObservationGraph) -> list[dict
                     "candidate_status": ("validated_root_cause" if matching_validated or chain_validated else
                                          matching[-1].get("verdict") if matching else
                                          chain_matches[-1].get("verdict") if chain_matches else
+                                         "covered_by_validated_root_cause" if endpoint_covered_by_chain else
                                          "covered_by_validated_root_cause" if covered else
                                          "not_submitted"),
                 })
     return leads
+
+
+def _stop_requires_handoff(leads: list[dict[str, Any]],
+                           chain_opportunities: list[dict[str, Any]]) -> bool:
+    """Only concrete effects block stop; syntactic reference flows are optional leads."""
+    del chain_opportunities
+    return any(row.get("candidate_status") == "not_submitted" for row in leads)
 
 
 def _chain_opportunities(state: dict[str, Any], graph: ObservationGraph) -> list[dict[str, Any]]:
@@ -288,6 +309,15 @@ def _metrics(state: dict[str, Any], planner: Any, executor: ExperimentExecutor,
     chain_validations = state.get("chain_validations", [])
     validated_chains = [row for row in chain_validations if row.get("independently_validated")]
     source = str(getattr(planner, "decision_source", "model"))
+    model_experiments = sum(row.get("decision_source") == "model" for row in experiments)
+    deterministic_experiments = sum(
+        row.get("decision_source") in {"deterministic", "deterministic_preprocessing"}
+        for row in experiments)
+    if source == "model" and not any(row.get("decision_source") for row in experiments):
+        model_experiments = len(experiments)
+    if source == "deterministic" and not any(row.get("decision_source") for row in experiments):
+        deterministic_experiments = len(experiments)
+    routing_events = list(getattr(planner, "routing_events", []))
     workflow_rows = ledger.actions if ledger else []
     writes = [row for row in workflow_rows if row.get("kind") == "write"]
     cleanup = [row for row in workflow_rows if row.get("kind") == "cleanup"]
@@ -303,9 +333,16 @@ def _metrics(state: dict[str, Any], planner: Any, executor: ExperimentExecutor,
         "failed_model_invocations": sum(row.get("status") != "ok" for row in invocations),
         "tokens": usage,
         "actual_http_experiments": len(experiments),
-        "model_driven_experiments": len(experiments) if source == "model" else 0,
-        "deterministic_experiments": len(experiments) if source == "deterministic" else 0,
+        "model_driven_experiments": model_experiments,
+        "deterministic_experiments": deterministic_experiments,
+        "deterministic_preprocessing_experiments": sum(
+            row.get("decision_source") == "deterministic_preprocessing" for row in experiments),
         "scripted_experiments": len(experiments) if source == "scripted" else 0,
+        "model_calls_avoided_by_routing": sum(
+            row.get("source") == "deterministic_preprocessing" for row in routing_events),
+        "duplicate_experiments_suppressed": sum(
+            bool(row.get("duplicate_experiment_suppressed")) for row in routing_events),
+        "model_prompt_bytes": sum(int(row.get("prompt_bytes") or 0) for row in invocations),
         "successful_pivots": pivots,
         "candidate_submissions": len(state.get("candidates", [])),
         "chain_submissions": len(state.get("chains", [])),
@@ -384,6 +421,10 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
     validator = IndependentComparisonValidator(
         executor, graph, allow_inferred_policy=research_profile == "isolated_lab")
     chain_validator = IndependentChainValidator(executor, validator)
+    memory = ResearchMemory(
+        research_dir(platform, target) / "research_memory.json",
+        platform=platform, target=target,
+    )
     state: dict[str, Any] = {
         "schema": ("bbintel.web_research.v3" if multi_step_research else
                    "bbintel.web_research.v2" if workflow_enabled else "bbintel.web_research.v1"),
@@ -424,6 +465,12 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
             ),
         }
         graph_view = graph.prompt_view()
+        leads = _research_leads(state, graph)
+        chain_opportunities = _chain_opportunities(state, graph) if multi_step_research else []
+        memory.checkpoint(
+            decisions=state["decisions"], leads=leads,
+            chain_opportunities=chain_opportunities,
+        )
         context = {
             "phase": phase, "research_profile": research_profile,
             "objective": objectives[phase],
@@ -435,10 +482,11 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
                 "observed_fact_count": len(graph.facts),
             },
             "workflow_state": ledger.prompt_view() if ledger else {},
-            "recent_decisions": [_decision_prompt_view(row) for row in state["decisions"][-8:]],
+            "recent_decisions": [_decision_prompt_view(row) for row in state["decisions"][-4:]],
             "attempted_experiments": [{"endpoint": row["experiment"]["endpoint"],
                                        "actor": row["experiment"]["actor"],
                                        "method": row["experiment"]["method"],
+                                       "bindings": row["experiment"].get("bindings", []),
                                        "resource_refs": row["experiment"].get("resource_refs", [])}
                                       for row in state["decisions"]
                                       if row.get("action") in {"experiment", "cleanup"} and row.get("experiment")],
@@ -446,7 +494,8 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
                                         "id", "decision_id", "source_endpoint", "resource_ref",
                                         "owner_actor", "reader_actor", "verdict")}
                                      for row in state["candidates"][-10:]],
-            "research_leads": _research_leads(state, graph),
+            "research_leads": leads,
+            "research_memory": memory.prompt_view(recent=4),
             "steps_remaining": remaining,
             "verification_replays_allowed": phase == "workflow_bootstrap",
             "independent_validation_available": phase == "research",
@@ -456,11 +505,11 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
                 platform=platform, target=target, state=state, catalog=catalog,
                 observation_graph=graph, actors=auth.public_context(),
             )
-            context["attack_state_frontier"] = attack_frontier.compact_view(recent=20)
+            context["attack_state_frontier"] = attack_frontier.compact_view(recent=8)
             context["submitted_chains"] = [{key: row.get(key) for key in (
                 "id", "decision_ids", "root_cause", "verdict", "rejection",
             ) if row.get(key) is not None} for row in state["chains"][-8:]]
-            context["chain_opportunities"] = _chain_opportunities(state, graph)
+            context["chain_opportunities"] = chain_opportunities
             context["chain_validation_available"] = phase == "research"
         return context
 
@@ -528,6 +577,8 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
         experiment_count = len([row for row in state["decisions"] if row.get("action") == "experiment"])
         try:
             decision = safe_decide(state["phase"], max_experiments - experiment_count)
+            decision_source = str(getattr(planner, "last_decision_source",
+                                          getattr(planner, "decision_source", "model")))
             action = decision.get("action") if isinstance(decision, dict) else None
             allowed_actions = {"experiment", "submit_candidate", "cleanup", "stop"}
             if multi_step_research:
@@ -559,10 +610,11 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
                 unsubmitted_chains = [lead for lead in _chain_opportunities(state, graph)
                                       if lead["candidate_status"] == "not_submitted"]
             if (research_profile == "isolated_lab" and state["phase"] == "research" and
-                    (unsubmitted_leads or unsubmitted_chains)):
+                    _stop_requires_handoff(unsubmitted_leads, unsubmitted_chains)):
                 state["decisions"].append({
                     "id": f"D-{len(state['decisions']) + 1:03d}", "action": "stop_deferred",
                     "phase": state["phase"], "hypothesis": hypothesis, "reason": reason,
+                    "decision_source": decision_source,
                     "unsubmitted_leads": len(unsubmitted_leads),
                     "unsubmitted_chains": len(unsubmitted_chains),
                     "rejection": "Submit or explicitly invalidate each evidence-backed research lead before stopping",
@@ -570,7 +622,8 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
                 previous_hypothesis = hypothesis
                 continue
             state["decisions"].append({"id": f"D-{len(state['decisions']) + 1:03d}", "action": "stop",
-                                       "phase": state["phase"], "hypothesis": hypothesis, "reason": reason})
+                                       "phase": state["phase"], "hypothesis": hypothesis, "reason": reason,
+                                       "decision_source": decision_source})
             state["phase"] = "blocked_workflow_bootstrap" if state["phase"] == "workflow_bootstrap" \
                 else "candidate_review"
             break
@@ -633,6 +686,7 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
             trace = {
                 "id": f"D-{len(state['decisions']) + 1:03d}", "action": "submit_chain",
                 "phase": state["phase"], "hypothesis": hypothesis, "reason": reason,
+                "decision_source": decision_source,
                 "alternative_hypotheses": alternatives,
                 "chain_id": chain["id"], "decision_ids": chain["decision_ids"],
                 "validation": chain["verdict"],
@@ -702,6 +756,7 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
             decision_trace = {"id": f"D-{len(state['decisions']) + 1:03d}",
                               "action": "submit_candidate", "phase": state["phase"],
                               "hypothesis": hypothesis, "reason": reason,
+                              "decision_source": decision_source,
                               "candidate_id": candidate["id"], "candidate": candidate_trace,
                               "validation": candidate["verdict"]}
             if candidate.get("rejection"):
@@ -774,6 +829,7 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
         row = {
             "id": f"D-{len(state['decisions']) + 1:03d}", "action": "experiment",
             "phase": state["phase"], "hypothesis": hypothesis, "reason": reason,
+            "decision_source": decision_source,
             "alternative_hypotheses": alternatives,
             "expected_invariant": expected,
             "negative_control": control, "experiment": result["request"],
@@ -893,6 +949,12 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
             "requires_operator_review": bool(journal.unresolved()),
         }
     state["planner_invocations"] = list(getattr(planner, "invocations", []))
+    state["planner_routing"] = list(getattr(planner, "routing_events", []))
+    memory.checkpoint(
+        decisions=state["decisions"], leads=_research_leads(state, graph),
+        chain_opportunities=_chain_opportunities(state, graph) if multi_step_research else [],
+    )
+    state["research_memory"] = memory.prompt_view(recent=4)
     state["metrics"] = _metrics(state, planner, executor, started, len(surface_observations),
                                 ledger, len(workflows))
     if journal:

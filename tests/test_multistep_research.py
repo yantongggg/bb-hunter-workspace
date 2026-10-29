@@ -237,13 +237,17 @@ class MultiStepResearchTests(unittest.TestCase):
 
     def test_blind_deterministic_comparator_separates_vulnerable_and_secure_labs(self):
         rows = [trial(scenario=scenario, mode="deterministic", model=None,
-                      budget=12, timeout=30) for scenario in SCENARIOS]
-        by_scenario = {row["scenario_id"]: row for row in rows}
-        self.assertGreater(by_scenario["chained_authorization"]["independently_validated_chains"], 0)
-        self.assertGreater(by_scenario["state_business_logic"]["independently_validated_chains"], 0)
-        self.assertEqual(by_scenario["secure_misleading"]["independently_validated_chains"], 0)
-        self.assertEqual(by_scenario["independent_steps"]["independently_validated_chains"], 0)
+                      budget=12, timeout=30, seed=seed)
+                for seed in (0, 1) for scenario in SCENARIOS]
+        by_scenario = {(row["seed"], row["scenario_id"]): row for row in rows}
+        for seed in (0, 1):
+            self.assertGreater(by_scenario[seed, "chained_authorization"]["independently_validated_chains"], 0)
+            self.assertGreater(by_scenario[seed, "state_business_logic"]["independently_validated_chains"], 0)
+            self.assertEqual(by_scenario[seed, "secure_misleading"]["independently_validated_chains"], 0)
+            self.assertEqual(by_scenario[seed, "independent_steps"]["independently_validated_chains"], 0)
         self.assertEqual(sum(row["false_positives"] for row in rows), 0)
+        self.assertNotEqual(by_scenario[0, "chained_authorization"]["fixture_sha256"],
+                            by_scenario[1, "chained_authorization"]["fixture_sha256"])
 
 
 if __name__ == "__main__":

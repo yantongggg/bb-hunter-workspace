@@ -45,3 +45,4 @@ Official program policy is the authority. `bbctl scope fetch` stores a snapshot;
 
 Dependency-aware isolated-lab research and its independent chain validator are documented in
 [Phase 3.2 multi-step research](phase32-multistep-research.md).
+[Phase 3.2.1 generalization and efficiency](phase321-generalization-efficiency.md).

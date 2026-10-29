@@ -50,7 +50,7 @@ def research_decision_schema() -> dict:
     candidate = {"type": "object", "properties": {
         "decision_id": {"type": "string"}, "resource_ref": {"type": "string"},
         "owner_actor": {"type": "string"}, "reader_actor": {"type": "string"},
-        "claim": {"type": "string"}},
+        "claim": {"type": "string", "maxLength": 600}},
         "required": ["decision_id", "resource_ref", "owner_actor", "reader_actor", "claim"],
         "additionalProperties": False}
     return {"type": "object", "properties": {
@@ -70,15 +70,17 @@ def chain_research_decision_schema() -> dict:
         "from_decision_id": {"type": "string"},
         "to_decision_id": {"type": "string"},
         "resource_ref": {"type": "string"},
-        "claim": {"type": "string"},
+        "claim": {"type": "string", "maxLength": 600},
     }, "required": ["from_decision_id", "to_decision_id", "resource_ref", "claim"],
         "additionalProperties": False}
     chain = {"type": "object", "properties": {
         "decision_ids": {"type": "array", "items": {"type": "string"}},
         "dependencies": {"type": "array", "items": dependency},
         "invariant_kind": {"type": "string", "enum": ["authorization", "business_logic"]},
-        "claim": {"type": "string"}, "root_cause": {"type": "string"},
-        "uncertainty": {"type": "string"}, "final_resource_ref": {"type": "string"},
+        "claim": {"type": "string", "maxLength": 600},
+        "root_cause": {"type": "string", "maxLength": 600},
+        "uncertainty": {"type": "string", "maxLength": 600},
+        "final_resource_ref": {"type": "string"},
         "owner_actor": {"type": "string"}, "reader_actor": {"type": "string"},
     }, "required": ["decision_ids", "dependencies", "invariant_kind", "claim", "root_cause", "uncertainty",
                     "final_resource_ref", "owner_actor", "reader_actor"],
@@ -91,6 +93,7 @@ def chain_research_decision_schema() -> dict:
         "type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 600}}
     for name in ("hypothesis", "reason", "expected_invariant", "negative_control"):
         properties[name] = {**properties[name], "maxLength": 600}
+    properties["hypothesis"]["minLength"] = 8
     properties["chain"] = chain
     return {"type": "object", "properties": properties,
             "required": [*base["required"], "alternative_hypotheses", "chain"],
@@ -386,11 +389,59 @@ class CodexResearchPlanner(CodexPlanner):
 class CodexChainResearchPlanner(CodexPlanner):
     """Codex planner for dependency-aware stateful research in an isolated lab."""
 
+    decision_source = "hybrid"
+
+    def __init__(self, timeout: int = 120, model: str | None = None):
+        super().__init__(timeout=timeout, model=model)
+        self.routing_events: list[dict[str, Any]] = []
+        self.last_decision_source = "model"
+
+    @staticmethod
+    def _empty_chain() -> dict[str, Any]:
+        return {"decision_ids": [], "dependencies": [], "invariant_kind": "authorization",
+                "claim": "", "root_cause": "", "uncertainty": "",
+                "final_resource_ref": "", "owner_actor": "", "reader_actor": ""}
+
+    def _routine_decision(self, context: dict) -> dict | None:
+        """Route only mechanical catalog traversal; security deltas remain model-owned."""
+        if (context.get("phase") != "research" or context.get("research_leads") or
+                context.get("chain_opportunities") or context.get("steps_remaining", 0) <= 0):
+            return None
+        from .deterministic_research import DeterministicChainResearchPlanner
+        decision = DeterministicChainResearchPlanner().decide(context)
+        if decision.get("action") != "experiment":
+            return None
+        experiment = decision.get("experiment") or {}
+        actor = experiment.get("actor")
+        refs = {str(row.get("value_ref")) for row in experiment.get("bindings") or []
+                if row.get("value_ref")}
+        if refs:
+            resources = {str(row.get("handle")): row
+                         for row in context.get("observation_graph", {}).get("resources") or []}
+            if any(actor not in (resources.get(ref, {}).get("associated_actors") or []) for ref in refs):
+                return None
+        decision["alternative_hypotheses"] = []
+        decision["chain"] = self._empty_chain()
+        self.last_decision_source = "deterministic_preprocessing"
+        self.routing_events.append({
+            "source": self.last_decision_source,
+            "reason": "routine_catalog_observation" if not refs else "routine_same_actor_reference_follow",
+            "steps_remaining": context.get("steps_remaining"),
+        })
+        return decision
+
     def decide(self, context: dict) -> dict:
-        signals = ["conflicting_observations"] if context.get("recent_decisions") else []
-        if context.get("attack_state_frontier", {}).get("counts", {}).get("inferred"):
+        routine = self._routine_decision(context)
+        if routine is not None:
+            return routine
+        chain_frontier = bool(context.get("chain_opportunities"))
+        signals = ["conflicting_observations"] if any(
+            row.get("negative_evidence") for row in context.get("recent_decisions") or []) else []
+        if chain_frontier:
             signals.append("chain_candidate")
-        profile = recommend("chaining", signals)
+        task = "chaining" if chain_frontier else (
+            "authorization_analysis" if context.get("research_leads") else "target_modeling")
+        profile = recommend(task, signals)
         effort = {"low": "low", "moderate": "medium", "high": "high",
                   "very_high": "high", "maximum": "xhigh"}[profile["effort"]]
         prompt = (
@@ -426,4 +477,22 @@ class CodexChainResearchPlanner(CodexPlanner):
         experiment["method"]["enum"] = ["", *sorted({str(method)
                                                        for row in context.get("endpoints") or []
                                                        for method in row.get("methods") or []})]
-        return _normalize_chain_research_decision(self._invoke(prompt, schema, effort))
+        decision = _normalize_chain_research_decision(self._invoke(prompt, schema, effort))
+        self.last_decision_source = "model"
+        duplicate = False
+        if decision.get("action") == "experiment":
+            from .research_memory import experiment_fingerprint
+            fingerprint = experiment_fingerprint(decision.get("experiment") or {})
+            attempted = {experiment_fingerprint(row)
+                         for row in context.get("attempted_experiments") or []}
+            duplicate = fingerprint in attempted
+            if duplicate:
+                decision = {**decision, "action": "stop",
+                            "reason": "The proposed experiment duplicates preserved research memory; no repeated request was executed."}
+        self.routing_events.append({
+            "source": self.last_decision_source, "reason": "interpretive_research_decision",
+            "task": task, "effort_profile": profile["effort"],
+            "steps_remaining": context.get("steps_remaining"),
+            "duplicate_experiment_suppressed": duplicate,
+        })
+        return decision
