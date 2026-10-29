@@ -1,0 +1,15 @@
+{
+  "name": "flags-precompute-context-replay-poc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "poc": "node poc.mjs"
+  },
+  "dependencies": {
+    "flags": "4.4.0"
+  }
+}

@@ -4,12 +4,12 @@
   "platform": "bugcrowd",
   "target": "clickhouse",
   "created_utc": "2026-10-29T09:21:38Z",
-  "updated_utc": "2026-10-29T09:24:11Z",
+  "updated_utc": "2026-10-29T13:55:00Z",
   "title": "Client external table shadows a row-policy subquery dependency and bypasses row-level security",
   "category": "authorization-row-policy-bypass",
   "impact_class": "cross-identity-confidentiality",
-  "status": "hypothesis",
-  "confidence": 0.15,
+  "status": "validated_candidate",
+  "confidence": 0.97,
   "score": 0.95,
   "target_context": {
     "actor": "authenticated read-only SQL user subject to a row policy containing an unqualified table dependency",
@@ -26,8 +26,8 @@
     "A client-supplied external table named like the unqualified policy dependency changed the policy result to the attacker-selected ID and returned VICTIM_SECRET.",
     "The stored row policy and grants were unchanged by the request.",
     "The behavior reproduced on 26.9.27.3, 26.10.3.7, and the current head image 26.11.1.880.",
-    "The same root cause also affects the id IN allowed_set form when allowed_set is a Set-engine table."
-    ,"The default HTTP API accepts the same external table through multipart form data and returns the protected victim row."
+    "The same root cause also affects the id IN allowed_set form when allowed_set is a Set-engine table.",
+    "The default HTTP API accepts the same external table through multipart form data and returns the protected victim row."
   ],
   "assumptions": [
     "A deployment uses a row policy whose expression contains an unqualified table name.",
@@ -62,7 +62,7 @@
     "Verify SHOW GRANTS contains SELECT only.",
     "Verify the fully-qualified counterfactual blocks the same payload."
   ],
-  "validation_status": "hypothesis",
+  "validation_status": "independently_reproduced_with_controls",
   "potential_impact": "A low-privilege tenant can bypass row-level security over the native or default HTTP interface and read arbitrary rows from a shared protected table when the policy consults an unqualified server-side table.",
   "demonstrated_impact": "Cross-identity disclosure of a synthetic victim secret from a MergeTree table on two release versions.",
   "next_research_direction": "Prepare a conservative P2 report, perform a final exact-duplicate search, and test whether distributed query forwarding preserves or changes exploitability.",

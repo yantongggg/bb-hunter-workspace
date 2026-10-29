@@ -143,7 +143,31 @@ Investigated leads:
 The audit also pivoted to the in-scope `vercel/flags` release `flags@4.4.0`
 (`0a9cecde4efbe05075b62d1ccad4855b7f743e30`) for JWE purpose separation,
 access-proof validation, signed precompute serialization, provider credential
-boundaries, and connected-project provenance. No candidate is promoted yet.
+boundaries, and connected-project provenance.
+
+## Flags SDK verified candidate
+
+The latest stable `flags@4.4.0` signs precompute value/index bytes without
+binding the signature to the ordered flag keys or option definitions. The same
+valid code can therefore be reinterpreted under a different flag group that
+uses the application's shared `FLAGS_SECRET`.
+
+An isolated localhost fixture used the published package to create a genuine
+code for `public-banner=on`. The public route accepted it normally. Replaying
+the identical code into a second route changed that route from its legitimate
+`stable-release` baseline to `release-channel=internal-preview` and returned a
+private synthetic canary. A different secret and a one-character token change
+were both rejected, proving this is cross-context replay rather than signature
+forgery. Three consecutive runs and a clean ZIP extraction passed; the same
+source remained on upstream main. No matching public issue or PR was found.
+
+This is retained as a conservative **Low–Medium candidate**. Its real-world
+impact depends on an application exposing multiple compatible precomputed flag
+groups and an alternate variant with meaningful content or workflow impact.
+It is not framed as an authentication primitive or account takeover. Draft:
+`reports/flags-precompute-context-replay-submission.md`; standalone artifact:
+`artifacts/flags-precompute-context-replay-poc.zip` (SHA-256
+`300a20f159059d0496a140ed836a6452091eb1cf5cd2756e0a2db2d1f7048d8f`).
 
 Neither lead is a finding without a reachable minimal application, positive and
 negative controls, a concrete security invariant, and a check against published
