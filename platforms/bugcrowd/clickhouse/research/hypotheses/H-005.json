@@ -1,0 +1,67 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-005",
+  "platform": "bugcrowd",
+  "target": "clickhouse",
+  "created_utc": "2026-10-29T16:55:00Z",
+  "updated_utc": "2026-10-29T16:55:00Z",
+  "title": "External table shadows an immutable additional_table_filters dependency and bypasses row filtering",
+  "category": "authorization-row-filter-bypass",
+  "impact_class": "cross-identity-confidentiality",
+  "status": "validated_candidate",
+  "confidence": 0.96,
+  "score": 0.92,
+  "target_context": {
+    "actor": "authenticated read-only SQL user assigned a CONST additional_table_filters profile with an unqualified table dependency",
+    "versions": ["ClickHouse 26.9.27.3", "ClickHouse 26.10.3.7", "ClickHouse head image 26.11.1.880"]
+  },
+  "observations": [
+    "The attacker had only SELECT on the protected table and the server-owned allowlist table.",
+    "The administrator-assigned filter was CONST and a direct attempt to clear it failed with SETTING_CONSTRAINT_VIOLATION.",
+    "The baseline returned only ATTACKER_VISIBLE.",
+    "A client external table named like the filter's unqualified allowlist dependency returned VICTIM_SECRET.",
+    "A differently named external table did not change the result.",
+    "Fully qualifying default.allowed_ids blocked the same collision payload.",
+    "The default HTTP multipart interface reproduced the same disclosure on 26.10.3.7."
+  ],
+  "assumptions": [
+    "An administrator uses additional_table_filters as a locked row-access control and its expression contains an unqualified table dependency.",
+    "The authenticated client can use an interface supporting external tables."
+  ],
+  "supporting_evidence": [
+    "26.9.27.3, 26.10.3.7, and 26.11.1.880: baseline id=1; same-name collision id=2 VICTIM_SECRET.",
+    "CONST override control failed with SETTING_CONSTRAINT_VIOLATION on both release versions.",
+    "HTTP multipart reproduced on 26.10.3.7.",
+    "ClickHouse source documentation describes additional_table_filters as an access-control mechanism rather than an ordinary presentation filter."
+  ],
+  "contradicting_evidence": [
+    "The filter is safe when every server-owned dependency is fully database-qualified.",
+    "A simple filter without a table dependency is not affected.",
+    "H-004 reaches the same external-table name-resolution primitive through row policies, creating related-root-cause or duplicate risk."
+  ],
+  "expected_behavior": "A request-scoped external table must not replace a server-owned dependency while evaluating an immutable administrator-assigned row filter.",
+  "actual_behavior": "The external table shadows the unqualified allowlist dependency and controls which protected rows pass the locked filter.",
+  "negative_controls": [
+    "An unrelated external table name left the baseline unchanged.",
+    "The attacker could not clear or replace the CONST setting.",
+    "A fully-qualified dependency resisted the same external table."
+  ],
+  "false_positive_conditions": [
+    "The profile is not assigned to the attacker.",
+    "The filter does not use a table dependency.",
+    "Every dependency is fully qualified.",
+    "The client interface disables external tables."
+  ],
+  "distinguishing_tests": [
+    "Require all five PoC assertions to pass.",
+    "Verify SHOW GRANTS contains only SELECT.",
+    "Verify the CONST override fails and the stored profile remains assigned.",
+    "Compare the fix boundary with H-004 before claiming a distinct bounty root cause."
+  ],
+  "validation_status": "independently_reproduced_with_controls",
+  "potential_impact": "A tenant or read-only analytics user can bypass an administrator-enforced row filter and read other tenants' records from a shared table.",
+  "demonstrated_impact": "Cross-identity disclosure of the synthetic VICTIM_SECRET row through native and HTTP interfaces on maintained releases.",
+  "next_research_direction": "Consolidate H-005 as a second control path in the H-004 row-filter bypass report and check the current authenticated Bugcrowd brief before submission.",
+  "in_scope": true,
+  "notes": "Strong technical evidence for the H-004 vulnerability family. Source review shows the two paths share the same external-first resolution primitive, so do not claim a separate bounty."
+}

@@ -4,7 +4,7 @@
 
 **Scope checked:** 2026-10-29 against ClickHouse's current GitHub Security Policy and the checked-out upstream source
 
-**Current status:** One high-confidence row-policy bypass candidate and one lower-impact source-grant candidate; clean-room validation continues
+**Current status:** One high-confidence row-filter bypass family with two independently reproduced control paths, plus one lower-impact source-grant candidate
 
 ## Scope and safety boundaries
 
@@ -23,6 +23,7 @@
 | H-002 | `DatabaseFilesystem` documented containment | Direct database path, symlink database root, then a legal root with a symlinked table path | Rejected: requires a host actor to pre-place the symlink |
 | H-003 | `DataLakeCatalog` source authorization | Direct `url()` negative control versus catalog GET/OAuth POST from the same source-unprivileged user | Validated candidate on 26.9 and 26.10 |
 | H-004 | Row-policy dependency binding | Baseline policy read versus a same-name client external table, wrong-name control, and fully-qualified counterfactual | Validated candidate on 26.9 and 26.10 |
+| H-005 | Immutable `additional_table_filters` dependency binding | CONST-profile baseline versus same-name external table, override rejection, wrong-name control, and fully-qualified counterfactual | Validated second control path on 26.9, 26.10, and head; bundle with H-004 |
 
 ## Evidence summary
 
@@ -39,10 +40,15 @@
 - H-004 independently reproduced on official versions 26.10.3.7, 26.9.27.3, and current `head` image 26.11.1.880.
 - The same root cause also affects a row policy written as `id IN allowed_set` when the server-owned dependency is a Set-engine table; this is treated as reachability evidence, not a second finding.
 - The bypass is reachable through both the native protocol and a multipart request to the default HTTP API; no `CREATE TEMPORARY TABLE` grant is needed.
+- H-005 proves the same attacker-controlled resolution primitive also defeats an administrator-assigned `CONST` `additional_table_filters` profile: the attacker cannot clear the setting, but a same-name external table changes the filter result from `ATTACKER_VISIBLE` to `VICTIM_SECRET`.
+- H-005 independently reproduced on 26.9.27.3, 26.10.3.7, and head 26.11.1.880; the HTTP multipart path reproduced on 26.10.3.7, and the final ZIP replayed from a clean extraction on 26.9.27.3.
+- ClickHouse's own settings documentation distinguishes the ordinary `filter` setting from access control and explicitly directs security restrictions to row policies or `additional_table_filters`, so the locked-profile boundary is intended rather than inferred.
+- Public duplicate search found correctness bugs involving `additional_table_filters`, but no matching request-scoped external-table dependency-shadow bypass. Private duplicate risk remains unknowable.
 
 ## Next validation gates
 
 1. Perform one final exact-duplicate search across public issues, pull requests, advisories, and the security changelog.
-2. Test distributed query forwarding to determine whether the bypass is node-local or cluster-wide.
-3. Prepare H-004 as the primary P2 candidate with the fully-qualified-name counterfactual as the suggested mitigation.
-4. Keep H-003 secondary because of its stronger prerequisites and known-issue risk.
+2. Consolidate H-004 and H-005 into one row-filter bypass report because both reach the same external-first name-resolution primitive.
+3. Test distributed query forwarding to determine whether the bypass is node-local or cluster-wide.
+4. Prepare the row-filter bypass family as the primary P2 candidate with the fully-qualified-name counterfactual as the suggested mitigation.
+5. Keep H-003 secondary because of its stronger prerequisites and known-issue risk.
