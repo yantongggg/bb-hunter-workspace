@@ -1,0 +1,93 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-002",
+  "platform": "hackerone",
+  "target": "vercel",
+  "created_utc": "2026-10-29T04:31:13Z",
+  "updated_utc": "2026-10-29T06:45:00Z",
+  "title": "skills CLI persists and logs credentials from private Git URLs",
+  "category": "source-assisted-hunter",
+  "technique_id": "",
+  "object_type": "repository-credential",
+  "operation": "install",
+  "delta": "credential_userinfo",
+  "impact_class": "read",
+  "status": "likely",
+  "confidence": 0.85,
+  "score": 0.75,
+  "target_context": {
+    "asset": "vercel-labs/skills",
+    "actor": "local researcher-owned Git and CLI fixtures"
+  },
+  "observations": [
+    {
+      "utc": "2026-10-29T04:29:00Z",
+      "summary": "A successful published-package install printed and persisted a fake inline token.",
+      "expected": "Credentials are removed before source URLs reach output or durable project metadata.",
+      "actual": "The fake token appeared in terminal output and twice in skills-lock.json.",
+      "supports": true,
+      "contradicts": false,
+      "matches_fp": false,
+      "run": "20261029T042900Z-local-oss",
+      "case_id": ""
+    },
+    {
+      "utc": "2026-10-29T06:45:00Z",
+      "summary": "A two-principal localhost smart-HTTP fixture proved the attacker can reuse the lock-disclosed token to read a private canary.",
+      "expected": "A principal who cannot authenticate to the private skill repository must remain unable to read it after receiving only the victim project's shareable lock.",
+      "actual": "Unauthenticated and wrong-token clones failed; after reading sourceUrl from the victim's generated lock, the attacker cloned the repository and read its private canary.",
+      "supports": true,
+      "contradicts": false,
+      "matches_fp": false,
+      "run": "20261029T042900Z-local-oss",
+      "case_id": ""
+    }
+  ],
+  "assumptions": [
+    "The Vercel HackerOne program accepts the Vercel Labs skills asset.",
+    "Users may use GitLab-documented inline token URLs for private repositories.",
+    "CI logs or the project lock may be shared with principals who should not receive the token."
+  ],
+  "supporting_evidence": [
+    "Published skills@1.7.4 printed the exact canary token on a successful install.",
+    "The resulting lock stored the exact canary in both source and sourceUrl.",
+    "Current main retains all relevant unredacted data flows.",
+    "An attacker denied without the token recovered it only from the lock and then read a private repository canary.",
+    "The complete chain passed four source runs and one fresh-ZIP extraction run."
+  ],
+  "contradicting_evidence": [],
+  "expected_behavior": "Authentication material in a supported Git source URL must not be logged or persisted in a shareable project lock.",
+  "actual_behavior": "A successful skills@1.7.4 install printed and persisted the private-repository token; a less-privileged principal recovered it from the project lock and used it to read a private canary after unauthenticated and wrong-token controls were denied.",
+  "negative_controls": [
+    "The token was a fake canary supplied only in the CLI argument.",
+    "Git insteadOf redirected all cloning to a local owned repository.",
+    "Telemetry was disabled, isolating the demonstrated output and lock sinks.",
+    "The smart-HTTP repository denied unauthenticated and wrong-token clones.",
+    "Every run generated a new throwaway token and private canary."
+  ],
+  "false_positive_conditions": [
+    "The URL form is unsupported or rejected.",
+    "Only a deliberately verbose debug mode reveals the value.",
+    "The lock is secret-only state and is never intended to be shared."
+  ],
+  "distinguishing_tests": [
+    "Run a successful install using a fake inline token and local URL rewrite.",
+    "Search terminal output and every generated metadata file for the canary.",
+    "Use only the exposed lock to recover the token and read an auth-protected private canary.",
+    "Confirm maintainers' intended credential-handling contract."
+  ],
+  "benign_alternatives": [
+    "Users are explicitly warned that lock and standard output retain credentials.",
+    "The program excludes the asset or treats user-supplied secret echo as informational."
+  ],
+  "validation_status": "likely",
+  "potential_impact": "Private repository tokens can leak through CI logs or committed repository history.",
+  "demonstrated_impact": "A principal with no initial private-repository access recovered the victim's token solely from skills-lock.json and used it to clone the protected repository and read a private canary.",
+  "next_research_direction": "Researcher manually reviews and reruns the standalone ZIP; program decides whether the documented inline-token prerequisite is sufficiently realistic.",
+  "testability": 1.0,
+  "reachability": 0.8,
+  "novelty": 0.9,
+  "evidence_support": 0.9,
+  "in_scope": true,
+  "notes": "getLockSource, source display, and lock construction retain URL userinfo for non-GitHub HTTP sources."
+}

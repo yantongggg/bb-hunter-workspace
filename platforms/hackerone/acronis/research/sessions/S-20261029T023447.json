@@ -1,0 +1,29 @@
+{
+  "schema": "bbintel.session.v1",
+  "id": "S-20261029T023447",
+  "platform": "hackerone",
+  "target": "acronis",
+  "status": "active",
+  "phase": "program_selection",
+  "created_utc": "2026-10-29T02:34:47Z",
+  "updated_utc": "2026-10-29T02:35:13Z",
+  "history": [],
+  "blockers": [],
+  "use_roles": true,
+  "roles": {
+    "researcher": {
+      "status": "blocked",
+      "notes": "Awaiting exact HackerOne username, exact program relay address, and approved beta-cloud credentials; no target traffic authorized before confirmation.",
+      "utc": "2026-10-29T02:35:13Z"
+    },
+    "skeptic": {
+      "status": "idle",
+      "notes": ""
+    },
+    "validator": {
+      "status": "idle",
+      "notes": ""
+    }
+  },
+  "reasoning_log": []
+}

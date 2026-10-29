@@ -1,0 +1,42 @@
+{
+  "schema": "bbintel.session.v1",
+  "id": "S-20261029T075208",
+  "platform": "bugcrowd",
+  "target": "clickhouse",
+  "status": "active",
+  "phase": "hypothesis_testing",
+  "created_utc": "2026-10-29T07:52:08Z",
+  "updated_utc": "2026-10-29T08:07:26Z",
+  "history": [
+    "Selected ClickHouse after Etsy required anti-bot and account prerequisites that prevented useful isolated automation.",
+    "Locked testing to the open-source clickhouse-server in disposable localhost containers.",
+    "Rejected H-001 after upstream tests proved the observed filesystem() symlink behavior is intentional.",
+    "Reproduced H-002 behavior with direct-path and privilege negative controls; rejected it because the symlink prerequisite was not attacker-controlled.",
+    "Validated H-003 source-grant bypass with direct URL and CREATE DATABASE negative controls on official 26.9 and 26.10 images.",
+    "Ran the packaged clean-room PoC twice successfully, created a redacted ZIP, and removed all disposable lab containers and their private Docker network."
+  ],
+  "blockers": [],
+  "use_roles": true,
+  "roles": {
+    "researcher": {
+      "status": "active",
+      "notes": "Packaging a clean-room PoC and checking current program exclusions for H-003."
+    },
+    "skeptic": {
+      "status": "active",
+      "notes": "Confirmed remote_host_filter remains enforced and flagged the public TODO as known-issue risk."
+    },
+    "validator": {
+      "status": "active",
+      "notes": "H-003 reproduced on 26.9.27.3 and 26.10.3.7 with independent mock logs and negative controls."
+    }
+  },
+  "reasoning_log": [
+    "Primary authorization source: current ClickHouse GitHub Security Policy directs reports to Bugcrowd.",
+    "Execution baseline: official ClickHouse 26.10.3.7 container with fixture-only mounts and data.",
+    "H-001 is not reportable because the exact behavior is an explicit upstream integration-test expectation.",
+    "H-002 was rejected because its prerequisite requires host-level filesystem control.",
+    "H-003 is a genuine authorization delta: direct URL access is denied, while DataLakeCatalog performs GET/POST without URL or S3 source grants.",
+    "H-003 is constrained by remote_host_filter and by the CREATE DATABASE plus feature-flag prerequisites; severity should be reported conservatively."
+  ]
+}

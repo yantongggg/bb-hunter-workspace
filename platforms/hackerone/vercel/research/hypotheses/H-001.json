@@ -1,0 +1,77 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-001",
+  "platform": "hackerone",
+  "target": "vercel",
+  "created_utc": "2026-10-29T04:31:13Z",
+  "updated_utc": "2026-10-29T04:33:10Z",
+  "title": "Prebuilt deployment paths follow symlinks outside the project root",
+  "category": "source-assisted-hunter",
+  "technique_id": "",
+  "object_type": "deployment-file",
+  "operation": "upload",
+  "delta": "symlink_parent",
+  "impact_class": "read",
+  "status": "hypothesis",
+  "confidence": 0.15,
+  "score": 0.75,
+  "target_context": {
+    "asset": "vercel CLI / @vercel/client",
+    "actor": "local researcher-owned deployment fixture"
+  },
+  "observations": [
+    {
+      "utc": "2026-10-29T04:29:00Z",
+      "summary": "Published createDeployment uploaded exact bytes of two out-of-root canaries to a localhost mock API.",
+      "expected": "Only files canonically contained by the deployment root are read or uploaded.",
+      "actual": "An in-root directory or parent symlink caused out-of-root bytes to be uploaded under an in-root advertised path.",
+      "supports": true,
+      "contradicts": false,
+      "matches_fp": false,
+      "run": "20261029T042900Z-local-oss",
+      "case_id": ""
+    }
+  ],
+  "assumptions": [
+    "The Vercel HackerOne program accepts this open-source asset.",
+    "A realistic victim workflow deploys an attacker-influenced checkout or artifact.",
+    "The attacker can later access uploaded source or another disclosure sink."
+  ],
+  "supporting_evidence": [
+    "Exact uploaded bytes matched independently hashed outside canaries.",
+    "Normal deployment and direct dot-dot traversal controls did not include the canary.",
+    "Published stable package and current upstream main share the root cause."
+  ],
+  "contradicting_evidence": [],
+  "expected_behavior": "A deployment client must not read or upload any file whose canonical path escapes the project root.",
+  "actual_behavior": "The published createDeployment HTTP path uploaded exact out-of-root canary bytes through bulkRedirectsPath and filePathMap parent symlinks.",
+  "negative_controls": [
+    "Normal non-prebuilt scan had zero canary matches.",
+    "Direct ../outside bulkRedirectsPath was rejected.",
+    "Two distinct canaries and entry points reproduced the same canonicalization defect."
+  ],
+  "false_positive_conditions": [
+    "Only symlink metadata is uploaded.",
+    "The file remains canonically inside the project root.",
+    "No attacker can obtain or benefit from uploaded source."
+  ],
+  "distinguishing_tests": [
+    "Capture actual /v2/files bytes and compare to the outside canary.",
+    "Run normal-deploy and direct-traversal controls.",
+    "Confirm asset eligibility and realistic source-access impact."
+  ],
+  "benign_alternatives": [
+    "Following symlinks is an explicitly documented deployment contract.",
+    "Uploaded source is never exposed to the influencing principal."
+  ],
+  "validation_status": "hypothesis",
+  "potential_impact": "A malicious checkout can cause readable CI runner files outside the project to be uploaded as deployment source.",
+  "demonstrated_impact": "Exact out-of-root canary bytes were sent by the real published upload path to a researcher-owned localhost endpoint.",
+  "next_research_direction": "Confirm program asset eligibility and a minimal attacker-readable source workflow without using third-party data.",
+  "testability": 1.0,
+  "reachability": 0.7,
+  "novelty": 0.9,
+  "evidence_support": 0.9,
+  "in_scope": true,
+  "notes": "Lexical containment is followed by symlink-following stat/readdir or lstat of a child below a symlinked parent."
+}
