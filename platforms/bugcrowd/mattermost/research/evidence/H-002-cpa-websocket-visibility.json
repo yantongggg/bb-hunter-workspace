@@ -1,0 +1,57 @@
+{
+  "schema": "bbintel.evidence.v1",
+  "hypothesis": "H-002",
+  "captured_utc": "2026-10-30T00:31:00+08:00",
+  "environment": {
+    "product": "Mattermost Server",
+    "deployment": "isolated in-process localhost API fixtures",
+    "versions": [
+      {
+        "version": "12.0.1",
+        "build_hash": "987e57120dca630dadbcd2638064ab66a02bb81e",
+        "passes": 4
+      },
+      {
+        "version": "11.10.1",
+        "build_hash": "f9deca984f8a8d38a5f5e50600b45e22c90ebca1",
+        "passes": 1
+      }
+    ],
+    "current_master_source_reviewed": "540a5d7b5cca9ee22720d7a6f2ec8befefddc585"
+  },
+  "actors": {
+    "target": "ordinary user whose profile is not visible to the guest",
+    "attacker": "authenticated guest with no shared team or channel with the target",
+    "administrator": "creates a default-public synthetic custom profile field"
+  },
+  "assertions": {
+    "user_visibility_check": false,
+    "guest_http_read_status": 403,
+    "target_value_write_status": 200,
+    "guest_received_cpa_values_updated": true,
+    "guest_received_exact_synthetic_marker": true
+  },
+  "controls": [
+    "The application-level UserCanSeeOtherUser check returned false.",
+    "The same guest's direct HTTP read of the same target's CPA values returned 403.",
+    "The WebSocket assertion required the exact random synthetic marker, field ID, and event type.",
+    "Every run created fresh synthetic actors and values."
+  ],
+  "packaged_poc_validation": {
+    "archive": "artifacts/mattermost-cpa-websocket-guest-visibility-poc.zip",
+    "archive_sha256": "fa0728ce874231c354479405e427b103db17d86f082af3209d9dc0c8efcf080b",
+    "fresh_extraction_byte_comparison": "PASS"
+  },
+  "framework_gate": {
+    "technical_validator_verdict": "likely",
+    "canonical_status": "hypothesis",
+    "reason": "The canonical live-program gate accepts only linked runner artifacts and intentionally requires an external semantic-intent review. The Go source test is independently reproducible but is not a canonical HTTP-runner artifact.",
+    "remaining_manual_checks": [
+      "Authenticated Bugcrowd brief and exclusions",
+      "Vendor intent for public CPA values when the owning user is invisible",
+      "Private duplicate status"
+    ]
+  },
+  "result": "PASS - cross-visibility CPA value disclosure reproduced five times across two stable releases",
+  "sensitive_data": "No production data, customer instance, real credential, or persistent token was used or retained."
+}

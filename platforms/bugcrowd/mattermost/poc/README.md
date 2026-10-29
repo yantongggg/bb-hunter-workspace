@@ -1,5 +1,21 @@
 # Mattermost Card edit-history integration disclosure PoC
 
+This directory now contains two independent Mattermost candidates:
+
+- `reproduce_card_edit_history_integration_leak.py` — H-001 Card edit-history
+  integration disclosure.
+- `bb_cpa_websocket_visibility_test.go` — H-002 guest visibility bypass through
+  the global CPA WebSocket event.
+
+For H-002, place the Go test in `server/channels/api4/` of a disposable local
+Mattermost checkout, initialize the repository Go workspace, then run only the
+named test. A passing result prints
+`control_http_status=403 websocket_exact_marker=true`. The test passed on
+11.10.1 and 12.0.1. It requires an in-process Enterprise test license and does
+not connect to any deployed server.
+
+## H-001
+
 This PoC uses only synthetic markers and a researcher-owned local Mattermost
 deployment. It does not contact Mattermost, Bugcrowd, or any third-party host.
 

@@ -1,0 +1,66 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-002",
+  "platform": "bugcrowd",
+  "target": "mattermost",
+  "created_utc": "2026-10-30T00:25:00+08:00",
+  "updated_utc": "2026-10-29T16:33:30Z",
+  "title": "Global CPA WebSocket event discloses invisible users' profile attributes to guests",
+  "category": "authorization-bypass-sensitive-information-disclosure",
+  "impact_class": "cross-visibility-confidentiality",
+  "status": "hypothesis",
+  "confidence": 0.15,
+  "score": 0.9,
+  "target_context": {
+    "actor": "authenticated guest who cannot view the target user",
+    "versions": [
+      "Mattermost Server 11.10.1",
+      "Mattermost Server 12.0.1"
+    ],
+    "configuration": "Enterprise license, Guest Accounts enabled, Custom Profile Attributes available"
+  },
+  "observations": [
+    "UserCanSeeOtherUser returned false for the guest-target pair.",
+    "The guest's REST request for the target's CPA values returned HTTP 403.",
+    "The target's update emitted cpa_values_updated as a global WebSocket event without a user, team, or channel broadcast scope.",
+    "Guest WebSocket filtering checks visibility for user_updated and new_user only; other global event types are allowed.",
+    "The guest received the exact synthetic CPA marker from the invisible target.",
+    "The test passed four times on 12.0.1 and once in an independent 11.10.1 worktree.",
+    "Current master source retains the same global event and default-allow guest filtering path."
+  ],
+  "assumptions": [
+    "An organization stores meaningful public-profile values such as department, location, role, program affiliation, or clearance classification in CPA fields.",
+    "A target user's attribute changes while an untrusted guest is connected."
+  ],
+  "supporting_evidence": [
+    "research/evidence/H-002-cpa-websocket-visibility.json",
+    "poc/bb_cpa_websocket_visibility_test.go",
+    "server/channels/api4/properties.go applies UserCanSeeOtherUser to direct reads.",
+    "server/channels/api4/custom_profile_attributes.go publishes the values globally.",
+    "server/channels/app/platform/web_conn.go defaults unrecognized guest event types to allowed."
+  ],
+  "contradicting_evidence": [
+    "Only fields with public access mode carry raw values; protected access modes are withheld.",
+    "Disclosure is update-driven rather than a historical bulk-read endpoint.",
+    "The feature requires an Enterprise license.",
+    "A public field is intended to be visible to users who may view the target profile, but the tested guest cannot view that target at all."
+  ],
+  "expected_behavior": "A guest who cannot see a target user must not receive that user's profile-attribute values over WebSocket, matching the REST authorization boundary.",
+  "actual_behavior": "The server globally broadcasts the target user ID and raw public CPA values, and the guest filter allows the event without checking target visibility.",
+  "negative_controls": [
+    "UserCanSeeOtherUser was false.",
+    "Direct HTTP CPA read was 403.",
+    "The assertion required the exact per-run synthetic marker rather than event presence alone."
+  ],
+  "false_positive_conditions": [
+    "The program explicitly defines public CPA values as visible to guests even when the owning user is hidden.",
+    "The authenticated brief excludes Enterprise-only features or guest visibility issues.",
+    "A private report or internal ticket already covers this exact WebSocket path."
+  ],
+  "validation_status": "hypothesis",
+  "potential_impact": "An external guest can passively collect organization-wide changes to employee metadata such as role, location, department, program affiliation, or clearance labels for users the guest is intentionally prevented from discovering.",
+  "demonstrated_impact": "A guest received an exact synthetic profile-attribute value for an unrelated invisible user while the equivalent REST read was denied with HTTP 403.",
+  "next_research_direction": "Confirm the authenticated Bugcrowd brief, package a clean regression-test PoC, and submit conservatively as an authorization inconsistency with update-driven data exposure.",
+  "in_scope": true,
+  "notes": "Do not claim protected-field leakage, historical bulk extraction, or real customer exposure."
+}

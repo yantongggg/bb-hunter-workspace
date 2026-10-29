@@ -1,6 +1,6 @@
 # Mattermost public bug bounty research
 
-Status: `active / validated-candidate / duplicate-family-review`
+Status: `active / two-validated-candidates / brief-review-required`
 
 ## Scope snapshot (2026-10-29)
 
@@ -55,6 +55,41 @@ Every experiment requires a valid baseline, one changed variable, a negative con
 
 ## Current result
 
+### H-002 — Guest visibility bypass via global CPA WebSocket event
+
+A higher-impact authorization candidate is independently reproduced on
+Mattermost Server 12.0.1 and 11.10.1:
+
+- a guest and target shared no team or channel;
+- `UserCanSeeOtherUser` returned false;
+- the guest's direct read of the target's Custom Profile Attribute values
+  returned HTTP 403;
+- the same guest nevertheless received the target's exact synthetic public CPA
+  value through the global `cpa_values_updated` WebSocket event;
+- the result passed four times on 12.0.1 and once in a separate 11.10.1
+  worktree;
+- current master source retains the same global broadcast and guest
+  default-allow path.
+
+The demonstrated impact is cross-visibility disclosure of one synthetic value.
+Potential organizational metadata includes role, location, department, program
+affiliation, and clearance labels. Protected-access fields, historical bulk
+extraction, and real customer exposure are not claimed.
+
+Artifacts:
+
+- `reports/H-002-cpa-websocket-guest-visibility-bypass.md`
+- `poc/bb_cpa_websocket_visibility_test.go`
+- `research/evidence/H-002-cpa-websocket-visibility.json`
+- `artifacts/mattermost-cpa-websocket-guest-visibility-poc.zip`
+
+Submission gate: re-read the authenticated Bugcrowd brief for Enterprise-only
+feature exclusions and package/test the final ZIP in a clean checkout.
+The project evidence gate intentionally leaves this live-program item at
+`hypothesis`: its mechanical runner cannot ingest the Go API/WebSocket test and
+it requires an external semantic-intent review. The separate technical
+validator verdict is `likely`, with five controlled reproductions.
+
 ### H-001 — Card edit-history integration disclosure
 
 Validated on fresh local Mattermost Team Edition `12.0.1` and `11.10.1`
@@ -91,3 +126,7 @@ runtime reproductions and controls are retained separately.
   non-updatable original fields and execution rechecks permissions.
 - Bookmark/View nested-ID parent mismatch: handler or store paths revalidate the
   parent channel relationship.
+- Channel-removal stale authorization: after revocation, post/thread/channel and
+  file reads returned 403, search returned no marker, and the pre-existing
+  member WebSocket stopped receiving new private-channel posts. An unrelated
+  nonmember control also received nothing.
