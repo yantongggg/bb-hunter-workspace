@@ -35,6 +35,9 @@ def validate(record: dict) -> dict:
     errors = sorted(Draft202012Validator(schema).iter_errors(record), key=lambda e: str(e.path))
     if errors:
         raise ValueError('; '.join(f'{list(e.path)}: {e.message}' for e in errors[:5]))
+    for indices in record.get('claim_keys', {}).values():
+        if any(index >= len(record['claims']) for index in indices):
+            raise ValueError('Claim key index outside claims array')
     return record
 
 
@@ -169,6 +172,39 @@ class Exchange:
         core.write_json(self.base / 'migration.json', result)
         return result
 
+    def transition_batch(self, platform: str, target: str, changes: list[dict], receipt: dict) -> None:
+        """Validate a complete decision batch, persist its receipt, then atomically apply it."""
+        core.require_platform(platform)
+        core.require_slug(target)
+        path = self.base / 'state' / platform / (target + '.json')
+        with self.locked():
+            state = core.read_json(path, {'records': {}})
+            seen = set()
+            for choice in changes:
+                key = f"{choice['id']}@{choice['version']}"
+                if key in seen or key not in state['records']:
+                    raise ValueError('Duplicate or unknown candidate in decision batch')
+                seen.add(key)
+                entry = state['records'][key]
+                old = entry['events'][-1]['status']
+                if old in {'USED', 'SKIPPED'}:
+                    continue  # An acknowledged candidate is never processed twice.
+                if old not in {'RECEIVED', 'CONSIDERED'} or choice['action'] not in {'USE', 'SKIP', 'DEFER'}:
+                    raise ValueError('Invalid decision transition')
+                if not isinstance(choice['reason'], str) or not choice['reason'].strip():
+                    raise ValueError('Decision reason required')
+                event = {'reason': choice['reason'], 'utc': core.utc_now(), 'actor': 'agent',
+                         'hypothesis_ids': [receipt['hypothesis_id']],
+                         'decision_source': receipt['decision'].get('decision_source', 'unknown')}
+                if old == 'RECEIVED':
+                    entry['events'].append({**event, 'status': 'CONSIDERED'})
+                if choice['action'] != 'DEFER':
+                    entry['events'].append({**event, 'status': 'USED' if choice['action'] == 'USE' else 'SKIPPED'})
+            # Receipt first: no USED can point to an unpersisted decision, even after a crash.
+            name = hashlib.sha256(receipt['hypothesis_id'].encode()).hexdigest() + '.json'
+            core.write_json(self.base / 'decision-receipts' / name, receipt)
+            core.write_json(path, state)
+
 
 def ref(record: dict) -> dict:
-    return {'id': record['id'], 'version': record['version']}
+    return {"id": record["id"], "version": record["version"]}

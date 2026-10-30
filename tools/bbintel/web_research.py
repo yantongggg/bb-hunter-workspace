@@ -522,13 +522,17 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
         return context
 
     def safe_decide(phase: str, remaining: int) -> dict[str, Any]:
+        if partner:
+            partner.commit_decisions(state["decisions"])
         context = context_for(phase, remaining)
         serialized_context = json.dumps(context, ensure_ascii=False)
         if auth.contains_secret(serialized_context):
             raise RuntimeError("Credential material reached planner context")
         decision = planner.decide(context)
         if partner:
-            partner.record_decision(decision, partner.run_id + f":D-{len(state['decisions']) + 1:03d}")
+            if auth.contains_secret(json.dumps(decision, ensure_ascii=False)):
+                raise RuntimeError("Credential material reached planner decision")
+            partner.prepare_decision(decision, f"D-{len(state['decisions']) + 1:03d}")
         return decision
 
     def close_journal_cleanup(cleanup_record: dict[str, Any]) -> None:

@@ -5,7 +5,7 @@ import json
 
 from bbintel.collaboration import Exchange, digest, ref, validate
 from bbintel import core
-from bbintel.partnership import curate_candidate, follow_up, verify_feedback
+from bbintel.partnership import curate_candidate, follow_up, verify_feedback, verify_provenance
 
 
 def main():
@@ -54,7 +54,7 @@ def main():
                 row = e.get(args.id, args.version)
                 if row['kind'] == 'RC':
                     raise ValueError('Outbox acknowledgment requires FB or RQ')
-                if row['kind'] == 'FB': verify_feedback(e, row)
+                verify_provenance(e, row)
                 cursor[f"{row['id']}@{row['version']}"] = digest(row)
                 core.write_json(path, cursor)
                 result = {'acknowledged': ref(row)}
