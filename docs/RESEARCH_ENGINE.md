@@ -46,3 +46,12 @@ Official program policy is the authority. `bbctl scope fetch` stores a snapshot;
 Dependency-aware isolated-lab research and its independent chain validator are documented in
 [Phase 3.2 multi-step research](phase32-multistep-research.md).
 [Phase 3.2.1 generalization and efficiency](phase321-generalization-efficiency.md).
+
+## Research Partners
+
+Reviewed versioned RC is polled at session start and phase checkpoints. The
+existing generalized runner supplies candidates to its planner and emits
+run-evidence-bound FB/RQ after completion. See [Research Partners](RESEARCH_PARTNERS.md)
+for the operator contract, independent Think Wild hypotheses, explicit adoption
+reasons, and current NO-GO acceptance limits. No collaboration record can replace
+the execution scope checks or canonical finding confirmation.

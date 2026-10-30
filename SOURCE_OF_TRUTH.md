@@ -23,3 +23,13 @@ Updated: 2026-10-30 (Asia/Kuala_Lumpur)
 ## Maintenance rule
 
 Change information at its owner, then update derived documentation and regenerate bridges. Do not maintain long-form rules, skills, or finding status independently in multiple worktrees.
+
+## Research Partners (Draft integration)
+
+`collaboration/inbox/candidates/` is the sole RC intake; `collaboration/outbox/`
+holds FB/RQ. `tools/bbintel/collaboration.py` owns version/review/state contracts;
+`tools/bbintel/partnership.py` adapts the existing research loop and KB. These
+records carry research, never execution or confirmation authority. Existing
+Knowledge Curator owns Layer 1–4 and promotion. See `docs/RESEARCH_PARTNERS.md` and
+`docs/XIXI_TASK_MIGRATION.md`. Draft acceptance is NO-GO until documented external
+and evaluation blockers are cleared; interfaces do not establish measured uplift.

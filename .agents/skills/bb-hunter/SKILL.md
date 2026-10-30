@@ -55,3 +55,13 @@ A finding is `confirmed` only when `bbctl finding confirm` passes the evidence g
 ## Output
 
 Scope snapshot; actor/resource model; ranked hypotheses; experiment matrix; confirmed/disproved/blocked; next three pivots. Separate tested from guessed.
+
+## Research Partners checkpoints
+
+Session start/advance and the generalized research runner poll reviewed RC from
+`collaboration/inbox/candidates/`. Read `docs/RESEARCH_PARTNERS.md`. Decide USE,
+SKIP or DEFER with reasons; combine ideas or pursue independent Think Wild
+hypotheses. RC is not current-target evidence or authorization. End-of-run FB and
+public-research-only RQ go to `collaboration/outbox/`. Verify original run evidence
+before using feedback. Runtime disposition after model failure is not proof that
+an agent considered a candidate. Never confirm a finding from collaboration text.
