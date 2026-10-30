@@ -94,3 +94,27 @@ class PartnershipTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 p.record_decision({'partnership': [{'id': 'RC-UNRECEIVED', 'version': 1,
                                    'action': 'USE', 'reason': 'bad'}]}, 'D-002')
+
+class FeedbackTests(unittest.TestCase):
+    def test_blocked_feedback_integrity_gap_and_real_followup_contract(self):
+        from unittest.mock import patch
+        from bbintel import core
+        from bbintel.partnership import Partnership, verify_feedback, follow_up
+        with tempfile.TemporaryDirectory() as tmp, patch.object(core, 'ROOT', Path(tmp)):
+            partner = Partnership('lab', 'test-lab')
+            fb = partner.finish({'interruption': {'type': 'UnavailableModel'}, 'decisions': [],
+                                 'metrics': {'http_requests_total': 0, 'model_invocations': 1,
+                                             'tokens': {}, 'seconds': 0.01}})
+            self.assertEqual(fb['outcome'], 'BLOCKED')
+            self.assertIsNone(fb['metrics']['tokens'])
+            artifact = verify_feedback(partner.exchange, fb)
+            rq = partner.exchange.records('RQ')[0]
+            self.assertFalse(rq['execution_authorized'])
+            self.assertEqual(rq['allowed_work'], 'public_research_only')
+            # Test fixture only: this must never be presented as a real xixi response.
+            rc = candidate()
+            rc['links'] = [ref(fb)]
+            follow_up(partner.exchange, rc)
+            self.assertFalse(partner.exchange.approved(rc))
+            artifact.write_text('{}')
+            with self.assertRaises(ValueError): verify_feedback(partner.exchange, fb)
