@@ -1,0 +1,60 @@
+{
+  "hypothesis_id": "RUN-F448851A53EA4270B4541F479EDDE617:D-003",
+  "decision": {
+    "id": "D-003",
+    "action": "experiment",
+    "phase": "research",
+    "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+    "reason": "Observe a discovered authenticated collection before testing references",
+    "decision_source": "deterministic",
+    "alternative_hypotheses": [],
+    "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+    "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+    "experiment": {
+      "key": "c63bae012de4be00851161328a0c7b9c0005388ee5b94350771c06a1e267fdda",
+      "endpoint": "ep-fadf17449530",
+      "method": "GET",
+      "actor": "B",
+      "path": "/api/catalog",
+      "bindings": [],
+      "resource_refs": []
+    },
+    "observation": {
+      "status": 206,
+      "duration_ms": 1,
+      "response_bytes_capped": 112,
+      "response_sha256": "58e8626c1f6cbe1370e06d8779f4e962e19c71c8fa93a0453f826b6a3cc5ee25",
+      "response_header_names": [
+        "content-length",
+        "content-type",
+        "date",
+        "server"
+      ],
+      "json_kind": "array",
+      "field_count": 3,
+      "resource_handles": [
+        "ref-ba640589a79b38f4",
+        "ref-de40a4ddbfd127e4"
+      ],
+      "resource_groups": [
+        [
+          "ref-ba640589a79b38f4"
+        ],
+        [
+          "ref-de40a4ddbfd127e4"
+        ]
+      ],
+      "shape_paths": [
+        "/0/envelope/asset/profile:object",
+        "/0/envelope/asset:object",
+        "/0/envelope:object",
+        "/0:object",
+        "/:array"
+      ],
+      "semantic_states": []
+    },
+    "negative_evidence": false,
+    "workflow_record": null
+  },
+  "partnership": []
+}

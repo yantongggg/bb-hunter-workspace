@@ -35,3 +35,12 @@ A reusable technique must include principles, root cause, preconditions, discove
 ## Output
 
 Layer, verification status, applicability, and whether the record may seed a hypothesis vs confirm behavior.
+
+## Research Partners exchange
+
+Reviewed RC enters only through `collaboration/inbox/candidates/`; see
+`docs/RESEARCH_PARTNERS.md`. Use `tools/research_partners.py curate` to link its
+public sources into existing Layer 1. Review of an RC is not experimental
+validation. Keep Layer 2–4 promotion gates unchanged. FB has immutable run evidence;
+RQ requests public research and grants no execution authority. A linked follow-up
+RC/version must pass review again. Never consume `knowledge/candidates` directly.

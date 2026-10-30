@@ -1,0 +1,42 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "FB",
+  "id": "FB-EE0EF51347B742D6AA4951D0294DA15E",
+  "version": 1,
+  "author": "BB Hunter Agent",
+  "created_utc": "2026-10-30T10:34:33Z",
+  "title": "Research feedback: comparison-lab",
+  "links": [],
+  "claims": [
+    {
+      "text": "{'type': 'BudgetExceeded', 'message': 'adapter_has_no_enforceable_total_token_cap'}",
+      "label": "OBSERVED",
+      "evidence": [
+        "platforms/lab/comparison-lab/research/partnership_runs/RUN-EE0EF51347B742D6AA4951D0294DA15E.json"
+      ]
+    }
+  ],
+  "run": {
+    "platform": "lab",
+    "target": "comparison-lab",
+    "id": "RUN-EE0EF51347B742D6AA4951D0294DA15E",
+    "artifact": "platforms/lab/comparison-lab/research/partnership_runs/RUN-EE0EF51347B742D6AA4951D0294DA15E.json",
+    "sha256": "72af7ed2c96f89b0c01ad15974a77231aa5500cd27546d4c7a4b1f2bbea5b9f4"
+  },
+  "hypothesis_ids": [],
+  "rc_refs": [
+    {
+      "id": "RC-XIXI-SPREE-22588",
+      "version": 1
+    }
+  ],
+  "results": [],
+  "outcome": "BLOCKED",
+  "reason": "{'type': 'BudgetExceeded', 'message': 'adapter_has_no_enforceable_total_token_cap'}",
+  "metrics": {
+    "http_requests": 2,
+    "model_calls": 0,
+    "tokens": {},
+    "runtime_seconds": 0.016
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-SPREE-22588",
+  "version": 1,
+  "author": "xixi (source content supplied by parent thread; serialized by implementation agent)",
+  "created_utc": "2026-10-30T10:00:00Z",
+  "title": "Parent authorization does not imply child-reference authorization",
+  "claims": [
+    {
+      "text": "Vendor advisory reports authenticated owned-order updates accepting another user address reference.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/spree/spree/security/advisories/GHSA-g268-72p7-9j6j"
+      ]
+    },
+    {
+      "text": "Parent xixi inspected the fix adding pre-update address ownership checks and tests for foreign422/owned200; vendor tests were not executed here.",
+      "label": "OBSERVED",
+      "evidence": [
+        "https://github.com/spree/spree/commit/02acabdce2c5f14fd687335b068d901a957a7e72"
+      ]
+    },
+    {
+      "text": "Permission to modify a parent does not imply permission to attach or serialize its child.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://github.com/spree/spree/security/advisories/GHSA-g268-72p7-9j6j",
+        "https://github.com/spree/spree/commit/02acabdce2c5f14fd687335b068d901a957a7e72"
+      ]
+    },
+    {
+      "text": "Nested attachment, document and owner/tenant references may have an analogous boundary; legitimate sharing rules can falsify this analogy.",
+      "label": "ANALOGY",
+      "evidence": [
+        "https://github.com/spree/spree/security/advisories/GHSA-g268-72p7-9j6j"
+      ]
+    },
+    {
+      "text": "Vendor runtime reproduction, applicability to any private target and additional bypasses remain unknown.",
+      "label": "UNKNOWN",
+      "evidence": [
+        "https://github.com/spree/spree/security/advisories/GHSA-g268-72p7-9j6j"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/spree/spree/security/advisories/GHSA-g268-72p7-9j6j",
+      "published": "unknown (not supplied)",
+      "title": "Spree CVE-2026-22588 / GHSA-g268-72p7-9j6j"
+    },
+    {
+      "url": "https://github.com/spree/spree/commit/02acabdce2c5f14fd687335b068d901a957a7e72",
+      "published": "unknown (not supplied)",
+      "title": "Spree ownership-check fix; source inspection only"
+    }
+  ],
+  "research": {
+    "question": "Does a parent-authorized operation independently check the referenced child permission?",
+    "invariant": "Private child resources remain restricted unless explicit authorized sharing applies.",
+    "preconditions": [
+      "Authenticated customer and editable own parent",
+      "Client-selected foreign child reference accepted by operation"
+    ],
+    "falsifiers": [
+      "No client-selected child reference",
+      "Principal-scoped lookup rejects foreign child",
+      "Explicit legitimate sharing",
+      "No reproduced disclosure or state effect"
+    ],
+    "negative_controls": [
+      "Own parent with own child",
+      "Own parent with foreign child",
+      "Nonexistent child",
+      "Foreign parent",
+      "Secure child-plus-parent authorization twin"
+    ],
+    "tags": [
+      "authorization",
+      "nested-reference",
+      "parent-child",
+      "public-research"
+    ]
+  }
+}

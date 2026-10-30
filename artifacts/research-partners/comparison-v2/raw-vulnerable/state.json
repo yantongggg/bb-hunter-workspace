@@ -1,0 +1,267 @@
+{
+  "schema": "bbintel.web_research.v1",
+  "platform": "lab",
+  "target": "comparison-lab",
+  "research_profile": "isolated_lab",
+  "phase": "interrupted",
+  "started_utc": "2026-10-30T10:24:20Z",
+  "phase_history": [
+    {
+      "phase": "research",
+      "after_decision": 0
+    }
+  ],
+  "config_sha256": "dbe094427bcc2b6bcee1e7d418922ae6382bcfa551c22170c6611373758a4db2",
+  "scope_sha256": "c56d3d8fc662661ec4e470a7c9c0a6d367681427359f725f955775356ef8418a",
+  "scope_retrieval_status": "recorded",
+  "surface_observations": [
+    {
+      "kind": "surface_entry",
+      "path": "/",
+      "status": 200,
+      "response_sha256": "b9c46f72bc026f1788194fbac08c83f42aac71159403cec32fde10fbb1b3343d"
+    },
+    {
+      "kind": "surface_asset",
+      "path": "/assets/client.js",
+      "status": 200,
+      "response_sha256": "b775b4db89d25690dc546e9238d47e0e709f09ad07d7a0b1874f29ca568944be"
+    }
+  ],
+  "decisions": [],
+  "hypothesis_revisions": [],
+  "candidates": [],
+  "validations": [],
+  "chains": [],
+  "chain_validations": [],
+  "human_intervention": {
+    "preprovisioned_identity_contexts": 2,
+    "operator_route_manifest": false,
+    "operator_vulnerability_labels": false,
+    "local_surface_files": 0,
+    "manual_workflow_steps": 0
+  },
+  "interruption": {
+    "type": "RuntimeError",
+    "message": "Codex planner invocation failed (exit 1); no experiment was selected"
+  },
+  "research_outcome": "interrupted",
+  "cleanup": {
+    "budget": 0,
+    "planner_calls": 0,
+    "outstanding": [],
+    "complete": true
+  },
+  "surface_catalog": {
+    "schema": "bbintel.surface_catalog.v1",
+    "endpoints": [
+      {
+        "id": "ep-fadf17449530",
+        "path_template": "/api/catalog",
+        "methods": [
+          "GET"
+        ],
+        "path_slots": [],
+        "query_slots": [],
+        "body_slots": [],
+        "sources": [
+          {
+            "source": "/assets/client.js",
+            "type": "javascript",
+            "confidence": "inferred"
+          }
+        ],
+        "confidence": "inferred",
+        "observations": [],
+        "access_intent": "unknown",
+        "access_intent_evidence": [],
+        "access_intent_conflict": false
+      },
+      {
+        "id": "ep-f5aa3103592c",
+        "path_template": "/api/catalog/{serialCode}",
+        "methods": [
+          "GET"
+        ],
+        "path_slots": [
+          "serialCode"
+        ],
+        "query_slots": [],
+        "body_slots": [],
+        "sources": [
+          {
+            "source": "/assets/client.js",
+            "type": "javascript",
+            "confidence": "inferred"
+          }
+        ],
+        "confidence": "inferred",
+        "observations": [],
+        "access_intent": "unknown",
+        "access_intent_evidence": [],
+        "access_intent_conflict": false
+      }
+    ],
+    "sources": [
+      {
+        "source": "/",
+        "type": "html",
+        "endpoint_count": 0,
+        "script_count": 1
+      },
+      {
+        "source": "/assets/client.js",
+        "type": "javascript",
+        "endpoint_count": 2
+      }
+    ]
+  },
+  "observation_graph": {
+    "schema": "bbintel.observation_graph.v1",
+    "resources": [],
+    "facts": [],
+    "relationships": []
+  },
+  "pipeline_diagnostics": {
+    "stage_counts": {
+      "discovered_endpoints": 2,
+      "actor_associated_resources": 0,
+      "generated_hypotheses": 0,
+      "executed_experiments": 0,
+      "interpreted_leads": 0,
+      "candidate_submissions": 0,
+      "independent_validations": 0,
+      "validated_behaviors": 0,
+      "confirmed_findings": 0
+    },
+    "leads": [],
+    "candidate_outcomes": [],
+    "validation_outcomes": [],
+    "bottleneck": "experiment_selection"
+  },
+  "attack_state_graph": {
+    "schema": "bbintel.attack_state_graph.v1",
+    "counts": {
+      "nodes": 4,
+      "edges": 0,
+      "observed": 4,
+      "inferred": 0
+    },
+    "recent_nodes": [
+      {
+        "id": "identity:A",
+        "kind": "identity",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "actor": "A",
+          "kind": "cookie"
+        }
+      },
+      {
+        "id": "identity:B",
+        "kind": "identity",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "actor": "B",
+          "kind": "cookie"
+        }
+      },
+      {
+        "id": "operation:ep-fadf17449530:GET",
+        "kind": "operation",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "endpoint": "ep-fadf17449530",
+          "method": "GET",
+          "path_template": "/api/catalog"
+        }
+      },
+      {
+        "id": "operation:ep-f5aa3103592c:GET",
+        "kind": "operation",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "endpoint": "ep-f5aa3103592c",
+          "method": "GET",
+          "path_template": "/api/catalog/{serialCode}"
+        }
+      }
+    ],
+    "recent_edges": []
+  },
+  "planner_invocations": [
+    {
+      "effort": "high",
+      "seconds": 0.05,
+      "status": "failed",
+      "exit_code": 1,
+      "prompt_bytes": 3009,
+      "tool_calls": 0
+    }
+  ],
+  "planner_routing": [],
+  "research_memory": {
+    "schema": "bbintel.research_memory.v1",
+    "counts": {
+      "decisions": 0,
+      "experiments": 0,
+      "negative_experiments": 0,
+      "research_leads": 0,
+      "dependency_candidates": 0
+    },
+    "experiment_fingerprints": [],
+    "recent_evidence": [],
+    "active_inferences": [],
+    "dependency_frontier": [],
+    "older_evidence": {
+      "count": 0,
+      "decision_ids": [],
+      "status_histogram": {},
+      "resource_refs": []
+    }
+  },
+  "metrics": {
+    "decision_source": "model",
+    "surface_requests": 2,
+    "investigation_requests": 0,
+    "validation_requests": 0,
+    "http_requests_total": 2,
+    "model_invocations": 1,
+    "successful_model_responses": 0,
+    "failed_model_invocations": 1,
+    "tokens": {},
+    "actual_http_experiments": 0,
+    "model_driven_experiments": 0,
+    "deterministic_experiments": 0,
+    "deterministic_preprocessing_experiments": 0,
+    "scripted_experiments": 0,
+    "model_calls_avoided_by_routing": 0,
+    "duplicate_experiments_suppressed": 0,
+    "model_prompt_bytes": 3009,
+    "successful_pivots": 0,
+    "candidate_submissions": 0,
+    "chain_submissions": 0,
+    "independent_chain_validations": 0,
+    "independently_validated_chains": 0,
+    "distinct_validated_chain_root_causes": 0,
+    "failed_chain_hypotheses": 0,
+    "mean_chain_completeness": null,
+    "independently_validated_root_causes": 0,
+    "independently_verified_root_causes": 0,
+    "false_confirmations": null,
+    "false_confirmation_measurement": "unknown_without_independent_fixture_oracle",
+    "workflows_discovered": 0,
+    "workflow_write_attempts": 0,
+    "state_changing_workflow_steps": 0,
+    "resources_created": 0,
+    "cleanup_actions": 0,
+    "successful_cleanup_actions": 0,
+    "outstanding_cleanup_obligations": 0,
+    "seconds": 0.081
+  },
+  "updated_utc": "2026-10-30T10:24:20Z"
+}

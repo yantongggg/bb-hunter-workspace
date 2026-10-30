@@ -1,0 +1,28 @@
+{
+  "records": {
+    "RC-XIXI-SPREE-22588@1": {
+      "sha256": "6168ba6c42c4803a1da5560c4518fb9732f517de2638851c6a8fabd21b82f965",
+      "events": [
+        {
+          "status": "RECEIVED",
+          "reason": "research_start",
+          "utc": "2026-10-30T10:24:22Z"
+        },
+        {
+          "status": "CONSIDERED",
+          "reason": "Runtime evaluated disposition only; planner did not return an adoption decision",
+          "utc": "2026-10-30T10:24:22Z",
+          "hypothesis_ids": [],
+          "actor": "runtime"
+        },
+        {
+          "status": "SKIPPED",
+          "reason": "Deferred or not selected within this run; no adoption is claimed",
+          "utc": "2026-10-30T10:24:22Z",
+          "hypothesis_ids": [],
+          "actor": "runtime"
+        }
+      ]
+    }
+  }
+}

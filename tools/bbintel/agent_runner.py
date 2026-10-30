@@ -31,6 +31,14 @@ def decision_schema() -> dict:
                      "negative_control", "experiment"], "additionalProperties": False}
 
 
+def partnership_properties() -> dict:
+    return {'partnership': {'type': 'array', 'items': {'type': 'object', 'properties': {
+        'id': {'type': 'string'}, 'version': {'type': 'integer'},
+        'action': {'type': 'string', 'enum': ['USE', 'SKIP', 'DEFER']}, 'reason': {'type': 'string'}},
+        'required': ['id', 'version', 'action', 'reason'], 'additionalProperties': False}},
+        'research_question': {'type': 'string'}}
+
+
 def research_decision_schema() -> dict:
     """Strict schema for catalog-bound experiments and candidate submissions."""
     binding = {"type": "object", "properties": {
@@ -57,9 +65,9 @@ def research_decision_schema() -> dict:
         "action": {"type": "string", "enum": ["experiment", "submit_candidate", "cleanup", "stop"]},
         "hypothesis": {"type": "string"}, "reason": {"type": "string"},
         "expected_invariant": {"type": "string"}, "negative_control": {"type": "string"},
-        "experiment": experiment, "candidate": candidate},
+        "experiment": experiment, "candidate": candidate, **partnership_properties()},
         "required": ["action", "hypothesis", "reason", "expected_invariant",
-                     "negative_control", "experiment", "candidate"],
+                     "negative_control", "experiment", "candidate", "partnership", "research_question"],
         "additionalProperties": False}
 
 
@@ -128,6 +136,8 @@ def _normalize_decision(value: dict) -> dict:
 
 
 def _normalize_research_decision(value: dict) -> dict:
+    if isinstance(value, dict):
+        value = {"partnership": [], "research_question": "", **value}
     schema = research_decision_schema()
     if not isinstance(value, dict) or set(value) != set(schema["properties"]):
         raise ValueError("Planner returned an invalid research decision object")
@@ -161,6 +171,8 @@ def _normalize_research_decision(value: dict) -> dict:
 
 
 def _normalize_chain_research_decision(value: dict) -> dict:
+    if isinstance(value, dict):
+        value = {"partnership": [], "research_question": "", **value}
     schema = chain_research_decision_schema()
     if not isinstance(value, dict) or set(value) != set(schema["properties"]):
         raise ValueError("Planner returned an invalid chain research decision object")

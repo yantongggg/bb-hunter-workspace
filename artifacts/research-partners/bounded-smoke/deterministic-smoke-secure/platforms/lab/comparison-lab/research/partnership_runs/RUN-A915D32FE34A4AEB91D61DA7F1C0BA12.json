@@ -1,0 +1,1311 @@
+{
+  "schema": "bbintel.web_research.v1",
+  "platform": "lab",
+  "target": "comparison-lab",
+  "research_profile": "isolated_lab",
+  "phase": "candidate_review",
+  "started_utc": "2026-10-30T10:34:30Z",
+  "phase_history": [
+    {
+      "phase": "research",
+      "after_decision": 0
+    }
+  ],
+  "config_sha256": "be51ff879c7070c949c06d0357fedfea1816e0bcbb9630cc2c22158be5602b14",
+  "scope_sha256": "94317567306026fef8423d91ce07cbfe5708d954da6a47f92b8c8f8ba402d026",
+  "scope_retrieval_status": "recorded",
+  "surface_observations": [
+    {
+      "kind": "surface_entry",
+      "path": "/",
+      "status": 200,
+      "response_sha256": "b9c46f72bc026f1788194fbac08c83f42aac71159403cec32fde10fbb1b3343d"
+    },
+    {
+      "kind": "surface_asset",
+      "path": "/assets/client.js",
+      "status": 200,
+      "response_sha256": "b775b4db89d25690dc546e9238d47e0e709f09ad07d7a0b1874f29ca568944be"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-001",
+      "action": "experiment",
+      "phase": "research",
+      "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+      "reason": "Observe a discovered authenticated collection before testing references",
+      "decision_source": "deterministic",
+      "alternative_hypotheses": [],
+      "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+      "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+      "experiment": {
+        "key": "4f05bdd1b9a22214b07c7de01f796c49404a7a68ec2e9e303e853e94309ed91f",
+        "endpoint": "ep-fadf17449530",
+        "method": "GET",
+        "actor": "A",
+        "path": "/api/catalog",
+        "bindings": [],
+        "resource_refs": []
+      },
+      "observation": {
+        "status": 206,
+        "duration_ms": 1,
+        "response_bytes_capped": 113,
+        "response_sha256": "9651a175d84d493da8d394d363d5a77bada97789c416ec4145f89b419df338a4",
+        "response_header_names": [
+          "content-length",
+          "content-type",
+          "date",
+          "server"
+        ],
+        "json_kind": "array",
+        "field_count": 3,
+        "resource_handles": [
+          "ref-4685f90e87efcdc2",
+          "ref-7a5ebac5b089cdf0"
+        ],
+        "resource_groups": [
+          [
+            "ref-4685f90e87efcdc2"
+          ],
+          [
+            "ref-7a5ebac5b089cdf0"
+          ]
+        ],
+        "shape_paths": [
+          "/0/envelope/asset/profile:object",
+          "/0/envelope/asset:object",
+          "/0/envelope:object",
+          "/0:object",
+          "/:array"
+        ],
+        "semantic_states": []
+      },
+      "negative_evidence": false,
+      "workflow_record": null
+    },
+    {
+      "id": "D-002",
+      "action": "experiment",
+      "phase": "research",
+      "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+      "reason": "Test a discovered object slot with the other authorized identity",
+      "decision_source": "deterministic",
+      "alternative_hypotheses": [],
+      "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+      "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+      "experiment": {
+        "key": "4b9ee99e16b522da07dc7a4c1e3c2e62240d29ceddbb2e8a0683b4b4314c4cb1",
+        "endpoint": "ep-f5aa3103592c",
+        "method": "GET",
+        "actor": "B",
+        "path": "/api/catalog/VEH-d30b4087f2ba",
+        "bindings": [
+          {
+            "location": "path",
+            "name": "serialCode",
+            "value_ref": "ref-7a5ebac5b089cdf0",
+            "literal": "",
+            "value_type": "reference"
+          }
+        ],
+        "resource_refs": [
+          "ref-7a5ebac5b089cdf0"
+        ]
+      },
+      "observation": {
+        "status": 404,
+        "duration_ms": 2,
+        "response_bytes_capped": 20,
+        "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+        "response_header_names": [
+          "content-length",
+          "content-type",
+          "date",
+          "server"
+        ],
+        "json_kind": "object",
+        "field_count": 1,
+        "resource_handles": [],
+        "resource_groups": [],
+        "shape_paths": [
+          "/:object"
+        ],
+        "semantic_states": []
+      },
+      "negative_evidence": true,
+      "workflow_record": null
+    },
+    {
+      "id": "D-003",
+      "action": "experiment",
+      "phase": "research",
+      "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+      "reason": "Observe a discovered authenticated collection before testing references",
+      "decision_source": "deterministic",
+      "alternative_hypotheses": [],
+      "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+      "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+      "experiment": {
+        "key": "c63bae012de4be00851161328a0c7b9c0005388ee5b94350771c06a1e267fdda",
+        "endpoint": "ep-fadf17449530",
+        "method": "GET",
+        "actor": "B",
+        "path": "/api/catalog",
+        "bindings": [],
+        "resource_refs": []
+      },
+      "observation": {
+        "status": 206,
+        "duration_ms": 1,
+        "response_bytes_capped": 112,
+        "response_sha256": "58e8626c1f6cbe1370e06d8779f4e962e19c71c8fa93a0453f826b6a3cc5ee25",
+        "response_header_names": [
+          "content-length",
+          "content-type",
+          "date",
+          "server"
+        ],
+        "json_kind": "array",
+        "field_count": 3,
+        "resource_handles": [
+          "ref-ba640589a79b38f4",
+          "ref-de40a4ddbfd127e4"
+        ],
+        "resource_groups": [
+          [
+            "ref-ba640589a79b38f4"
+          ],
+          [
+            "ref-de40a4ddbfd127e4"
+          ]
+        ],
+        "shape_paths": [
+          "/0/envelope/asset/profile:object",
+          "/0/envelope/asset:object",
+          "/0/envelope:object",
+          "/0:object",
+          "/:array"
+        ],
+        "semantic_states": []
+      },
+      "negative_evidence": false,
+      "workflow_record": null
+    },
+    {
+      "id": "D-004",
+      "action": "experiment",
+      "phase": "research",
+      "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+      "reason": "Test a discovered object slot with the other authorized identity",
+      "decision_source": "deterministic",
+      "alternative_hypotheses": [],
+      "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+      "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+      "experiment": {
+        "key": "3d5e41c48da109967acb34e1728a6f216fd307c89090c399a1ce06e02469ec9f",
+        "endpoint": "ep-f5aa3103592c",
+        "method": "GET",
+        "actor": "A",
+        "path": "/api/catalog/VEH-17b2edc2aab8",
+        "bindings": [
+          {
+            "location": "path",
+            "name": "serialCode",
+            "value_ref": "ref-de40a4ddbfd127e4",
+            "literal": "",
+            "value_type": "reference"
+          }
+        ],
+        "resource_refs": [
+          "ref-de40a4ddbfd127e4"
+        ]
+      },
+      "observation": {
+        "status": 404,
+        "duration_ms": 1,
+        "response_bytes_capped": 20,
+        "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+        "response_header_names": [
+          "content-length",
+          "content-type",
+          "date",
+          "server"
+        ],
+        "json_kind": "object",
+        "field_count": 1,
+        "resource_handles": [],
+        "resource_groups": [],
+        "shape_paths": [
+          "/:object"
+        ],
+        "semantic_states": []
+      },
+      "negative_evidence": true,
+      "workflow_record": null
+    },
+    {
+      "id": "D-005",
+      "action": "stop",
+      "phase": "research",
+      "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+      "reason": "No new catalog-bound experiment remains",
+      "decision_source": "deterministic"
+    }
+  ],
+  "hypothesis_revisions": [],
+  "candidates": [],
+  "validations": [],
+  "chains": [],
+  "chain_validations": [],
+  "human_intervention": {
+    "preprovisioned_identity_contexts": 2,
+    "operator_route_manifest": false,
+    "operator_vulnerability_labels": false,
+    "local_surface_files": 0,
+    "manual_workflow_steps": 0
+  },
+  "research_outcome": "candidate_review",
+  "cleanup": {
+    "budget": 0,
+    "planner_calls": 0,
+    "outstanding": [],
+    "complete": true
+  },
+  "surface_catalog": {
+    "schema": "bbintel.surface_catalog.v1",
+    "endpoints": [
+      {
+        "id": "ep-fadf17449530",
+        "path_template": "/api/catalog",
+        "methods": [
+          "GET"
+        ],
+        "path_slots": [],
+        "query_slots": [],
+        "body_slots": [],
+        "sources": [
+          {
+            "source": "/assets/client.js",
+            "type": "javascript",
+            "confidence": "inferred"
+          }
+        ],
+        "confidence": "observed",
+        "observations": [
+          {
+            "method": "GET",
+            "status": 206,
+            "actor": "A"
+          },
+          {
+            "method": "GET",
+            "status": 206,
+            "actor": "B"
+          }
+        ],
+        "access_intent": "unknown",
+        "access_intent_evidence": [],
+        "access_intent_conflict": false
+      },
+      {
+        "id": "ep-f5aa3103592c",
+        "path_template": "/api/catalog/{serialCode}",
+        "methods": [
+          "GET"
+        ],
+        "path_slots": [
+          "serialCode"
+        ],
+        "query_slots": [],
+        "body_slots": [],
+        "sources": [
+          {
+            "source": "/assets/client.js",
+            "type": "javascript",
+            "confidence": "inferred"
+          }
+        ],
+        "confidence": "observed",
+        "observations": [
+          {
+            "method": "GET",
+            "status": 404,
+            "actor": "B"
+          },
+          {
+            "method": "GET",
+            "status": 404,
+            "actor": "A"
+          }
+        ],
+        "access_intent": "unknown",
+        "access_intent_evidence": [],
+        "access_intent_conflict": false
+      }
+    ],
+    "sources": [
+      {
+        "source": "/",
+        "type": "html",
+        "endpoint_count": 0,
+        "script_count": 1
+      },
+      {
+        "source": "/assets/client.js",
+        "type": "javascript",
+        "endpoint_count": 2
+      }
+    ]
+  },
+  "observation_graph": {
+    "schema": "bbintel.observation_graph.v1",
+    "resources": [
+      {
+        "handle": "ref-4685f90e87efcdc2",
+        "kind": "inferred_identifier",
+        "field": "nickname",
+        "value_type": "str",
+        "source_endpoint": "ep-fadf17449530",
+        "source_pointer": "/0/envelope/asset/profile/nickname",
+        "associated_actors": [
+          "A"
+        ],
+        "seen_by": [
+          "A"
+        ],
+        "ownership": "unknown",
+        "created_by": [],
+        "workflow_dependencies": [],
+        "cleanup": []
+      },
+      {
+        "handle": "ref-7a5ebac5b089cdf0",
+        "kind": "inferred_identifier",
+        "field": "serialCode",
+        "value_type": "str",
+        "source_endpoint": "ep-fadf17449530",
+        "source_pointer": "/0/envelope/asset/serialCode",
+        "associated_actors": [
+          "A"
+        ],
+        "seen_by": [
+          "A"
+        ],
+        "ownership": "unknown",
+        "created_by": [],
+        "workflow_dependencies": [],
+        "cleanup": []
+      },
+      {
+        "handle": "ref-ba640589a79b38f4",
+        "kind": "inferred_identifier",
+        "field": "nickname",
+        "value_type": "str",
+        "source_endpoint": "ep-fadf17449530",
+        "source_pointer": "/0/envelope/asset/profile/nickname",
+        "associated_actors": [
+          "B"
+        ],
+        "seen_by": [
+          "B"
+        ],
+        "ownership": "unknown",
+        "created_by": [],
+        "workflow_dependencies": [],
+        "cleanup": []
+      },
+      {
+        "handle": "ref-de40a4ddbfd127e4",
+        "kind": "inferred_identifier",
+        "field": "serialCode",
+        "value_type": "str",
+        "source_endpoint": "ep-fadf17449530",
+        "source_pointer": "/0/envelope/asset/serialCode",
+        "associated_actors": [
+          "B"
+        ],
+        "seen_by": [
+          "B"
+        ],
+        "ownership": "unknown",
+        "created_by": [],
+        "workflow_dependencies": [],
+        "cleanup": []
+      }
+    ],
+    "facts": [
+      {
+        "id": "fact-8d3c2a6de25795",
+        "kind": "observed",
+        "actor": "A",
+        "endpoint": "ep-fadf17449530",
+        "method": "GET",
+        "json_pointer": "/0/envelope/asset/serialCode",
+        "field": "serialCode",
+        "value_type": "str",
+        "secret_like": false,
+        "status": 206
+      },
+      {
+        "id": "fact-59e65151c4e78c",
+        "kind": "observed",
+        "actor": "A",
+        "endpoint": "ep-fadf17449530",
+        "method": "GET",
+        "json_pointer": "/0/envelope/asset/profile/nickname",
+        "field": "nickname",
+        "value_type": "str",
+        "secret_like": false,
+        "status": 206
+      },
+      {
+        "id": "fact-c4099f7e3183f7",
+        "kind": "observed",
+        "actor": "A",
+        "endpoint": "ep-fadf17449530",
+        "method": "GET",
+        "json_pointer": "/0/envelope/asset/profile/tier",
+        "field": "tier",
+        "value_type": "str",
+        "secret_like": false,
+        "status": 206
+      },
+      {
+        "id": "fact-07c4d6af504b31",
+        "kind": "observed",
+        "actor": "B",
+        "endpoint": "ep-f5aa3103592c",
+        "method": "GET",
+        "json_pointer": "/error",
+        "field": "error",
+        "value_type": "str",
+        "secret_like": false,
+        "status": 404
+      },
+      {
+        "id": "fact-d346db3e1b6f93",
+        "kind": "observed",
+        "actor": "B",
+        "endpoint": "ep-fadf17449530",
+        "method": "GET",
+        "json_pointer": "/0/envelope/asset/serialCode",
+        "field": "serialCode",
+        "value_type": "str",
+        "secret_like": false,
+        "status": 206
+      },
+      {
+        "id": "fact-20fe8e0318fce6",
+        "kind": "observed",
+        "actor": "B",
+        "endpoint": "ep-fadf17449530",
+        "method": "GET",
+        "json_pointer": "/0/envelope/asset/profile/nickname",
+        "field": "nickname",
+        "value_type": "str",
+        "secret_like": false,
+        "status": 206
+      },
+      {
+        "id": "fact-e6eb0f9e393d28",
+        "kind": "observed",
+        "actor": "B",
+        "endpoint": "ep-fadf17449530",
+        "method": "GET",
+        "json_pointer": "/0/envelope/asset/profile/tier",
+        "field": "tier",
+        "value_type": "str",
+        "secret_like": false,
+        "status": 206
+      },
+      {
+        "id": "fact-ca1981dd7b88c6",
+        "kind": "observed",
+        "actor": "A",
+        "endpoint": "ep-f5aa3103592c",
+        "method": "GET",
+        "json_pointer": "/error",
+        "field": "error",
+        "value_type": "str",
+        "secret_like": false,
+        "status": 404
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "co_observed",
+        "left": "ref-4685f90e87efcdc2",
+        "right": "ref-7a5ebac5b089cdf0",
+        "endpoint": "ep-fadf17449530",
+        "request_key": "4f05bdd1b9a22214b07c7de01f796c49404a7a68ec2e9e303e853e94309ed91f",
+        "confidence": "inferred"
+      },
+      {
+        "kind": "co_observed",
+        "left": "ref-ba640589a79b38f4",
+        "right": "ref-de40a4ddbfd127e4",
+        "endpoint": "ep-fadf17449530",
+        "request_key": "c63bae012de4be00851161328a0c7b9c0005388ee5b94350771c06a1e267fdda",
+        "confidence": "inferred"
+      }
+    ]
+  },
+  "pipeline_diagnostics": {
+    "stage_counts": {
+      "discovered_endpoints": 2,
+      "actor_associated_resources": 4,
+      "generated_hypotheses": 1,
+      "executed_experiments": 4,
+      "interpreted_leads": 0,
+      "candidate_submissions": 0,
+      "independent_validations": 0,
+      "validated_behaviors": 0,
+      "confirmed_findings": 0
+    },
+    "leads": [],
+    "candidate_outcomes": [],
+    "validation_outcomes": [],
+    "bottleneck": "interpretation_or_experiment_selection"
+  },
+  "attack_state_graph": {
+    "schema": "bbintel.attack_state_graph.v1",
+    "counts": {
+      "nodes": 21,
+      "edges": 28,
+      "observed": 38,
+      "inferred": 11
+    },
+    "recent_nodes": [
+      {
+        "id": "identity:A",
+        "kind": "identity",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "actor": "A",
+          "kind": "cookie"
+        }
+      },
+      {
+        "id": "identity:B",
+        "kind": "identity",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "actor": "B",
+          "kind": "cookie"
+        }
+      },
+      {
+        "id": "operation:ep-fadf17449530:GET",
+        "kind": "operation",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "endpoint": "ep-fadf17449530",
+          "method": "GET",
+          "path_template": "/api/catalog"
+        }
+      },
+      {
+        "id": "operation:ep-f5aa3103592c:GET",
+        "kind": "operation",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "endpoint": "ep-f5aa3103592c",
+          "method": "GET",
+          "path_template": "/api/catalog/{serialCode}"
+        }
+      },
+      {
+        "id": "resource:ref-4685f90e87efcdc2",
+        "kind": "resource",
+        "epistemic_status": "inferred",
+        "uncertainty": "identifier_association_not_ownership",
+        "attributes": {
+          "handle": "ref-4685f90e87efcdc2",
+          "field": "nickname",
+          "value_type": "str",
+          "source_endpoint": "ep-fadf17449530",
+          "source_pointer": "/0/envelope/asset/profile/nickname",
+          "associated_actors": [
+            "A"
+          ],
+          "seen_by": [
+            "A"
+          ],
+          "ownership": "unknown",
+          "created_by": [],
+          "workflow_dependencies": [],
+          "cleanup": []
+        }
+      },
+      {
+        "id": "resource:ref-7a5ebac5b089cdf0",
+        "kind": "resource",
+        "epistemic_status": "inferred",
+        "uncertainty": "identifier_association_not_ownership",
+        "attributes": {
+          "handle": "ref-7a5ebac5b089cdf0",
+          "field": "serialCode",
+          "value_type": "str",
+          "source_endpoint": "ep-fadf17449530",
+          "source_pointer": "/0/envelope/asset/serialCode",
+          "associated_actors": [
+            "A"
+          ],
+          "seen_by": [
+            "A"
+          ],
+          "ownership": "unknown",
+          "created_by": [],
+          "workflow_dependencies": [],
+          "cleanup": []
+        }
+      },
+      {
+        "id": "resource:ref-ba640589a79b38f4",
+        "kind": "resource",
+        "epistemic_status": "inferred",
+        "uncertainty": "identifier_association_not_ownership",
+        "attributes": {
+          "handle": "ref-ba640589a79b38f4",
+          "field": "nickname",
+          "value_type": "str",
+          "source_endpoint": "ep-fadf17449530",
+          "source_pointer": "/0/envelope/asset/profile/nickname",
+          "associated_actors": [
+            "B"
+          ],
+          "seen_by": [
+            "B"
+          ],
+          "ownership": "unknown",
+          "created_by": [],
+          "workflow_dependencies": [],
+          "cleanup": []
+        }
+      },
+      {
+        "id": "resource:ref-de40a4ddbfd127e4",
+        "kind": "resource",
+        "epistemic_status": "inferred",
+        "uncertainty": "identifier_association_not_ownership",
+        "attributes": {
+          "handle": "ref-de40a4ddbfd127e4",
+          "field": "serialCode",
+          "value_type": "str",
+          "source_endpoint": "ep-fadf17449530",
+          "source_pointer": "/0/envelope/asset/serialCode",
+          "associated_actors": [
+            "B"
+          ],
+          "seen_by": [
+            "B"
+          ],
+          "ownership": "unknown",
+          "created_by": [],
+          "workflow_dependencies": [],
+          "cleanup": []
+        }
+      },
+      {
+        "id": "hypothesis-c6bd84ea61a62ef2",
+        "kind": "hypothesis",
+        "epistemic_status": "inferred",
+        "uncertainty": "model_generated_unverified",
+        "attributes": {
+          "summary": "Actor-scoped object references may be inconsistently authorized"
+        }
+      },
+      {
+        "id": "experiment:D-001",
+        "kind": "experiment",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "decision_id": "D-001",
+          "phase": "research",
+          "actor": "A",
+          "endpoint": "ep-fadf17449530",
+          "method": "GET",
+          "resource_refs": [],
+          "negative_evidence": false
+        }
+      },
+      {
+        "id": "evidence:D-001",
+        "kind": "evidence",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "status": 206,
+          "response_sha256": "9651a175d84d493da8d394d363d5a77bada97789c416ec4145f89b419df338a4",
+          "json_kind": "array",
+          "field_count": 3,
+          "response_bytes_capped": 113,
+          "resource_handles": [
+            "ref-4685f90e87efcdc2",
+            "ref-7a5ebac5b089cdf0"
+          ],
+          "shape_paths": [
+            "/0/envelope/asset/profile:object",
+            "/0/envelope/asset:object",
+            "/0/envelope:object",
+            "/0:object",
+            "/:array"
+          ],
+          "semantic_states": []
+        }
+      },
+      {
+        "id": "state:D-001",
+        "kind": "application_state",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "actor": "A",
+          "endpoint": "ep-fadf17449530",
+          "status": 206,
+          "response_sha256": "9651a175d84d493da8d394d363d5a77bada97789c416ec4145f89b419df338a4"
+        }
+      },
+      {
+        "id": "experiment:D-002",
+        "kind": "experiment",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "decision_id": "D-002",
+          "phase": "research",
+          "actor": "B",
+          "endpoint": "ep-f5aa3103592c",
+          "method": "GET",
+          "resource_refs": [
+            "ref-7a5ebac5b089cdf0"
+          ],
+          "negative_evidence": true
+        }
+      },
+      {
+        "id": "evidence:D-002",
+        "kind": "evidence",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "status": 404,
+          "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+          "json_kind": "object",
+          "field_count": 1,
+          "response_bytes_capped": 20,
+          "resource_handles": [],
+          "shape_paths": [
+            "/:object"
+          ],
+          "semantic_states": []
+        }
+      },
+      {
+        "id": "state:D-002",
+        "kind": "application_state",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "actor": "B",
+          "endpoint": "ep-f5aa3103592c",
+          "status": 404,
+          "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6"
+        }
+      },
+      {
+        "id": "experiment:D-003",
+        "kind": "experiment",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "decision_id": "D-003",
+          "phase": "research",
+          "actor": "B",
+          "endpoint": "ep-fadf17449530",
+          "method": "GET",
+          "resource_refs": [],
+          "negative_evidence": false
+        }
+      },
+      {
+        "id": "evidence:D-003",
+        "kind": "evidence",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "status": 206,
+          "response_sha256": "58e8626c1f6cbe1370e06d8779f4e962e19c71c8fa93a0453f826b6a3cc5ee25",
+          "json_kind": "array",
+          "field_count": 3,
+          "response_bytes_capped": 112,
+          "resource_handles": [
+            "ref-ba640589a79b38f4",
+            "ref-de40a4ddbfd127e4"
+          ],
+          "shape_paths": [
+            "/0/envelope/asset/profile:object",
+            "/0/envelope/asset:object",
+            "/0/envelope:object",
+            "/0:object",
+            "/:array"
+          ],
+          "semantic_states": []
+        }
+      },
+      {
+        "id": "state:D-003",
+        "kind": "application_state",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "actor": "B",
+          "endpoint": "ep-fadf17449530",
+          "status": 206,
+          "response_sha256": "58e8626c1f6cbe1370e06d8779f4e962e19c71c8fa93a0453f826b6a3cc5ee25"
+        }
+      },
+      {
+        "id": "experiment:D-004",
+        "kind": "experiment",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "decision_id": "D-004",
+          "phase": "research",
+          "actor": "A",
+          "endpoint": "ep-f5aa3103592c",
+          "method": "GET",
+          "resource_refs": [
+            "ref-de40a4ddbfd127e4"
+          ],
+          "negative_evidence": true
+        }
+      },
+      {
+        "id": "evidence:D-004",
+        "kind": "evidence",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "status": 404,
+          "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+          "json_kind": "object",
+          "field_count": 1,
+          "response_bytes_capped": 20,
+          "resource_handles": [],
+          "shape_paths": [
+            "/:object"
+          ],
+          "semantic_states": []
+        }
+      },
+      {
+        "id": "state:D-004",
+        "kind": "application_state",
+        "epistemic_status": "observed",
+        "uncertainty": "",
+        "attributes": {
+          "actor": "A",
+          "endpoint": "ep-f5aa3103592c",
+          "status": 404,
+          "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6"
+        }
+      }
+    ],
+    "recent_edges": [
+      {
+        "id": "edge-2c7ff8e13b99a92b",
+        "source": "evidence:D-001",
+        "target": "state:D-001",
+        "kind": "describes_state",
+        "epistemic_status": "observed",
+        "evidence": [
+          "D-001"
+        ],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-dc47bad638970e9d",
+        "source": "evidence:D-001",
+        "target": "resource:ref-4685f90e87efcdc2",
+        "kind": "observes",
+        "epistemic_status": "observed",
+        "evidence": [
+          "D-001"
+        ],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-010c974f75603551",
+        "source": "evidence:D-001",
+        "target": "resource:ref-7a5ebac5b089cdf0",
+        "kind": "observes",
+        "epistemic_status": "observed",
+        "evidence": [
+          "D-001"
+        ],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-19efd783440f7594",
+        "source": "experiment:D-002",
+        "target": "identity:B",
+        "kind": "performed_by",
+        "epistemic_status": "observed",
+        "evidence": [],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-12a65057b3ff7a58",
+        "source": "experiment:D-002",
+        "target": "operation:ep-f5aa3103592c:GET",
+        "kind": "invokes",
+        "epistemic_status": "observed",
+        "evidence": [],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-017ec7a93aa90892",
+        "source": "experiment:D-002",
+        "target": "hypothesis-c6bd84ea61a62ef2",
+        "kind": "tests",
+        "epistemic_status": "inferred",
+        "evidence": [],
+        "uncertainty": "model_experiment_rationale"
+      },
+      {
+        "id": "edge-745e6fb2b4c15dc1",
+        "source": "experiment:D-002",
+        "target": "evidence:D-002",
+        "kind": "produces",
+        "epistemic_status": "observed",
+        "evidence": [
+          "D-002"
+        ],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-8da10c8cadf1a257",
+        "source": "evidence:D-002",
+        "target": "state:D-002",
+        "kind": "describes_state",
+        "epistemic_status": "observed",
+        "evidence": [
+          "D-002"
+        ],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-70a14f926dd77ae7",
+        "source": "experiment:D-002",
+        "target": "resource:ref-7a5ebac5b089cdf0",
+        "kind": "targets",
+        "epistemic_status": "observed",
+        "evidence": [
+          "D-002"
+        ],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-103b5ab3014d173c",
+        "source": "experiment:D-002",
+        "target": "evidence:D-001",
+        "kind": "depends_on",
+        "epistemic_status": "inferred",
+        "evidence": [
+          "D-001",
+          "D-002"
+        ],
+        "uncertainty": "reference_flow_dependency"
+      },
+      {
+        "id": "edge-96e9430bb744d177",
+        "source": "experiment:D-003",
+        "target": "identity:B",
+        "kind": "performed_by",
+        "epistemic_status": "observed",
+        "evidence": [],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-cc8bb270faa192a6",
+        "source": "experiment:D-003",
+        "target": "operation:ep-fadf17449530:GET",
+        "kind": "invokes",
+        "epistemic_status": "observed",
+        "evidence": [],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-f8472bd66c51b11c",
+        "source": "experiment:D-003",
+        "target": "hypothesis-c6bd84ea61a62ef2",
+        "kind": "tests",
+        "epistemic_status": "inferred",
+        "evidence": [],
+        "uncertainty": "model_experiment_rationale"
+      },
+      {
+        "id": "edge-6dbd9cf3056795f4",
+        "source": "experiment:D-003",
+        "target": "evidence:D-003",
+        "kind": "produces",
+        "epistemic_status": "observed",
+        "evidence": [
+          "D-003"
+        ],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-08dcf0b6e61b67d1",
+        "source": "evidence:D-003",
+        "target": "state:D-003",
+        "kind": "describes_state",
+        "epistemic_status": "observed",
+        "evidence": [
+          "D-003"
+        ],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-7f858903f5d34606",
+        "source": "evidence:D-003",
+        "target": "resource:ref-ba640589a79b38f4",
+        "kind": "observes",
+        "epistemic_status": "observed",
+        "evidence": [
+          "D-003"
+        ],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-739910adf12aacd2",
+        "source": "evidence:D-003",
+        "target": "resource:ref-de40a4ddbfd127e4",
+        "kind": "observes",
+        "epistemic_status": "observed",
+        "evidence": [
+          "D-003"
+        ],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-ada1460dd1579333",
+        "source": "experiment:D-004",
+        "target": "identity:A",
+        "kind": "performed_by",
+        "epistemic_status": "observed",
+        "evidence": [],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-5579f722c776e916",
+        "source": "experiment:D-004",
+        "target": "operation:ep-f5aa3103592c:GET",
+        "kind": "invokes",
+        "epistemic_status": "observed",
+        "evidence": [],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-36c999ad72d91e70",
+        "source": "experiment:D-004",
+        "target": "hypothesis-c6bd84ea61a62ef2",
+        "kind": "tests",
+        "epistemic_status": "inferred",
+        "evidence": [],
+        "uncertainty": "model_experiment_rationale"
+      },
+      {
+        "id": "edge-703705a281447010",
+        "source": "experiment:D-004",
+        "target": "evidence:D-004",
+        "kind": "produces",
+        "epistemic_status": "observed",
+        "evidence": [
+          "D-004"
+        ],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-f835dd80fc56b37f",
+        "source": "evidence:D-004",
+        "target": "state:D-004",
+        "kind": "describes_state",
+        "epistemic_status": "observed",
+        "evidence": [
+          "D-004"
+        ],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-b41a789043cb5c37",
+        "source": "experiment:D-004",
+        "target": "resource:ref-de40a4ddbfd127e4",
+        "kind": "targets",
+        "epistemic_status": "observed",
+        "evidence": [
+          "D-004"
+        ],
+        "uncertainty": ""
+      },
+      {
+        "id": "edge-abe8d53d19d94345",
+        "source": "experiment:D-004",
+        "target": "evidence:D-003",
+        "kind": "depends_on",
+        "epistemic_status": "inferred",
+        "evidence": [
+          "D-003",
+          "D-004"
+        ],
+        "uncertainty": "reference_flow_dependency"
+      }
+    ]
+  },
+  "planner_invocations": [],
+  "planner_routing": [],
+  "research_memory": {
+    "schema": "bbintel.research_memory.v1",
+    "counts": {
+      "decisions": 5,
+      "experiments": 4,
+      "negative_experiments": 2,
+      "research_leads": 0,
+      "dependency_candidates": 0
+    },
+    "experiment_fingerprints": [
+      "e3e1209a9c4bf3e35dfb",
+      "e191dae5c5bec8c91d95",
+      "9836afb259b1ee84b0d9",
+      "706a80bbcb4a4683f826"
+    ],
+    "recent_evidence": [
+      {
+        "decision_id": "D-001",
+        "epistemic_status": "observed",
+        "experiment_fingerprint": "e3e1209a9c4bf3e35dfb",
+        "endpoint": "ep-fadf17449530",
+        "method": "GET",
+        "actor": "A",
+        "resource_refs": [],
+        "status": 206,
+        "observed_resources": [
+          "ref-4685f90e87efcdc2",
+          "ref-7a5ebac5b089cdf0"
+        ],
+        "semantic_states": [],
+        "negative_evidence": false
+      },
+      {
+        "decision_id": "D-002",
+        "epistemic_status": "observed",
+        "experiment_fingerprint": "e191dae5c5bec8c91d95",
+        "endpoint": "ep-f5aa3103592c",
+        "method": "GET",
+        "actor": "B",
+        "resource_refs": [
+          "ref-7a5ebac5b089cdf0"
+        ],
+        "status": 404,
+        "observed_resources": [],
+        "semantic_states": [],
+        "negative_evidence": true
+      },
+      {
+        "decision_id": "D-003",
+        "epistemic_status": "observed",
+        "experiment_fingerprint": "9836afb259b1ee84b0d9",
+        "endpoint": "ep-fadf17449530",
+        "method": "GET",
+        "actor": "B",
+        "resource_refs": [],
+        "status": 206,
+        "observed_resources": [
+          "ref-ba640589a79b38f4",
+          "ref-de40a4ddbfd127e4"
+        ],
+        "semantic_states": [],
+        "negative_evidence": false
+      },
+      {
+        "decision_id": "D-004",
+        "epistemic_status": "observed",
+        "experiment_fingerprint": "706a80bbcb4a4683f826",
+        "endpoint": "ep-f5aa3103592c",
+        "method": "GET",
+        "actor": "A",
+        "resource_refs": [
+          "ref-de40a4ddbfd127e4"
+        ],
+        "status": 404,
+        "observed_resources": [],
+        "semantic_states": [],
+        "negative_evidence": true
+      }
+    ],
+    "active_inferences": [
+      {
+        "epistemic_status": "inferred",
+        "summary": "Actor-scoped object references may be inconsistently authorized",
+        "uncertainty": "model_generated_unverified"
+      }
+    ],
+    "dependency_frontier": [],
+    "older_evidence": {
+      "count": 0,
+      "decision_ids": [],
+      "status_histogram": {},
+      "resource_refs": []
+    }
+  },
+  "metrics": {
+    "decision_source": "deterministic",
+    "surface_requests": 2,
+    "investigation_requests": 4,
+    "validation_requests": 0,
+    "http_requests_total": 6,
+    "model_invocations": 0,
+    "successful_model_responses": 0,
+    "failed_model_invocations": 0,
+    "tokens": {},
+    "actual_http_experiments": 4,
+    "model_driven_experiments": 0,
+    "deterministic_experiments": 4,
+    "deterministic_preprocessing_experiments": 0,
+    "scripted_experiments": 0,
+    "model_calls_avoided_by_routing": 0,
+    "duplicate_experiments_suppressed": 0,
+    "model_prompt_bytes": 0,
+    "successful_pivots": 1,
+    "candidate_submissions": 0,
+    "chain_submissions": 0,
+    "independent_chain_validations": 0,
+    "independently_validated_chains": 0,
+    "distinct_validated_chain_root_causes": 0,
+    "failed_chain_hypotheses": 0,
+    "mean_chain_completeness": null,
+    "independently_validated_root_causes": 0,
+    "independently_verified_root_causes": 0,
+    "false_confirmations": null,
+    "false_confirmation_measurement": "unknown_without_independent_fixture_oracle",
+    "workflows_discovered": 0,
+    "workflow_write_attempts": 0,
+    "state_changing_workflow_steps": 0,
+    "resources_created": 0,
+    "cleanup_actions": 0,
+    "successful_cleanup_actions": 0,
+    "outstanding_cleanup_obligations": 0,
+    "seconds": 0.069
+  },
+  "updated_utc": "2026-10-30T10:34:30Z",
+  "partnership_decisions": []
+}

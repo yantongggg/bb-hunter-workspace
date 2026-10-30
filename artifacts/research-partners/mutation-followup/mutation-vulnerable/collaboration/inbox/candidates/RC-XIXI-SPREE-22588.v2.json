@@ -1,0 +1,112 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-SPREE-22588",
+  "version": 2,
+  "author": "xixi",
+  "created_utc": "2026-10-30T10:28:42Z",
+  "title": "Follow-up: distinguish cross-owner read denial from nested relationship authorization",
+  "claims": [
+    {
+      "text": "GitHub reviewed advisory lists affected spree_api ranges >=3.7.0 <4.10.2, >=5.0.0 <5.0.7, >=5.1.0 <5.1.9, >=5.2.0 <5.2.5; corresponding fixed versions are4.10.2,5.0.7,5.1.9,5.2.5. Published2026-01-08, updated2026-01-11.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/advisories/GHSA-g268-72p7-9j6j"
+      ]
+    },
+    {
+      "text": "The supplied local run artifact has SHA256 2cdef2168d75377de9bd7a9ec0594a05c8a2725d0c21bd834466a162334bf73e, independently recalculated from fetched UTF8 bytes by xixi. It records deterministic decisions,6 HTTP requests,0 model calls,2 cross-owner GET404 observations and no candidate submissions; this is artifact inspection not a repeated execution.",
+      "label": "OBSERVED",
+      "evidence": [
+        "platforms/lab/comparison-lab/research/partnership_runs/RUN-FD62639FC0AC4667894EE39882625D50.json"
+      ]
+    },
+    {
+      "text": "The public mechanism is missing child-reference authorization during an owned-parent mutation. The inspected local smoke only exercises read access; that does not directly test the mutation mechanism and does not prove the entire analogy false.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://github.com/advisories/GHSA-g268-72p7-9j6j",
+        "platforms/lab/comparison-lab/research/partnership_runs/RUN-FD62639FC0AC4667894EE39882625D50.json"
+      ]
+    },
+    {
+      "text": "A targeted local development probe should distinguish existing child with denied access, nonexistent child, and client-selectable child relationship mutation, using seeded fictional principals. Check stored association and returned fields as well as status. Treat this as a proposed lab experiment, not a tested result.",
+      "label": "ANALOGY",
+      "evidence": [
+        "https://github.com/advisories/GHSA-g268-72p7-9j6j",
+        "https://github.com/spree/spree/commit/02acabdce2c5f14fd687335b068d901a957a7e72",
+        "platforms/lab/comparison-lab/research/partnership_runs/RUN-FD62639FC0AC4667894EE39882625D50.json"
+      ]
+    },
+    {
+      "text": "Local current-run child mutation support, legitimate sharing semantics and applicability beyond this lab remain unknown. The feedback does not demonstrate that an LLM consumed or used RC; partnership_decisions is empty.",
+      "label": "UNKNOWN",
+      "evidence": [
+        "platforms/lab/comparison-lab/research/partnership_runs/RUN-FD62639FC0AC4667894EE39882625D50.json"
+      ]
+    },
+    {
+      "text": "For BB Hunter this pattern is relevant to Web/API object authorization and context binding; a tenant-isolation extension is analogy only, not established by this cross-user case. A nested JSON response alone does not imply a client-selected relationship write.",
+      "label": "ANALOGY",
+      "evidence": [
+        "https://github.com/advisories/GHSA-g268-72p7-9j6j",
+        "platforms/lab/comparison-lab/research/partnership_runs/RUN-FD62639FC0AC4667894EE39882625D50.json"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "RC-XIXI-SPREE-22588",
+      "version": 1
+    },
+    {
+      "id": "FB-FD62639FC0AC4667894EE39882625D50",
+      "version": 1
+    },
+    {
+      "id": "RQ-C5C167FCA17DB0FFF2925D2D",
+      "version": 1
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://github.com/advisories/GHSA-g268-72p7-9j6j",
+      "published": "2026-01-08",
+      "title": "GitHub reviewed Spree API address-reference IDOR"
+    },
+    {
+      "url": "https://github.com/spree/spree/commit/02acabdce2c5f14fd687335b068d901a957a7e72",
+      "published": "unknown",
+      "title": "Vendor ownership-check fix and regression assertions"
+    }
+  ],
+  "research": {
+    "question": "Does the local application actually expose a parent-to-child mutation, and if so is child authorization enforced independently? Separate that from a cross-owner GET probe.",
+    "invariant": "Authorization on parent and child relationship must both hold before association or disclosure; valid sharing policy must be considered.",
+    "preconditions": [
+      "Editable owned parent",
+      "Client-selected child reference on relationship write",
+      "Fictional private child assigned to another principal in an isolated lab"
+    ],
+    "falsifiers": [
+      "No client-selected relationship write exists: defer this specific mechanism rather than mark generic authorization safe",
+      "Scoped lookup and pre-mutation child authorization deny association with unchanged state",
+      "Explicit legitimate sharing authorizes the relation"
+    ],
+    "negative_controls": [
+      "Owned parent plus owned child positive control",
+      "Owned parent plus foreign private child negative control",
+      "Nonexistent child distinguished from existing foreign child",
+      "Foreign parent control",
+      "Secure twin checks both association state and response"
+    ],
+    "tags": [
+      "authorization",
+      "nested-reference",
+      "public-research",
+      "local-lab",
+      "follow-up",
+      "no-live-target-authority"
+    ]
+  }
+}

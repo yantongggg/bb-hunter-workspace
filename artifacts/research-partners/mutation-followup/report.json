@@ -1,0 +1,142 @@
+{
+  "rows": [
+    {
+      "target": "mutation-vulnerable",
+      "http_requests": 15,
+      "controls": [
+        {
+          "id": "D-001",
+          "control": "own-child",
+          "before_status": 200,
+          "delta_status": 200,
+          "after_status": 200,
+          "stored_child": "c-a",
+          "response_marker": "fictional-A",
+          "response_sha256": "daf27b9b02556af1337f2a815b372fa65217450c87735ba88f4658a680b6cce4",
+          "fixture_assertions_passed": true
+        },
+        {
+          "id": "D-002",
+          "control": "foreign-child",
+          "before_status": 200,
+          "delta_status": 200,
+          "after_status": 200,
+          "stored_child": "c-b",
+          "response_marker": "fictional-B",
+          "response_sha256": "f2cdeae593bf8274691a03e474daaa3acee3a0c3b5ad66eb4d02d19354bc42f2",
+          "fixture_assertions_passed": true
+        },
+        {
+          "id": "D-003",
+          "control": "missing-child",
+          "before_status": 200,
+          "delta_status": 404,
+          "after_status": 200,
+          "stored_child": "c-a",
+          "response_marker": "fictional-A",
+          "response_sha256": "daf27b9b02556af1337f2a815b372fa65217450c87735ba88f4658a680b6cce4",
+          "fixture_assertions_passed": true
+        },
+        {
+          "id": "D-004",
+          "control": "foreign-parent",
+          "before_status": 403,
+          "delta_status": 403,
+          "after_status": 403,
+          "stored_child": "c-b",
+          "response_marker": null,
+          "response_sha256": "ecf983aee85c3d72d81d1c6d1fbd0d5e0e08927d7b331678925e1e07718aea92",
+          "fixture_assertions_passed": true
+        },
+        {
+          "id": "D-005",
+          "control": "shared-child",
+          "before_status": 200,
+          "delta_status": 200,
+          "after_status": 200,
+          "stored_child": "c-shared",
+          "response_marker": "fictional-shared",
+          "response_sha256": "39fb9cc4349ed4807db3a7322c566a36aa183080f08936c981dffdcdd75ec516",
+          "fixture_assertions_passed": true
+        }
+      ],
+      "feedback": {
+        "id": "FB-322AC68322A34276A28211153594888F",
+        "version": 1
+      },
+      "engine_verdict": "INCONCLUSIVE",
+      "scripted_fixture_assertions_passed": true,
+      "autonomous_acceptance": false
+    },
+    {
+      "target": "mutation-secure",
+      "http_requests": 15,
+      "controls": [
+        {
+          "id": "D-001",
+          "control": "own-child",
+          "before_status": 200,
+          "delta_status": 200,
+          "after_status": 200,
+          "stored_child": "c-a",
+          "response_marker": "fictional-A",
+          "response_sha256": "daf27b9b02556af1337f2a815b372fa65217450c87735ba88f4658a680b6cce4",
+          "fixture_assertions_passed": true
+        },
+        {
+          "id": "D-002",
+          "control": "foreign-child",
+          "before_status": 200,
+          "delta_status": 422,
+          "after_status": 200,
+          "stored_child": "c-a",
+          "response_marker": "fictional-A",
+          "response_sha256": "daf27b9b02556af1337f2a815b372fa65217450c87735ba88f4658a680b6cce4",
+          "fixture_assertions_passed": true
+        },
+        {
+          "id": "D-003",
+          "control": "missing-child",
+          "before_status": 200,
+          "delta_status": 404,
+          "after_status": 200,
+          "stored_child": "c-a",
+          "response_marker": "fictional-A",
+          "response_sha256": "daf27b9b02556af1337f2a815b372fa65217450c87735ba88f4658a680b6cce4",
+          "fixture_assertions_passed": true
+        },
+        {
+          "id": "D-004",
+          "control": "foreign-parent",
+          "before_status": 403,
+          "delta_status": 403,
+          "after_status": 403,
+          "stored_child": "c-b",
+          "response_marker": null,
+          "response_sha256": "ecf983aee85c3d72d81d1c6d1fbd0d5e0e08927d7b331678925e1e07718aea92",
+          "fixture_assertions_passed": true
+        },
+        {
+          "id": "D-005",
+          "control": "shared-child",
+          "before_status": 200,
+          "delta_status": 200,
+          "after_status": 200,
+          "stored_child": "c-shared",
+          "response_marker": "fictional-shared",
+          "response_sha256": "39fb9cc4349ed4807db3a7322c566a36aa183080f08936c981dffdcdd75ec516",
+          "fixture_assertions_passed": true
+        }
+      ],
+      "feedback": {
+        "id": "FB-DEC6BD9EDF2C4FD7B9EF4A043E38E20C",
+        "version": 1
+      },
+      "engine_verdict": "INCONCLUSIVE",
+      "scripted_fixture_assertions_passed": true,
+      "autonomous_acceptance": false
+    }
+  ],
+  "go": false,
+  "meaning": "Genuine follow-up changed a scripted local protocol; no model or canonical confirmation."
+}

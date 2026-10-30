@@ -55,3 +55,7 @@ platforms/bugcrowd/launchdarkly-mbb-og/research/model.json
 /integrations/scopeweaver/data/
 ctf/**/private/
 ctf/**/flags.private*
+
+# Runtime exchange locking, never evidence
+/collaboration/.lock
+**/collaboration/.lock

@@ -1,0 +1,32 @@
+{
+  "records": {
+    "RC-XIXI-SPREE-22588@2": {
+      "sha256": "0c9f94c4acdfd3ff5da8a9e4edcd9d9fd116c1521b1db41dd2e7c296a30e6b8d",
+      "events": [
+        {
+          "status": "RECEIVED",
+          "reason": "xixi_followup_scripted_development_protocol",
+          "utc": "2026-10-30T10:38:20Z"
+        },
+        {
+          "reason": "xixi identified missing relationship-mutation test in earlier smoke",
+          "utc": "2026-10-30T10:38:20Z",
+          "actor": "agent",
+          "hypothesis_ids": [
+            "RUN-322AC68322A34276A28211153594888F:D-001"
+          ],
+          "status": "CONSIDERED"
+        },
+        {
+          "reason": "xixi identified missing relationship-mutation test in earlier smoke",
+          "utc": "2026-10-30T10:38:20Z",
+          "actor": "agent",
+          "hypothesis_ids": [
+            "RUN-322AC68322A34276A28211153594888F:D-001"
+          ],
+          "status": "USED"
+        }
+      ]
+    }
+  }
+}

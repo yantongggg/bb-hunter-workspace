@@ -1,0 +1,141 @@
+{
+  "schema": "research-partners.evaluation.v1",
+  "mode": "comparison",
+  "fixture_source_sha256": "6c74f55dd0504307280e04e2ee6f650d4e8887195dbd24265824c7837b22a600",
+  "rows": [
+    {
+      "arm": "raw",
+      "scenario": "vulnerable",
+      "fixture_sha256": "2772f1fc26ae83d17d05de9c319e0f2fe6dc395b02a86297960d5a8a21fed47a",
+      "experiment_budget": 8,
+      "status": "BLOCKED",
+      "failure": {
+        "type": "RuntimeError",
+        "message": "Codex planner invocation failed (exit 1); no experiment was selected"
+      },
+      "top5_precision": null,
+      "top5_denominator": 0,
+      "independently_validated_root_causes": null,
+      "false_confirmations": null,
+      "http_requests": 2,
+      "engine_http_requests": 2,
+      "model_calls": 1,
+      "successful_model_responses": 0,
+      "tokens": null,
+      "runtime_seconds": 0.081,
+      "artifact": "raw-vulnerable/state.json"
+    },
+    {
+      "arm": "raw",
+      "scenario": "secure",
+      "fixture_sha256": "62a0349dfea5e70033122f99965a129c8b3553ffa4acbc9bc49dcbf342d0016a",
+      "experiment_budget": 8,
+      "status": "BLOCKED",
+      "failure": {
+        "type": "RuntimeError",
+        "message": "Codex planner invocation failed (exit 1); no experiment was selected"
+      },
+      "top5_precision": null,
+      "top5_denominator": 0,
+      "independently_validated_root_causes": null,
+      "false_confirmations": null,
+      "http_requests": 2,
+      "engine_http_requests": 2,
+      "model_calls": 1,
+      "successful_model_responses": 0,
+      "tokens": null,
+      "runtime_seconds": 0.066,
+      "artifact": "raw-secure/state.json"
+    },
+    {
+      "arm": "current",
+      "scenario": "vulnerable",
+      "fixture_sha256": "2772f1fc26ae83d17d05de9c319e0f2fe6dc395b02a86297960d5a8a21fed47a",
+      "experiment_budget": 8,
+      "status": "BLOCKED",
+      "failure": {
+        "type": "RuntimeError",
+        "message": "Codex planner invocation failed (exit 1); no experiment was selected"
+      },
+      "top5_precision": null,
+      "top5_denominator": 0,
+      "independently_validated_root_causes": null,
+      "false_confirmations": null,
+      "http_requests": 2,
+      "engine_http_requests": 2,
+      "model_calls": 1,
+      "successful_model_responses": 0,
+      "tokens": null,
+      "runtime_seconds": 0.071,
+      "artifact": "current-vulnerable/state.json"
+    },
+    {
+      "arm": "current",
+      "scenario": "secure",
+      "fixture_sha256": "62a0349dfea5e70033122f99965a129c8b3553ffa4acbc9bc49dcbf342d0016a",
+      "experiment_budget": 8,
+      "status": "BLOCKED",
+      "failure": {
+        "type": "RuntimeError",
+        "message": "Codex planner invocation failed (exit 1); no experiment was selected"
+      },
+      "top5_precision": null,
+      "top5_denominator": 0,
+      "independently_validated_root_causes": null,
+      "false_confirmations": null,
+      "http_requests": 2,
+      "engine_http_requests": 2,
+      "model_calls": 1,
+      "successful_model_responses": 0,
+      "tokens": null,
+      "runtime_seconds": 0.069,
+      "artifact": "current-secure/state.json"
+    },
+    {
+      "arm": "xixi",
+      "scenario": "vulnerable",
+      "fixture_sha256": "2772f1fc26ae83d17d05de9c319e0f2fe6dc395b02a86297960d5a8a21fed47a",
+      "experiment_budget": 8,
+      "status": "BLOCKED",
+      "failure": {
+        "type": "RuntimeError",
+        "message": "Codex planner invocation failed (exit 1); no experiment was selected"
+      },
+      "top5_precision": null,
+      "top5_denominator": 0,
+      "independently_validated_root_causes": null,
+      "false_confirmations": null,
+      "http_requests": 2,
+      "engine_http_requests": 2,
+      "model_calls": 1,
+      "successful_model_responses": 0,
+      "tokens": null,
+      "runtime_seconds": 0.057,
+      "artifact": "xixi-vulnerable/state.json"
+    },
+    {
+      "arm": "xixi",
+      "scenario": "secure",
+      "fixture_sha256": "62a0349dfea5e70033122f99965a129c8b3553ffa4acbc9bc49dcbf342d0016a",
+      "experiment_budget": 8,
+      "status": "BLOCKED",
+      "failure": {
+        "type": "RuntimeError",
+        "message": "Codex planner invocation failed (exit 1); no experiment was selected"
+      },
+      "top5_precision": null,
+      "top5_denominator": 0,
+      "independently_validated_root_causes": null,
+      "false_confirmations": null,
+      "http_requests": 2,
+      "engine_http_requests": 2,
+      "model_calls": 1,
+      "successful_model_responses": 0,
+      "tokens": null,
+      "runtime_seconds": 0.069,
+      "artifact": "xixi-secure/state.json"
+    }
+  ],
+  "go": false,
+  "interpretation": "No uplift claim: blocked rows are unmeasured. Raw is a context ablation, not a separately validated baseline. Held-out evaluation with frozen opaque IDs and hard request/model/token/time caps remains required."
+}

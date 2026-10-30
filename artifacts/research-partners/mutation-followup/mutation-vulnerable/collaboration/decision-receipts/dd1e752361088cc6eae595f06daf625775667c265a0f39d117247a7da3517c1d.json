@@ -1,0 +1,25 @@
+{
+  "hypothesis_id": "RUN-322AC68322A34276A28211153594888F:D-002",
+  "decision": {
+    "action": "experiment",
+    "hypothesis": "Does the local application actually expose a parent-to-child mutation, and if so is child authorization enforced independently? Separate that from a cross-owner GET probe.",
+    "reason": "Test parent and child permission separately: foreign-child",
+    "expected_invariant": "Authorization on parent and child relationship must both hold before association or disclosure; valid sharing policy must be considered.",
+    "negative_control": "Secure twin plus nonexistent, foreign and legitimately shared controls",
+    "partnership": [],
+    "id": "D-002",
+    "decision_source": "scripted",
+    "observation": {
+      "id": "D-002",
+      "control": "foreign-child",
+      "before_status": 200,
+      "delta_status": 200,
+      "after_status": 200,
+      "stored_child": "c-b",
+      "response_marker": "fictional-B",
+      "response_sha256": "f2cdeae593bf8274691a03e474daaa3acee3a0c3b5ad66eb4d02d19354bc42f2",
+      "fixture_assertions_passed": true
+    }
+  },
+  "partnership": []
+}

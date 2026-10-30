@@ -1,0 +1,29 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RQ",
+  "id": "RQ-140BE461D7F4AF5B7CA02208",
+  "version": 1,
+  "author": "BB Hunter Agent",
+  "created_utc": "2026-10-30T10:38:20Z",
+  "title": "Public research gap: mutation-vulnerable",
+  "claims": [
+    {
+      "text": "No independently validated result; status codes or skipped experiments are not proof.",
+      "label": "OBSERVED",
+      "evidence": [
+        "platforms/lab/mutation-vulnerable/research/partnership_runs/RUN-322AC68322A34276A28211153594888F.json"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "FB-322AC68322A34276A28211153594888F",
+      "version": 1
+    }
+  ],
+  "question": "Find public alternative explanations, missing prerequisites and falsifiers for this result. Execution may be blocked; do not infer a target vulnerability. No independently validated result; status codes or skipped experiments are not proof.",
+  "allowed_work": "public_research_only",
+  "execution_authorized": false,
+  "priority": "normal",
+  "gap": "inconclusive_result"
+}

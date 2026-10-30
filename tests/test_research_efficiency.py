@@ -94,7 +94,9 @@ class ResearchEfficiencyTests(unittest.TestCase):
         self.assertNotEqual(experiment_fingerprint(first), experiment_fingerprint(changed))
 
     def test_routine_recon_is_selected_without_a_model_invocation(self):
-        planner = CodexChainResearchPlanner(timeout=5, model="test-model")
+        # This is an adapter unit test: inference is stubbed below, not a live model run.
+        with patch("bbintel.agent_runner.shutil.which", return_value="/unit-test-only/codex"):
+            planner = CodexChainResearchPlanner(timeout=5, model="test-model")
         with patch.object(planner, "_invoke", side_effect=AssertionError("model should not run")):
             decision = planner.decide(context())
         self.assertEqual(decision["action"], "experiment")
@@ -124,7 +126,9 @@ class ResearchEfficiencyTests(unittest.TestCase):
                       "claim": "", "root_cause": "", "uncertainty": "",
                       "final_resource_ref": "", "owner_actor": "", "reader_actor": ""},
         }
-        planner = CodexChainResearchPlanner(timeout=5, model="test-model")
+        # This is an adapter unit test: inference is stubbed below, not a live model run.
+        with patch("bbintel.agent_runner.shutil.which", return_value="/unit-test-only/codex"):
+            planner = CodexChainResearchPlanner(timeout=5, model="test-model")
         model_context = context(attempted=attempted, resources=[resource])
         model_context["recent_decisions"] = [{"negative_evidence": False}]
         with patch.object(planner, "_invoke", return_value=answer) as invoke:
@@ -158,7 +162,9 @@ class ResearchEfficiencyTests(unittest.TestCase):
                       "claim": "", "root_cause": "", "uncertainty": "",
                       "final_resource_ref": "", "owner_actor": "", "reader_actor": ""},
         }
-        planner = CodexChainResearchPlanner(timeout=5, model="test-model")
+        # This is an adapter unit test: inference is stubbed below, not a live model run.
+        with patch("bbintel.agent_runner.shutil.which", return_value="/unit-test-only/codex"):
+            planner = CodexChainResearchPlanner(timeout=5, model="test-model")
         with patch.object(planner, "_invoke", return_value=answer):
             decision = planner.decide(context(attempted=attempted, resources=[resource]))
         self.assertEqual(decision["action"], "stop")

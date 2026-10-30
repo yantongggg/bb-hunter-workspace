@@ -1,0 +1,29 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RQ",
+  "id": "RQ-6B37545963A427B48D391A49",
+  "version": 1,
+  "author": "BB Hunter Agent",
+  "created_utc": "2026-10-30T10:34:33Z",
+  "title": "Public research gap: comparison-lab",
+  "claims": [
+    {
+      "text": "{'type': 'BudgetExceeded', 'message': 'adapter_has_no_enforceable_total_token_cap'}",
+      "label": "OBSERVED",
+      "evidence": [
+        "platforms/lab/comparison-lab/research/partnership_runs/RUN-381B892F4E0947DB89D8E836B230F5E2.json"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "FB-381B892F4E0947DB89D8E836B230F5E2",
+      "version": 1
+    }
+  ],
+  "question": "Find public alternative explanations, missing prerequisites and falsifiers for this result. Execution may be blocked; do not infer a target vulnerability. {'type': 'BudgetExceeded', 'message': 'adapter_has_no_enforceable_total_token_cap'}",
+  "allowed_work": "public_research_only",
+  "execution_authorized": false,
+  "priority": "high",
+  "gap": "blocked_execution"
+}

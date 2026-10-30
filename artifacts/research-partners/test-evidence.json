@@ -1,0 +1,43 @@
+{
+  "first_full_regression": {
+    "commit": "934bc1123c584d2749c3202483588487ca81c41f",
+    "command": "python3 -m unittest discover -s /tmp/bb-hunter-partners-regression/tests -v",
+    "tests": 183,
+    "skipped": 7,
+    "seconds": 30.49,
+    "outcome": "PASS",
+    "isolation": "Independent disposable clone; generated fixture mutations were not committed"
+  },
+  "model_preflight": {
+    "command": "Existing CodexPlanner._invoke with a minimal structured ready response",
+    "status": "BLOCKED",
+    "exit_code": 1,
+    "stderr": "failed to initialize in-process app-server client: Read-only file system (os error 30)",
+    "credential_changes": false,
+    "successful_model_responses": 0
+  },
+  "note": "See final acceptance report for later retests.",
+  "reviewed_full_regression": {
+    "commit": "8302c9166da1c15bfecb0d5e9dd1133adeab09fd",
+    "command": "python3 -m unittest discover -s /tmp/bb-hunter-partners-reviewed-regression/tests -v",
+    "tests": 191,
+    "skipped": 7,
+    "seconds": 31.952,
+    "outcome": "PASS",
+    "recursive_feedback_hash_checks": 16
+  },
+  "remote_ci_initial_failure": {
+    "run_id": 41042413435,
+    "errors": 3,
+    "reason": "Existing pure adapter unit tests required Codex CLI at construction; inference was already stubbed",
+    "fix": "Patch binary discovery only within those unit-test constructors; no live model claim"
+  },
+  "guarded_task_migration": {
+    "actor": "parent xixi",
+    "verified_utc": "2026-10-30T10:30:59Z",
+    "legacy_writer": "disabled",
+    "production_exchange_branch": null,
+    "fallback": "reviewable ChatGPT output, GitHub delivery BLOCKED",
+    "task_run_triggered": false
+  }
+}

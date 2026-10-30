@@ -1,0 +1,56 @@
+{
+  "hypothesis_id": "RUN-A915D32FE34A4AEB91D61DA7F1C0BA12:D-004",
+  "decision": {
+    "id": "D-004",
+    "action": "experiment",
+    "phase": "research",
+    "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+    "reason": "Test a discovered object slot with the other authorized identity",
+    "decision_source": "deterministic",
+    "alternative_hypotheses": [],
+    "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+    "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+    "experiment": {
+      "key": "3d5e41c48da109967acb34e1728a6f216fd307c89090c399a1ce06e02469ec9f",
+      "endpoint": "ep-f5aa3103592c",
+      "method": "GET",
+      "actor": "A",
+      "path": "/api/catalog/VEH-17b2edc2aab8",
+      "bindings": [
+        {
+          "location": "path",
+          "name": "serialCode",
+          "value_ref": "ref-de40a4ddbfd127e4",
+          "literal": "",
+          "value_type": "reference"
+        }
+      ],
+      "resource_refs": [
+        "ref-de40a4ddbfd127e4"
+      ]
+    },
+    "observation": {
+      "status": 404,
+      "duration_ms": 1,
+      "response_bytes_capped": 20,
+      "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+      "response_header_names": [
+        "content-length",
+        "content-type",
+        "date",
+        "server"
+      ],
+      "json_kind": "object",
+      "field_count": 1,
+      "resource_handles": [],
+      "resource_groups": [],
+      "shape_paths": [
+        "/:object"
+      ],
+      "semantic_states": []
+    },
+    "negative_evidence": true,
+    "workflow_record": null
+  },
+  "partnership": []
+}

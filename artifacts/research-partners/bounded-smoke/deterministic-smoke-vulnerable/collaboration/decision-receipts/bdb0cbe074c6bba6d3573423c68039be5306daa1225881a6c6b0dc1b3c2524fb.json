@@ -1,0 +1,22 @@
+{
+  "hypothesis_id": "RUN-F448851A53EA4270B4541F479EDDE617:D-004",
+  "decision": {
+    "id": "D-004",
+    "action": "submit_candidate",
+    "phase": "research",
+    "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+    "reason": "A validation-ready cross-identity response repeated an observed resource handle",
+    "decision_source": "deterministic",
+    "candidate_id": "C-001",
+    "candidate": {
+      "decision_id": "D-002",
+      "source_endpoint": "ep-f5aa3103592c",
+      "resource_ref": "ref-7a5ebac5b089cdf0",
+      "owner_actor": "A",
+      "reader_actor": "B",
+      "model_status": "candidate_only"
+    },
+    "validation": "pending_canonical_confirmation"
+  },
+  "partnership": []
+}
