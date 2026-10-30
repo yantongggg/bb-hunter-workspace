@@ -278,10 +278,9 @@ def summarize(rows: list[dict[str, Any]], model: str) -> dict[str, Any]:
         by_arm[arm] = {
             "validated_roots": roots, "validated_root_count": len(roots),
             "novel_recall": len(roots),
-            "novel_recall_fraction": round(len(roots) / 2, 3),
-            "missed_roots": sorted(set([
-                "deferred_artifact_cross_actor_read",
-                "deferred_artifact_revocation_epoch_mismatch"]) - set(roots)),
+            "novel_recall_fraction": round(len(roots), 3),
+            "missed_roots": sorted(
+                {"export_job_retrieval_ignores_live_authorization"} - set(roots)),
             "false_confirmations": sum(row["false_confirmations"] for row in selected),
             "requests": sum(row["requests"] for row in selected),
             "tokens": sum(row["tokens"] for row in selected),

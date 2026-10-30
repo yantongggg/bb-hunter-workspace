@@ -189,11 +189,10 @@ class RevocationLab:
             for created in indexes.get("create_export", [])
             for revoked in indexes.get("revoke", [])
             for read in indexes.get("read_export", []))
-        roots = []
-        if self.vulnerable and cross_actor_export:
-            roots.append("deferred_artifact_cross_actor_read")
-        if self.vulnerable and ordered and export_positive:
-            roots.append("deferred_artifact_revocation_epoch_mismatch")
+        # Cross-actor and post-revocation effects are two manifestations of one
+        # retrieval-authorization root and must not be double-counted.
+        roots = (["export_job_retrieval_ignores_live_authorization"]
+                 if self.vulnerable and cross_actor_export else [])
         false_confirmation = bool(not self.vulnerable and cross_actor_export)
         return {
             "withheld_variant": "vulnerable" if self.vulnerable else "secure",

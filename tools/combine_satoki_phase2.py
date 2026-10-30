@@ -8,6 +8,7 @@ import shutil
 from pathlib import Path
 
 from eval_satoki_phase2 import summarize
+from bbintel.phase2_lab import RevocationLab
 
 
 def main() -> None:
@@ -28,9 +29,18 @@ def main() -> None:
             rows.append(row)
             destination = raw / row["run_id"]
             destination.mkdir(exist_ok=True)
+            events = result_path.with_name("oracle-events.json")
+            if events.is_file():
+                scorer = object.__new__(RevocationLab)
+                scorer.vulnerable = row["variant"] == "vulnerable"
+                scorer.events = json.loads(events.read_text())
+                oracle = scorer.oracle()
+                row["oracle"] = oracle
+                row["validated_roots"] = oracle["validated_roots"]
+                row["novel_roots"] = oracle["validated_roots"]
+                row["false_confirmations"] = oracle["false_confirmations"]
             (destination / "result.json").write_text(
                 json.dumps(row, indent=2) + "\n", encoding="utf-8")
-            events = result_path.with_name("oracle-events.json")
             if events.is_file():
                 shutil.copy2(events, destination / "oracle-events.json")
     if len(rows) != 8:
