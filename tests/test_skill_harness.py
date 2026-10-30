@@ -5,7 +5,10 @@ import json
 import subprocess
 import sys
 import tempfile
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:  # macOS system Python 3.9
+    import tomli as tomllib
 import unittest
 from pathlib import Path
 
