@@ -41,8 +41,11 @@ this consolidation review.
 ### High priority
 
 1. **The test suite is not hermetic.** A full run modifies tracked fixture
-   research JSON/session files and creates new evidence/session records. Tests
-   must use temporary roots or restore fixtures automatically.
+   research JSON/session files and creates new evidence/session records. A
+   linked disposable Git worktree was observed resolving and modifying the
+   canonical checkout, so worktrees are not an adequate isolation boundary.
+   Tests must use injected temporary roots or restore fixtures automatically;
+   until then, run them only in a separate disposable clone.
 2. **Model performance trails the deterministic comparator.** The recorded
    model run used 37 calls and more than 600k input tokens while missing both
    vulnerable root causes found deterministically.

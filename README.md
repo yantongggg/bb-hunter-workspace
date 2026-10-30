@@ -77,7 +77,7 @@ be committed, even to this private repository.
 
 ## Tests
 
-Run the suite in a disposable clone or worktree:
+Run the suite in a disposable clone outside the active worktree set:
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -85,8 +85,10 @@ git diff --check
 ```
 
 The current suite passes, but some benchmark tests write research state under
-tracked fixture directories. Until test isolation is fixed, do not run the
-full suite in a working copy containing irreplaceable uncommitted research.
+tracked fixture directories and can resolve the canonical checkout even when
+invoked from a linked Git worktree. Until test isolation is fixed, do not run
+the full suite from this worktree set or from a working copy containing
+irreplaceable uncommitted research.
 
 Useful local evaluations:
 
