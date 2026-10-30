@@ -113,7 +113,85 @@ class Partnership:
               'hypothesis_ids': [self.run_id + ':' + d['id'] for d in state.get('decisions', [])],
               'rc_refs': [ref(r) for r in self.offered.values()], 'outcome': outcome, 'reason': reason,
               'metrics': {'http_requests': metrics.get('http_requests_total'),
-                          'model_calls': metrics.get('model_invocations'), 'tokens': metrics.get('tokens'),
+                          'model_calls': metrics.get('model_invocations'), 'tokens': metrics.get('tokens') or (None if metrics.get('model_invocations') else {}),
                           'runtime_seconds': metrics.get('seconds')}}
         self.exchange.put(fb)
+        if self.requests:
+            for request in self.requests:
+                request_from_feedback(self.exchange, fb, request['question'])
+        elif outcome != 'VALIDATED':
+            request_from_feedback(self.exchange, fb)
         return fb
+
+
+def verify_feedback(exchange: Exchange, feedback: dict) -> Path:
+    from .collaboration import validate
+    validate(feedback)
+    if feedback['kind'] != 'FB':
+        raise ValueError('Expected FB')
+    artifact = (exchange.root / feedback['run']['artifact']).resolve()
+    if not artifact.is_relative_to(exchange.root) or not artifact.is_file():
+        raise ValueError('Feedback artifact missing or outside workspace')
+    if hashlib.sha256(artifact.read_bytes()).hexdigest() != feedback['run']['sha256']:
+        raise ValueError('Feedback evidence hash mismatch')
+    return artifact
+
+
+def request_from_feedback(exchange: Exchange, feedback: dict, question: str = '') -> dict:
+    verify_feedback(exchange, feedback)
+    gap = {'NEGATIVE': 'negative_result', 'BLOCKED': 'blocked_execution',
+           'DUPLICATE': 'missing_precondition'}.get(feedback['outcome'], 'inconclusive_result')
+    rq = {'schema': 'research-partners.v1', 'kind': 'RQ',
+          'id': 'RQ-' + hashlib.sha256((feedback['id'] + question).encode()).hexdigest()[:24].upper(),
+          'version': 1, 'author': 'BB Hunter Agent', 'created_utc': feedback['created_utc'],
+          'title': 'Public research gap: ' + feedback['run']['target'],
+          'claims': [{'text': feedback['reason'], 'label': 'OBSERVED',
+                      'evidence': [feedback['run']['artifact']]}], 'links': [ref(feedback)],
+          'question': question or ('Find public alternative explanations, missing prerequisites and falsifiers '
+                                   'for this result. Execution may be blocked; do not infer a target vulnerability. '
+                                   + feedback['reason']),
+          'allowed_work': 'public_research_only', 'execution_authorized': False,
+          'priority': 'high' if feedback['outcome'] == 'BLOCKED' else 'normal', 'gap': gap}
+    exchange.put(rq)
+    return rq
+
+
+def follow_up(exchange: Exchange, candidate: dict) -> dict:
+    """Accept externally authored follow-up; no invented xixi response or auto-review."""
+    from .collaboration import validate
+    validate(candidate)
+    if candidate['kind'] != 'RC':
+        raise ValueError('Follow-up must be an RC')
+    linked = [r for r in candidate['links'] if r['id'].startswith(('FB-', 'RQ-'))]
+    if not linked:
+        raise ValueError('Follow-up must link feedback or a research request')
+    for reference in linked:
+        original = exchange.get(reference['id'], reference['version'])
+        if original['kind'] == 'FB':
+            verify_feedback(exchange, original)
+    result = exchange.put(candidate)
+    sync = exchange.base / 'follow-ups' / f"{candidate['id']}.v{candidate['version']}.json"
+    core.write_json(sync, {'candidate': ref(candidate), 'answers': linked,
+                          'review_required': True, 'next_question': candidate['research']['question']})
+    return result
+
+
+def curate_candidate(exchange: Exchange, candidate: dict) -> list[str]:
+    """Link reviewed source records to the existing KB; never promote a technique."""
+    if exchange.root != core.ROOT.resolve() or not exchange.approved(candidate):
+        raise ValueError('Curating requires a reviewed candidate in the active workspace')
+    from .knowledge import save_source
+    linked = []
+    for source in candidate['sources']:
+        ident = 'SRC-RC-' + hashlib.sha256(source['url'].encode()).hexdigest()[:24].upper()
+        from .knowledge import layer_dir
+        path = layer_dir(1) / (ident + '.json')
+        if not path.exists():
+            save_source({'id': ident, 'title': source['title'], 'url': source['url'],
+                         'published': source['published'], 'verification_status': 'unverified',
+                         'pipeline_status': 'source_recorded', 'collaboration_ref': ref(candidate)})
+        linked.append(ident)
+    core.write_json(exchange.base / 'knowledge-links' / f"{candidate['id']}.v{candidate['version']}.json",
+                    {'candidate': ref(candidate), 'layer1_source_ids': linked,
+                     'promotion': 'Existing Knowledge Curator validation and review pipeline only'})
+    return linked
