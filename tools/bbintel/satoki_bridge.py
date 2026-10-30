@@ -39,6 +39,21 @@ def _digest(value: Any) -> str:
     return hashlib.sha256(_stable(value).encode("utf-8")).hexdigest()
 
 
+def _contains_sensitive_key(value: Any) -> bool:
+    if isinstance(value, dict):
+        for key, child in value.items():
+            normalized = str(key).lower().replace("-", "_")
+            if normalized in {"token", "access_token", "refresh_token", "secret",
+                              "password", "cookie", "authorization", "api_key",
+                              "session_cookie"}:
+                return True
+            if _contains_sensitive_key(child):
+                return True
+    elif isinstance(value, list):
+        return any(_contains_sensitive_key(child) for child in value)
+    return False
+
+
 def _text(value: Any, label: str, *, limit: int = 1000, allow_empty: bool = False) -> str:
     if not isinstance(value, str) or (not allow_empty and not value.strip()) or len(value) > limit:
         raise BridgeContractError(f"{label} must be a bounded string")
@@ -329,7 +344,8 @@ class ResearchBridge:
                  satoki2_commit: str, bb_hunter_commit: str, state_path: Path,
                  budget: BridgeBudget, max_no_progress: int = 3,
                  cleanup_handler: Callable[[dict[str, Any], dict[str, Any]], dict[str, Any]] | None = None,
-                 crash_injector: Callable[[str], None] | None = None):
+                 crash_injector: Callable[[str], None] | None = None,
+                 planner_context: dict[str, Any] | None = None):
         self.planner = planner
         self.executor = executor
         self.validator = validator
@@ -344,6 +360,11 @@ class ResearchBridge:
         self.max_no_progress = max_no_progress
         self.cleanup_handler = cleanup_handler
         self.crash_injector = crash_injector
+        context = planner_context or {}
+        if (not isinstance(context, dict) or len(_stable(context).encode()) > 32768 or
+                _contains_sensitive_key(context)):
+            raise BridgeContractError("planner_context is unsafe")
+        self.planner_context = json.loads(_stable(context))
         self.private_path = state_path.with_name(state_path.stem + "-private.json")
         self.journal = RequestRecoveryJournal(
             state_path.with_name(state_path.stem + "-journal.json"))
@@ -598,6 +619,7 @@ class ResearchBridge:
             "incomplete_validation": self.state["incomplete_validation"],
             "request_journal_unresolved": self.journal.public_unresolved(),
             "planner_plan": self.state["planner_plan"],
+            "documented_context": self.planner_context,
             "rules": {"planner_cannot_execute": True, "planner_cannot_confirm": True,
                       "provenance_labels": sorted(PROVENANCE),
                       "confirmation_owner": "BB Hunter canonical evidence gate"},
@@ -605,7 +627,10 @@ class ResearchBridge:
 
     def _check_budget(self, proposal: dict[str, Any]) -> None:
         remaining = self._remaining()
-        for name in remaining:
+        # Planner tokens were already charged before this proposal existed. The
+        # proposal token allocation is advisory for subsequent planning, while
+        # request/time allocations bound the execution that follows now.
+        for name in ("requests", "time_seconds"):
             if proposal["budgets"][name] > remaining[name]:
                 raise BridgeContractError(f"proposal exceeds remaining {name} budget")
         if remaining["requests"] < 1 or remaining["time_seconds"] < 1:
@@ -663,6 +688,7 @@ class ResearchBridge:
         self._active_request_limit = proposal["budgets"]["requests"]
         self._active_requests = 0
         self._active_cleanup_required = bool(proposal["cleanup"]["required"])
+        prior_handles = set(self.executor.graph.resources)
         try:
             execution = self.executor.execute(intention)
             disposition, failure = "observed", None
@@ -700,6 +726,16 @@ class ResearchBridge:
         cleanup = {"status": "not_required", "verified": True}
         state_changes: list[dict[str, Any]] = []
         if disposition == "observed" and proposal["method"] not in READ_METHODS:
+            request = execution.get("request") or {}
+            observation = execution.get("observation") or {}
+            for handle in observation.get("resource_handles") or []:
+                if handle not in prior_handles:
+                    self.executor.graph.mark_created(
+                        handle, actor=proposal["actor_ref"],
+                        action_id=proposal["experiment_id"],
+                        request_key=str(request.get("key") or ""),
+                        basis_kind="observed_write_response",
+                        dependencies=list(request.get("resource_refs") or []))
             cleanup = self.cleanup_handler(proposal, execution)  # type: ignore[misc]
             if not cleanup.get("verified"):
                 self._cleanup_obligation(proposal["experiment_id"], "cleanup_unverified")
@@ -811,10 +847,6 @@ class ResearchBridge:
                 self.state["stop_reason"] = decision["reason"]
                 break
             proposal = validate_proposal(decision["proposal"])
-            if decision_tokens > proposal["budgets"]["tokens"]:
-                self.state["status"] = "paused"
-                self.state["stop_reason"] = "proposal exceeded its declared token budget"
-                break
             proposal_digest = _digest(proposal)
             prior = self.state["experiments"].get(proposal["experiment_id"])
             if prior:
