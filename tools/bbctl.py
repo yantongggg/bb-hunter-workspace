@@ -15,7 +15,8 @@ from bbintel.core import PLATFORMS, require_platform, require_slug
 from bbintel.dashboard import overview, render_text, target_metrics
 from bbintel.evaluate import run_benchmark
 from bbintel.evidence import add_evidence, for_hypothesis, merge_for_gate
-from bbintel.hypothesis import expand_from_model, list_hypotheses, load_hypothesis, persist_new, search_hypotheses
+from bbintel.hypothesis import (expand_from_model, list_hypotheses, load_hypothesis,
+                                persist_new, route_research_queue, search_hypotheses)
 from bbintel.import_existing import import_target
 from bbintel.ingest import classify_source, extract_technique_stub, ingest_source, mark_reproduced, mark_validated, record_failed_experiment, review_and_promote
 from bbintel.investigator import run_lab
@@ -97,6 +98,11 @@ def main() -> None:
         sp = h_sub.add_parser(name)
         sp.add_argument("--platform", required=True, choices=PLATFORMS)
         sp.add_argument("--target", required=True)
+    queue = h_sub.add_parser("queue")
+    queue.add_argument("--platform", required=True, choices=PLATFORMS)
+    queue.add_argument("--target", required=True)
+    queue.add_argument("--active-limit", type=int, default=5)
+    queue.add_argument("--exploration-slots", type=int, default=1)
     show = h_sub.add_parser("show")
     show.add_argument("--platform", required=True, choices=PLATFORMS)
     show.add_argument("--target", required=True)
@@ -301,7 +307,15 @@ def _dispatch(args: argparse.Namespace) -> None:
             _json({"created": len(generated), "ids": [h["id"] for h in generated]})
         elif args.h_cmd == "list":
             rows = list_hypotheses(platform, target)
-            _json([{"id": h["id"], "title": h.get("title"), "status": h.get("status"), "score": h.get("score"), "delta": h.get("delta")} for h in rows])
+            _json([{"id": h["id"], "title": h.get("title"), "status": h.get("status"),
+                    "score": h.get("score"), "delta": h.get("delta"),
+                    "research_lane": h.get("research_lane"),
+                    "applicability": (h.get("applicability") or {}).get("status")}
+                   for h in rows])
+        elif args.h_cmd == "queue":
+            _json(route_research_queue(
+                list_hypotheses(platform, target), active_limit=args.active_limit,
+                exploration_slots=args.exploration_slots))
         elif args.h_cmd == "show":
             _json(load_hypothesis(platform, target, args.id))
         elif args.h_cmd == "challenge":

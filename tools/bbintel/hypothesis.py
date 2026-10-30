@@ -115,6 +115,7 @@ def empty_hypothesis(platform: str, target: str, ident: str) -> dict[str, Any]:
         "assumptions": [],
         "supporting_evidence": [],
         "contradicting_evidence": [],
+        "claim_provenance": [],
         "expected_behavior": "",
         "actual_behavior": "",
         "negative_controls": [],
@@ -144,6 +145,13 @@ def _base_from_technique(tech: dict[str, Any], platform: str, target: str, ident
     hyp["distinguishing_tests"] = list(tech.get("validation_strategy") or [])
     hyp["negative_controls"] = list(tech.get("negative_controls") or [])
     hyp["potential_impact"] = tech.get("impact") or ""
+    sources = list(tech.get("sources") or []) or [tech.get("id") or "TECH-UNKNOWN"]
+    hyp["claim_provenance"] = [{
+        "claim_type": "ANALOGY",
+        "direction": "support",
+        "source_id": str(source),
+        "claim": "Technique knowledge may seed a test but is not target evidence",
+    } for source in sources]
     hyp["benign_alternatives"] = [
         "Intended public or documented shared data.",
         "Caller accessed an object they own.",
@@ -163,6 +171,140 @@ def rank_score(hyp: dict[str, Any]) -> float:
     )
     hyp["score"] = round(score, 4)
     return hyp["score"]
+
+
+def route_research_queue(hypotheses: list[dict[str, Any]], *, active_limit: int = 5,
+                         exploration_slots: int = 1) -> dict[str, Any]:
+    """Route evidence-supported hypotheses without treating analogy as target fact."""
+    if active_limit < 1:
+        raise ValueError("active_limit must be positive")
+    if exploration_slots < 0 or exploration_slots > active_limit:
+        raise ValueError("exploration_slots must fit within active_limit")
+    supported = []
+    exploratory = []
+    backlog = []
+    for original in hypotheses:
+        hyp = dict(original)
+        if hyp.get("status") in {"confirmed", "disproved", "inconclusive", "out-of-scope"}:
+            hyp["research_lane"] = "backlog"
+            hyp["applicability"] = {
+                "status": "completed",
+                "terminal_status": hyp.get("status"),
+                "confirmation_eligible": False,
+            }
+            backlog.append(hyp)
+            continue
+        claims = [row for row in hyp.get("claim_provenance") or []
+                  if isinstance(row, dict)]
+        evidence = [row for row in [
+                    *claims,
+                    *(hyp.get("supporting_evidence") or []),
+                ]
+                    if isinstance(row, dict) and
+                    str(row.get("direction") or "support").lower() == "support" and
+                    str(row.get("claim_type") or "").upper() in {"OBSERVED", "DOCUMENTED"}]
+        challenges = [row for row in [
+                      *(row for row in claims
+                        if str(row.get("direction") or "support").lower() == "contradict"),
+                      *(hyp.get("contradicting_evidence") or []),
+                  ] if isinstance(row, dict)]
+        contradictions = [row for row in challenges
+                          if str(row.get("claim_type") or "").upper() in
+                          {"OBSERVED", "DOCUMENTED"}]
+        tests = [str(value).strip() for value in hyp.get("distinguishing_tests") or []
+                 if str(value).strip()]
+        if contradictions:
+            hyp["research_lane"] = "backlog"
+            hyp["applicability"] = {
+                "status": "contradicted",
+                "confirmation_eligible": False,
+                "contradiction_ids": [
+                    str(row.get("source_id") or "") for row in contradictions],
+            }
+            backlog.append(hyp)
+        elif evidence and tests:
+            hyp["research_lane"] = "exploit"
+            hyp["applicability"] = {
+                "status": "supported",
+                "confirmation_eligible": False,
+                "reason": "Applicability only; independent evidence validation is still required",
+                "evidence_ids": [str(row.get("source_id") or "") for row in evidence],
+                "falsification_test": tests[0],
+                "challenges": [str(row.get("source_id") or "") for row in challenges],
+            }
+            supported.append(hyp)
+        else:
+            hyp["applicability"] = {
+                "status": "unknown",
+                "confirmation_eligible": False,
+                "reason": "No target-specific observed or documented support",
+            }
+            if tests and (float(hyp.get("novelty") or 0) > 0 or
+                          float(hyp.get("testability") or 0) > 0):
+                hyp["research_lane"] = "explore"
+                exploratory.append(hyp)
+            else:
+                hyp["research_lane"] = "backlog"
+                backlog.append(hyp)
+    supported.sort(key=lambda row: float(row.get("score") or 0), reverse=True)
+    exploratory.sort(key=lambda row: (
+        float(row.get("novelty") or 0),
+        float(row.get("testability") or 0),
+        float(row.get("score") or 0),
+    ), reverse=True)
+    explore_count = min(exploration_slots, len(exploratory))
+    exploit_count = active_limit - explore_count
+    exploit = _select_diverse(supported, exploit_count)
+    explore = _select_diverse(exploratory, explore_count)
+    selected_ids = {hyp["id"] for hyp in [*exploit, *explore]}
+    for hyp in [*supported, *exploratory]:
+        if hyp["id"] in selected_ids:
+            continue
+        hyp["research_lane"] = "backlog"
+        backlog.append(hyp)
+    return {
+        "active": [*exploit, *explore],
+        "exploit": exploit,
+        "explore": explore,
+        "backlog": backlog,
+        "limits": {"active": active_limit, "exploration_slots": exploration_slots},
+    }
+
+
+def _select_diverse(rows: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
+    if limit <= 0:
+        return []
+    selected = []
+    seen_objects = set()
+    for row in rows:
+        object_type = str(row.get("object_type") or "-")
+        if object_type in seen_objects:
+            continue
+        selected.append(row)
+        seen_objects.add(object_type)
+        if len(selected) == limit:
+            return selected
+    selected_ids = {row["id"] for row in selected}
+    seen_clusters = {
+        (str(row.get("object_type") or "-"), str(row.get("category") or "-"))
+        for row in selected
+    }
+    for row in rows:
+        cluster = (str(row.get("object_type") or "-"), str(row.get("category") or "-"))
+        if row["id"] in selected_ids or cluster in seen_clusters:
+            continue
+        selected.append(row)
+        selected_ids.add(row["id"])
+        seen_clusters.add(cluster)
+        if len(selected) == limit:
+            return selected
+    for row in rows:
+        if row["id"] in selected_ids:
+            continue
+        selected.append(row)
+        if len(selected) == limit:
+            break
+    return selected
 
 
 def _reachability(endpoint: dict[str, Any] | None) -> float:
@@ -226,6 +368,16 @@ def _add(candidates: list[dict[str, Any]], seen: set[str], hyp: dict[str, Any]) 
     if key in seen:
         return
     seen.add(key)
+    context = hyp.get("target_context") or {}
+    if context:
+        confidence = str(context.get("confidence") or "inferred").upper()
+        claim_type = confidence if confidence in {"OBSERVED", "DOCUMENTED"} else "INFERRED"
+        hyp.setdefault("claim_provenance", []).append({
+            "claim_type": claim_type,
+            "direction": "support",
+            "source_id": str(context.get("source_id") or "TARGET-MODEL"),
+            "claim": "The target model contains a potentially applicable boundary",
+        })
     rank_score(hyp)
     candidates.append(hyp)
 
@@ -272,7 +424,12 @@ def expand_from_model(model: dict[str, Any], *, include_existing: bool = True) -
             hyp["title"] = f"{object_type} {delta.replace('_', ' ')}"
             hyp["impact_class"] = _impact_for((detail_ep or {}).get("side_effect") or "read", delta)
             hyp["reachability"] = reach
-            hyp["target_context"] = {"endpoint": (detail_ep or {}).get("path"), "method": (detail_ep or {}).get("method")}
+            hyp["target_context"] = {
+                "endpoint": (detail_ep or {}).get("path"),
+                "method": (detail_ep or {}).get("method"),
+                "confidence": (detail_ep or {}).get("confidence"),
+                "source_id": (detail_ep or {}).get("id"),
+            }
             hyp["next_research_direction"] = DELTA_BY_EXPANSION.get(delta, "")
             _add(candidates, seen, hyp)
 
@@ -390,7 +547,10 @@ def expand_from_model(model: dict[str, Any], *, include_existing: bool = True) -
 
 def persist_new(model: dict[str, Any], generated: list[dict[str, Any]]) -> list[Path]:
     written = []
-    for hyp in generated:
+    queue = route_research_queue(generated)
+    routed = {hyp["id"]: hyp for hyp in [*queue["active"], *queue["backlog"]]}
+    for original in generated:
+        hyp = routed[original["id"]]
         hyp.setdefault("status", "untested")
         hyp["target_context"] = {
             **(hyp.get("target_context") or {}),
