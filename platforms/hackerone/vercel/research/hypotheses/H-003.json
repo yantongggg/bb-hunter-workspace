@@ -1,0 +1,97 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-003",
+  "platform": "hackerone",
+  "target": "vercel",
+  "created_utc": "2026-10-29T07:12:00Z",
+  "updated_utc": "2026-10-29T07:15:23Z",
+  "title": "Workflow CLI localhost UI exposes unauthenticated RPC on all interfaces",
+  "category": "source-assisted-hunter",
+  "technique_id": "",
+  "object_type": "workflow-observability-control-plane",
+  "operation": "read-and-cancel",
+  "delta": "network_identity",
+  "impact_class": "read-write",
+  "status": "hypothesis",
+  "confidence": 0.15,
+  "score": 0.84,
+  "target_context": {
+    "asset": "vercel/workflow",
+    "actor": "isolated victim local world and unauthenticated LAN-role client"
+  },
+  "observations": [
+    {
+      "utc": "2026-10-29T07:18:00Z",
+      "summary": "The current published web server bound to every interface and accepted read and cancel RPCs over a non-loopback address.",
+      "expected": "A UI represented as localhost is reachable only through loopback, or remote RPCs require authentication.",
+      "actual": "The server bound [::]; an unauthenticated LAN request read the private workflow canary and changed the run from running to cancelled.",
+      "supports": true,
+      "contradicts": false,
+      "matches_fp": false,
+      "run": "20261029T073000Z-workflow-web-lan",
+      "case_id": ""
+    },
+    {
+      "utc": "2026-10-29T07:28:00Z",
+      "summary": "The actual workflow@5.2.3 executable reproduced the bind mismatch and unauthenticated cancellation.",
+      "expected": "CLI output advertising localhost corresponds to a loopback-only listener.",
+      "actual": "The CLI printed both a [::] listener and a localhost UI URL; the LAN-address cancellation returned HTTP 200 and independent storage showed cancelled.",
+      "supports": true,
+      "contradicts": false,
+      "matches_fp": false,
+      "run": "20261029T073000Z-workflow-web-lan",
+      "case_id": ""
+    }
+  ],
+  "assumptions": [
+    "The victim runs the local Workflow web UI while connected to a network containing an untrusted peer.",
+    "The host firewall permits the selected development port.",
+    "The Vercel HackerOne program accepts Vercel Workflow as a Tier-1 OSS asset."
+  ],
+  "supporting_evidence": [
+    "workflow@5.2.3 CLI output advertised localhost while the underlying server reported [::].",
+    "Requests to a real non-loopback IPv4 address read a random private canary without credentials.",
+    "An unauthenticated cancelRun RPC changed independently read victim state from running to cancelled.",
+    "An intentionally invalid bearer token was accepted rather than rejected.",
+    "The current release source omits hostname and dispatches unauthenticated read and mutation methods.",
+    "The final standalone ZIP passed from a fresh extraction."
+  ],
+  "contradicting_evidence": [
+    "The @workflow/web README warns that intentionally self-hosted deployments include no authentication and require an external access layer."
+  ],
+  "expected_behavior": "The CLI local UI binds only loopback by default, and any intentionally remote control plane authenticates state-changing RPCs.",
+  "actual_behavior": "The CLI advertises a localhost URL but binds every interface; an unauthenticated LAN client can read workflow data and mutate run state.",
+  "negative_controls": [
+    "The attacker used a non-loopback interface rather than localhost.",
+    "The primary request contained neither a cookie nor Authorization header.",
+    "A deliberately invalid bearer token was not rejected.",
+    "Victim state was read directly from separate local storage before and after the RPC.",
+    "All data and network services were local throwaway fixtures."
+  ],
+  "false_positive_conditions": [
+    "The CLI explicitly documents and visibly warns that its local UI binds all interfaces.",
+    "The listener is actually loopback-only on supported systems.",
+    "A hidden authentication layer rejects unauthenticated RPCs.",
+    "The program treats the self-hosting warning as authorizing all-interface exposure in the local CLI path."
+  ],
+  "distinguishing_tests": [
+    "Run the current published CLI and compare its displayed localhost URL with the kernel listener address.",
+    "Connect through a non-loopback interface without credentials and read a random canary.",
+    "Invoke cancelRun and independently verify the persisted state transition.",
+    "Repeat with an invalid bearer token and confirm it is rejected or ignored."
+  ],
+  "benign_alternatives": [
+    "All-interface binding is an intentional and sufficiently disclosed behavior of the CLI local UI.",
+    "A host firewall always prevents network peers from reaching development ports."
+  ],
+  "validation_status": "hypothesis",
+  "potential_impact": "A reachable network peer can inspect workflow payloads and hooks and invoke control-plane mutations using the victim process's backend authority.",
+  "demonstrated_impact": "An unauthenticated LAN-role client read a private workflow canary and cancelled a running local workflow; independent victim storage confirmed the transition.",
+  "next_research_direction": "Researcher manually reviews the standalone ZIP and policy framing, then explicitly approves or rejects submission.",
+  "testability": 1.0,
+  "reachability": 0.85,
+  "novelty": 0.9,
+  "evidence_support": 0.95,
+  "in_scope": true,
+  "notes": "Keep the claim scoped to the CLI localhost/all-interface mismatch; do not report the documented self-hosted no-auth design as the vulnerability."
+}

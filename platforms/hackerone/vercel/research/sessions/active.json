@@ -1,0 +1,72 @@
+{
+  "schema": "bbintel.session.v1",
+  "id": "S-20261029T024604",
+  "platform": "hackerone",
+  "target": "vercel",
+  "status": "active",
+  "phase": "local_oss_execution",
+  "created_utc": "2026-10-29T02:46:04Z",
+  "updated_utc": "2026-10-29T07:35:00Z",
+  "history": [],
+  "blockers": [],
+  "use_roles": true,
+  "roles": {
+    "researcher": {
+      "status": "active",
+      "notes": "Live account verification remains paused. A third local OSS candidate in Vercel Workflow has an independently runnable ZIP and an actual-CLI reproduction of unauthenticated LAN read and cancellation. No production target traffic or real credentials.",
+      "utc": "2026-10-29T07:35:00Z"
+    },
+    "skeptic": {
+      "status": "active",
+      "notes": "The Vercel CLI upload issue remains below submission threshold. Skills retains inline-token/shared-lock policy risk. Workflow Web proves impact, but maintainers may argue the self-hosting no-auth warning covers the CLI path; the report is narrowly framed around the localhost/all-interface mismatch.",
+      "utc": "2026-10-29T07:35:00Z"
+    },
+    "validator": {
+      "status": "active",
+      "notes": "Workflow Web bound [::] on current packages. No-auth and invalid-token LAN requests read a private canary; cancelRun changed independently read victim state from running to cancelled. Three source runs, actual workflow@5.2.3 CLI execution, and a fresh ZIP run passed.",
+      "utc": "2026-10-29T07:35:00Z"
+    }
+  },
+  "reasoning_log": [
+    {
+      "utc": "2026-10-29T03:13:46Z",
+      "decision": "Do not bypass or repeatedly retry phone verification; continue only with local in-scope OSS assets.",
+      "evidence": "Vercel UI explicitly requested a 12-hour wait."
+    },
+    {
+      "utc": "2026-10-29T03:13:46Z",
+      "decision": "Reject Nitro devProxy prefix behavior and cache Set-Cookie behavior as report candidates.",
+      "evidence": "The former is documented v2 behavior; the latter is already public in nitrojs/nitro#3468 and fixed on the newer cache line."
+    },
+    {
+      "utc": "2026-10-29T03:24:08Z",
+      "decision": "Promote the Vercel CLI bulk-redirect directory-symlink escape to a verified Medium report candidate, without submitting it.",
+      "evidence": "@vercel/client@18.2.3 independently included and hashed an out-of-root canary as redirects/canary.txt; two negative controls had zero canary matches; current upstream main has the same code; public duplicate searches were negative."
+    },
+    {
+      "utc": "2026-10-29T04:31:13Z",
+      "decision": "Strengthen the Vercel CLI candidate with actual HTTP upload evidence and consolidate the filePathMap parent-symlink bypass under the same root cause.",
+      "evidence": "The published createDeployment flow uploaded exact canary bytes to a localhost /v2/files fixture for both entry points; splitting them would inflate one canonicalization defect."
+    },
+    {
+      "utc": "2026-10-29T04:31:13Z",
+      "decision": "Promote skills URL credential handling to a separate verified Medium report candidate, without submission.",
+      "evidence": "Published skills@1.7.4 printed FAKE_CANARY_TOKEN and wrote it into source and sourceUrl during a successful locally redirected clone; main 92a9a34 retains the behavior; GitLab documents this HTTPS token URL form."
+    },
+    {
+      "utc": "2026-10-29T04:33:10Z",
+      "decision": "Keep both candidates below confirmed HackerOne finding status.",
+      "evidence": "The deterministic evidence gate rejected confirmation because local OSS transcripts are not canonical HTTP case artifacts and program-level scope, semantic intent, and impact remain unverified."
+    },
+    {
+      "utc": "2026-10-29T06:45:15Z",
+      "decision": "Promote the Skills credential candidate to manual-validator likely and submission-reviewable, while keeping Vercel CLI below submission threshold.",
+      "evidence": "A two-principal localhost smart-HTTP fixture proved access denied without the credential and successful private-canary read only after recovering the credential from the victim's generated lock. The complete chain passed four source runs and one fresh-ZIP run. Vercel CLI still lacks attacker retrieval."
+    },
+    {
+      "utc": "2026-10-29T07:35:00Z",
+      "decision": "Promote the Workflow CLI local-UI network exposure to manual-validator likely and submission-reviewable, without submitting it.",
+      "evidence": "Current workflow@5.2.3 advertised localhost while listening on [::]. An unauthenticated LAN-role client read a random private workflow name and cancelled the running workflow; separate victim storage confirmed running-to-cancelled. The actual CLI path and fresh standalone ZIP both reproduced the result."
+    }
+  ]
+}

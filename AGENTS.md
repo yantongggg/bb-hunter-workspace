@@ -1,6 +1,6 @@
-# Agent repository guide (Grok and Codex)
+# Agent repository guide
 
-This is a private reproducible research workspace. Use the project Skills in `.agents/skills/` when relevant. Grok also loads them from `~/.grok/skills` via `tools/skill_discovery.py`, so hunts outside this repo still find `$bb-hunter` and the specialists. The same instructions apply to Grok and Codex.
+This is a private reproducible research workspace. These rules are the shared authority for Codex, Claude Code, Grok, and future hosts. Read `SOURCE_OF_TRUTH.md` before changing architecture, skills, evidence, or branch roles. Use the project Skills in `.agents/skills/` when relevant; host-specific files and skill entries are bridges, not independent rule sources.
 
 - Save each program at `platforms/<platform>/<target>/` and keep independent run history.
 - Do not commit credentials, tokens, cookies, customer/banking data, raw captures or private evidence.
@@ -18,3 +18,5 @@ Specialist skills: `$api-surface-mapper`, `$js-recon`, `$api-authz-hunter`, `$ap
 - CTF cases live under `ctf/<event>/<challenge>/`, with reproducible solvers and timestamped runs. Use `$ctf-solver`.
 - ScopeWeaver is a separate, pinned upstream checkout; project-local integration documentation is under `integrations/scopeweaver/`. Do not assume the backend or MCP adapter is running. Use `$scopeweaver-operator` only when that service is up.
 - Official program policy is the authority. Record it with `bbctl scope` before expanding tests. Local scope files must reflect that policy, not replace it.
+- Planner or orchestration code may rank and replan experiments, but it must not bypass scope enforcement, identity separation, the shared HTTP transport, cleanup obligations, evidence integrity, or independent confirmation. See `docs/SATOKI2_INTEGRATION_BOUNDARY.md`.
+- Run the full test/evaluation suite only in a disposable clone or worktree until tracked-state mutation is fixed. A green test result does not authorize committing generated fixture state.

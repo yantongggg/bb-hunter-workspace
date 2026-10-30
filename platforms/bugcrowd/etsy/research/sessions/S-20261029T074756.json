@@ -1,0 +1,47 @@
+{
+  "schema": "bbintel.session.v1",
+  "id": "S-20261029T074756",
+  "platform": "bugcrowd",
+  "target": "etsy",
+  "status": "active",
+  "phase": "scope_locked",
+  "created_utc": "2026-10-29T07:47:56Z",
+  "updated_utc": "2026-10-29T07:47:56Z",
+  "history": [],
+  "blockers": [
+    "Cross-identity authorization testing requires a second distinct researcher-controlled Etsy identity.",
+    "Authenticated API testing requires an Etsy developer application and securely held credentials."
+  ],
+  "use_roles": true,
+  "roles": {
+    "researcher": {
+      "status": "active",
+      "notes": "Mapping the official API description and prioritizing safe self-owned-resource experiments."
+    },
+    "skeptic": {
+      "status": "active",
+      "notes": "Reject public-data behavior, missing ownership controls, and unsupported impact claims."
+    },
+    "validator": {
+      "status": "idle",
+      "notes": ""
+    }
+  },
+  "reasoning_log": [
+    {
+      "utc": "2026-10-29T08:05:00Z",
+      "decision": "Select Etsy as the initial Bugcrowd target after reviewing the live program brief.",
+      "basis": "Tier 1 Web/API scope and official API documentation permit high-signal mapping while preserving strict self-owned-resource boundaries."
+    },
+    {
+      "utc": "2026-10-29T08:05:00Z",
+      "decision": "Restrict current work to public documentation and mechanical OpenAPI analysis.",
+      "basis": "Two distinct self-owned identities and secure API credentials are not yet established; no customer identifier may be tested as a substitute."
+    },
+    {
+      "utc": "2026-10-29T08:05:00Z",
+      "decision": "Do not use broad scanners or automate etsypayments.com.",
+      "basis": "The program explicitly restricts site-wide scanning and automated scanning of the payments target."
+    }
+  ]
+}

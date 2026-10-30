@@ -1,0 +1,46 @@
+{
+  "schema": "bbintel.session.v1",
+  "id": "S-20261029T075208",
+  "platform": "bugcrowd",
+  "target": "clickhouse",
+  "status": "active",
+  "phase": "hypothesis_testing",
+  "created_utc": "2026-10-29T07:52:08Z",
+  "updated_utc": "2026-10-29T16:55:00Z",
+  "history": [
+    "Selected ClickHouse after Etsy required anti-bot and account prerequisites that prevented useful isolated automation.",
+    "Locked testing to the open-source clickhouse-server in disposable localhost containers.",
+    "Rejected H-001 after upstream tests proved the observed filesystem() symlink behavior is intentional.",
+    "Reproduced H-002 behavior with direct-path and privilege negative controls; rejected it because the symlink prerequisite was not attacker-controlled.",
+    "Validated H-003 source-grant bypass with direct URL and CREATE DATABASE negative controls on official 26.9 and 26.10 images.",
+    "Ran the packaged clean-room PoC twice successfully, created a redacted ZIP, and removed all disposable lab containers and their private Docker network.",
+    "Validated H-004 row-policy dependency shadowing through native and HTTP interfaces on 26.9, 26.10, and head.",
+    "Validated H-005 against immutable additional_table_filters profiles on 26.9, 26.10, and head, then replayed the final ZIP from a clean extraction."
+  ],
+  "blockers": [],
+  "use_roles": true,
+  "roles": {
+    "researcher": {
+      "status": "active",
+      "notes": "Root-cause-deduplicating H-004 and H-005 before deciding whether to consolidate them into one row-filter bypass report."
+    },
+    "skeptic": {
+      "status": "active",
+      "notes": "H-005 is not a status-code finding: immutable-filter baseline, override rejection, wrong-name control, sensitive-row effect, and fully-qualified counterfactual all passed. Separate-bounty novelty remains unproven."
+    },
+    "validator": {
+      "status": "active",
+      "notes": "H-005 reproduced on 26.9.27.3, 26.10.3.7, and 26.11.1.880 plus HTTP multipart and clean-ZIP replay."
+    }
+  },
+  "reasoning_log": [
+    "Primary authorization source: current ClickHouse GitHub Security Policy directs reports to Bugcrowd.",
+    "Execution baseline: official ClickHouse 26.10.3.7 container with fixture-only mounts and data.",
+    "H-001 is not reportable because the exact behavior is an explicit upstream integration-test expectation.",
+    "H-002 was rejected because its prerequisite requires host-level filesystem control.",
+    "H-003 is a genuine authorization delta: direct URL access is denied, while DataLakeCatalog performs GET/POST without URL or S3 source grants.",
+    "H-003 is constrained by remote_host_filter and by the CREATE DATABASE plus feature-flag prerequisites; severity should be reported conservatively.",
+    "H-005 crosses an intended access-control boundary because ClickHouse documentation directs row restrictions to row policies or additional_table_filters, and the profile is CONST so the attacker cannot override it.",
+    "H-005 is a technically valid P2 candidate but may belong to the same root-cause family as H-004; do not claim two bounty awards without distinct-fix evidence."
+  ]
+}

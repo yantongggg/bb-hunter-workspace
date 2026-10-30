@@ -1,0 +1,25 @@
+# BB Hunter source of truth
+
+Updated: 2026-10-30 (Asia/Kuala_Lumpur)
+
+## Authority map
+
+| Concern | Source of truth | Boundary |
+| --- | --- | --- |
+| Shared agent rules | `AGENTS.md` | `CLAUDE.md` and host configuration are thin entry points only. |
+| Skill logic | `.agents/skills/<name>/SKILL.md` | `.grok/skills` and any global Claude/Codex/Grok installations are bridges only. |
+| Research engine | `tools/bbintel/` and `tools/bbctl.py` | Documentation describes behavior; tests and code decide what is implemented. |
+| Safety and evidence contracts | `tools/libbb.py`, evidence/confirmation code, and regression tests | Planner output, HTTP status, and report prose cannot override these gates. |
+| Target and engagement state | `platforms/<platform>/<target>/` | Keep local reproduction, platform acceptance, and bounty payment as separate statuses. |
+| Benchmark claims | Versioned files under `artifacts/` plus the exact commit and command | Run in a disposable worktree; generated output must not silently rewrite target state. |
+| SATOKI2-derived architecture | `docs/SATOKI2_INTEGRATION_BOUNDARY.md` | Import narrow contracts and measured ideas, not SATOKI2 phase directories or unproven uplift claims. |
+
+## Branch consolidation checkpoint
+
+- PR #1 added the adversarial research engine and is merged.
+- PR #4 consolidated the complete stacked history of PR #2 and PR #3 into `main`; those PRs must not be integrated again.
+- `research-engagements` contains later sanitized engagement records. Its claims remain local technical candidates unless a record explicitly identifies independent platform acceptance or payment.
+
+## Maintenance rule
+
+Change information at its owner, then update derived documentation and regenerate bridges. Do not maintain long-form rules, skills, or finding status independently in multiple worktrees.

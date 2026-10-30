@@ -1,0 +1,15 @@
+{
+  "name": "workflow-web-lan-auth-bypass-poc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "poc": "node poc.mjs"
+  },
+  "dependencies": {
+    "@workflow/web": "5.0.6",
+    "@workflow/world": "5.0.5",
+    "@workflow/world-local": "5.1.2",
+    "cbor-x": "1.6.8"
+  }
+}
