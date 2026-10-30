@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from .auth_context import AuthContextStore
-from .attack_state import AttackStateGraph
+from .attack_state import AttackStateGraph, state_transition_frontier as build_state_transition_frontier
 from .chain_validation import IndependentChainValidator
 from .coverage import reconcile_research_coverage
 from .core import read_json, research_dir, target_dir, utc_now, write_json
@@ -324,6 +324,7 @@ def _metrics(state: dict[str, Any], planner: Any, executor: ExperimentExecutor,
     writes = [row for row in workflow_rows if row.get("kind") == "write"]
     cleanup = [row for row in workflow_rows if row.get("kind") == "cleanup"]
     created = {handle for row in writes for handle in row.get("created_resources") or []}
+    transition_plans = list(state.get("state_transition_frontier") or [])
     return {
         "decision_source": source,
         "surface_requests": surface_requests,
@@ -371,6 +372,11 @@ def _metrics(state: dict[str, Any], planner: Any, executor: ExperimentExecutor,
         "cleanup_actions": len(cleanup),
         "successful_cleanup_actions": sum(row.get("outcome") == "compensation_observed" for row in cleanup),
         "outstanding_cleanup_obligations": len(ledger.outstanding()) if ledger else 0,
+        "state_transition_plans": len(transition_plans),
+        "open_state_transition_plans": sum(
+            row.get("status") in {"open", "preserved_open"} for row in transition_plans),
+        "validated_state_transition_plans": sum(
+            row.get("status") == "validated" for row in transition_plans),
         "seconds": round(time.monotonic() - started, 3),
     }
 
@@ -469,9 +475,14 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
         graph_view = graph.prompt_view()
         leads = _research_leads(state, graph)
         chain_opportunities = _chain_opportunities(state, graph) if multi_step_research else []
+        transition_frontier = build_state_transition_frontier(
+            state=state, catalog=catalog, observation_graph=graph, workflows=workflows,
+            steps_remaining=remaining,
+        ) if multi_step_research and ledger else []
         memory.checkpoint(
             decisions=state["decisions"], leads=leads,
             chain_opportunities=chain_opportunities,
+            state_transition_frontier=transition_frontier,
         )
         attempted_experiments = [{"endpoint": row["experiment"]["endpoint"],
                                   "actor": row["experiment"]["actor"],
@@ -514,6 +525,7 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
                 "id", "decision_ids", "root_cause", "verdict", "rejection",
             ) if row.get(key) is not None} for row in state["chains"][-8:]]
             context["chain_opportunities"] = chain_opportunities
+            context["state_transition_frontier"] = transition_frontier
             context["chain_validation_available"] = phase == "research"
         return context
 
@@ -954,9 +966,16 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
         }
     state["planner_invocations"] = list(getattr(planner, "invocations", []))
     state["planner_routing"] = list(getattr(planner, "routing_events", []))
+    transition_frontier = build_state_transition_frontier(
+        state=state, catalog=catalog, observation_graph=graph, workflows=workflows,
+        steps_remaining=max(0, max_experiments - len([
+            row for row in state["decisions"] if row.get("action") == "experiment"])),
+    ) if multi_step_research and ledger else []
+    state["state_transition_frontier"] = transition_frontier
     memory.checkpoint(
         decisions=state["decisions"], leads=_research_leads(state, graph),
         chain_opportunities=_chain_opportunities(state, graph) if multi_step_research else [],
+        state_transition_frontier=transition_frontier,
     )
     state["research_memory"] = memory.prompt_view(recent=4)
     state["metrics"] = _metrics(state, planner, executor, started, len(surface_observations),

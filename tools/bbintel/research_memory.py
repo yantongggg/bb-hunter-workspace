@@ -53,7 +53,8 @@ class ResearchMemory:
         }
 
     def checkpoint(self, *, decisions: list[dict[str, Any]], leads: list[dict[str, Any]],
-                   chain_opportunities: list[dict[str, Any]]) -> None:
+                   chain_opportunities: list[dict[str, Any]],
+                   state_transition_frontier: list[dict[str, Any]] | None = None) -> None:
         evidence: list[dict[str, Any]] = []
         inference_index: dict[tuple[str, str], dict[str, Any]] = {}
         fingerprints: list[str] = []
@@ -96,15 +97,20 @@ class ResearchMemory:
                 "from_decision_id", "to_decision_id", "resource_ref", "invariant_kind",
                 "owner_actor", "reader_actor", "candidate_status")},
         } for row in chain_opportunities]
+        transition_plans = list(state_transition_frontier or [])
         self.data = {
             "schema": SCHEMA, "platform": self.platform, "target": self.target,
             "evidence": evidence, "inferences": list(inference_index.values()),
             "dependencies": dependencies,
+            "state_transition_frontier": transition_plans,
             "experiment_fingerprints": list(dict.fromkeys(fingerprints)),
             "counts": {
                 "decisions": len(decisions), "experiments": experiments,
                 "negative_experiments": negative, "research_leads": len(leads),
                 "dependency_candidates": len(chain_opportunities),
+                "open_state_transition_plans": sum(
+                    row.get("status") in {"open", "preserved_open"}
+                    for row in transition_plans),
             },
             "updated_utc": utc_now(),
         }
@@ -115,6 +121,7 @@ class ResearchMemory:
         evidence = self.data.get("evidence") or []
         inferences = self.data.get("inferences") or []
         dependencies = self.data.get("dependencies") or []
+        transition_plans = self.data.get("state_transition_frontier") or []
         return {
             "schema": SCHEMA,
             "counts": dict(self.data.get("counts") or {}),
@@ -122,6 +129,7 @@ class ResearchMemory:
             "recent_evidence": evidence[-recent:],
             "active_inferences": inferences[-8:],
             "dependency_frontier": dependencies[-8:],
+            "state_transition_frontier": transition_plans[-8:],
             "older_evidence": {
                 "count": max(0, len(evidence) - recent),
                 "decision_ids": [row.get("decision_id") for row in evidence[:-recent]],

@@ -407,6 +407,9 @@ class CodexChainResearchPlanner(CodexPlanner):
         if (context.get("phase") != "research" or context.get("research_leads") or
                 context.get("chain_opportunities") or context.get("steps_remaining", 0) <= 0):
             return None
+        if any(row.get("status") in {"open", "preserved_open"}
+               for row in context.get("state_transition_frontier") or []):
+            return None
         from .deterministic_research import DeterministicChainResearchPlanner
         decision = DeterministicChainResearchPlanner().decide(context)
         if decision.get("action") != "experiment":
@@ -481,7 +484,12 @@ class CodexChainResearchPlanner(CodexPlanner):
             "chain candidate, clean up, or stop. You own hypothesis generation: consider alternative "
             "authorization, state-machine, business-invariant, and cross-feature explanations without a "
             "fixed sequence. Use attack_state_frontier to connect observations, resources, operations, "
-            "states, and uncertainty. A chain needs at least two completed experiments and an explicit "
+            "states, and uncertainty. state_transition_frontier is an inferred proof-gap index, not an "
+            "oracle or finding: choose the actual actor, resource, operation, and bindings yourself. When "
+            "a lifecycle hypothesis is promising, preserve and advance a before -> authorized transition "
+            "-> after -> independent-control sequence. Compare semantic state and non-status effects, revise "
+            "the hypothesis when the observed delta contradicts it, and leave unfinished proof gaps open. "
+            "A chain needs at least two completed experiments and an explicit "
             "ordered dependency whose resource_ref was observed by the earlier step and consumed by the "
             "later step. Do not call adjacent successes dependent without evidence. Revise after negative "
             "evidence, and prefer experiments that distinguish competing hypotheses or unlock a new state. "
