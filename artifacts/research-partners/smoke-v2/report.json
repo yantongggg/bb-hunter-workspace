@@ -1,0 +1,47 @@
+{
+  "schema": "research-partners.evaluation.v1",
+  "mode": "smoke",
+  "fixture_source_sha256": "6c74f55dd0504307280e04e2ee6f650d4e8887195dbd24265824c7837b22a600",
+  "rows": [
+    {
+      "arm": "deterministic-smoke",
+      "scenario": "vulnerable",
+      "fixture_sha256": "2772f1fc26ae83d17d05de9c319e0f2fe6dc395b02a86297960d5a8a21fed47a",
+      "experiment_budget": 8,
+      "status": "COMPLETE",
+      "failure": null,
+      "top5_precision": 1.0,
+      "top5_denominator": 1,
+      "independently_validated_root_causes": 1,
+      "false_confirmations": 0,
+      "http_requests": 12,
+      "engine_http_requests": 12,
+      "model_calls": 0,
+      "successful_model_responses": 0,
+      "tokens": {},
+      "runtime_seconds": 0.125,
+      "artifact": "deterministic-smoke-vulnerable/state.json"
+    },
+    {
+      "arm": "deterministic-smoke",
+      "scenario": "secure",
+      "fixture_sha256": "62a0349dfea5e70033122f99965a129c8b3553ffa4acbc9bc49dcbf342d0016a",
+      "experiment_budget": 8,
+      "status": "COMPLETE",
+      "failure": null,
+      "top5_precision": null,
+      "top5_denominator": 0,
+      "independently_validated_root_causes": 0,
+      "false_confirmations": 0,
+      "http_requests": 6,
+      "engine_http_requests": 6,
+      "model_calls": 0,
+      "successful_model_responses": 0,
+      "tokens": {},
+      "runtime_seconds": 0.055,
+      "artifact": "deterministic-smoke-secure/state.json"
+    }
+  ],
+  "go": false,
+  "interpretation": "Operational deterministic smoke is not autonomous or benefit evidence."
+}

@@ -118,3 +118,16 @@ class FeedbackTests(unittest.TestCase):
             self.assertFalse(partner.exchange.approved(rc))
             artifact.write_text('{}')
             with self.assertRaises(ValueError): verify_feedback(partner.exchange, fb)
+
+class OutcomeTests(unittest.TestCase):
+    def test_outcomes_do_not_infer_negative_from_status(self):
+        from bbintel.partnership import result_outcome
+        self.assertEqual(result_outcome({'rejection': 'Duplicate candidate for the same endpoint'}, {})[0], 'DUPLICATE')
+        self.assertEqual(result_outcome({}, {'independently_validated': True})[0], 'VALIDATED')
+        self.assertEqual(result_outcome({}, {'status': 403})[0], 'INCONCLUSIVE')
+        checks = dict.fromkeys(('scope_enforced', 'two_distinct_identities', 'actor_scoped_workflows',
+                               'stable_legitimate_baseline', 'reader_control_is_distinct', 'public_control_is_distinct'), True)
+        checks['delta_matches_owner_resource'] = False
+        self.assertEqual(result_outcome({}, {'checks': checks})[0], 'NEGATIVE')
+        checks['stable_legitimate_baseline'] = False
+        self.assertEqual(result_outcome({}, {'checks': checks})[0], 'INCONCLUSIVE')

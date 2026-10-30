@@ -126,7 +126,7 @@ class Exchange:
         return offered
 
     def transition(self, platform: str, target: str, ref: dict, status: str, reason: str,
-                   hypothesis_ids: list[str] | None = None) -> None:
+                   hypothesis_ids: list[str] | None = None, actor: str = "agent") -> None:
         core.require_platform(platform)
         core.require_slug(target)
         if not reason.strip():
@@ -143,7 +143,7 @@ class Exchange:
             if status not in allowed.get(old, set()):
                 raise ValueError(f'Invalid transition {old} -> {status}')
             entry['events'].append({'status': status, 'reason': reason, 'utc': core.utc_now(),
-                                    'hypothesis_ids': hypothesis_ids or []})
+                                    'hypothesis_ids': hypothesis_ids or [], 'actor': actor})
             core.write_json(path, state)
 
     def migrate_legacy(self) -> dict:

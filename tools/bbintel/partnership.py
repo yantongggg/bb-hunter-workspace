@@ -9,6 +9,20 @@ from . import core
 from .collaboration import Exchange, ref
 
 
+def result_outcome(candidate: dict, validation: dict) -> tuple[str, str]:
+    rejection = str(candidate.get('rejection') or '')
+    if rejection.startswith('Duplicate candidate') or 'root cause already independently validated' in rejection:
+        return 'DUPLICATE', rejection
+    if validation.get('independently_validated'):
+        return 'VALIDATED', 'Existing independent controls accepted the local result; canonical confirmation is separate.'
+    checks = validation.get('checks', {})
+    required = ('scope_enforced', 'two_distinct_identities', 'actor_scoped_workflows',
+                'stable_legitimate_baseline', 'reader_control_is_distinct', 'public_control_is_distinct')
+    if all(checks.get(k) is True for k in required) and checks.get('delta_matches_owner_resource') is False:
+        return 'NEGATIVE', 'Controlled replay did not reproduce the proposed cross-identity disclosure in this run.'
+    return 'INCONCLUSIVE', rejection or 'Independent controls were absent or incomplete.'
+
+
 def checkpoint(platform: str, target: str, stage: str) -> list[dict]:
     exchange = Exchange()
     if not (exchange.base / 'inbox/candidates').is_dir():
@@ -83,24 +97,32 @@ class Partnership:
             status = entry['events'][-1]['status']
             if status == 'RECEIVED':
                 self.exchange.transition(self.platform, self.target, ref(row), 'CONSIDERED',
-                    'Run ended; no explicit adoption decision was returned')
+                    'Runtime evaluated disposition only; planner did not return an adoption decision', actor='runtime')
                 status = 'CONSIDERED'
             if status == 'CONSIDERED':
                 self.exchange.transition(self.platform, self.target, ref(row), 'SKIPPED',
-                    'Deferred or not selected within this run; no adoption is claimed')
+                    'Deferred or not selected within this run; no adoption is claimed', actor='runtime')
         relative = Path('platforms') / self.platform / self.target / 'research/partnership_runs' / (self.run_id + '.json')
         snapshot = {**state, 'partnership_decisions': self.decisions}
         core.write_json(self.exchange.root / relative, snapshot)
         checksum = hashlib.sha256((self.exchange.root / relative).read_bytes()).hexdigest()
         metrics = state.get('metrics', {})
         validations = state.get('validations', []) + state.get('chain_validations', [])
+        results = []
+        for candidate in state.get('candidates', []) + state.get('chains', []):
+            validation = next((v for v in validations if v.get('candidate_id', v.get('chain_id')) == candidate['id']), {})
+            verdict, why = result_outcome(candidate, validation)
+            decision_ids = candidate.get('decision_ids') or [candidate.get('decision_id', candidate['id'])]
+            for ident in decision_ids:
+                results.append({'hypothesis_id': self.run_id + ':' + ident, 'outcome': verdict,
+                                'reason': why, 'evidence': [relative.as_posix()]})
         if state.get('interruption'):
             outcome, reason = 'BLOCKED', str(state['interruption'])
         elif any(v.get('independently_validated') for v in validations):
             outcome, reason = 'VALIDATED', 'Existing independent validator accepted local execution evidence; finding confirmation remains separate.'
-        elif validations and all(v.get('verdict') in {'duplicate', 'duplicate_root_cause'} for v in validations):
+        elif results and all(v['outcome'] == 'DUPLICATE' for v in results):
             outcome, reason = 'DUPLICATE', 'All submitted candidates duplicate existing validated roots.'
-        elif validations and all(v.get('verdict') in {'disproved', 'negative', 'rejected'} for v in validations):
+        elif results and all(v['outcome'] == 'NEGATIVE' for v in results):
             outcome, reason = 'NEGATIVE', 'Independent validation rejected submitted claims; see original controls.'
         else:
             outcome, reason = 'INCONCLUSIVE', 'No independently validated result; status codes or skipped experiments are not proof.'
@@ -111,7 +133,7 @@ class Partnership:
               'run': {'platform': self.platform, 'target': self.target, 'id': self.run_id,
                       'artifact': relative.as_posix(), 'sha256': checksum},
               'hypothesis_ids': [self.run_id + ':' + d['id'] for d in state.get('decisions', [])],
-              'rc_refs': [ref(r) for r in self.offered.values()], 'outcome': outcome, 'reason': reason,
+              'rc_refs': [ref(r) for r in self.offered.values()], 'results': results, 'outcome': outcome, 'reason': reason,
               'metrics': {'http_requests': metrics.get('http_requests_total'),
                           'model_calls': metrics.get('model_invocations'), 'tokens': metrics.get('tokens') or (None if metrics.get('model_invocations') else {}),
                           'runtime_seconds': metrics.get('seconds')}}

@@ -10,6 +10,8 @@ from bbintel.partnership import curate_candidate, follow_up, verify_feedback
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    from pathlib import Path
+    parser.add_argument('--root', type=Path, help='Exchange workspace or isolated evidence bundle')
     sub = parser.add_subparsers(dest='action', required=True)
     for action in ('validate', 'put', 'follow-up'):
         sub.add_parser(action).add_argument('file')
@@ -32,7 +34,7 @@ def main():
             command.add_argument('--version', type=int, required=True)
     sub.add_parser('migrate-legacy')
     args = parser.parse_args()
-    e = Exchange()
+    e = Exchange(args.root)
     if args.action in {'validate', 'put', 'follow-up'}:
         from pathlib import Path
         record = validate(core.read_json(Path(args.file)))

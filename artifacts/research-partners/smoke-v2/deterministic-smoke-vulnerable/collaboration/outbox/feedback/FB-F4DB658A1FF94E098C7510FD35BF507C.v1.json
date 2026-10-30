@@ -1,0 +1,58 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "FB",
+  "id": "FB-F4DB658A1FF94E098C7510FD35BF507C",
+  "version": 1,
+  "author": "BB Hunter Agent",
+  "created_utc": "2026-10-30T10:24:18Z",
+  "title": "Research feedback: comparison-lab",
+  "links": [],
+  "claims": [
+    {
+      "text": "Existing independent validator accepted local execution evidence; finding confirmation remains separate.",
+      "label": "OBSERVED",
+      "evidence": [
+        "platforms/lab/comparison-lab/research/partnership_runs/RUN-F4DB658A1FF94E098C7510FD35BF507C.json"
+      ]
+    }
+  ],
+  "run": {
+    "platform": "lab",
+    "target": "comparison-lab",
+    "id": "RUN-F4DB658A1FF94E098C7510FD35BF507C",
+    "artifact": "platforms/lab/comparison-lab/research/partnership_runs/RUN-F4DB658A1FF94E098C7510FD35BF507C.json",
+    "sha256": "62acbf4676aee3e2054c83ead3265714853102d8cb544b3e98860aa8f90843ca"
+  },
+  "hypothesis_ids": [
+    "RUN-F4DB658A1FF94E098C7510FD35BF507C:D-001",
+    "RUN-F4DB658A1FF94E098C7510FD35BF507C:D-002",
+    "RUN-F4DB658A1FF94E098C7510FD35BF507C:D-003",
+    "RUN-F4DB658A1FF94E098C7510FD35BF507C:D-004",
+    "RUN-F4DB658A1FF94E098C7510FD35BF507C:D-005",
+    "RUN-F4DB658A1FF94E098C7510FD35BF507C:D-006"
+  ],
+  "rc_refs": [
+    {
+      "id": "RC-XIXI-SPREE-22588",
+      "version": 1
+    }
+  ],
+  "results": [
+    {
+      "hypothesis_id": "RUN-F4DB658A1FF94E098C7510FD35BF507C:D-002",
+      "outcome": "VALIDATED",
+      "reason": "Existing independent controls accepted the local result; canonical confirmation is separate.",
+      "evidence": [
+        "platforms/lab/comparison-lab/research/partnership_runs/RUN-F4DB658A1FF94E098C7510FD35BF507C.json"
+      ]
+    }
+  ],
+  "outcome": "VALIDATED",
+  "reason": "Existing independent validator accepted local execution evidence; finding confirmation remains separate.",
+  "metrics": {
+    "http_requests": 12,
+    "model_calls": 0,
+    "tokens": {},
+    "runtime_seconds": 0.125
+  }
+}

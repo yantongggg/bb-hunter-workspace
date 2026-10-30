@@ -1,0 +1,20 @@
+{
+  "first_full_regression": {
+    "commit": "934bc1123c584d2749c3202483588487ca81c41f",
+    "command": "python3 -m unittest discover -s /tmp/bb-hunter-partners-regression/tests -v",
+    "tests": 183,
+    "skipped": 7,
+    "seconds": 30.49,
+    "outcome": "PASS",
+    "isolation": "Independent disposable clone; generated fixture mutations were not committed"
+  },
+  "model_preflight": {
+    "command": "Existing CodexPlanner._invoke with a minimal structured ready response",
+    "status": "BLOCKED",
+    "exit_code": 1,
+    "stderr": "failed to initialize in-process app-server client: Read-only file system (os error 30)",
+    "credential_changes": false,
+    "successful_model_responses": 0
+  },
+  "note": "See final acceptance report for later retests."
+}

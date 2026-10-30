@@ -1,0 +1,41 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "FB",
+  "id": "FB-4AC1FB1E05CB4447950026101834500D",
+  "version": 1,
+  "author": "BB Hunter Agent",
+  "created_utc": "2026-10-30T10:20:51Z",
+  "title": "Research feedback: comparison-lab",
+  "links": [],
+  "claims": [
+    {
+      "text": "{'type': 'RuntimeError', 'message': 'Codex planner invocation failed (exit 1); no experiment was selected'}",
+      "label": "OBSERVED",
+      "evidence": [
+        "platforms/lab/comparison-lab/research/partnership_runs/RUN-4AC1FB1E05CB4447950026101834500D.json"
+      ]
+    }
+  ],
+  "run": {
+    "platform": "lab",
+    "target": "comparison-lab",
+    "id": "RUN-4AC1FB1E05CB4447950026101834500D",
+    "artifact": "platforms/lab/comparison-lab/research/partnership_runs/RUN-4AC1FB1E05CB4447950026101834500D.json",
+    "sha256": "fc3d706f76c2a16fda761b973a80972f2003281a2baab77759941854b39623d6"
+  },
+  "hypothesis_ids": [],
+  "rc_refs": [
+    {
+      "id": "RC-XIXI-SPREE-22588",
+      "version": 1
+    }
+  ],
+  "outcome": "BLOCKED",
+  "reason": "{'type': 'RuntimeError', 'message': 'Codex planner invocation failed (exit 1); no experiment was selected'}",
+  "metrics": {
+    "http_requests": 2,
+    "model_calls": 1,
+    "tokens": null,
+    "runtime_seconds": 0.057
+  }
+}
