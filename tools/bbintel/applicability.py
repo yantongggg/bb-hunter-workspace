@@ -71,7 +71,13 @@ def _boundary_supported(hyp: dict, model: dict, endpoints: list[dict]) -> tuple[
 
 
 def _experiment_feasible(hyp: dict, endpoints: list[dict]) -> bool:
-    if any(str(ep.get("method") or "").upper() in {"GET", "HEAD"} for ep in endpoints):
+    operation = str(hyp.get("operation") or "")
+    delta = str(hyp.get("delta") or "")
+    mutating = operation in {"create", "update", "delete", "transition", "privileged"} or delta in {
+        "method_swap", "mass_assignment", "race_idempotency", "skip_step", "replay_reward",
+        "stale_quote", "body_id_override",
+    }
+    if not mutating and any(str(ep.get("method") or "").upper() in {"GET", "HEAD"} for ep in endpoints):
         return True
     # Mutation is never inferred safe from a model's enthusiasm or testability
     # score. Explicit owner-controlled setup and verified cleanup are needed.
@@ -85,6 +91,8 @@ def _experiment_feasible(hyp: dict, endpoints: list[dict]) -> bool:
 
 def _observed_refs(hyp: dict, endpoints: list[dict]) -> list[str]:
     refs = []
+    linked_paths = {str(ep.get("path") or "") for ep in endpoints}
+    linked_case_ids = {str(ep.get("case_id")) for ep in endpoints if ep.get("case_id")}
     # An observed flag is a lead source, not independent proof of impact.
     for ep in endpoints:
         if ep.get("observed") is True:
@@ -93,7 +101,9 @@ def _observed_refs(hyp: dict, endpoints: list[dict]) -> list[str]:
     for obs in hyp.get("observations") or []:
         if not isinstance(obs, dict):
             continue
-        if obs.get("supports") is True and obs.get("run") and obs.get("case_id"):
+        linked = ((obs.get("endpoint") in linked_paths) if obs.get("endpoint")
+                  else str(obs.get("case_id")) in linked_case_ids)
+        if obs.get("supports") is True and obs.get("run") and obs.get("case_id") and linked:
             refs.append("recorded-observation:" + str(obs["run"]) + "/" + str(obs["case_id"]))
     return list(dict.fromkeys(refs))
 
