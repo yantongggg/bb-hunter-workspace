@@ -74,6 +74,16 @@ class ApplicabilityTests(unittest.TestCase):
         self.assertIn("no_target_specific_endpoint", row["reasons"])
         self.assertIn("no_recorded_target_observation", row["reasons"])
 
+    def test_method_and_object_type_must_match_evidence(self):
+        m = model()
+        h = hypothesis(target_context={
+            "endpoint": "/api/orders/{id}", "method": "PATCH"})
+        self.assertIn("no_target_specific_endpoint", evaluate(h, m)["reasons"])
+        m["endpoints"][0]["object_types"] = ["user"]
+        h = hypothesis(target_context={
+            "endpoint": "/api/orders/{id}", "method": "GET"})
+        self.assertIn("no_target_specific_endpoint", evaluate(h, m)["reasons"])
+
     def test_terminal_or_contradicted_hypothesis_stays_backlog(self):
         for status in ("disproved", "out-of-scope", "confirmed", "duplicate-suspect"):
             with self.subTest(status=status):
