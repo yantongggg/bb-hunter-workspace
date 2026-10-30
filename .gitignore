@@ -40,6 +40,7 @@ venv/
 **/response-body.*
 **/auth.json
 **/credentials.json
+**/research/workflow_journal.json
 **/headers.private.json
 **/evidence/private/
 platforms/bugcrowd/*/runs/

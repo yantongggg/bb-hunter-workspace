@@ -184,10 +184,13 @@ def encode_body(obj: Any, headers: dict[str, str]) -> bytes | None:
 
 
 def http_exchange(base: str, method: str, path: str, headers: dict[str, str], body_obj: Any, timeout: float,
-                  *, platform: str, target: str, lab: bool = False) -> dict[str, Any]:
+                  *, platform: str, target: str, lab: bool = False,
+                  max_response_bytes: int = MAX_BODY) -> dict[str, Any]:
     from bbintel.scope import require_authorized_execution
     require_authorized_execution(platform, target, base, lab=lab, path=path)
     check_path(path)
+    if not isinstance(max_response_bytes, int) or not 1 <= max_response_bytes <= 8 * 1024 * 1024:
+        raise ValueError("Response cap must be 1 byte to 8 MiB")
     url = base.rstrip("/") + path
     if not same_origin(base, url):
         raise ValueError("Request URL leaves configured origin")
@@ -200,11 +203,11 @@ def http_exchange(base: str, method: str, path: str, headers: dict[str, str], bo
     try:
         with client.open(request, timeout=timeout) as resp:
             status = resp.status
-            raw = resp.read(MAX_BODY)
+            raw = resp.read(max_response_bytes)
             header_names = sorted({k.lower() for k in resp.headers.keys()})
     except urllib.error.HTTPError as err:
         status = err.code
-        raw = err.read(MAX_BODY)
+        raw = err.read(max_response_bytes)
         header_names = sorted({k.lower() for k in (err.headers.keys() if err.headers else [])})
     ms = round((time.monotonic() - start) * 1000)
     text = raw.decode("utf-8", errors="replace")

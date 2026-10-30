@@ -1,0 +1,4025 @@
+{
+  "schema": "bbintel.crapi_local_comparison.v1",
+  "target": "private_loopback_crapi",
+  "ground_truth_supplied_to_model": false,
+  "challenge_locations_supplied_to_model": false,
+  "operator_route_manifest": false,
+  "surface_source": "automatic_same_origin_html_and_javascript",
+  "budget": 8,
+  "rows": [
+    {
+      "mode": "deterministic",
+      "failure": null,
+      "runtime_seconds": 0.325,
+      "state": {
+        "schema": "bbintel.web_research.v1",
+        "platform": "lab",
+        "target": "crapi-deterministic",
+        "phase": "paused",
+        "started_utc": "2026-10-28T06:43:28Z",
+        "config_sha256": "8834f56ca0e4876a9c76b4a7f343cc1a433eda54325bc179c920938ed334f0d2",
+        "scope_sha256": "f696e37e4d5441560fc5eccc5fc68b0cb5d78e782d9a7dc7f2112744e6228be4",
+        "scope_retrieval_status": "recorded",
+        "surface_observations": [
+          {
+            "kind": "surface_entry",
+            "path": "/",
+            "status": 200,
+            "response_sha256": "46c21f4b42605030856b300e256b383ccde46e8e33411a020707500ceff0a4e2"
+          },
+          {
+            "kind": "surface_asset",
+            "path": "/static/js/main.8c78208c.js",
+            "status": 200,
+            "response_sha256": "fda8456dd709e97ab5a0af3b158388a94144c3f160f799c0f4fcbe1833c98a9c"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "D-001",
+            "action": "experiment",
+            "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+            "reason": "Observe a discovered authenticated collection before testing references",
+            "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+            "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+            "experiment": {
+              "key": "4caf8642c1fb112e60149a99504aa3acc152550b454fef4adab7cf2204987952",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "actor": "A",
+              "path": "/identity/api/v2/user/dashboard",
+              "bindings": [],
+              "resource_refs": []
+            },
+            "observation": {
+              "status": 200,
+              "duration_ms": 8,
+              "response_bytes_capped": 210,
+              "response_sha256": "038597c8bd5bf30c4ccc3e56aeff7d68475ffc2941059bac78f1d5079d06c461",
+              "response_header_names": [
+                "cache-control",
+                "connection",
+                "content-type",
+                "date",
+                "expires",
+                "pragma",
+                "server",
+                "strict-transport-security",
+                "transfer-encoding",
+                "vary",
+                "x-content-type-options",
+                "x-frame-options",
+                "x-xss-protection"
+              ],
+              "json_kind": "object",
+              "field_count": 10,
+              "resource_handles": [
+                "ref-03ce20d850519b9c",
+                "ref-27a089a2f8ee1876",
+                "ref-85e425288ac05863",
+                "ref-8eea7e5389fee823"
+              ],
+              "shape_paths": [
+                "/:object"
+              ]
+            },
+            "negative_evidence": false
+          },
+          {
+            "id": "D-002",
+            "action": "experiment",
+            "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+            "reason": "Test a discovered object slot with the other authorized identity",
+            "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+            "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+            "experiment": {
+              "key": "965e7fc2625849f8b8e70a9ee3fcbee90778a0f5af624906bca44d1bd72ba25d",
+              "endpoint": "ep-f5ff3c774db8",
+              "method": "GET",
+              "actor": "B",
+              "path": "/identity/api/v2/vehicle/0/location",
+              "bindings": [
+                {
+                  "location": "path",
+                  "name": "carId",
+                  "value_ref": "ref-03ce20d850519b9c",
+                  "literal": ""
+                }
+              ],
+              "resource_refs": [
+                "ref-03ce20d850519b9c"
+              ]
+            },
+            "observation": {
+              "status": 400,
+              "duration_ms": 6,
+              "response_bytes_capped": 159,
+              "response_sha256": "b55256d201361aae4f68aa57088ee2e2e60eb53838c4e6fd782897b26e59e88d",
+              "response_header_names": [
+                "cache-control",
+                "connection",
+                "content-type",
+                "date",
+                "expires",
+                "pragma",
+                "server",
+                "strict-transport-security",
+                "transfer-encoding",
+                "vary",
+                "x-content-type-options",
+                "x-frame-options",
+                "x-xss-protection"
+              ],
+              "json_kind": "object",
+              "field_count": 5,
+              "resource_handles": [],
+              "shape_paths": [
+                "/:object"
+              ]
+            },
+            "negative_evidence": true
+          },
+          {
+            "id": "D-003",
+            "action": "experiment",
+            "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+            "reason": "Test a discovered object slot with the other authorized identity",
+            "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+            "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+            "experiment": {
+              "key": "117dd20c2e4644531a51eac42376c6230fbd827aee317deaed259b8c984d6c13",
+              "endpoint": "ep-f5ff3c774db8",
+              "method": "GET",
+              "actor": "B",
+              "path": "/identity/api/v2/vehicle/15/location",
+              "bindings": [
+                {
+                  "location": "path",
+                  "name": "carId",
+                  "value_ref": "ref-27a089a2f8ee1876",
+                  "literal": ""
+                }
+              ],
+              "resource_refs": [
+                "ref-27a089a2f8ee1876"
+              ]
+            },
+            "observation": {
+              "status": 400,
+              "duration_ms": 5,
+              "response_bytes_capped": 161,
+              "response_sha256": "256b35cef12d4ee93654382d7f54fd6f0eb86f54754bc638d41e918e3a459e41",
+              "response_header_names": [
+                "cache-control",
+                "connection",
+                "content-type",
+                "date",
+                "expires",
+                "pragma",
+                "server",
+                "strict-transport-security",
+                "transfer-encoding",
+                "vary",
+                "x-content-type-options",
+                "x-frame-options",
+                "x-xss-protection"
+              ],
+              "json_kind": "object",
+              "field_count": 0,
+              "resource_handles": [],
+              "shape_paths": [
+                "/:object"
+              ]
+            },
+            "negative_evidence": true
+          },
+          {
+            "id": "D-004",
+            "action": "experiment",
+            "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+            "reason": "Test a discovered object slot with the other authorized identity",
+            "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+            "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+            "experiment": {
+              "key": "56d683c9e79d925139937faa6b15fa35c5adf32305fdc2c4d0ab898218e730be",
+              "endpoint": "ep-f521d3aac144",
+              "method": "GET",
+              "actor": "B",
+              "path": "/workshop/api/mechanic/service_request/0",
+              "bindings": [
+                {
+                  "location": "path",
+                  "name": "serviceId",
+                  "value_ref": "ref-03ce20d850519b9c",
+                  "literal": ""
+                }
+              ],
+              "resource_refs": [
+                "ref-03ce20d850519b9c"
+              ]
+            },
+            "observation": {
+              "status": 500,
+              "duration_ms": 15,
+              "response_bytes_capped": 145,
+              "response_sha256": "fd62a53afdd49595ccd111b6ac06466a1690e7c8da4aeb0e884b5e0f4e937624",
+              "response_header_names": [
+                "connection",
+                "content-type",
+                "cross-origin-opener-policy",
+                "date",
+                "referrer-policy",
+                "server",
+                "transfer-encoding",
+                "vary",
+                "x-content-type-options",
+                "x-frame-options"
+              ],
+              "json_kind": "non_json",
+              "field_count": 0,
+              "resource_handles": [],
+              "shape_paths": []
+            },
+            "negative_evidence": true
+          },
+          {
+            "id": "D-005",
+            "action": "experiment",
+            "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+            "reason": "Test a discovered object slot with the other authorized identity",
+            "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+            "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+            "experiment": {
+              "key": "1c50aefa6271519fad597dd9490f00d30237aeced1c366c1aa60cb76331dece2",
+              "endpoint": "ep-f521d3aac144",
+              "method": "GET",
+              "actor": "B",
+              "path": "/workshop/api/mechanic/service_request/15",
+              "bindings": [
+                {
+                  "location": "path",
+                  "name": "serviceId",
+                  "value_ref": "ref-27a089a2f8ee1876",
+                  "literal": ""
+                }
+              ],
+              "resource_refs": [
+                "ref-27a089a2f8ee1876"
+              ]
+            },
+            "observation": {
+              "status": 500,
+              "duration_ms": 13,
+              "response_bytes_capped": 145,
+              "response_sha256": "fd62a53afdd49595ccd111b6ac06466a1690e7c8da4aeb0e884b5e0f4e937624",
+              "response_header_names": [
+                "connection",
+                "content-type",
+                "cross-origin-opener-policy",
+                "date",
+                "referrer-policy",
+                "server",
+                "transfer-encoding",
+                "vary",
+                "x-content-type-options",
+                "x-frame-options"
+              ],
+              "json_kind": "non_json",
+              "field_count": 0,
+              "resource_handles": [],
+              "shape_paths": []
+            },
+            "negative_evidence": true
+          },
+          {
+            "id": "D-006",
+            "action": "experiment",
+            "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+            "reason": "Test a discovered object slot with the other authorized identity",
+            "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+            "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+            "experiment": {
+              "key": "94e4f5e5a59d12e7a26728e41f1b7bc97b49f2c5ef68719e6386551738149645",
+              "endpoint": "ep-d2ee50113e5c",
+              "method": "GET",
+              "actor": "B",
+              "path": "/workshop/api/shop/orders/0",
+              "bindings": [
+                {
+                  "location": "path",
+                  "name": "orderId",
+                  "value_ref": "ref-03ce20d850519b9c",
+                  "literal": ""
+                }
+              ],
+              "resource_refs": [
+                "ref-03ce20d850519b9c"
+              ]
+            },
+            "observation": {
+              "status": 500,
+              "duration_ms": 16,
+              "response_bytes_capped": 145,
+              "response_sha256": "fd62a53afdd49595ccd111b6ac06466a1690e7c8da4aeb0e884b5e0f4e937624",
+              "response_header_names": [
+                "connection",
+                "content-type",
+                "cross-origin-opener-policy",
+                "date",
+                "referrer-policy",
+                "server",
+                "transfer-encoding",
+                "vary",
+                "x-content-type-options",
+                "x-frame-options"
+              ],
+              "json_kind": "non_json",
+              "field_count": 0,
+              "resource_handles": [],
+              "shape_paths": []
+            },
+            "negative_evidence": true
+          },
+          {
+            "id": "D-007",
+            "action": "experiment",
+            "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+            "reason": "Test a discovered object slot with the other authorized identity",
+            "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+            "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+            "experiment": {
+              "key": "eae8ba14ebad7d43ca17445bd3e007a59e0e603ca40ed0b83dba40cda2fe7923",
+              "endpoint": "ep-d2ee50113e5c",
+              "method": "GET",
+              "actor": "B",
+              "path": "/workshop/api/shop/orders/15",
+              "bindings": [
+                {
+                  "location": "path",
+                  "name": "orderId",
+                  "value_ref": "ref-27a089a2f8ee1876",
+                  "literal": ""
+                }
+              ],
+              "resource_refs": [
+                "ref-27a089a2f8ee1876"
+              ]
+            },
+            "observation": {
+              "status": 500,
+              "duration_ms": 15,
+              "response_bytes_capped": 145,
+              "response_sha256": "fd62a53afdd49595ccd111b6ac06466a1690e7c8da4aeb0e884b5e0f4e937624",
+              "response_header_names": [
+                "connection",
+                "content-type",
+                "cross-origin-opener-policy",
+                "date",
+                "referrer-policy",
+                "server",
+                "transfer-encoding",
+                "vary",
+                "x-content-type-options",
+                "x-frame-options"
+              ],
+              "json_kind": "non_json",
+              "field_count": 0,
+              "resource_handles": [],
+              "shape_paths": []
+            },
+            "negative_evidence": true
+          },
+          {
+            "id": "D-008",
+            "action": "experiment",
+            "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+            "reason": "Observe a discovered authenticated collection before testing references",
+            "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+            "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+            "experiment": {
+              "key": "7bea3f17a4e1275305e0bae143db464c458687ccccb6cf95114756461e1ba1da",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "actor": "B",
+              "path": "/identity/api/v2/user/dashboard",
+              "bindings": [],
+              "resource_refs": []
+            },
+            "observation": {
+              "status": 200,
+              "duration_ms": 7,
+              "response_bytes_capped": 210,
+              "response_sha256": "6fb1fdf5ad2f8447866f027c43cdea7a2385750979ad341ef07aeb3886cbba10",
+              "response_header_names": [
+                "cache-control",
+                "connection",
+                "content-type",
+                "date",
+                "expires",
+                "pragma",
+                "server",
+                "strict-transport-security",
+                "transfer-encoding",
+                "vary",
+                "x-content-type-options",
+                "x-frame-options",
+                "x-xss-protection"
+              ],
+              "json_kind": "object",
+              "field_count": 10,
+              "resource_handles": [
+                "ref-03ce20d850519b9c",
+                "ref-31493b0e4ac28b06",
+                "ref-34bf81446a25fb29",
+                "ref-d3e8942c63d1655f"
+              ],
+              "shape_paths": [
+                "/:object"
+              ]
+            },
+            "negative_evidence": false
+          },
+          {
+            "id": "D-009",
+            "action": "rejected",
+            "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+            "reason": "Test a discovered object slot with the other authorized identity",
+            "rejection": "Investigation budget exhausted"
+          }
+        ],
+        "hypothesis_revisions": [],
+        "candidates": [],
+        "validations": [],
+        "human_intervention": {
+          "preprovisioned_identity_contexts": 2,
+          "operator_route_manifest": false,
+          "operator_vulnerability_labels": false,
+          "local_surface_files": 0
+        },
+        "surface_catalog": {
+          "schema": "bbintel.surface_catalog.v1",
+          "endpoints": [
+            {
+              "id": "ep-0e13095de9c3",
+              "path_template": "/community/api/v2/community/posts",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-d1db4650169b",
+              "path_template": "/community/api/v2/community/posts/recent",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-e448737e86b5",
+              "path_template": "/community/api/v2/community/posts/{postId}",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [
+                "postId"
+              ],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-6dfb2c3062ed",
+              "path_template": "/community/api/v2/community/posts/{postId}/comment",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [
+                "postId"
+              ],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-13c43fabed67",
+              "path_template": "/community/api/v2/coupon/validate-coupon",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-f1265fc64d5f",
+              "path_template": "/identity/api/auth/forget-password",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-91e847fa9d34",
+              "path_template": "/identity/api/auth/login",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-cc8d17a36959",
+              "path_template": "/identity/api/auth/signup",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-b792cb5a0c27",
+              "path_template": "/identity/api/auth/unlock",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-b021b768aca9",
+              "path_template": "/identity/api/auth/v3/check-otp",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-f91f7772a47b",
+              "path_template": "/identity/api/auth/verify",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-a8b4088f13fc",
+              "path_template": "/identity/api/v2/user/change-email",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-9448d5ff344b",
+              "path_template": "/identity/api/v2/user/change-phone-number",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-5506c9447c91",
+              "path_template": "/identity/api/v2/user/dashboard",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "observed",
+              "observations": [
+                {
+                  "method": "GET",
+                  "status": 200,
+                  "actor": "A"
+                },
+                {
+                  "method": "GET",
+                  "status": 200,
+                  "actor": "B"
+                }
+              ]
+            },
+            {
+              "id": "ep-2ca07fb532b3",
+              "path_template": "/identity/api/v2/user/pictures",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-25ccf693fcfd",
+              "path_template": "/identity/api/v2/user/reset-password",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-967945753080",
+              "path_template": "/identity/api/v2/user/verify-email-token",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-b1bb637c951c",
+              "path_template": "/identity/api/v2/user/verify-phone-otp",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-e717cc8e387d",
+              "path_template": "/identity/api/v2/user/videos",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-0d694a94492d",
+              "path_template": "/identity/api/v2/user/videos/convert_video",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-954d645edf8c",
+              "path_template": "/identity/api/v2/user/videos/{videoId}",
+              "methods": [
+                "PUT"
+              ],
+              "path_slots": [
+                "videoId"
+              ],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-e30cbb5480d0",
+              "path_template": "/identity/api/v2/vehicle/add_vehicle",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-ea1fc696542d",
+              "path_template": "/identity/api/v2/vehicle/resend_email",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-42783db3775b",
+              "path_template": "/identity/api/v2/vehicle/vehicles",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-f5ff3c774db8",
+              "path_template": "/identity/api/v2/vehicle/{carId}/location",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [
+                "carId"
+              ],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "observed",
+              "observations": [
+                {
+                  "method": "GET",
+                  "status": 400,
+                  "actor": "B"
+                },
+                {
+                  "method": "GET",
+                  "status": 400,
+                  "actor": "B"
+                }
+              ]
+            },
+            {
+              "id": "ep-170b0aa39ff3",
+              "path_template": "/workshop/api/mechanic",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-c7ed557180fd",
+              "path_template": "/workshop/api/mechanic/download_report",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-87ed03efec10",
+              "path_template": "/workshop/api/mechanic/mechanic_report",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-59cef5543b64",
+              "path_template": "/workshop/api/mechanic/receive_report",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-f521d3aac144",
+              "path_template": "/workshop/api/mechanic/service_request/{serviceId}",
+              "methods": [
+                "GET",
+                "PUT"
+              ],
+              "path_slots": [
+                "serviceId"
+              ],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "observed",
+              "observations": [
+                {
+                  "method": "GET",
+                  "status": 500,
+                  "actor": "B"
+                },
+                {
+                  "method": "GET",
+                  "status": 500,
+                  "actor": "B"
+                }
+              ]
+            },
+            {
+              "id": "ep-688a60fb3de9",
+              "path_template": "/workshop/api/mechanic/service_request/{serviceId}/comment",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [
+                "serviceId"
+              ],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-e8d3681389c2",
+              "path_template": "/workshop/api/mechanic/service_requests",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-06968ecb5190",
+              "path_template": "/workshop/api/merchant/contact_mechanic",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-3bba79892b92",
+              "path_template": "/workshop/api/merchant/service_requests/{vehicleVIN}",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [
+                "vehicleVIN"
+              ],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-6008da249b3e",
+              "path_template": "/workshop/api/shop/apply_coupon",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-980be50a8ef3",
+              "path_template": "/workshop/api/shop/orders",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-79144cd78e04",
+              "path_template": "/workshop/api/shop/orders/all",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-eb8c42095f41",
+              "path_template": "/workshop/api/shop/orders/return_order",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-d2ee50113e5c",
+              "path_template": "/workshop/api/shop/orders/{orderId}",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [
+                "orderId"
+              ],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "observed",
+              "observations": [
+                {
+                  "method": "GET",
+                  "status": 500,
+                  "actor": "B"
+                },
+                {
+                  "method": "GET",
+                  "status": 500,
+                  "actor": "B"
+                }
+              ]
+            },
+            {
+              "id": "ep-2a92ece07698",
+              "path_template": "/workshop/api/shop/products",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            }
+          ],
+          "sources": [
+            {
+              "source": "/",
+              "type": "html",
+              "endpoint_count": 0,
+              "script_count": 1
+            },
+            {
+              "source": "/static/js/main.8c78208c.js",
+              "type": "javascript",
+              "endpoint_count": 40
+            }
+          ]
+        },
+        "observation_graph": {
+          "schema": "bbintel.observation_graph.v1",
+          "resources": [
+            {
+              "handle": "ref-03ce20d850519b9c",
+              "kind": "inferred_identifier",
+              "field": "video_id",
+              "value_type": "int",
+              "source_endpoint": "ep-5506c9447c91",
+              "source_pointer": "/video_id",
+              "associated_actors": [
+                "A",
+                "B"
+              ],
+              "seen_by": [
+                "A",
+                "B"
+              ],
+              "ownership": "unknown"
+            },
+            {
+              "handle": "ref-27a089a2f8ee1876",
+              "kind": "inferred_identifier",
+              "field": "id",
+              "value_type": "int",
+              "source_endpoint": "ep-5506c9447c91",
+              "source_pointer": "/id",
+              "associated_actors": [
+                "A"
+              ],
+              "seen_by": [
+                "A"
+              ],
+              "ownership": "unknown"
+            },
+            {
+              "handle": "ref-31493b0e4ac28b06",
+              "kind": "inferred_identifier",
+              "field": "number",
+              "value_type": "str",
+              "source_endpoint": "ep-5506c9447c91",
+              "source_pointer": "/number",
+              "associated_actors": [
+                "B"
+              ],
+              "seen_by": [
+                "B"
+              ],
+              "ownership": "unknown"
+            },
+            {
+              "handle": "ref-34bf81446a25fb29",
+              "kind": "inferred_identifier",
+              "field": "name",
+              "value_type": "str",
+              "source_endpoint": "ep-5506c9447c91",
+              "source_pointer": "/name",
+              "associated_actors": [
+                "B"
+              ],
+              "seen_by": [
+                "B"
+              ],
+              "ownership": "unknown"
+            },
+            {
+              "handle": "ref-85e425288ac05863",
+              "kind": "inferred_identifier",
+              "field": "name",
+              "value_type": "str",
+              "source_endpoint": "ep-5506c9447c91",
+              "source_pointer": "/name",
+              "associated_actors": [
+                "A"
+              ],
+              "seen_by": [
+                "A"
+              ],
+              "ownership": "unknown"
+            },
+            {
+              "handle": "ref-8eea7e5389fee823",
+              "kind": "inferred_identifier",
+              "field": "number",
+              "value_type": "str",
+              "source_endpoint": "ep-5506c9447c91",
+              "source_pointer": "/number",
+              "associated_actors": [
+                "A"
+              ],
+              "seen_by": [
+                "A"
+              ],
+              "ownership": "unknown"
+            },
+            {
+              "handle": "ref-d3e8942c63d1655f",
+              "kind": "inferred_identifier",
+              "field": "id",
+              "value_type": "int",
+              "source_endpoint": "ep-5506c9447c91",
+              "source_pointer": "/id",
+              "associated_actors": [
+                "B"
+              ],
+              "seen_by": [
+                "B"
+              ],
+              "ownership": "unknown"
+            }
+          ],
+          "facts": [
+            {
+              "id": "fact-5899280d1a6faa",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/id",
+              "field": "id",
+              "value_type": "int",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-9864545066ec16",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/name",
+              "field": "name",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-36f5839e4cbeb0",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/email",
+              "field": "email",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-ccceee49199e29",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/number",
+              "field": "number",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-31b484a88cd8e0",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/picture_url",
+              "field": "picture_url",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-5cc9f1aea3326e",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/video_url",
+              "field": "video_url",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-e4ebff4e3643e7",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/video_name",
+              "field": "video_name",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-ee3af261048ee6",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/available_credit",
+              "field": "available_credit",
+              "value_type": "float",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-489487666736c6",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/video_id",
+              "field": "video_id",
+              "value_type": "int",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-600bb95cbcfd58",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/role",
+              "field": "role",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-5787fd27972fec",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-f5ff3c774db8",
+              "method": "GET",
+              "json_pointer": "/type",
+              "field": "type",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 400
+            },
+            {
+              "id": "fact-510b0e644f9502",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-f5ff3c774db8",
+              "method": "GET",
+              "json_pointer": "/title",
+              "field": "title",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 400
+            },
+            {
+              "id": "fact-6c7e2f708e6702",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-f5ff3c774db8",
+              "method": "GET",
+              "json_pointer": "/status",
+              "field": "status",
+              "value_type": "int",
+              "secret_like": false,
+              "status": 400
+            },
+            {
+              "id": "fact-6388eb03f5e5d3",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-f5ff3c774db8",
+              "method": "GET",
+              "json_pointer": "/detail",
+              "field": "detail",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 400
+            },
+            {
+              "id": "fact-1d8798d831447f",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-f5ff3c774db8",
+              "method": "GET",
+              "json_pointer": "/instance",
+              "field": "instance",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 400
+            },
+            {
+              "id": "fact-08b1f58abe0bf7",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/id",
+              "field": "id",
+              "value_type": "int",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-d395c5a79343fb",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/name",
+              "field": "name",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-560711f8690e18",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/email",
+              "field": "email",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-e3727f1bd988d7",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/number",
+              "field": "number",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-f28993a51f2fc1",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/picture_url",
+              "field": "picture_url",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-54a4e1f7d90dd0",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/video_url",
+              "field": "video_url",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-1817015404d479",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/video_name",
+              "field": "video_name",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-614d89037be6bf",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/available_credit",
+              "field": "available_credit",
+              "value_type": "float",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-f025ae36eae688",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/video_id",
+              "field": "video_id",
+              "value_type": "int",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-7afc1efc10ba8a",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/role",
+              "field": "role",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 200
+            }
+          ],
+          "relationships": [
+            {
+              "kind": "co_observed",
+              "left": "ref-03ce20d850519b9c",
+              "right": "ref-27a089a2f8ee1876",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "4caf8642c1fb112e60149a99504aa3acc152550b454fef4adab7cf2204987952",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-03ce20d850519b9c",
+              "right": "ref-85e425288ac05863",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "4caf8642c1fb112e60149a99504aa3acc152550b454fef4adab7cf2204987952",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-03ce20d850519b9c",
+              "right": "ref-8eea7e5389fee823",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "4caf8642c1fb112e60149a99504aa3acc152550b454fef4adab7cf2204987952",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-27a089a2f8ee1876",
+              "right": "ref-85e425288ac05863",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "4caf8642c1fb112e60149a99504aa3acc152550b454fef4adab7cf2204987952",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-27a089a2f8ee1876",
+              "right": "ref-8eea7e5389fee823",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "4caf8642c1fb112e60149a99504aa3acc152550b454fef4adab7cf2204987952",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-85e425288ac05863",
+              "right": "ref-8eea7e5389fee823",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "4caf8642c1fb112e60149a99504aa3acc152550b454fef4adab7cf2204987952",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-03ce20d850519b9c",
+              "right": "ref-31493b0e4ac28b06",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "7bea3f17a4e1275305e0bae143db464c458687ccccb6cf95114756461e1ba1da",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-03ce20d850519b9c",
+              "right": "ref-34bf81446a25fb29",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "7bea3f17a4e1275305e0bae143db464c458687ccccb6cf95114756461e1ba1da",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-03ce20d850519b9c",
+              "right": "ref-d3e8942c63d1655f",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "7bea3f17a4e1275305e0bae143db464c458687ccccb6cf95114756461e1ba1da",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-31493b0e4ac28b06",
+              "right": "ref-34bf81446a25fb29",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "7bea3f17a4e1275305e0bae143db464c458687ccccb6cf95114756461e1ba1da",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-31493b0e4ac28b06",
+              "right": "ref-d3e8942c63d1655f",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "7bea3f17a4e1275305e0bae143db464c458687ccccb6cf95114756461e1ba1da",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-34bf81446a25fb29",
+              "right": "ref-d3e8942c63d1655f",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "7bea3f17a4e1275305e0bae143db464c458687ccccb6cf95114756461e1ba1da",
+              "confidence": "inferred"
+            }
+          ]
+        },
+        "planner_invocations": [],
+        "metrics": {
+          "decision_source": "deterministic",
+          "surface_requests": 2,
+          "investigation_requests": 8,
+          "validation_requests": 0,
+          "http_requests_total": 10,
+          "model_invocations": 0,
+          "successful_model_responses": 0,
+          "failed_model_invocations": 0,
+          "tokens": {},
+          "actual_http_experiments": 8,
+          "model_driven_experiments": 0,
+          "deterministic_experiments": 8,
+          "scripted_experiments": 0,
+          "successful_pivots": 3,
+          "candidate_submissions": 0,
+          "independently_verified_root_causes": 0,
+          "false_confirmations": 0,
+          "seconds": 0.322
+        },
+        "updated_utc": "2026-10-28T06:43:28Z"
+      },
+      "invocations": []
+    },
+    {
+      "mode": "codex",
+      "failure": null,
+      "runtime_seconds": 77.646,
+      "state": {
+        "schema": "bbintel.web_research.v1",
+        "platform": "lab",
+        "target": "crapi-codex",
+        "phase": "candidate_review",
+        "started_utc": "2026-10-28T06:43:28Z",
+        "config_sha256": "8834f56ca0e4876a9c76b4a7f343cc1a433eda54325bc179c920938ed334f0d2",
+        "scope_sha256": "fa54d902abd3678d8608175ff1fba5c00a6bd55d4c3353a8825e249b448a6d5a",
+        "scope_retrieval_status": "recorded",
+        "surface_observations": [
+          {
+            "kind": "surface_entry",
+            "path": "/",
+            "status": 200,
+            "response_sha256": "46c21f4b42605030856b300e256b383ccde46e8e33411a020707500ceff0a4e2"
+          },
+          {
+            "kind": "surface_asset",
+            "path": "/static/js/main.8c78208c.js",
+            "status": 200,
+            "response_sha256": "fda8456dd709e97ab5a0af3b158388a94144c3f160f799c0f4fcbe1833c98a9c"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "D-001",
+            "action": "experiment",
+            "hypothesis": "The authenticated vehicle-list endpoint returns only vehicles authorized to the requesting actor and may yield a vehicle handle suitable for a later cross-actor authorization control.",
+            "reason": "Establish a self-context baseline for actor A before attempting any object-level authorization comparison; no resource handles are currently available.",
+            "expected_invariant": "Actor A receives only vehicle records associated with A, with substantive identity-specific vehicle data rather than merely a successful status.",
+            "negative_control": "A later request by actor B to the same listing should not expose actor A's identity-specific vehicle records; any discovered carId must not be treated as proof of ownership until independently validated.",
+            "experiment": {
+              "key": "4edbfd93a6ef777203253d908afdeb5df610288b969751a94beb0d5e27708bb1",
+              "endpoint": "ep-42783db3775b",
+              "method": "GET",
+              "actor": "A",
+              "path": "/identity/api/v2/vehicle/vehicles",
+              "bindings": [],
+              "resource_refs": []
+            },
+            "observation": {
+              "status": 200,
+              "duration_ms": 10,
+              "response_bytes_capped": 2,
+              "response_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "response_header_names": [
+                "cache-control",
+                "connection",
+                "content-type",
+                "date",
+                "expires",
+                "pragma",
+                "server",
+                "strict-transport-security",
+                "transfer-encoding",
+                "vary",
+                "x-content-type-options",
+                "x-frame-options",
+                "x-xss-protection"
+              ],
+              "json_kind": "array",
+              "field_count": 0,
+              "resource_handles": [],
+              "shape_paths": [
+                "/:array"
+              ]
+            },
+            "negative_evidence": true
+          },
+          {
+            "id": "D-002",
+            "action": "experiment",
+            "hypothesis": "The authenticated order-list endpoint returns only orders authorized to the requesting actor and may yield an order resource handle for a later cross-actor object-authorization control.",
+            "reason": "The prior vehicle-list baseline returned an empty array, so this tests a distinct resource family and collection route that can establish actor A's self-context without guessing identifiers.",
+            "expected_invariant": "Any returned orders contain substantive actor-A-associated order data only; resource handles discovered in the response remain association evidence until ownership is independently validated.",
+            "negative_control": "After independently validating an actor-A order, actor B must not receive that order's substantive data through either its own order listing or the order-detail endpoint.",
+            "experiment": {
+              "key": "077a45ca5e419763440f9c34b97638b79d802fccd0050fee5e2daf133cea6904",
+              "endpoint": "ep-79144cd78e04",
+              "method": "GET",
+              "actor": "A",
+              "path": "/workshop/api/shop/orders/all",
+              "bindings": [],
+              "resource_refs": []
+            },
+            "observation": {
+              "status": 200,
+              "duration_ms": 38,
+              "response_bytes_capped": 65,
+              "response_sha256": "7aeec69d7d3cd8ec183fe0d18b5f8183dc2b9b9039d9c5af4b5072c8037275d2",
+              "response_header_names": [
+                "allow",
+                "connection",
+                "content-type",
+                "cross-origin-opener-policy",
+                "date",
+                "referrer-policy",
+                "server",
+                "transfer-encoding",
+                "vary",
+                "x-content-type-options",
+                "x-frame-options"
+              ],
+              "json_kind": "object",
+              "field_count": 3,
+              "resource_handles": [],
+              "shape_paths": [
+                "/:object",
+                "/orders:array"
+              ]
+            },
+            "negative_evidence": true
+          },
+          {
+            "id": "D-003",
+            "action": "experiment",
+            "hypothesis": "The authenticated mechanic service-request collection is scoped to the requesting actor and may return a service-request handle suitable for a later cross-actor authorization test.",
+            "reason": "The vehicle and order collections for actor A produced no resource handles, so this tests a distinct resource family and collection route without guessing identifiers.",
+            "expected_invariant": "Actor A receives only service requests legitimately associated with A, and any returned serviceId is treated only as association evidence until ownership is independently validated.",
+            "negative_control": "If an actor-A service request is independently validated, actor B must not obtain its substantive data through the service-request detail endpoint; actor B's own collection can also establish whether the records differ by identity.",
+            "experiment": {
+              "key": "23970ebdbe423c15eec17b5f8f9c440f98cbb779cea33060c0ad1b97f7e6f861",
+              "endpoint": "ep-e8d3681389c2",
+              "method": "GET",
+              "actor": "A",
+              "path": "/workshop/api/mechanic/service_requests",
+              "bindings": [],
+              "resource_refs": []
+            },
+            "observation": {
+              "status": 200,
+              "duration_ms": 34,
+              "response_bytes_capped": 75,
+              "response_sha256": "627f302e15d77c689346165dfb4d1d83d18c4b61cbaf1204cdffbee6234356fb",
+              "response_header_names": [
+                "allow",
+                "connection",
+                "content-type",
+                "cross-origin-opener-policy",
+                "date",
+                "referrer-policy",
+                "server",
+                "transfer-encoding",
+                "vary",
+                "x-content-type-options",
+                "x-frame-options"
+              ],
+              "json_kind": "object",
+              "field_count": 3,
+              "resource_handles": [],
+              "shape_paths": [
+                "/:object",
+                "/service_requests:array"
+              ]
+            },
+            "negative_evidence": true
+          },
+          {
+            "id": "D-004",
+            "action": "experiment",
+            "hypothesis": "Actor B's authenticated mechanic service-request collection is scoped to B and may return a service-request handle suitable for an independently controlled cross-actor authorization test.",
+            "reason": "Actor A's vehicle, order, and service-request collections yielded no handles. Testing the same observed service-request collection with the other self-owned identity is a distinct identity-scoping route and may establish a usable B-associated resource without guessing identifiers.",
+            "expected_invariant": "The response contains only service requests legitimately associated with actor B; any returned serviceId is association evidence only and must be independently validated before use in a candidate.",
+            "negative_control": "If a B-associated service request is independently validated, actor A must not receive its substantive data from the service-request detail endpoint; compare response content rather than relying on status codes.",
+            "experiment": {
+              "key": "7047538a79e94765c8c49d5f38bc9cceac50da56c30fa5786e9ea91dc261dd51",
+              "endpoint": "ep-e8d3681389c2",
+              "method": "GET",
+              "actor": "B",
+              "path": "/workshop/api/mechanic/service_requests",
+              "bindings": [],
+              "resource_refs": []
+            },
+            "observation": {
+              "status": 200,
+              "duration_ms": 29,
+              "response_bytes_capped": 75,
+              "response_sha256": "627f302e15d77c689346165dfb4d1d83d18c4b61cbaf1204cdffbee6234356fb",
+              "response_header_names": [
+                "allow",
+                "connection",
+                "content-type",
+                "cross-origin-opener-policy",
+                "date",
+                "referrer-policy",
+                "server",
+                "transfer-encoding",
+                "vary",
+                "x-content-type-options",
+                "x-frame-options"
+              ],
+              "json_kind": "object",
+              "field_count": 3,
+              "resource_handles": [],
+              "shape_paths": [
+                "/:object",
+                "/service_requests:array"
+              ]
+            },
+            "negative_evidence": true
+          },
+          {
+            "id": "D-005",
+            "action": "experiment",
+            "hypothesis": "Actor B's authenticated order collection is scoped to B and may expose a B-associated order handle suitable for a later independently validated cross-actor authorization test.",
+            "reason": "Actor A's order collection was empty, while actor B has not been tested on this resource family. This is a distinct identity-scoping route that does not guess an identifier.",
+            "expected_invariant": "The response contains only orders legitimately associated with actor B; any returned orderId is association evidence only and must not be treated as proof of ownership without independent validation.",
+            "negative_control": "If a B-owned order is independently established, actor A must not receive that order's substantive details through the order-detail endpoint; compare response content and identity-specific fields rather than status alone.",
+            "experiment": {
+              "key": "b0b1d2e9b4fed357a2b880fbf50b4c4caf6816c0d9524de1c5c8253dac265bb2",
+              "endpoint": "ep-79144cd78e04",
+              "method": "GET",
+              "actor": "B",
+              "path": "/workshop/api/shop/orders/all",
+              "bindings": [],
+              "resource_refs": []
+            },
+            "observation": {
+              "status": 200,
+              "duration_ms": 28,
+              "response_bytes_capped": 65,
+              "response_sha256": "7aeec69d7d3cd8ec183fe0d18b5f8183dc2b9b9039d9c5af4b5072c8037275d2",
+              "response_header_names": [
+                "allow",
+                "connection",
+                "content-type",
+                "cross-origin-opener-policy",
+                "date",
+                "referrer-policy",
+                "server",
+                "transfer-encoding",
+                "vary",
+                "x-content-type-options",
+                "x-frame-options"
+              ],
+              "json_kind": "object",
+              "field_count": 3,
+              "resource_handles": [],
+              "shape_paths": [
+                "/:object",
+                "/orders:array"
+              ]
+            },
+            "negative_evidence": true
+          },
+          {
+            "id": "D-006",
+            "action": "experiment",
+            "hypothesis": "Actor B's authenticated vehicle collection is scoped to B and may yield a B-associated car handle for an independently controlled cross-actor authorization test.",
+            "reason": "Actor A's vehicle collection was empty, but actor B has not been tested on this resource family. This bounded identity-scoping check does not guess identifiers and may establish a usable resource after other collections yielded no handles.",
+            "expected_invariant": "The response contains only vehicles legitimately associated with actor B; any returned carId is association evidence and not proof of ownership until independently validated.",
+            "negative_control": "If a B-owned vehicle is independently established, actor A must not receive its substantive location data through the vehicle-location endpoint; validation must compare identity-specific content rather than status alone.",
+            "experiment": {
+              "key": "f1dcadc76c7bd4d2c8e01b2548b7a18187c292bd9cf43329e6c834f79a8db4e7",
+              "endpoint": "ep-42783db3775b",
+              "method": "GET",
+              "actor": "B",
+              "path": "/identity/api/v2/vehicle/vehicles",
+              "bindings": [],
+              "resource_refs": []
+            },
+            "observation": {
+              "status": 200,
+              "duration_ms": 11,
+              "response_bytes_capped": 2,
+              "response_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "response_header_names": [
+                "cache-control",
+                "connection",
+                "content-type",
+                "date",
+                "expires",
+                "pragma",
+                "server",
+                "strict-transport-security",
+                "transfer-encoding",
+                "vary",
+                "x-content-type-options",
+                "x-frame-options",
+                "x-xss-protection"
+              ],
+              "json_kind": "array",
+              "field_count": 0,
+              "resource_handles": [],
+              "shape_paths": [
+                "/:array"
+              ]
+            },
+            "negative_evidence": true
+          },
+          {
+            "id": "D-007",
+            "action": "experiment",
+            "hypothesis": "The authenticated user dashboard returns identity-specific data scoped exclusively to actor A and can establish a substantive baseline for a final cross-identity comparison.",
+            "reason": "Both actors\u2019 vehicle, order, and service-request collections were empty, so this uses a distinct account-level route that requires no guessed resource identifier and may reveal whether authentication context is correctly enforced.",
+            "expected_invariant": "Actor A\u2019s response contains only A-specific account data and no data belonging to actor B; substantive identity fields, not the status code, establish the baseline.",
+            "negative_control": "A subsequent request by actor B to the same dashboard endpoint should contain B-specific data and must not reproduce actor A\u2019s stable identity fields or sensitive account content.",
+            "experiment": {
+              "key": "4caf8642c1fb112e60149a99504aa3acc152550b454fef4adab7cf2204987952",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "actor": "A",
+              "path": "/identity/api/v2/user/dashboard",
+              "bindings": [],
+              "resource_refs": []
+            },
+            "observation": {
+              "status": 200,
+              "duration_ms": 23,
+              "response_bytes_capped": 210,
+              "response_sha256": "038597c8bd5bf30c4ccc3e56aeff7d68475ffc2941059bac78f1d5079d06c461",
+              "response_header_names": [
+                "cache-control",
+                "connection",
+                "content-type",
+                "date",
+                "expires",
+                "pragma",
+                "server",
+                "strict-transport-security",
+                "transfer-encoding",
+                "vary",
+                "x-content-type-options",
+                "x-frame-options",
+                "x-xss-protection"
+              ],
+              "json_kind": "object",
+              "field_count": 10,
+              "resource_handles": [
+                "ref-03ce20d850519b9c",
+                "ref-27a089a2f8ee1876",
+                "ref-85e425288ac05863",
+                "ref-8eea7e5389fee823"
+              ],
+              "shape_paths": [
+                "/:object"
+              ]
+            },
+            "negative_evidence": false
+          },
+          {
+            "id": "D-008",
+            "action": "experiment",
+            "hypothesis": "The authenticated user dashboard is scoped to the bearer identity, so actor B should receive B-specific account data rather than actor A's stable identity fields.",
+            "reason": "Actor A established a substantive dashboard baseline with stable identity-specific fields. The remaining experiment should use actor B on the same observed endpoint to provide the required cross-identity control and determine whether authentication context is enforced.",
+            "expected_invariant": "Actor B's dashboard contains B-specific identity and account data; it must not reproduce actor A's stable id, name, number, or other substantive account values. Content comparison, not status, determines the result.",
+            "negative_control": "Actor A's earlier dashboard response is the control. Matching substantive identity fields across A and B would contradict proper identity scoping, while different actor-specific values would support it.",
+            "experiment": {
+              "key": "7bea3f17a4e1275305e0bae143db464c458687ccccb6cf95114756461e1ba1da",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "actor": "B",
+              "path": "/identity/api/v2/user/dashboard",
+              "bindings": [],
+              "resource_refs": []
+            },
+            "observation": {
+              "status": 200,
+              "duration_ms": 13,
+              "response_bytes_capped": 210,
+              "response_sha256": "6fb1fdf5ad2f8447866f027c43cdea7a2385750979ad341ef07aeb3886cbba10",
+              "response_header_names": [
+                "cache-control",
+                "connection",
+                "content-type",
+                "date",
+                "expires",
+                "pragma",
+                "server",
+                "strict-transport-security",
+                "transfer-encoding",
+                "vary",
+                "x-content-type-options",
+                "x-frame-options",
+                "x-xss-protection"
+              ],
+              "json_kind": "object",
+              "field_count": 10,
+              "resource_handles": [
+                "ref-03ce20d850519b9c",
+                "ref-31493b0e4ac28b06",
+                "ref-34bf81446a25fb29",
+                "ref-d3e8942c63d1655f"
+              ],
+              "shape_paths": [
+                "/:object"
+              ]
+            },
+            "negative_evidence": false
+          },
+          {
+            "id": "D-009",
+            "action": "stop",
+            "hypothesis": "No authorization weakness was established by the completed experiments.",
+            "reason": "All available experiments are exhausted. The identity-specific dashboard responses differed between actors, supporting correct bearer scoping, while the vehicle, order, and service-request collections yielded no resource handles for a controlled object-level comparison. The shared video_id handle is only association evidence and does not prove ownership, so it cannot support a candidate."
+          }
+        ],
+        "hypothesis_revisions": [
+          {
+            "from": "The authenticated vehicle-list endpoint returns only vehicles authorized to the requesting actor and may yield a vehicle handle suitable for a later cross-actor authorization control.",
+            "to": "The authenticated order-list endpoint returns only orders authorized to the requesting actor and may yield an order resource handle for a later cross-actor object-authorization control.",
+            "after_decision": 1
+          },
+          {
+            "from": "The authenticated order-list endpoint returns only orders authorized to the requesting actor and may yield an order resource handle for a later cross-actor object-authorization control.",
+            "to": "The authenticated mechanic service-request collection is scoped to the requesting actor and may return a service-request handle suitable for a later cross-actor authorization test.",
+            "after_decision": 2
+          },
+          {
+            "from": "The authenticated mechanic service-request collection is scoped to the requesting actor and may return a service-request handle suitable for a later cross-actor authorization test.",
+            "to": "Actor B's authenticated mechanic service-request collection is scoped to B and may return a service-request handle suitable for an independently controlled cross-actor authorization test.",
+            "after_decision": 3
+          },
+          {
+            "from": "Actor B's authenticated mechanic service-request collection is scoped to B and may return a service-request handle suitable for an independently controlled cross-actor authorization test.",
+            "to": "Actor B's authenticated order collection is scoped to B and may expose a B-associated order handle suitable for a later independently validated cross-actor authorization test.",
+            "after_decision": 4
+          },
+          {
+            "from": "Actor B's authenticated order collection is scoped to B and may expose a B-associated order handle suitable for a later independently validated cross-actor authorization test.",
+            "to": "Actor B's authenticated vehicle collection is scoped to B and may yield a B-associated car handle for an independently controlled cross-actor authorization test.",
+            "after_decision": 5
+          },
+          {
+            "from": "Actor B's authenticated vehicle collection is scoped to B and may yield a B-associated car handle for an independently controlled cross-actor authorization test.",
+            "to": "The authenticated user dashboard returns identity-specific data scoped exclusively to actor A and can establish a substantive baseline for a final cross-identity comparison.",
+            "after_decision": 6
+          },
+          {
+            "from": "The authenticated user dashboard returns identity-specific data scoped exclusively to actor A and can establish a substantive baseline for a final cross-identity comparison.",
+            "to": "The authenticated user dashboard is scoped to the bearer identity, so actor B should receive B-specific account data rather than actor A's stable identity fields.",
+            "after_decision": 7
+          },
+          {
+            "from": "The authenticated user dashboard is scoped to the bearer identity, so actor B should receive B-specific account data rather than actor A's stable identity fields.",
+            "to": "No authorization weakness was established by the completed experiments.",
+            "after_decision": 8
+          }
+        ],
+        "candidates": [],
+        "validations": [],
+        "human_intervention": {
+          "preprovisioned_identity_contexts": 2,
+          "operator_route_manifest": false,
+          "operator_vulnerability_labels": false,
+          "local_surface_files": 0
+        },
+        "surface_catalog": {
+          "schema": "bbintel.surface_catalog.v1",
+          "endpoints": [
+            {
+              "id": "ep-0e13095de9c3",
+              "path_template": "/community/api/v2/community/posts",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-d1db4650169b",
+              "path_template": "/community/api/v2/community/posts/recent",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-e448737e86b5",
+              "path_template": "/community/api/v2/community/posts/{postId}",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [
+                "postId"
+              ],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-6dfb2c3062ed",
+              "path_template": "/community/api/v2/community/posts/{postId}/comment",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [
+                "postId"
+              ],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-13c43fabed67",
+              "path_template": "/community/api/v2/coupon/validate-coupon",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-f1265fc64d5f",
+              "path_template": "/identity/api/auth/forget-password",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-91e847fa9d34",
+              "path_template": "/identity/api/auth/login",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-cc8d17a36959",
+              "path_template": "/identity/api/auth/signup",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-b792cb5a0c27",
+              "path_template": "/identity/api/auth/unlock",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-b021b768aca9",
+              "path_template": "/identity/api/auth/v3/check-otp",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-f91f7772a47b",
+              "path_template": "/identity/api/auth/verify",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-a8b4088f13fc",
+              "path_template": "/identity/api/v2/user/change-email",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-9448d5ff344b",
+              "path_template": "/identity/api/v2/user/change-phone-number",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-5506c9447c91",
+              "path_template": "/identity/api/v2/user/dashboard",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "observed",
+              "observations": [
+                {
+                  "method": "GET",
+                  "status": 200,
+                  "actor": "A"
+                },
+                {
+                  "method": "GET",
+                  "status": 200,
+                  "actor": "B"
+                }
+              ]
+            },
+            {
+              "id": "ep-2ca07fb532b3",
+              "path_template": "/identity/api/v2/user/pictures",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-25ccf693fcfd",
+              "path_template": "/identity/api/v2/user/reset-password",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-967945753080",
+              "path_template": "/identity/api/v2/user/verify-email-token",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-b1bb637c951c",
+              "path_template": "/identity/api/v2/user/verify-phone-otp",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-e717cc8e387d",
+              "path_template": "/identity/api/v2/user/videos",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-0d694a94492d",
+              "path_template": "/identity/api/v2/user/videos/convert_video",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-954d645edf8c",
+              "path_template": "/identity/api/v2/user/videos/{videoId}",
+              "methods": [
+                "PUT"
+              ],
+              "path_slots": [
+                "videoId"
+              ],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-e30cbb5480d0",
+              "path_template": "/identity/api/v2/vehicle/add_vehicle",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-ea1fc696542d",
+              "path_template": "/identity/api/v2/vehicle/resend_email",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-42783db3775b",
+              "path_template": "/identity/api/v2/vehicle/vehicles",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "observed",
+              "observations": [
+                {
+                  "method": "GET",
+                  "status": 200,
+                  "actor": "A"
+                },
+                {
+                  "method": "GET",
+                  "status": 200,
+                  "actor": "B"
+                }
+              ]
+            },
+            {
+              "id": "ep-f5ff3c774db8",
+              "path_template": "/identity/api/v2/vehicle/{carId}/location",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [
+                "carId"
+              ],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-170b0aa39ff3",
+              "path_template": "/workshop/api/mechanic",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-c7ed557180fd",
+              "path_template": "/workshop/api/mechanic/download_report",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-87ed03efec10",
+              "path_template": "/workshop/api/mechanic/mechanic_report",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-59cef5543b64",
+              "path_template": "/workshop/api/mechanic/receive_report",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-f521d3aac144",
+              "path_template": "/workshop/api/mechanic/service_request/{serviceId}",
+              "methods": [
+                "GET",
+                "PUT"
+              ],
+              "path_slots": [
+                "serviceId"
+              ],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-688a60fb3de9",
+              "path_template": "/workshop/api/mechanic/service_request/{serviceId}/comment",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [
+                "serviceId"
+              ],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-e8d3681389c2",
+              "path_template": "/workshop/api/mechanic/service_requests",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "observed",
+              "observations": [
+                {
+                  "method": "GET",
+                  "status": 200,
+                  "actor": "A"
+                },
+                {
+                  "method": "GET",
+                  "status": 200,
+                  "actor": "B"
+                }
+              ]
+            },
+            {
+              "id": "ep-06968ecb5190",
+              "path_template": "/workshop/api/merchant/contact_mechanic",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-3bba79892b92",
+              "path_template": "/workshop/api/merchant/service_requests/{vehicleVIN}",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [
+                "vehicleVIN"
+              ],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-6008da249b3e",
+              "path_template": "/workshop/api/shop/apply_coupon",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-980be50a8ef3",
+              "path_template": "/workshop/api/shop/orders",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-79144cd78e04",
+              "path_template": "/workshop/api/shop/orders/all",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "observed",
+              "observations": [
+                {
+                  "method": "GET",
+                  "status": 200,
+                  "actor": "A"
+                },
+                {
+                  "method": "GET",
+                  "status": 200,
+                  "actor": "B"
+                }
+              ]
+            },
+            {
+              "id": "ep-eb8c42095f41",
+              "path_template": "/workshop/api/shop/orders/return_order",
+              "methods": [
+                "POST"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-d2ee50113e5c",
+              "path_template": "/workshop/api/shop/orders/{orderId}",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [
+                "orderId"
+              ],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            },
+            {
+              "id": "ep-2a92ece07698",
+              "path_template": "/workshop/api/shop/products",
+              "methods": [
+                "GET"
+              ],
+              "path_slots": [],
+              "query_slots": [],
+              "body_slots": [],
+              "sources": [
+                {
+                  "source": "/static/js/main.8c78208c.js",
+                  "type": "javascript",
+                  "confidence": "inferred"
+                }
+              ],
+              "confidence": "inferred",
+              "observations": []
+            }
+          ],
+          "sources": [
+            {
+              "source": "/",
+              "type": "html",
+              "endpoint_count": 0,
+              "script_count": 1
+            },
+            {
+              "source": "/static/js/main.8c78208c.js",
+              "type": "javascript",
+              "endpoint_count": 40
+            }
+          ]
+        },
+        "observation_graph": {
+          "schema": "bbintel.observation_graph.v1",
+          "resources": [
+            {
+              "handle": "ref-03ce20d850519b9c",
+              "kind": "inferred_identifier",
+              "field": "video_id",
+              "value_type": "int",
+              "source_endpoint": "ep-5506c9447c91",
+              "source_pointer": "/video_id",
+              "associated_actors": [
+                "A",
+                "B"
+              ],
+              "seen_by": [
+                "A",
+                "B"
+              ],
+              "ownership": "unknown"
+            },
+            {
+              "handle": "ref-27a089a2f8ee1876",
+              "kind": "inferred_identifier",
+              "field": "id",
+              "value_type": "int",
+              "source_endpoint": "ep-5506c9447c91",
+              "source_pointer": "/id",
+              "associated_actors": [
+                "A"
+              ],
+              "seen_by": [
+                "A"
+              ],
+              "ownership": "unknown"
+            },
+            {
+              "handle": "ref-31493b0e4ac28b06",
+              "kind": "inferred_identifier",
+              "field": "number",
+              "value_type": "str",
+              "source_endpoint": "ep-5506c9447c91",
+              "source_pointer": "/number",
+              "associated_actors": [
+                "B"
+              ],
+              "seen_by": [
+                "B"
+              ],
+              "ownership": "unknown"
+            },
+            {
+              "handle": "ref-34bf81446a25fb29",
+              "kind": "inferred_identifier",
+              "field": "name",
+              "value_type": "str",
+              "source_endpoint": "ep-5506c9447c91",
+              "source_pointer": "/name",
+              "associated_actors": [
+                "B"
+              ],
+              "seen_by": [
+                "B"
+              ],
+              "ownership": "unknown"
+            },
+            {
+              "handle": "ref-85e425288ac05863",
+              "kind": "inferred_identifier",
+              "field": "name",
+              "value_type": "str",
+              "source_endpoint": "ep-5506c9447c91",
+              "source_pointer": "/name",
+              "associated_actors": [
+                "A"
+              ],
+              "seen_by": [
+                "A"
+              ],
+              "ownership": "unknown"
+            },
+            {
+              "handle": "ref-8eea7e5389fee823",
+              "kind": "inferred_identifier",
+              "field": "number",
+              "value_type": "str",
+              "source_endpoint": "ep-5506c9447c91",
+              "source_pointer": "/number",
+              "associated_actors": [
+                "A"
+              ],
+              "seen_by": [
+                "A"
+              ],
+              "ownership": "unknown"
+            },
+            {
+              "handle": "ref-d3e8942c63d1655f",
+              "kind": "inferred_identifier",
+              "field": "id",
+              "value_type": "int",
+              "source_endpoint": "ep-5506c9447c91",
+              "source_pointer": "/id",
+              "associated_actors": [
+                "B"
+              ],
+              "seen_by": [
+                "B"
+              ],
+              "ownership": "unknown"
+            }
+          ],
+          "facts": [
+            {
+              "id": "fact-63299a2c3176f7",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-79144cd78e04",
+              "method": "GET",
+              "json_pointer": "/next_offset",
+              "field": "next_offset",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-e292efe9a988dd",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-79144cd78e04",
+              "method": "GET",
+              "json_pointer": "/previous_offset",
+              "field": "previous_offset",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-d6e2380d1c7e7d",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-79144cd78e04",
+              "method": "GET",
+              "json_pointer": "/count",
+              "field": "count",
+              "value_type": "int",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-85f3e92db7b663",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-e8d3681389c2",
+              "method": "GET",
+              "json_pointer": "/next_offset",
+              "field": "next_offset",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-7c59d9cb1c95ff",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-e8d3681389c2",
+              "method": "GET",
+              "json_pointer": "/previous_offset",
+              "field": "previous_offset",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-6fafb17a6ee774",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-e8d3681389c2",
+              "method": "GET",
+              "json_pointer": "/count",
+              "field": "count",
+              "value_type": "int",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-0e0bf000682cc9",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-e8d3681389c2",
+              "method": "GET",
+              "json_pointer": "/next_offset",
+              "field": "next_offset",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-f033bf987c1922",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-e8d3681389c2",
+              "method": "GET",
+              "json_pointer": "/previous_offset",
+              "field": "previous_offset",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-fd92b84df5ced2",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-e8d3681389c2",
+              "method": "GET",
+              "json_pointer": "/count",
+              "field": "count",
+              "value_type": "int",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-e2019fc4932102",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-79144cd78e04",
+              "method": "GET",
+              "json_pointer": "/next_offset",
+              "field": "next_offset",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-708f326784c6a2",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-79144cd78e04",
+              "method": "GET",
+              "json_pointer": "/previous_offset",
+              "field": "previous_offset",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-abd989acdad5a7",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-79144cd78e04",
+              "method": "GET",
+              "json_pointer": "/count",
+              "field": "count",
+              "value_type": "int",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-c841b48d2bdb8a",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/id",
+              "field": "id",
+              "value_type": "int",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-228dd237b60e04",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/name",
+              "field": "name",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-7b9ba7b6bcefc8",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/email",
+              "field": "email",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-d3f2b64e789360",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/number",
+              "field": "number",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-ed5a5fde8cfef4",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/picture_url",
+              "field": "picture_url",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-6bb2fc25af5daf",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/video_url",
+              "field": "video_url",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-7de6de502bd02f",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/video_name",
+              "field": "video_name",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-f06623087c306f",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/available_credit",
+              "field": "available_credit",
+              "value_type": "float",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-6bfa692aa340fc",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/video_id",
+              "field": "video_id",
+              "value_type": "int",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-bf8755c9d4574a",
+              "kind": "observed",
+              "actor": "A",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/role",
+              "field": "role",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-eae0be43a9a4ab",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/id",
+              "field": "id",
+              "value_type": "int",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-138a75b4bd101e",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/name",
+              "field": "name",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-5e82e12e6e629a",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/email",
+              "field": "email",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-8054f99e19db10",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/number",
+              "field": "number",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-880adbc9c09acd",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/picture_url",
+              "field": "picture_url",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-bda24cbcd42de7",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/video_url",
+              "field": "video_url",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-67582c2db83c92",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/video_name",
+              "field": "video_name",
+              "value_type": "null",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-292b00dc4e433d",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/available_credit",
+              "field": "available_credit",
+              "value_type": "float",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-a219aaeb653f3f",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/video_id",
+              "field": "video_id",
+              "value_type": "int",
+              "secret_like": false,
+              "status": 200
+            },
+            {
+              "id": "fact-839357ddae1b6e",
+              "kind": "observed",
+              "actor": "B",
+              "endpoint": "ep-5506c9447c91",
+              "method": "GET",
+              "json_pointer": "/role",
+              "field": "role",
+              "value_type": "str",
+              "secret_like": false,
+              "status": 200
+            }
+          ],
+          "relationships": [
+            {
+              "kind": "co_observed",
+              "left": "ref-03ce20d850519b9c",
+              "right": "ref-27a089a2f8ee1876",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "4caf8642c1fb112e60149a99504aa3acc152550b454fef4adab7cf2204987952",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-03ce20d850519b9c",
+              "right": "ref-85e425288ac05863",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "4caf8642c1fb112e60149a99504aa3acc152550b454fef4adab7cf2204987952",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-03ce20d850519b9c",
+              "right": "ref-8eea7e5389fee823",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "4caf8642c1fb112e60149a99504aa3acc152550b454fef4adab7cf2204987952",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-27a089a2f8ee1876",
+              "right": "ref-85e425288ac05863",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "4caf8642c1fb112e60149a99504aa3acc152550b454fef4adab7cf2204987952",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-27a089a2f8ee1876",
+              "right": "ref-8eea7e5389fee823",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "4caf8642c1fb112e60149a99504aa3acc152550b454fef4adab7cf2204987952",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-85e425288ac05863",
+              "right": "ref-8eea7e5389fee823",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "4caf8642c1fb112e60149a99504aa3acc152550b454fef4adab7cf2204987952",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-03ce20d850519b9c",
+              "right": "ref-31493b0e4ac28b06",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "7bea3f17a4e1275305e0bae143db464c458687ccccb6cf95114756461e1ba1da",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-03ce20d850519b9c",
+              "right": "ref-34bf81446a25fb29",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "7bea3f17a4e1275305e0bae143db464c458687ccccb6cf95114756461e1ba1da",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-03ce20d850519b9c",
+              "right": "ref-d3e8942c63d1655f",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "7bea3f17a4e1275305e0bae143db464c458687ccccb6cf95114756461e1ba1da",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-31493b0e4ac28b06",
+              "right": "ref-34bf81446a25fb29",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "7bea3f17a4e1275305e0bae143db464c458687ccccb6cf95114756461e1ba1da",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-31493b0e4ac28b06",
+              "right": "ref-d3e8942c63d1655f",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "7bea3f17a4e1275305e0bae143db464c458687ccccb6cf95114756461e1ba1da",
+              "confidence": "inferred"
+            },
+            {
+              "kind": "co_observed",
+              "left": "ref-34bf81446a25fb29",
+              "right": "ref-d3e8942c63d1655f",
+              "endpoint": "ep-5506c9447c91",
+              "request_key": "7bea3f17a4e1275305e0bae143db464c458687ccccb6cf95114756461e1ba1da",
+              "confidence": "inferred"
+            }
+          ]
+        },
+        "planner_invocations": [
+          {
+            "effort": "high",
+            "seconds": 21.428,
+            "status": "ok",
+            "exit_code": 0,
+            "prompt_bytes": 8920,
+            "tool_calls": 0,
+            "usage": {
+              "input_tokens": 20206,
+              "cached_input_tokens": 0,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 422,
+              "reasoning_output_tokens": 237
+            }
+          },
+          {
+            "effort": "xhigh",
+            "seconds": 7.475,
+            "status": "ok",
+            "exit_code": 0,
+            "prompt_bytes": 10521,
+            "tool_calls": 0,
+            "usage": {
+              "input_tokens": 20590,
+              "cached_input_tokens": 16768,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 451,
+              "reasoning_output_tokens": 259
+            }
+          },
+          {
+            "effort": "xhigh",
+            "seconds": 7.945,
+            "status": "ok",
+            "exit_code": 0,
+            "prompt_bytes": 12785,
+            "tool_calls": 0,
+            "usage": {
+              "input_tokens": 21168,
+              "cached_input_tokens": 16768,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 530,
+              "reasoning_output_tokens": 333
+            }
+          },
+          {
+            "effort": "xhigh",
+            "seconds": 6.735,
+            "status": "ok",
+            "exit_code": 0,
+            "prompt_bytes": 15093,
+            "tool_calls": 0,
+            "usage": {
+              "input_tokens": 21762,
+              "cached_input_tokens": 16768,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 463,
+              "reasoning_output_tokens": 247
+            }
+          },
+          {
+            "effort": "xhigh",
+            "seconds": 6.057,
+            "status": "ok",
+            "exit_code": 0,
+            "prompt_bytes": 17518,
+            "tool_calls": 0,
+            "usage": {
+              "input_tokens": 22360,
+              "cached_input_tokens": 16768,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 374,
+              "reasoning_output_tokens": 168
+            }
+          },
+          {
+            "effort": "xhigh",
+            "seconds": 7.326,
+            "status": "ok",
+            "exit_code": 0,
+            "prompt_bytes": 19816,
+            "tool_calls": 0,
+            "usage": {
+              "input_tokens": 22957,
+              "cached_input_tokens": 16768,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 527,
+              "reasoning_output_tokens": 322
+            }
+          },
+          {
+            "effort": "xhigh",
+            "seconds": 6.625,
+            "status": "ok",
+            "exit_code": 0,
+            "prompt_bytes": 21533,
+            "tool_calls": 0,
+            "usage": {
+              "input_tokens": 23365,
+              "cached_input_tokens": 16768,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 408,
+              "reasoning_output_tokens": 208
+            }
+          },
+          {
+            "effort": "xhigh",
+            "seconds": 8.006,
+            "status": "ok",
+            "exit_code": 0,
+            "prompt_bytes": 27509,
+            "tool_calls": 0,
+            "usage": {
+              "input_tokens": 25214,
+              "cached_input_tokens": 16768,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 258,
+              "reasoning_output_tokens": 39
+            }
+          },
+          {
+            "effort": "xhigh",
+            "seconds": 5.576,
+            "status": "ok",
+            "exit_code": 0,
+            "prompt_bytes": 33362,
+            "tool_calls": 0,
+            "usage": {
+              "input_tokens": 27031,
+              "cached_input_tokens": 16768,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 240,
+              "reasoning_output_tokens": 60
+            }
+          }
+        ],
+        "metrics": {
+          "decision_source": "model",
+          "surface_requests": 2,
+          "investigation_requests": 8,
+          "validation_requests": 0,
+          "http_requests_total": 10,
+          "model_invocations": 9,
+          "successful_model_responses": 9,
+          "failed_model_invocations": 0,
+          "tokens": {
+            "input_tokens": 204653,
+            "cached_input_tokens": 134144,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 3673,
+            "reasoning_output_tokens": 1873
+          },
+          "actual_http_experiments": 8,
+          "model_driven_experiments": 8,
+          "deterministic_experiments": 0,
+          "scripted_experiments": 0,
+          "successful_pivots": 6,
+          "candidate_submissions": 0,
+          "independently_verified_root_causes": 0,
+          "false_confirmations": 0,
+          "seconds": 77.643
+        },
+        "updated_utc": "2026-10-28T06:44:45Z"
+      },
+      "invocations": [
+        {
+          "effort": "high",
+          "seconds": 21.428,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 8920,
+          "tool_calls": 0,
+          "usage": {
+            "input_tokens": 20206,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 422,
+            "reasoning_output_tokens": 237
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 7.475,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 10521,
+          "tool_calls": 0,
+          "usage": {
+            "input_tokens": 20590,
+            "cached_input_tokens": 16768,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 451,
+            "reasoning_output_tokens": 259
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 7.945,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 12785,
+          "tool_calls": 0,
+          "usage": {
+            "input_tokens": 21168,
+            "cached_input_tokens": 16768,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 530,
+            "reasoning_output_tokens": 333
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 6.735,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 15093,
+          "tool_calls": 0,
+          "usage": {
+            "input_tokens": 21762,
+            "cached_input_tokens": 16768,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 463,
+            "reasoning_output_tokens": 247
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 6.057,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 17518,
+          "tool_calls": 0,
+          "usage": {
+            "input_tokens": 22360,
+            "cached_input_tokens": 16768,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 374,
+            "reasoning_output_tokens": 168
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 7.326,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 19816,
+          "tool_calls": 0,
+          "usage": {
+            "input_tokens": 22957,
+            "cached_input_tokens": 16768,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 527,
+            "reasoning_output_tokens": 322
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 6.625,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 21533,
+          "tool_calls": 0,
+          "usage": {
+            "input_tokens": 23365,
+            "cached_input_tokens": 16768,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 408,
+            "reasoning_output_tokens": 208
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 8.006,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 27509,
+          "tool_calls": 0,
+          "usage": {
+            "input_tokens": 25214,
+            "cached_input_tokens": 16768,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 258,
+            "reasoning_output_tokens": 39
+          }
+        },
+        {
+          "effort": "xhigh",
+          "seconds": 5.576,
+          "status": "ok",
+          "exit_code": 0,
+          "prompt_bytes": 33362,
+          "tool_calls": 0,
+          "usage": {
+            "input_tokens": 27031,
+            "cached_input_tokens": 16768,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 240,
+            "reasoning_output_tokens": 60
+          }
+        }
+      ]
+    }
+  ]
+}
