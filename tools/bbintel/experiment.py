@@ -55,6 +55,7 @@ class ExperimentExecutor:
         self.after_request = after_request
         self.attempted: set[str] = set()
         self.request_count = 0
+        self.state_epoch = 0
 
     def _value(self, binding: dict[str, Any]) -> Any:
         ref = binding.get("value_ref")
@@ -165,8 +166,9 @@ class ExperimentExecutor:
             path += "?" + urlencode(sorted((name, _string(value)) for name, value in query_values.items()))
         libbb.check_path(path)
         body = body_values or None
+        epoch = self.state_epoch if method in _READ_METHODS else None
         request_key = hashlib.sha256(json.dumps(
-            [method, actor, path, body], ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+            [method, actor, path, body, epoch], ensure_ascii=False, sort_keys=True, separators=(",", ":"),
         ).encode()).hexdigest()
         if request_key in self.attempted and not replay:
             raise ValueError("Repeated experiment")
@@ -223,6 +225,8 @@ class ExperimentExecutor:
             },
             "_response_text": response["text"],
         }
+        if request["method"] not in _READ_METHODS and response["status"] < 400:
+            self.state_epoch += 1
         if self.after_request:
             self.after_request(ticket, request, result, None)
         return result

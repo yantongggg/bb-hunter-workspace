@@ -242,6 +242,33 @@ class OneDecisionPlanner:
 
 
 class ContractTests(unittest.TestCase):
+    def test_read_recheck_is_scoped_to_persisted_state_epoch(self):
+        catalog = SurfaceCatalog()
+        endpoint = catalog.add(
+            "/api/state", methods=["GET", "POST"], source="test",
+            source_type="fixture", confidence="observed")
+        auth = AuthContextStore.from_config(
+            {"actors": {"A": {"token_env": "ACTOR_A"},
+                        "B": {"token_env": "ACTOR_B"}}},
+            {"ACTOR_A": "token-a", "ACTOR_B": "token-b"})
+        executor = ExperimentExecutor(
+            base_url="http://127.0.0.1:1", platform="lab", target="fixture",
+            lab=True, catalog=catalog, graph=ObservationGraph(), auth=auth,
+            allow_writes=True)
+        read = {"endpoint": endpoint["id"], "method": "GET", "actor": "A",
+                "bindings": []}
+        first = executor.prepare(read)
+        executor.attempted.add(first["key"])
+        with self.assertRaisesRegex(ValueError, "Repeated experiment"):
+            executor.prepare(read)
+        executor.state_epoch += 1
+        second = executor.prepare(read)
+        self.assertNotEqual(first["key"], second["key"])
+        write = {**read, "method": "POST"}
+        write_key = executor.prepare(write)["key"]
+        executor.state_epoch += 1
+        self.assertEqual(write_key, executor.prepare(write)["key"])
+
     def test_proposal_is_strict_and_keeps_provenance(self):
         valid = proposal("EXP-1", "ep-detail", "A")
         self.assertEqual(validate_proposal(valid)["provenance"], "INFERRED")

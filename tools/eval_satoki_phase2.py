@@ -25,7 +25,7 @@ from bbintel.surface import SurfaceCatalog
 
 
 SATOKI_COMMIT = "483c71fa73c7e67072dc89711efd529e927c43cc"
-BB_COMMIT = "0064d94"
+BB_COMMIT = "7497a0441495cecf8673021c0990eb3043084da1"
 MISSION = "PHASE2-WITHHELD-REVOCATION"
 SCOPE_REF = "sha256:phase2-withheld-loopback"
 DOCUMENTED_CONTEXT = {
@@ -189,7 +189,7 @@ def run_one(*, arm: str, vulnerable: bool, model: str, satoki_binary: Path,
             mission_id=MISSION, platform="lab", target="phase2-withheld",
             scope_ref=SCOPE_REF, satoki2_commit=SATOKI_COMMIT,
             bb_hunter_commit=BB_COMMIT, state_path=run_root / "session.json",
-            budget=BridgeBudget(requests=30, time_seconds=240, tokens=250000),
+            budget=BridgeBudget(requests=30, time_seconds=360, tokens=250000),
             cleanup_handler=lambda *_: {"status": "deferred_until_chain_end",
                                         "verified": False},
             crash_injector=crash,
@@ -220,7 +220,7 @@ def run_one(*, arm: str, vulnerable: bool, model: str, satoki_binary: Path,
                 mission_id=MISSION, platform="lab", target="phase2-withheld",
                 scope_ref=SCOPE_REF, satoki2_commit=SATOKI_COMMIT,
                 bb_hunter_commit=BB_COMMIT, state_path=run_root / "session.json",
-                budget=BridgeBudget(requests=30, time_seconds=240, tokens=250000),
+                budget=BridgeBudget(requests=30, time_seconds=360, tokens=250000),
                 cleanup_handler=lambda *_: {"status": "deferred_until_chain_end",
                                             "verified": False},
                 planner_context=DOCUMENTED_CONTEXT)
@@ -279,7 +279,7 @@ def summarize(rows: list[dict[str, Any]], model: str) -> dict[str, Any]:
         "status": "complete" if len(rows) == 8 else "incomplete",
         "model": model,
         "equal_controls": {"request_budget": 30, "token_budget": 250000,
-                           "time_budget_seconds": 240, "max_steps": 14,
+                           "time_budget_seconds": 360, "max_steps": 14,
                            "tools": "same ExperimentProposal contract and BB executor",
                            "scope": "same randomized authorized loopback twin",
                            "oracle": "withheld post-run event scorer"},

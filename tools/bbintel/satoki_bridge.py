@@ -427,6 +427,7 @@ class ResearchBridge:
             "executor": {
                 "attempted": sorted(self.executor.attempted),
                 "request_count": self.executor.request_count,
+                "state_epoch": self.executor.state_epoch,
             },
         }
         write_json(self.private_path, value)
@@ -455,6 +456,10 @@ class ResearchBridge:
         restored_requests = int(executor_state.get("request_count") or 0)
         self.executor.request_count = max(
             restored_requests, int(self.state.get("request_count") or 0))
+        restored_epoch = int(executor_state.get("state_epoch") or 0)
+        if restored_epoch < 0 or restored_epoch > restored_requests:
+            raise BridgeContractError("invalid executor state epoch")
+        self.executor.state_epoch = restored_epoch
         self.state["request_count"] = max(
             int(self.state.get("request_count") or 0), restored_requests)
         self.state["elapsed_seconds"] = max(
