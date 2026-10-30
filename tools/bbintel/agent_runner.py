@@ -423,14 +423,37 @@ class CodexChainResearchPlanner(CodexPlanner):
         decision["alternative_hypotheses"] = []
         decision["chain"] = self._empty_chain()
         self.last_decision_source = "deterministic_preprocessing"
+        source_lead_ids = {str(row.get("endpoint"))
+                           for row in context.get("source_runtime_leads") or []}
         self.routing_events.append({
             "source": self.last_decision_source,
-            "reason": "routine_catalog_observation" if not refs else "routine_same_actor_reference_follow",
+            "reason": ("source_runtime_observation"
+                       if experiment.get("endpoint") in source_lead_ids else
+                       "routine_catalog_observation" if not refs else
+                       "routine_same_actor_reference_follow"),
             "steps_remaining": context.get("steps_remaining"),
         })
         return decision
 
     def decide(self, context: dict) -> dict:
+        if context.get("phase") == "research" and context.get("steps_remaining", 0) <= 0:
+            from .deterministic_research import (
+                DeterministicChainResearchPlanner,
+                DeterministicResearchPlanner,
+            )
+            guard = (DeterministicChainResearchPlanner() if context.get("chain_opportunities")
+                     else DeterministicResearchPlanner())
+            decision = guard.decide(context)
+            decision.setdefault("alternative_hypotheses", [])
+            decision.setdefault("chain", self._empty_chain())
+            self.last_decision_source = "deterministic_budget_guard"
+            self.routing_events.append({
+                "source": self.last_decision_source,
+                "reason": "experiment_budget_exhausted",
+                "steps_remaining": 0,
+                "handoff_action": decision.get("action"),
+            })
+            return decision
         routine = self._routine_decision(context)
         if routine is not None:
             return routine

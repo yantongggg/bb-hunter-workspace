@@ -466,6 +466,12 @@ class GeneralizedLoopTests(unittest.TestCase):
         self.assertTrue(state["validations"][0]["checks"]["non_status_effect"])
         self.assertEqual(state["validations"][0]["roles"]["baseline"]["status"], 206)
         self.assertEqual(state["validations"][0]["roles"]["public_control"]["status"], 200)
+        coverage = state["closure_coverage"]
+        self.assertGreaterEqual(coverage["summary"]["validated_candidate"], 1)
+        self.assertGreaterEqual(coverage["summary"]["open_proof_gap"], 1)
+        self.assertFalse(coverage["complete"])
+        self.assertTrue(all(row["assertion_source"] == "MACHINE_OBSERVED"
+                            for row in coverage["entries"]))
 
     def test_research_persists_observed_and_inferred_attack_state_graph(self):
         state = self.run_fixture(True)

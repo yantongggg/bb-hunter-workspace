@@ -102,6 +102,50 @@ class ResearchEfficiencyTests(unittest.TestCase):
         self.assertEqual(planner.last_decision_source, "deterministic_preprocessing")
         self.assertEqual(planner.routing_events[-1]["reason"], "routine_catalog_observation")
 
+    def test_source_runtime_lead_changes_routine_order_without_a_model_call(self):
+        planner = CodexChainResearchPlanner(timeout=5, model="test-model")
+        model_context = context()
+        model_context["endpoints"].append({
+            "id": "ep-source-admin", "path_template": "/api/z-admin/export",
+            "methods": ["GET"], "path_slots": [], "query_slots": [],
+            "body_slots": [],
+        })
+        model_context["source_runtime_leads"] = [{
+            "endpoint": "ep-source-admin", "method": "GET", "priority": 0.9,
+            "claim_type": "INFERRED", "finding_evidence": False,
+        }]
+
+        with patch.object(planner, "_invoke", side_effect=AssertionError("model should not run")):
+            decision = planner.decide(model_context)
+
+        self.assertEqual(decision["action"], "experiment")
+        self.assertEqual(decision["experiment"]["endpoint"], "ep-source-admin")
+        self.assertEqual(planner.last_decision_source, "deterministic_preprocessing")
+
+    def test_exhausted_experiment_budget_stops_before_paid_model_call(self):
+        planner = CodexChainResearchPlanner(timeout=5, model="test-model")
+
+        with patch.object(planner, "_invoke", side_effect=AssertionError("model should not run")):
+            decision = planner.decide(context(steps=0))
+
+        self.assertEqual(decision["action"], "stop")
+        self.assertEqual(planner.last_decision_source, "deterministic_budget_guard")
+        self.assertEqual(planner.routing_events[-1]["reason"], "experiment_budget_exhausted")
+
+    def test_budget_guard_hands_off_existing_lead_before_stopping(self):
+        planner = CodexChainResearchPlanner(timeout=5, model="test-model")
+        model_context = context(steps=0)
+        model_context["research_leads"] = [{
+            "candidate_status": "not_submitted", "decision_id": "D-003",
+            "resource_ref": "ref-1", "owner_actor": "A", "reader_actor": "B",
+        }]
+
+        with patch.object(planner, "_invoke", side_effect=AssertionError("model should not run")):
+            decision = planner.decide(model_context)
+
+        self.assertEqual(decision["action"], "submit_candidate")
+        self.assertEqual(decision["candidate"]["decision_id"], "D-003")
+
     def test_interpretive_cross_identity_choice_remains_model_owned(self):
         resource = {"handle": "ref-1", "field": "widgetId", "associated_actors": ["A"],
                     "source_endpoint": "ep-list", "created_by": []}

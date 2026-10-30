@@ -10,11 +10,13 @@ from typing import Any, Iterable
 from .auth_context import AuthContextStore
 from .attack_state import AttackStateGraph
 from .chain_validation import IndependentChainValidator
+from .coverage import reconcile_research_coverage
 from .core import read_json, research_dir, target_dir, utc_now, write_json
 from .experiment import ExperimentExecutor
 from .generic_validation import IndependentComparisonValidator
 from .observations import ObservationGraph
 from .research_memory import ResearchMemory
+from .source_runtime import source_runtime_leads
 from .surface import SurfaceCatalog, discover_live, ingest_file, merge_catalogs
 from .workflow import DurableWorkflowJournal, READ_METHODS, WorkflowLedger, discovered_workflows
 
@@ -471,6 +473,13 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
             decisions=state["decisions"], leads=leads,
             chain_opportunities=chain_opportunities,
         )
+        attempted_experiments = [{"endpoint": row["experiment"]["endpoint"],
+                                  "actor": row["experiment"]["actor"],
+                                  "method": row["experiment"]["method"],
+                                  "bindings": row["experiment"].get("bindings", []),
+                                  "resource_refs": row["experiment"].get("resource_refs", [])}
+                                 for row in state["decisions"]
+                                 if row.get("action") in {"experiment", "cleanup"} and row.get("experiment")]
         context = {
             "phase": phase, "research_profile": research_profile,
             "objective": objectives[phase],
@@ -483,13 +492,8 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
             },
             "workflow_state": ledger.prompt_view() if ledger else {},
             "recent_decisions": [_decision_prompt_view(row) for row in state["decisions"][-4:]],
-            "attempted_experiments": [{"endpoint": row["experiment"]["endpoint"],
-                                       "actor": row["experiment"]["actor"],
-                                       "method": row["experiment"]["method"],
-                                       "bindings": row["experiment"].get("bindings", []),
-                                       "resource_refs": row["experiment"].get("resource_refs", [])}
-                                      for row in state["decisions"]
-                                      if row.get("action") in {"experiment", "cleanup"} and row.get("experiment")],
+            "attempted_experiments": attempted_experiments,
+            "source_runtime_leads": source_runtime_leads(catalog, attempted_experiments),
             "submitted_candidates": [{key: row.get(key) for key in (
                                         "id", "decision_id", "source_endpoint", "resource_ref",
                                         "owner_actor", "reader_actor", "verdict")}
@@ -964,6 +968,8 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
             state["metrics"]["outstanding_cleanup_obligations"],
             sum(row.get("kind") == "write" for row in unresolved_journal),
         )
+    state["closure_coverage"] = reconcile_research_coverage(
+        research_dir(platform, target) / "coverage.json", state, catalog)
     state["updated_utc"] = utc_now()
     serialized = json.dumps(state, ensure_ascii=False)
     if auth.contains_secret(serialized):

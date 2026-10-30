@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from bbintel.adversary import challenge, gate_confirmation, list_chains, pivot, propose_chains, record_observation, set_chain_status
 from bbintel.cases import write_draft_case
-from bbintel.core import PLATFORMS, require_platform, require_slug
+from bbintel.core import PLATFORMS, read_json, require_platform, require_slug, research_dir
 from bbintel.dashboard import overview, render_text, target_metrics
 from bbintel.deepseek_reviewer import (
     DEFAULT_MODEL,
@@ -67,6 +67,11 @@ def main() -> None:
     p_target = sub.add_parser("target-status")
     p_target.add_argument("--platform", required=True, choices=PLATFORMS)
     p_target.add_argument("--target", required=True)
+
+    p_coverage = sub.add_parser("coverage", help="Inspect source-to-runtime closure coverage")
+    p_coverage.add_argument("--platform", required=True, choices=PLATFORMS)
+    p_coverage.add_argument("--target", required=True)
+    p_coverage.add_argument("--gaps", action="store_true", help="Show only open proof gaps")
 
     p_investigate = sub.add_parser("investigate-lab", help="Resume bounded owned-resource lab investigation")
     p_investigate.add_argument("--target", required=True)
@@ -309,6 +314,11 @@ def _dispatch(args: argparse.Namespace) -> None:
         return
     if args.cmd == "target-status":
         _json(target_metrics(*_pt(args)))
+        return
+    if args.cmd == "coverage":
+        platform, target = _pt(args)
+        coverage = read_json(research_dir(platform, target) / "coverage.json")
+        _json(coverage.get("gaps", []) if args.gaps else coverage)
         return
     if args.cmd == "investigate-lab":
         if args.planner == "codex":

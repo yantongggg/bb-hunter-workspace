@@ -17,7 +17,9 @@ As of 2026-10-30 the main research engine supports:
 - actor-separated bearer or cookie contexts without exposing credentials to
   the model planner;
 - surface ingestion from HTML, JavaScript, HAR and OpenAPI;
+- source-to-runtime lead prioritization without treating static hints as findings;
 - deterministic and bounded model-driven experiment selection;
+- resumable closure coverage that preserves open proof gaps and provenance;
 - authorization, business-logic and multi-step workflow research;
 - one-delta A/B cases, negative/public controls and independent reproduction;
 - a write-ahead workflow journal with conservative same-actor cleanup;
@@ -53,6 +55,7 @@ Create a target and inspect cases without sending HTTP:
 python3 tools/new_target.py --platform hackerone --target example-bank
 python3 tools/run_cases.py --platform hackerone --target example-bank
 python3 tools/bbctl.py status
+python3 tools/bbctl.py coverage --platform hackerone --target example-bank --gaps
 ```
 
 Before any live request:
@@ -149,6 +152,8 @@ Read [AGENTS.md](AGENTS.md), [workflow](docs/WORKFLOW.md),
 authority and host boundaries are recorded in [SOURCE_OF_TRUTH.md](SOURCE_OF_TRUTH.md).
 The deliberately narrow SATOKI2 interoperability contract is documented in
 [SATOKI2 integration boundary](docs/SATOKI2_INTEGRATION_BOUNDARY.md).
+The narrow, independently implemented ideas adapted from Strix are recorded in
+[Strix capability adaptation](docs/STRIX_ADAPTATION.md).
 
 ## Development priorities
 

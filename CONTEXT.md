@@ -49,3 +49,18 @@ A self-created test resource that has not yet received a same-identity,
 catalog-bound compensating action. Cleanup endpoints must carry observed delete,
 return, cancel, rollback, revoke, archive, or equivalent first-party semantics;
 an arbitrary state-changing request is not cleanup.
+
+## Source-to-Runtime Lead
+
+An inferred priority hint that links static Surface Catalog provenance to one
+bounded Experiment Intention. It may change experiment order, but it is never
+finding evidence and cannot establish reachability, authorization behaviour, or
+impact without runtime observation and Independent Comparison.
+
+## Closure Coverage
+
+The current evidence state for one precise surface, method, and risk area:
+validated candidate, ruled out, open proof gap, no issue observed, or not
+applicable. Researcher claims remain distinct from machine observations. A
+closure on one interface or operation never closes another, and interrupted or
+gap-bearing coverage is explicitly incomplete.
