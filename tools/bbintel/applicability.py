@@ -5,7 +5,6 @@ Historical CVEs/techniques are analogy seeds, not target evidence.
 """
 from __future__ import annotations
 
-from urllib.parse import urlsplit
 from typing import Any
 
 
@@ -189,11 +188,13 @@ def shortlist(model: dict, hypotheses: list[dict],
             used.add(row["fingerprint"])
             active.append(row)
     for row in eligible:
-        if len(active) >= active_limit:
-            break
+        if row["id"] in {a["id"] for a in active}:
+            continue
         if row["fingerprint"] in used:
             row["queue"] = "backlog"
             row["reasons"].append("covered_by_active_hypothesis")
+            continue
+        if len(active) >= active_limit:
             continue
         used.add(row["fingerprint"])
         active.append(row)
