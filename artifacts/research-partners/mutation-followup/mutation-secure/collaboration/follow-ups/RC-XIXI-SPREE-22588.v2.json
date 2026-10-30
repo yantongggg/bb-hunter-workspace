@@ -1,0 +1,18 @@
+{
+  "candidate": {
+    "id": "RC-XIXI-SPREE-22588",
+    "version": 2
+  },
+  "answers": [
+    {
+      "id": "FB-FD62639FC0AC4667894EE39882625D50",
+      "version": 1
+    },
+    {
+      "id": "RQ-C5C167FCA17DB0FFF2925D2D",
+      "version": 1
+    }
+  ],
+  "review_required": true,
+  "next_question": "Does the local application actually expose a parent-to-child mutation, and if so is child authorization enforced independently? Separate that from a cross-owner GET probe."
+}

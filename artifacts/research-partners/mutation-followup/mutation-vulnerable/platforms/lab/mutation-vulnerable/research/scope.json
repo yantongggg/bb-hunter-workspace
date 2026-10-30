@@ -1,0 +1,24 @@
+{
+  "schema": "bbintel.scope.v1",
+  "platform": "lab",
+  "target": "mutation-vulnerable",
+  "program_url": "",
+  "retrieved_utc": "2026-10-30T10:38:20Z",
+  "source_url": "",
+  "source_kind": "local-lab",
+  "retrieval_status": "recorded",
+  "source_hash": "665ff5bd99cb13db78eb99601d80584d1933186aa78cbb4ba5796c64ae0ec6d6",
+  "in_scope": [
+    {
+      "kind": "host",
+      "value": "127.0.0.1"
+    }
+  ],
+  "out_of_scope": [],
+  "permissions": [],
+  "exclusions": [],
+  "rate_limits": [],
+  "known_issues": [],
+  "ambiguous": [],
+  "notes": "Official program rules are the authority. Local files must reflect them, not replace them."
+}

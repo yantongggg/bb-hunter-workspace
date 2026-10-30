@@ -17,7 +17,14 @@ Schemas live in `collaboration/schemas/`. Install `requirements-collaboration.tx
 Every key conclusion belongs in `claims`, with one of DOCUMENTED, OBSERVED,
 INFERRED, ANALOGY, UNKNOWN and specific evidence references. UNKNOWN must identify
 what remains unknown; an evidence link is provenance, not proof of that claim.
-Source publication dates may explicitly be `unknown`, never invented.
+Source publication dates may explicitly be `unknown`, never invented. Optional
+`claim_keys` maps `affected_versions`, `root_cause`, and `architecture_relevance`
+to zero-based indices in `claims`; indices are bounds-checked. For the genuine
+xixi v2 response the semantic map is affected_versions=[0], root_cause=[2],
+architecture_relevance=[5]. Older records remain valid without this map; their
+full claims are retained, never silently dropped. Historical v1 had a creation
+time predating parent supply; it is preserved as development provenance, not
+claimed as an exact delivery timestamp. xixi v2 supplies its genuine timestamp.
 
 Records are immutable by ID+version. Changed content requires a new version and a
 new review. Review receipts bind a SHA256 of canonical JSON to a reviewer and
@@ -49,7 +56,8 @@ A follow-up is another RC or RC version that links an existing FB/RQ via `links`
 It remains unreviewed. For archived local evaluation bundles, pass `--root
 artifacts/research-partners/comparison/xixi-vulnerable` before the subcommand.
 The original artifact must remain present and match the FB hash. A missing or
-changed artifact blocks feedback verification and acknowledgment. RQ is constrained
+changed artifact blocks feedback verification and acknowledgment, including
+RQ-to-FB chains and RQ-only follow-ups. Links are recursively resolved with cycle rejection. RQ is constrained
 to public research; no consumer command executes scans, PoCs or finding changes.
 
 ## Actual research integration
@@ -68,8 +76,13 @@ own checks. A USE decision means the agent used an idea in reasoning, not that a
 request succeeded. SKIP and DEFER require reasons; multiple references can be used
 for recombination. Think Wild has no external-source requirement.
 
-Events are RECEIVED, CONSIDERED, USED or SKIPPED. An explicit planner decision is
-actor `agent`. End-of-run disposition without a planner response is actor
+A complete collaboration batch is validated before any transition. Only a
+completed core decision matching action and hypothesis may commit adoption. Its
+receipt is persisted before the single atomic state update, preventing orphan
+USED records. Invalid actions and mixed-validity batches cannot partially adopt.
+
+Events are RECEIVED, CONSIDERED, USED or SKIPPED. A completed decision is actor `agent`, with `decision_source` distinguishing
+model, deterministic and scripted protocols; the receipt preserves the source. End-of-run disposition without a planner response is actor
 `runtime` and explicitly does not prove model consideration. Pure unit tests use
 fixture decisions; their success must not be described as autonomous adoption.
 
@@ -100,8 +113,12 @@ regression evidence, never evidence of xixi benefit.
 
 The comparison utility currently provides a raw-context ablation, current-context
 arm and xixi-context arm. This is not yet an accepted Raw Agent benchmark. The
-fixture implementation is pinned by hash, but opaque resource IDs are randomized;
-request/model/token/time caps are not yet equal hard caps. Top-5 is precision among
+fixture implementation and opaque resource IDs are now frozen across arms.
+The evaluation harness admits at most the same HTTP requests and model calls,
+and imposes a research wall deadline. It refuses model inference if the adapter
+cannot enforce the remaining total-token budget. The existing Codex CLI adapter
+has no such enforceable total-token contract, so bounded comparisons stop before
+inference; post-hoc token counting would not satisfy this requirement. Top-5 is precision among
 at most five submitted candidates, with a denominator recorded; no submissions
-is null. A rigorous frozen held-out benchmark, independent baseline and equal
-hard budgets remain acceptance blockers, even after model access is restored.
+is null. A model adapter supporting strict token admission and an independently defined
+Raw baseline remain acceptance blockers, even after model access is restored.
