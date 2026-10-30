@@ -1,0 +1,42 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-001",
+  "platform": "bugcrowd",
+  "target": "clickhouse",
+  "created_utc": "2026-10-29T07:52:08Z",
+  "updated_utc": "2026-10-29T07:57:07Z",
+  "title": "filesystem() reads an out-of-root file through an in-root symlink",
+  "category": "path-containment",
+  "impact_class": "read",
+  "status": "rejected",
+  "confidence": 1.0,
+  "target_context": {
+    "actor": "local fixture user with FILE source access",
+    "version": "ClickHouse 26.10.3.7"
+  },
+  "observations": [
+    "Direct access to /fixture-outside was denied.",
+    "The same fixture file was readable through user_files/outside_link."
+  ],
+  "supporting_evidence": [
+    "Local container bb-clickhouse-fs-2610 returned CLICKHOUSE_SYMLINK_ESCAPE_CONTROL_20261029 through filesystem('outside_link')."
+  ],
+  "contradicting_evidence": [
+    "tests/integration/test_filesystem/test.py explicitly asserts that an outside file is readable through a symlink under user_files while the direct outside path is denied.",
+    "The upstream changelog records intentional support for symlinks in user_files_path."
+  ],
+  "expected_behavior": "Behavior follows the upstream project's explicit test contract.",
+  "actual_behavior": "The symlinked fixture was read.",
+  "negative_controls": [
+    "Direct outside path rejected with DATABASE_ACCESS_DENIED."
+  ],
+  "false_positive_conditions": [
+    "Behavior is explicitly intended and covered by an upstream integration test."
+  ],
+  "validation_status": "false_positive_confirmed",
+  "potential_impact": "None as a distinct reportable issue under the tested contract.",
+  "demonstrated_impact": "Fixture-only file read matching intended behavior.",
+  "next_research_direction": "Test the stricter documented contract of DatabaseFilesystem.",
+  "in_scope": true,
+  "notes": "Rejected independently; do not report."
+}

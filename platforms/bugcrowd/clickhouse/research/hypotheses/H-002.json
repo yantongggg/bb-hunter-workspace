@@ -1,0 +1,57 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-002",
+  "platform": "bugcrowd",
+  "target": "clickhouse",
+  "created_utc": "2026-10-29T07:54:00Z",
+  "updated_utc": "2026-10-29T08:05:06Z",
+  "title": "DatabaseFilesystem table resolution crosses user_files through a symlink",
+  "category": "path-containment",
+  "impact_class": "read",
+  "status": "rejected",
+  "confidence": 0.95,
+  "target_context": {
+    "actor": "fixture user with SELECT and FILE access to an administrator-created Filesystem database",
+    "version": "ClickHouse 26.10.3.7"
+  },
+  "observations": [
+    "The engine documentation says every resolved file must remain inside user_files_path after following symlinks.",
+    "A direct outside database root and a symlinked database root were both rejected with BAD_ARGUMENTS.",
+    "A legal database root accepted a table name whose intermediate directory symlink resolves outside user_files_path.",
+    "The low-privilege fixture user read the outside fixture marker but could not create the database."
+  ],
+  "assumptions": [
+    "A realistic untrusted workflow can place or preserve a symlink under user_files_path.",
+    "The documented post-symlink containment rule is intended as a security boundary for this engine rather than a documentation error."
+  ],
+  "supporting_evidence": [
+    "SELECT * FROM fs_root.`outside_link/secret.csv` returned 424242 and CLICKHOUSE_DATABASE_FILESYSTEM_ESCAPE_CONTROL_20261029.",
+    "DatabaseFilesystem::checkTableFilePath uses fileOrSymlinkPathStartsWith, whose implementation deliberately performs lexical normalization without canonicalizing symlinks."
+  ],
+  "contradicting_evidence": [
+    "No SQL-only path for the fixture attacker to create the required symlink has been demonstrated.",
+    "General file-table behavior intentionally supports symlinks under user_files_path."
+  ],
+  "expected_behavior": "DatabaseFilesystem rejects any table path that resolves outside user_files_path, including through an intermediate symlink.",
+  "actual_behavior": "A table path through user_files/outside_link read an external fixture file.",
+  "negative_controls": [
+    "CREATE DATABASE ... Filesystem('/fixture-outside') rejected with BAD_ARGUMENTS.",
+    "CREATE DATABASE ... Filesystem('outside_link') rejected with BAD_ARGUMENTS.",
+    "The attacker fixture user was denied CREATE DATABASE."
+  ],
+  "false_positive_conditions": [
+    "The symlink requires trusted host administrator action or an unrealistic configuration.",
+    "The contract is intentionally identical to the file table function and the post-symlink language is documentation-only."
+  ],
+  "distinguishing_tests": [
+    "Find a supported, ordinary ingestion or SQL workflow that lets an untrusted actor create or preserve the symlink.",
+    "Review introduction history and maintainer intent.",
+    "Repeat on another supported branch if the prerequisite is credible."
+  ],
+  "validation_status": "false_positive_prerequisite_not_attacker_controlled",
+  "potential_impact": "Read files accessible to the clickhouse-server OS account outside user_files_path.",
+  "demonstrated_impact": "Read only a self-created fixture marker outside the mounted user_files directory.",
+  "next_research_direction": "Do not report unless a separate supported SQL-only symlink creation primitive is found.",
+  "in_scope": true,
+  "notes": "Rejected for submission: the behavior is real, but the tested chain requires a host-level actor to pre-place the symlink and general file-table symlink traversal is intentionally supported."
+}

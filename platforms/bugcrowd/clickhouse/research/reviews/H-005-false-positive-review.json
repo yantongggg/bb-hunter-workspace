@@ -1,0 +1,32 @@
+{
+  "schema": "bbintel.review.v1",
+  "hypothesis_id": "H-005",
+  "utc": "2026-10-29T16:55:00Z",
+  "verdict": "likely",
+  "reachable": true,
+  "invariant": "A read-only user governed by an immutable row filter must not replace the filter's server-owned dependency with request data.",
+  "single_delta": "Only the external table name changes from unrelated_ids to allowed_ids; actor, query, grants, profile, and fixture data remain constant.",
+  "sensitive_effect": "The response changes from the attacker's permitted synthetic row to the victim's synthetic secret row.",
+  "controls": [
+    "The unmodified baseline returns ATTACKER_VISIBLE only.",
+    "The attacker cannot clear the CONST setting.",
+    "A wrong-name external table leaves the baseline unchanged.",
+    "A fully-qualified dependency blocks the same payload.",
+    "Three versions, two protocols, and a clean ZIP replay reproduce the behavior."
+  ],
+  "false_positive_checks": {
+    "status_only": false,
+    "same_owner": false,
+    "public_data": false,
+    "intended_functionality": false,
+    "code_only": false,
+    "out_of_scope": false
+  },
+  "deductions": [
+    "The administrator must use an unqualified table dependency inside additional_table_filters.",
+    "The client interface must support external tables.",
+    "H-004 shares the same external-first name-resolution primitive, so H-005 should be bundled rather than reported as a separate root cause.",
+    "The current authenticated Bugcrowd brief and private duplicate set remain unreviewed."
+  ],
+  "reason": "The authorization failure and cross-identity effect are genuine. The label remains likely rather than confirmed because the project evidence gate cannot ingest this local Docker/native-protocol fixture and the live-program brief/private-duplicate review is incomplete."
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-004",
+  "platform": "hackerone",
+  "target": "vercel",
+  "created_utc": "2026-10-29T14:10:00Z",
+  "updated_utc": "2026-10-29T14:22:00Z",
+  "title": "Flags SDK accepts a signed precompute code under a different flag group",
+  "category": "cryptographic-context-confusion",
+  "technique_id": "CWE-345",
+  "object_type": "signed-feature-flag-precomputation",
+  "operation": "cross-route-replay",
+  "delta": "flag_group",
+  "impact_class": "integrity",
+  "status": "validated_candidate",
+  "confidence": 0.91,
+  "score": 0.72,
+  "target_context": {
+    "asset": "vercel/flags",
+    "actor": "unauthenticated web client able to copy a valid precompute code between application routes",
+    "versions": ["flags@4.4.0"]
+  },
+  "observations": [
+    {
+      "utc": "2026-10-29T14:12:00Z",
+      "summary": "A code signed for public-banner=on was accepted by a different flag group as release-channel=internal-preview.",
+      "expected": "The signed code is bound to the flag keys, option definitions, and ordering used to create it.",
+      "actual": "The signature covered only the compact value/index byte, which deserialize reinterpreted using the caller-supplied group.",
+      "supports": true,
+      "contradicts": false,
+      "matches_fp": false,
+      "run": "20261029T141000Z-flags-context-replay",
+      "case_id": ""
+    }
+  ],
+  "assumptions": [
+    "One application uses the documented shared FLAGS_SECRET for more than one precomputed flag group.",
+    "An attacker can obtain a legitimate code for one route and reach another route's code-bearing path.",
+    "The second route exposes a materially different variant when its flag is enabled."
+  ],
+  "supporting_evidence": [
+    "The exact latest stable flags@4.4.0 package reproduced the replay in three consecutive local runs.",
+    "The standalone ZIP passed from a clean extraction and has SHA-256 300a20f159059d0496a140ed836a6452091eb1cf5cd2756e0a2db2d1f7048d8f.",
+    "The public-group code decoded as public-banner=on in its original context.",
+    "The identical code decoded as release-channel=internal-preview in a different context and returned a synthetic private canary.",
+    "A code verified with a different secret was rejected.",
+    "A one-character-modified code was rejected.",
+    "The same serialization implementation remains on upstream main at 65df9b7f20dc8eed939066fc8d19182882fde314."
+  ],
+  "contradicting_evidence": [
+    "The documented primary use case is static marketing and experimentation pages, not authorization.",
+    "The normal rewrite keeps the internal code-bearing URL out of the browser address bar, although the underlying dynamic route remains addressable unless the application separately fences it."
+  ],
+  "expected_behavior": "A valid precompute code is accepted only with the same ordered flag keys and option definitions for which it was signed.",
+  "actual_behavior": "Any same-secret flag group of compatible length reinterprets the signed compact bytes according to its own keys and options.",
+  "negative_controls": [
+    "The protected route's own legitimate code produced stable-release rather than the preview canary.",
+    "Verification with a random different secret failed.",
+    "A modified code failed and the local route returned HTTP 401.",
+    "All requests were sent only to an ephemeral loopback server."
+  ],
+  "false_positive_conditions": [
+    "Every application has exactly one precomputed flag group.",
+    "Every code-bearing internal route is independently unreachable to clients.",
+    "The product contract intentionally permits a signed code to be reinterpreted under arbitrary flag definitions.",
+    "No alternative flag variant has any confidentiality, integrity, workflow, or financial consequence."
+  ],
+  "distinguishing_tests": [
+    "Create two single-flag groups with different keys and different two-value option arrays.",
+    "Serialize option index 1 for the first group and deserialize the code with the second group.",
+    "Require the same code to fail after a flag-group digest is incorporated into signature verification.",
+    "Repeat with a wrong secret and a modified token as negative controls."
+  ],
+  "benign_alternatives": [
+    "Precompute codes are documented only as compact cache-variant selectors and make no integrity promise across groups.",
+    "Applications are expected to treat every generated variant as public and directly addressable."
+  ],
+  "validation_status": "independently_reproduced_with_controls",
+  "potential_impact": "A web client can force a route to consume a different precomputed feature-flag state without forging the application signature, potentially exposing an unreleased variant or changing a flag-controlled workflow.",
+  "demonstrated_impact": "A valid code obtained from a public route changed a separate route from stable-release to internal-preview and returned a private synthetic canary.",
+  "next_research_direction": "Manually review whether the demonstrated cross-route variant impact meets the program's substantive-impact threshold before submission.",
+  "testability": 1.0,
+  "reachability": 0.75,
+  "novelty": 0.95,
+  "evidence_support": 0.95,
+  "in_scope": true,
+  "notes": "Do not claim authentication bypass or account takeover. The report is the cryptographic context-confusion primitive plus a concrete cross-route variant replay."
+}

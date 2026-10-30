@@ -1,0 +1,26 @@
+{
+  "schema": "bbintel.scope.v1",
+  "platform": "bugcrowd",
+  "target": "mattermost",
+  "program_url": "https://bugcrowd.com/engagements/mattermost-mbb-public",
+  "retrieved_utc": "2026-10-29T15:50:13Z",
+  "source_url": "https://bugcrowd.com/engagements/mattermost-mbb-public",
+  "source_kind": "official-brief-file",
+  "retrieval_status": "recorded",
+  "source_hash": "793b6ab78ad00557e9fce202cfbe08e1b24b6e4997a6a8f5b2faac3d3adb5fd0",
+  "in_scope": [
+    {
+      "kind": "host",
+      "value": "localhost",
+      "notes": "from CLI"
+    }
+  ],
+  "out_of_scope": [],
+  "permissions": [],
+  "exclusions": [],
+  "rate_limits": [],
+  "known_issues": [],
+  "ambiguous": [],
+  "notes": "Official program rules are the authority. Local files must reflect them, not replace them.",
+  "raw_excerpt": "# Scope source snapshot — 2026-10-29\n\nProgram URL: https://bugcrowd.com/engagements/mattermost-mbb-public\n\nAuthoritative vendor statements used for authorization:\n\n- Mattermost accepts reports for its maintained open-source code bases.\n- Testing other Mattermost-hosted, user-hosted, or customer-hosted instances is prohibited.\n- Researchers may install a self-hosted copy and test it locally.\n- Mattermost moved its public bounty program to Bugcrowd.\n\nCurrent scope corroboration from the public program mirror (checked 2026-10-29):\n\n- Submissions: open.\n- Mattermost server/product and listed official plugins are bounty-eligible.\n- Corporate and documentation websites are listed out of scope.\n\nOperational restriction for this run: localhost and researcher-owned disposable fixtures only. The authenticated Bugcrowd brief remains controlling if any detail conflicts with this snapshot.\n"
+}

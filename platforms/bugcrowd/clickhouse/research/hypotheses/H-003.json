@@ -1,0 +1,68 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-003",
+  "platform": "bugcrowd",
+  "target": "clickhouse",
+  "created_utc": "2026-10-29T08:00:00Z",
+  "updated_utc": "2026-10-29T08:05:06Z",
+  "title": "DataLakeCatalog bypasses external-source grants and provides an SSRF response oracle",
+  "category": "authorization-ssrf",
+  "impact_class": "network-read-write",
+  "status": "validated_candidate",
+  "confidence": 0.93,
+  "score": 0.82,
+  "target_context": {
+    "actor": "authenticated SQL user with CREATE DATABASE but no URL or S3 source grant",
+    "versions": [
+      "ClickHouse 26.10.3.7",
+      "ClickHouse 26.9.27.3"
+    ]
+  },
+  "observations": [
+    "The fixture user had only CREATE DATABASE and CREATE TEMPORARY TABLE.",
+    "A direct url() request was denied with the required READ ON URL grant and emitted no mock request.",
+    "DataLakeCatalog from the same user sent GET /v1/config to the attacker-selected endpoint.",
+    "A valid minimal config response allowed the external database to be created and later SHOW TABLES sent GET /v1/namespaces.",
+    "An attacker-selected oauth_server_uri caused POST /oauth-raw and the error response body was returned in the SQL exception.",
+    "The behavior reproduced on two supported release branches."
+  ],
+  "assumptions": [
+    "The deployment uses source grants to restrict which authenticated users may initiate external connections.",
+    "The attacker has CREATE DATABASE, which is distinct from READ/WRITE ON URL or S3."
+  ],
+  "supporting_evidence": [
+    "26.10 mock log: GET /v1/config?warehouse=fixture from ClickHouse/26.10.3.7.",
+    "26.9 mock log: GET /v1/config?warehouse=fixture-269 from ClickHouse/26.9.27.3.",
+    "OAuth mock log: POST /oauth-raw-2 with application/x-www-form-urlencoded and attacker-selected path.",
+    "ClickHouse returned DATALAKE_RAW_CAPTURE_CONTROL_2026 from the mock's HTTP error body.",
+    "DatabaseDataLake registration sets is_external but omits source_access_type; its own TODO identifies the missing runtime-dependent/composite source check."
+  ],
+  "contradicting_evidence": [
+    "DataLake HTTP clients still enforce remote_host_filter.",
+    "DataLakeCatalog is beta/experimental and requires an allow_database_* setting.",
+    "The source contains a TODO acknowledging the missing polymorphic source-access mechanism, so maintainers may treat the limitation as previously known."
+  ],
+  "expected_behavior": "Without the source grant for the selected external backend, DataLakeCatalog must fail before DNS resolution or network I/O, matching direct URL/S3 table functions and database engines.",
+  "actual_behavior": "A user without URL/S3 source grants can issue GET and POST requests to attacker-selected, host-filter-allowed endpoints and receive error response bodies.",
+  "negative_controls": [
+    "Direct url() call failed with ACCESS_DENIED requiring READ ON URL and produced no request.",
+    "After CREATE DATABASE was revoked, DataLakeCatalog failed with ACCESS_DENIED and produced no request.",
+    "RemoteHostFilter checks remain present on each tested HTTP client path."
+  ],
+  "false_positive_conditions": [
+    "table_engines_require_grant is enabled and TABLE ENGINE DataLakeCatalog is not granted.",
+    "remote_host_filter blocks the target host.",
+    "The program explicitly excludes beta/experimental components or treats the public TODO as a known issue."
+  ],
+  "distinguishing_tests": [
+    "Run the packaged isolated PoC and require all three PASS assertions.",
+    "Verify no request occurs for the direct URL negative control.",
+    "Verify the same query on 26.9 and 26.10."
+  ],
+  "validation_status": "independently_reproduced_with_controls",
+  "potential_impact": "Authenticated users with database-creation rights can bypass source-specific egress authorization, probe internal HTTP services allowed by remote_host_filter, send controlled OAuth POST requests, and read error response bodies.",
+  "demonstrated_impact": "Private-Docker-network GET and POST requests plus response-body oracle using synthetic markers only.",
+  "next_research_direction": "Run the packaged clean-room PoC, inspect current Bugcrowd exclusions for beta features, and prepare a conservative Medium-severity report if not excluded.",
+  "in_scope": true,
+  "notes": "Candidate is technically validated. Duplicate/known-issue risk remains because the missing source_access_type is documented by a source TODO, although no matching public issue was found."
+}
