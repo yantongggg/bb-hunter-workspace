@@ -17,7 +17,7 @@ from bbintel.attack_state import AttackStateGraph, state_transition_frontier
 from bbintel.observations import ObservationGraph
 from bbintel.research_memory import ResearchMemory
 from bbintel.surface import SurfaceCatalog
-from bbintel.workflow import discovered_workflows
+from bbintel.workflow import discovered_workflows, route_relationship
 
 
 def _fixture():
@@ -65,6 +65,15 @@ def _experiment(decision_id, endpoint, method, actor, resource_ref, digest, stat
 
 
 class StatefulFrontierTests(unittest.TestCase):
+    def test_unseen_transition_verb_keeps_structural_resource_relationship(self):
+        self.assertGreater(
+            route_relationship(
+                "/api/capabilities/{capabilityId}/sunder",
+                "/api/capabilities/{capabilityId}",
+            ),
+            0,
+        )
+
     def test_generic_workflow_exposes_before_transition_after_control_gaps(self):
         catalog, graph, detail, handle_a, _ = _fixture()
         decisions = [
@@ -126,6 +135,26 @@ class StatefulFrontierTests(unittest.TestCase):
 
         self.assertEqual(plan["stages"]["control"]["status"], "open")
         self.assertIn("independent_control", plan["proof_gaps"])
+
+    def test_pre_transition_reader_keeps_identity_bound_after_gap(self):
+        catalog, graph, detail, handle_a, _ = _fixture()
+        decisions = [
+            _experiment("D-001", detail, "GET", "A", handle_a, "owner-before"),
+            _experiment("D-002", detail, "GET", "B", handle_a, "reader-before"),
+            _experiment("D-003", detail, "DELETE", "A", handle_a, "transition"),
+        ]
+
+        plan = next(row for row in state_transition_frontier(
+            state={"decisions": decisions, "chains": []}, catalog=catalog,
+            observation_graph=graph, workflows=discovered_workflows(catalog),
+            steps_remaining=2,
+        ) if row["resource_ref"] == handle_a)
+
+        reader = next(row for row in plan["affected_identities"] if row["actor"] == "B")
+        self.assertEqual(reader["before_decision_ids"], ["D-002"])
+        self.assertEqual(reader["after_decision_ids"], [])
+        self.assertEqual(reader["observed_effect"], "unknown")
+        self.assertIn("post_transition_access:B", plan["proof_gaps"])
 
     def test_open_stateful_work_is_durable_when_budget_expires(self):
         with tempfile.TemporaryDirectory() as temp:

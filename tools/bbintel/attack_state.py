@@ -151,6 +151,46 @@ def state_transition_frontier(*, state: dict[str, Any], catalog: Any,
                 if before_hash and after_hash:
                     delta = ("unchanged_after_transition" if before_hash == after_hash
                              else "changed_after_transition")
+            affected_identities = []
+            observed_actors = sorted({
+                str((row.get("experiment") or {}).get("actor") or "")
+                for row in decisions
+                if resource["handle"] in ((row.get("experiment") or {}).get("resource_refs") or [])
+                and (row.get("experiment") or {}).get("endpoint") in observation_ids
+                and str((row.get("experiment") or {}).get("method") or "").upper() in READ_METHODS
+            } - {"", "anonymous"})
+            for observed_actor in observed_actors:
+                identity_reads = [(index, row) for index, row in enumerate(decisions)
+                                  if (row.get("experiment") or {}).get("actor") == observed_actor and
+                                  resource["handle"] in ((row.get("experiment") or {}).get("resource_refs") or []) and
+                                  (row.get("experiment") or {}).get("endpoint") in observation_ids and
+                                  str((row.get("experiment") or {}).get("method") or "").upper() in READ_METHODS]
+                before_rows = [row for index, row in identity_reads
+                               if first_mutation is None or index < first_mutation]
+                after_rows = [row for index, row in identity_reads
+                              if last_mutation is not None and index > last_mutation]
+                if not before_rows:
+                    continue
+                effect = "unknown"
+                if after_rows:
+                    before_observation = before_rows[-1].get("observation") or {}
+                    after_observation = after_rows[0].get("observation") or {}
+                    if int(before_observation.get("status") or 999) < 400:
+                        if int(after_observation.get("status") or 999) >= 400:
+                            effect = "access_revoked"
+                        elif (before_observation.get("response_sha256") and
+                              before_observation.get("response_sha256") ==
+                              after_observation.get("response_sha256")):
+                            effect = "access_persisted_unchanged"
+                        else:
+                            effect = "access_persisted_changed"
+                affected_identities.append({
+                    "actor": observed_actor,
+                    "before_decision_ids": [str(row.get("id") or "") for row in before_rows],
+                    "after_decision_ids": [str(row.get("id") or "") for row in after_rows],
+                    "observed_effect": effect,
+                    "epistemic_status": "observed" if after_rows else "inferred",
+                })
             used_ids = {str(row.get("id") or "") for rows in stage_rows.values() for row in rows}
             validated = any(
                 used_ids and used_ids.issubset(set(map(str, chain.get("decision_ids") or []))) and
@@ -159,6 +199,11 @@ def state_transition_frontier(*, state: dict[str, Any], catalog: Any,
             )
             proof_gaps = [("independent_control" if name == "control" else name)
                           for name, value in stages.items() if value["status"] == "open"]
+            proof_gaps.extend(
+                "post_transition_access:" + row["actor"]
+                for row in affected_identities
+                if not row["after_decision_ids"] and mutations
+            )
             if not validated:
                 proof_gaps.append("independent_reproduction")
             plan_status = "validated" if validated else (
@@ -176,6 +221,7 @@ def state_transition_frontier(*, state: dict[str, Any], catalog: Any,
                 "observation_operations": sorted(observation_operations.values(),
                                                  key=lambda row: row["endpoint"]),
                 "stages": stages, "observed_delta": delta,
+                "affected_identities": affected_identities,
                 "proof_gaps": list(dict.fromkeys(proof_gaps)), "status": plan_status,
             })
     return sorted(frontier, key=lambda row: (row["status"] == "validated", row["id"]))

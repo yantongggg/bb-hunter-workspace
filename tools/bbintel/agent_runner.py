@@ -489,6 +489,8 @@ class CodexChainResearchPlanner(CodexPlanner):
             "a lifecycle hypothesis is promising, preserve and advance a before -> authorized transition "
             "-> after -> independent-control sequence. Compare semantic state and non-status effects, revise "
             "the hypothesis when the observed delta contradicts it, and leave unfinished proof gaps open. "
+            "For every identity in affected_identities that had pre-transition access, test the same identity "
+            "after the authorized transition before claiming revocation, persistence, or safety. "
             "A chain needs at least two completed experiments and an explicit "
             "ordered dependency whose resource_ref was observed by the earlier step and consumed by the "
             "later step. Do not call adjacent successes dependent without evidence. Revise after negative "
