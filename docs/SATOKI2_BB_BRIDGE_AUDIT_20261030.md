@@ -10,8 +10,8 @@ Decision: **Cross-repository Engineering GO for review / autonomous uplift NO-GO
 | yantongggg/bb-hunter-workspace | ee2f7f42c4c336b23dabbf0b45abfb45a0c07079 | New branch feature/satoki2-bb-research-bridge |
 | saladbkp/satoki2 | 51007eb953cb91ce6ee23c7e44ca75f5d52d94e8 | Detached read-only audit checkout |
 
-SATOKI2 changes are isolated on feature/bb-hunter-bridge at
-a9b540e9e716f8f2b8f3b56348a8878cd19c75f0. They are not merged into SATOKI2
+SATOKI2 changes are isolated on feature/bb-hunter-bridge, now at
+483c71fa73c7e67072dc89711efd529e927c43cc. They are not merged into SATOKI2
 main and share no source history with BB Hunter.
 
 The canonical BB Hunter checkout contained unrelated uncommitted edits. It was
@@ -74,7 +74,8 @@ usage handoff and credential-environment isolation, but made no real model call.
 
 ## Frozen benchmark status
 
-The required A/B/C/D autonomous benchmark is not run. A manifest is recorded at
+At the time of this Phase 1 audit, the required A/B/C/D autonomous benchmark was
+not run. A manifest was recorded at
 [benchmark-manifest.v1.json](../integrations/satoki2/benchmark-manifest.v1.json),
 but it is deliberately marked blocked_not_frozen: no fresh withheld twin set or
 matched real-provider run exists. There are no
@@ -82,3 +83,7 @@ matched discovery, novelty, cost or latency results to report.
 
 Do not replace this missing evidence with the deterministic bridge test, earlier
 BB Hunter fixtures, SATOKI2 CTF results or PR #8/#9 benchmark artifacts.
+
+Phase 2 subsequently ran a fresh real-model loopback comparison without
+overwriting this historical status. See the
+[Phase 2 report](../integrations/satoki2/phase2/REPORT_20261031.md).

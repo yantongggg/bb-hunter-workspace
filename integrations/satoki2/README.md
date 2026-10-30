@@ -10,7 +10,7 @@ The exact pins are recorded in [BASELINES.json](BASELINES.json):
 
 - BB Hunter main: ee2f7f42c4c336b23dabbf0b45abfb45a0c07079
 - SATOKI2 main: 51007eb953cb91ce6ee23c7e44ca75f5d52d94e8
-- SATOKI2 planning adapter: a9b540e9e716f8f2b8f3b56348a8878cd19c75f0
+- SATOKI2 planning adapter: 483c71fa73c7e67072dc89711efd529e927c43cc
   on feature/bb-hunter-bridge
 
 BB Hunter PRs #7–#10 and SATOKI2 PRs #40–#42 were inspected but are not
@@ -121,21 +121,25 @@ runs BB Hunter → SATOKI2 executable → SATOKI2 provider → typed response. I
 provider is a local deterministic process, so it proves wire compatibility and
 environment isolation, not model quality.
 
-Machine-readable engineering evidence is recorded in
+Phase 1 machine-readable engineering evidence is recorded in
 [ENGINEERING_RESULTS_20261030.json](ENGINEERING_RESULTS_20261030.json). The
-scientifically missing comparison is recorded explicitly in
+original scientifically missing comparison is recorded explicitly in
 [MATCHED_COMPARISON_20261030.md](MATCHED_COMPARISON_20261030.md).
+Phase 2 now adds a fresh real-model comparison and recovery evidence in
+[phase2/REPORT_20261031.md](phase2/REPORT_20261031.md).
 
 ## Current decision
 
-- Cross-repository contracts, adapter and bounded HTTP loop:
+- Cross-repository contracts, crash recovery and bounded HTTP loop:
   **Engineering GO for review**.
-- Live SATOKI2 model-driven research loop: **NO-GO / not run**.
-- Autonomous discovery uplift: **NO-GO / no matched model runs**.
+- Real SATOKI2 model-driven research loop:
+  **GO for the bounded authorized local lab**.
+- Autonomous discovery uplift: **NO-GO**. Raw + Tools, SATOKI2 + BB Hunter,
+  and SATOKI2 + BB Hunter + Context KB found the same single root.
 
 SATOKI2's pinned main had no stable planning-only API, so the separate
 feature/bb-hunter-bridge branch implements the documented stdio contract without
 exposing Worker tools. It intentionally uses one provider call rather than the
 full ARTEX Planner, which is coupled to the database, graph and platform tool
-runtime. Until a real provider loop and frozen benchmark pass, do not describe
-this as an autonomous discovery improvement.
+runtime. The Phase 2 provider loop and benchmark support engineering and bounded
+execution, but they still do not support an autonomous discovery uplift claim.

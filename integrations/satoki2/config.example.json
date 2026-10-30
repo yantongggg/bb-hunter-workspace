@@ -8,7 +8,7 @@
   "scope_ref": "sha256:REPLACE_WITH_RECORDED_SCOPE_HASH",
   "pins": {
     "bb_hunter": "ee2f7f42c4c336b23dabbf0b45abfb45a0c07079",
-    "satoki2": "a9b540e9e716f8f2b8f3b56348a8878cd19c75f0"
+    "satoki2": "483c71fa73c7e67072dc89711efd529e927c43cc"
   },
   "actors": {
     "A": {"token_env": "BB_LOCAL_ACTOR_A"},

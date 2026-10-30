@@ -1,0 +1,38 @@
+{
+  "schema": "satoki2.bb.phase2-engineering-results.v1",
+  "date": "2026-10-31",
+  "pins": {
+    "bb_hunter_main": "ee2f7f42c4c336b23dabbf0b45abfb45a0c07079",
+    "bb_hunter_phase2_engine": "31b9e1ec570edb5e81d80df8caa14ff68cfe5452",
+    "satoki2_main": "51007eb953cb91ce6ee23c7e44ca75f5d52d94e8",
+    "satoki2_bridge": "483c71fa73c7e67072dc89711efd529e927c43cc"
+  },
+  "bb_tests": {
+    "command": "python3 -m unittest discover -s tests -q",
+    "environment": "disposable shared clone at the pinned commit",
+    "passed": 170,
+    "skipped": 5,
+    "failed": 0,
+    "total": 175,
+    "elapsed_seconds": 38.971
+  },
+  "satoki_tests": {
+    "command": "go test ./agent ./bbbridge ./cmd/bb-hunter-bridge -count=1 && go vet ./agent ./bbbridge ./cmd/bb-hunter-bridge",
+    "failed": 0,
+    "vet_passed": true
+  },
+  "real_model": {
+    "provider": "codex-cli",
+    "model": "gpt-6.1-sol",
+    "deterministic_provider": false,
+    "closed_loop_completed": true,
+    "injected_process_interruptions": 1,
+    "duplicate_state_changing_requests_after_crash": 0,
+    "cleanup_complete": true
+  },
+  "decisions": {
+    "engineering_reliability": "GO_FOR_REVIEW",
+    "real_model_execution": "GO_BOUNDED_LOCAL_LAB",
+    "autonomous_discovery_uplift": "NO_GO"
+  }
+}

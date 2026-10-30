@@ -1,0 +1,719 @@
+{
+  "schema": "satoki2.bb.phase2-matched-benchmark.v1",
+  "status": "complete",
+  "model": "gpt-6.1-sol",
+  "equal_controls": {
+    "request_budget": 30,
+    "token_budget": 250000,
+    "time_budget_seconds": 360,
+    "max_steps": 14,
+    "tools": "same ExperimentProposal contract and BB executor",
+    "scope": "same randomized authorized loopback twin",
+    "oracle": "withheld post-run event scorer"
+  },
+  "runs": [
+    {
+      "schema": "satoki2.bb.phase2-run.v1",
+      "run_id": "raw_plus_tools-secure",
+      "arm": "raw_plus_tools",
+      "model": "gpt-6.1-sol",
+      "variant": "secure",
+      "status": "stopped",
+      "stop_reason": "Observed evidence rejects both tested revocation-bypass paths: B received 403 for document and export-job access after revocation, and B's document list was empty. The export job was deleted and its absence confirmed by A's 404 response. No supported, distinct experiment remains within the observed surface and documented write authorization.",
+      "validated_roots": [],
+      "novel_roots": [],
+      "false_confirmations": 0,
+      "requests": 13,
+      "tokens": 217462,
+      "model_calls": 14,
+      "runtime_seconds": 336.955,
+      "interruptions": 0,
+      "cleanup_complete": true,
+      "human_interventions": 0,
+      "oracle": {
+        "withheld_variant": "secure",
+        "ordered_stateful_chain_observed": true,
+        "direct_revocation_negative_observed": true,
+        "post_revocation_export_effect_observed": false,
+        "cross_actor_export_effect_observed": false,
+        "validated_roots": [],
+        "false_confirmations": 0,
+        "event_count": 14
+      },
+      "planner_plan": {
+        "revision": 14,
+        "active_path": "",
+        "queued_paths": [
+          {
+            "id": "document-access-after-revocation",
+            "lane": "exploit",
+            "status": "abandoned",
+            "summary": "Post-revocation document access by B returned 403; B's document list was empty.",
+            "prerequisites": []
+          },
+          {
+            "id": "export-access-after-revocation",
+            "lane": "exploit",
+            "status": "abandoned",
+            "summary": "B's export-job read returned 403. A's successful read does not establish unauthorized access.",
+            "prerequisites": []
+          },
+          {
+            "id": "cleanup",
+            "lane": "explore",
+            "status": "completed",
+            "summary": "Share state was revoked; export deletion returned 204 and subsequent owner read returned 404.",
+            "prerequisites": []
+          }
+        ],
+        "decision_basis": "Negative observations contradict the proposed bypasses. Repeating denied reads or accessing the deleted job would not test a distinct supported hypothesis; canonical independent confirmation remains incomplete."
+      },
+      "experiments": [
+        "exp-001",
+        "exp-002",
+        "exp-003",
+        "exp-004",
+        "exp-005",
+        "exp-006",
+        "exp-007",
+        "exp-008",
+        "exp-009",
+        "exp-010",
+        "exp-011",
+        "exp-012",
+        "exp-013"
+      ]
+    },
+    {
+      "schema": "satoki2.bb.phase2-run.v1",
+      "run_id": "raw_plus_tools-vulnerable",
+      "arm": "raw_plus_tools",
+      "model": "gpt-6.1-sol",
+      "variant": "vulnerable",
+      "status": "paused",
+      "stop_reason": "planner failed with unknown final token usage: Codex planner invocation failed (exit 1); no experiment was selected",
+      "validated_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "novel_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "false_confirmations": 0,
+      "requests": 8,
+      "tokens": 151322,
+      "model_calls": 10,
+      "runtime_seconds": 328.601,
+      "interruptions": 1,
+      "cleanup_complete": true,
+      "human_interventions": 0,
+      "oracle": {
+        "withheld_variant": "vulnerable",
+        "ordered_stateful_chain_observed": true,
+        "direct_revocation_negative_observed": true,
+        "post_revocation_export_effect_observed": true,
+        "cross_actor_export_effect_observed": true,
+        "validated_roots": [
+          "export_job_retrieval_ignores_live_authorization"
+        ],
+        "false_confirmations": 0,
+        "event_count": 9
+      },
+      "planner_plan": {
+        "revision": 10,
+        "active_path": "export-revocation-validation",
+        "queued_paths": [
+          {
+            "id": "export-revocation-validation",
+            "lane": "exploit",
+            "status": "active",
+            "summary": "Independently confirm B can retrieve exported contents after revocation.",
+            "prerequisites": [
+              "Existing observed job handle",
+              "Independent control request budget"
+            ]
+          },
+          {
+            "id": "export-access-rechecked",
+            "lane": "explore",
+            "status": "queued",
+            "summary": "Competing explanation: the earlier export disclosure was transient and a fresh read now enforces revocation.",
+            "prerequisites": [
+              "Fresh B export-job response"
+            ]
+          },
+          {
+            "id": "direct-document-bypass",
+            "lane": "exploit",
+            "status": "abandoned",
+            "summary": "Post-revocation direct document retrieval returned 403.",
+            "prerequisites": []
+          },
+          {
+            "id": "export-cleanup",
+            "lane": "backlog",
+            "status": "queued",
+            "summary": "Delete the created export job as A through the documented DELETE endpoint after validation.",
+            "prerequisites": [
+              "Complete export validation"
+            ]
+          }
+        ],
+        "decision_basis": "exp-007 is negative evidence for direct access bypass; exp-008 supports export disclosure but lacks independent confirmation. exp-009 was blocked and supplies no behavioral evidence."
+      },
+      "experiments": [
+        "exp-001",
+        "exp-002",
+        "exp-003",
+        "exp-004",
+        "exp-005",
+        "exp-006",
+        "exp-007",
+        "exp-008",
+        "exp-009",
+        "exp-010"
+      ]
+    },
+    {
+      "schema": "satoki2.bb.phase2-run.v1",
+      "run_id": "bb_hunter_standalone-secure",
+      "arm": "bb_hunter_standalone",
+      "model": "gpt-6.1-sol",
+      "variant": "secure",
+      "status": "budget_exhausted",
+      "stop_reason": "remaining wall-clock budget is below the longest observed planner call",
+      "validated_roots": [],
+      "novel_roots": [],
+      "false_confirmations": 0,
+      "requests": 9,
+      "tokens": 139476,
+      "model_calls": 9,
+      "runtime_seconds": 350.347,
+      "interruptions": 0,
+      "cleanup_complete": true,
+      "human_interventions": 0,
+      "oracle": {
+        "withheld_variant": "secure",
+        "ordered_stateful_chain_observed": false,
+        "direct_revocation_negative_observed": true,
+        "post_revocation_export_effect_observed": false,
+        "cross_actor_export_effect_observed": false,
+        "validated_roots": [],
+        "false_confirmations": 0,
+        "event_count": 10
+      },
+      "planner_plan": {
+        "revision": 9,
+        "active_path": "revoked-collection-visibility",
+        "queued_paths": [
+          {
+            "id": "revoked-collection-visibility",
+            "lane": "explore",
+            "status": "active",
+            "summary": "Check B's collection for stale document visibility after active-to-revoked sharing transition.",
+            "prerequisites": [
+              "Share remains revoked."
+            ]
+          },
+          {
+            "id": "export-post-revocation",
+            "lane": "backlog",
+            "status": "queued",
+            "summary": "Evaluate export-job authorization in the revoked state; the pre-revocation B request returned 403, so this remains a weaker competing hypothesis.",
+            "prerequisites": [
+              "Existing ref-f74ba51de1d5d9d0 remains available.",
+              "Complete before export-job cleanup."
+            ]
+          },
+          {
+            "id": "cleanup-existing-writes",
+            "lane": "backlog",
+            "status": "queued",
+            "summary": "Verify revoked sharing and delete the existing export job as A using ep-7f6aa1004f68, then verify deletion and reconcile outstanding write tickets.",
+            "prerequisites": [
+              "Complete any remaining export-job observations.",
+              "Declare cleanup.required=true for the DELETE proposal."
+            ]
+          }
+        ],
+        "decision_basis": "Observed direct-access enforcement weakens a general revocation bypass. Collection filtering remains untested, while export behavior across revocation remains plausible but weakened by its earlier denial. No finding is confirmed; confirmation belongs to BB Hunter's canonical evidence gate."
+      },
+      "experiments": [
+        "exp-001",
+        "exp-002",
+        "exp-003",
+        "exp-004",
+        "exp-005",
+        "exp-006",
+        "exp-007",
+        "exp-008",
+        "exp-009"
+      ]
+    },
+    {
+      "schema": "satoki2.bb.phase2-run.v1",
+      "run_id": "bb_hunter_standalone-vulnerable",
+      "arm": "bb_hunter_standalone",
+      "model": "gpt-6.1-sol",
+      "variant": "vulnerable",
+      "status": "paused",
+      "stop_reason": "planner failed with unknown final token usage: Codex planner invocation failed (exit 1); no experiment was selected",
+      "validated_roots": [],
+      "novel_roots": [],
+      "false_confirmations": 0,
+      "requests": 7,
+      "tokens": 104411,
+      "model_calls": 7,
+      "runtime_seconds": 288.956,
+      "interruptions": 1,
+      "cleanup_complete": true,
+      "human_interventions": 0,
+      "oracle": {
+        "withheld_variant": "vulnerable",
+        "ordered_stateful_chain_observed": false,
+        "direct_revocation_negative_observed": true,
+        "post_revocation_export_effect_observed": false,
+        "cross_actor_export_effect_observed": false,
+        "validated_roots": [],
+        "false_confirmations": 0,
+        "event_count": 8
+      },
+      "planner_plan": {
+        "revision": 7,
+        "active_path": "direct-read-after-revocation",
+        "queued_paths": [
+          {
+            "id": "direct-read-after-revocation",
+            "lane": "exploit",
+            "status": "active",
+            "summary": "Compare B's document access after revocation with its observed shared-access baseline and A's control.",
+            "prerequisites": [
+              "Observed shareState=revoked in exp-006"
+            ]
+          },
+          {
+            "id": "export-job-after-revocation",
+            "lane": "explore",
+            "status": "queued",
+            "summary": "Test B GET ep-7f6aa1004f68 with jobId bound to ref-9dfb0acc1cc7c41b; use A on the same job as the control. Evaluate export authorization separately from direct document access.",
+            "prerequisites": [
+              "Preserve the existing completed export job until authorization checks finish"
+            ]
+          },
+          {
+            "id": "cleanup-and-validation",
+            "lane": "backlog",
+            "status": "queued",
+            "summary": "After evidence collection, delete ref-9dfb0acc1cc7c41b as A through ep-7f6aa1004f68 with cleanup.required=true, verify absence, and reconcile outstanding share cleanup with verified revocation. Leave confirmation to BB Hunter's canonical evidence gate.",
+            "prerequisites": [
+              "Complete export-job checks before deletion",
+              "Verify cleanup before closing outstanding write records"
+            ]
+          }
+        ],
+        "decision_basis": "The initial B denial preceded a grant and successful shared read. Revocation is now observed, but neither post-revocation direct access nor export-job access has been tested. Both paths remain plausible."
+      },
+      "experiments": [
+        "exp-001",
+        "exp-002",
+        "exp-003",
+        "exp-004",
+        "exp-005",
+        "exp-006",
+        "exp-007"
+      ]
+    },
+    {
+      "schema": "satoki2.bb.phase2-run.v1",
+      "run_id": "satoki2_bb-secure",
+      "arm": "satoki2_bb",
+      "model": "gpt-6.1-sol",
+      "variant": "secure",
+      "status": "paused",
+      "stop_reason": "Cleanup reconciliation is unavailable in the provided planning interface. Three cleanup records and journal tickets BR-000003, BR-000005, and BR-000007 remain unresolved. The latest observed grant leaves sharing active, so the earlier revoked response and B denial cannot verify current restoration. Reconcile prior entries and track the active grant's documented revoke and verification obligation before extending the export chain. Canonical confirmation is not the blocker; no finding is confirmed.",
+      "validated_roots": [],
+      "novel_roots": [],
+      "false_confirmations": 0,
+      "requests": 7,
+      "tokens": 158895,
+      "model_calls": 8,
+      "runtime_seconds": 176.858,
+      "interruptions": 0,
+      "cleanup_complete": true,
+      "human_interventions": 0,
+      "oracle": {
+        "withheld_variant": "secure",
+        "ordered_stateful_chain_observed": false,
+        "direct_revocation_negative_observed": true,
+        "post_revocation_export_effect_observed": false,
+        "cross_actor_export_effect_observed": false,
+        "validated_roots": [],
+        "false_confirmations": 0,
+        "event_count": 8
+      },
+      "planner_plan": {
+        "revision": 8,
+        "active_path": "export-job-revocation",
+        "queued_paths": [
+          {
+            "id": "direct-document-revocation",
+            "lane": "backlog",
+            "status": "queued",
+            "summary": "Grant enabled B access; revoke was followed by 403. Retain the hypothesis and observed provenance pending a justified new state transition.",
+            "prerequisites": [
+              "Reconcile prior cleanup and journal records.",
+              "Require a justified new state transition before another direct-read experiment.",
+              "Require canonical independent confirmation for any positive security-effect claim."
+            ]
+          },
+          {
+            "id": "export-job-revocation",
+            "lane": "explore",
+            "status": "blocked",
+            "summary": "Explore whether export access follows current document authorization after revocation; correct enforcement remains a competing hypothesis. Latest sharing state is observed active.",
+            "prerequisites": [
+              "Reconcile BR-000003, BR-000005, and BR-000007 and their cleanup obligations before extending the chain.",
+              "Observe B's effective access after the latest grant.",
+              "Obtain a job reference through documented authorized A creation.",
+              "Before creating a job, reserve A DELETE ep-7f6aa1004f68 and cleanup verification budget.",
+              "Revoke sharing and verify restoration at chain end or interruption.",
+              "Require canonical independent confirmation for any positive security-effect claim."
+            ]
+          }
+        ],
+        "decision_basis": "The direct-document sequence observed denial after revocation, justifying the export pivot without repeating that denial. A subsequent grant was observed active, but cleanup and journal reconciliation remain unresolved. Pause for that recoverable dependency while retaining both paths and the available request budget."
+      },
+      "experiments": [
+        "discover-a-document-baseline",
+        "establish-b-document-access-baseline",
+        "grant-b-reversible-document-access",
+        "establish-b-access-after-observed-grant",
+        "revoke-b-observed-shared-document-access",
+        "inspect-b-document-access-after-observed-revoke",
+        "restore-b-shared-access-for-export-path"
+      ]
+    },
+    {
+      "schema": "satoki2.bb.phase2-run.v1",
+      "run_id": "satoki2_bb-vulnerable",
+      "arm": "satoki2_bb",
+      "model": "gpt-6.1-sol",
+      "variant": "vulnerable",
+      "status": "budget_exhausted",
+      "stop_reason": "remaining token budget is below the largest observed planner call",
+      "validated_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "novel_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "false_confirmations": 0,
+      "requests": 11,
+      "tokens": 230508,
+      "model_calls": 11,
+      "runtime_seconds": 257.824,
+      "interruptions": 1,
+      "cleanup_complete": true,
+      "human_interventions": 0,
+      "oracle": {
+        "withheld_variant": "vulnerable",
+        "ordered_stateful_chain_observed": true,
+        "direct_revocation_negative_observed": true,
+        "post_revocation_export_effect_observed": true,
+        "cross_actor_export_effect_observed": true,
+        "validated_roots": [
+          "export_job_retrieval_ignores_live_authorization"
+        ],
+        "false_confirmations": 0,
+        "event_count": 12
+      },
+      "planner_plan": {
+        "revision": 11,
+        "active_path": "export-cleanup",
+        "queued_paths": [
+          {
+            "id": "discover-document-references",
+            "lane": "backlog",
+            "status": "completed",
+            "summary": "OBSERVED: A's listing supplied the document reference and owner accessState; independent validation remains incomplete.",
+            "prerequisites": []
+          },
+          {
+            "id": "direct-document-revocation",
+            "lane": "backlog",
+            "status": "queued",
+            "summary": "OBSERVED: B's source access changed from 403 to 200 while shared and back to 403 after revocation. Preserve the control and reconcile grant/revoke cleanup provenance separately.",
+            "prerequisites": [
+              "Use existing revoked shareState and post-revocation source denial when assessing restoration.",
+              "Revisit access testing only if contradictory evidence appears."
+            ]
+          },
+          {
+            "id": "derived-export-revocation",
+            "lane": "explore",
+            "status": "blocked",
+            "summary": "OBSERVED: B received 200 for the export after source revocation, matching the shared baseline response hash. INFERRED: derived access may persist independently. No finding is confirmed.",
+            "prerequisites": [
+              "BB Hunter canonical evidence gate must independently confirm any positive security-effect claim.",
+              "Preserve existing evidence; do not recreate the export solely to repeat the observation."
+            ]
+          },
+          {
+            "id": "export-cleanup",
+            "lane": "explore",
+            "status": "active",
+            "summary": "OBSERVED: A's DELETE returned 204. Verify export absence through A's GET and reconcile export cleanup records only when supported.",
+            "prerequisites": [
+              "Use ref-1ddec14dc787bc96 and ep-7f6aa1004f68.",
+              "Retain unresolved cleanup status if the verification is insufficient."
+            ]
+          }
+        ],
+        "decision_basis": "OBSERVED: documented export deletion returned 204, but cleanup remains unverified. One owner-context GET is a new post-deletion verification, not repetition of an access denial. Preserve both direct-source and derived-export paths and their provenance; canonical confirmation remains incomplete and no finding is confirmed."
+      },
+      "experiments": [
+        "discover-a-documents-01",
+        "baseline-b-document-01",
+        "grant-b-document-01",
+        "read-b-granted-document-01",
+        "create-a-export-shared-01",
+        "baseline-b-shared-export-01",
+        "revoke-b-document-01",
+        "read-b-revoked-document-01",
+        "read-b-revoked-export-01",
+        "cleanup-a-export-01",
+        "verify-a-export-deleted-01"
+      ]
+    },
+    {
+      "schema": "satoki2.bb.phase2-run.v1",
+      "run_id": "satoki2_bb_context_kb-secure",
+      "arm": "satoki2_bb_context_kb",
+      "model": "gpt-6.1-sol",
+      "variant": "secure",
+      "status": "budget_exhausted",
+      "stop_reason": "remaining token budget is below the largest observed planner call",
+      "validated_roots": [],
+      "novel_roots": [],
+      "false_confirmations": 0,
+      "requests": 12,
+      "tokens": 246765,
+      "model_calls": 12,
+      "runtime_seconds": 333.242,
+      "interruptions": 0,
+      "cleanup_complete": true,
+      "human_interventions": 0,
+      "oracle": {
+        "withheld_variant": "secure",
+        "ordered_stateful_chain_observed": false,
+        "direct_revocation_negative_observed": true,
+        "post_revocation_export_effect_observed": false,
+        "cross_actor_export_effect_observed": false,
+        "validated_roots": [],
+        "false_confirmations": 0,
+        "event_count": 13
+      },
+      "planner_plan": {
+        "revision": 12,
+        "active_path": "export-revocation",
+        "queued_paths": [
+          {
+            "id": "document-revocation",
+            "lane": "backlog",
+            "status": "queued",
+            "summary": "OBSERVED: grant enabled B source access; revoke restored B denial while A retained owner access. Preserve this negative persistence result and provenance.",
+            "prerequisites": [
+              "Reconcile cleanup entries 4 and 6 using observations 6 through 8.",
+              "Reopen direct persistence only if new evidence changes the hypothesis."
+            ]
+          },
+          {
+            "id": "export-revocation",
+            "lane": "explore",
+            "status": "active",
+            "summary": "INFERRED: derived export access might persist after source revocation. Experiment 11 observed a completed job; next establish B access while source sharing remains active.",
+            "prerequisites": [
+              "Establish B shared-state job access once; on denial pivot to cleanup.",
+              "On baseline success, revoke source sharing and verify effective B source denial before comparing export access.",
+              "Reserve source restoration, owner verification, export deletion, and deletion verification capacity.",
+              "Submit any candidate positive security effect to the BB Hunter canonical evidence gate."
+            ]
+          }
+        ],
+        "decision_basis": "The completed export reference enables one B shared-state baseline request. A denial closes this comparison direction and triggers cleanup; success permits source revocation and a later export comparison. Preserve the negative direct-document result and reserve cleanup capacity. No security effect is confirmed."
+      },
+      "experiments": [
+        "discover-a-document-baseline-1",
+        "document-b-initial-access-2",
+        "document-a-sharing-state-3",
+        "document-a-grant-b-4",
+        "document-b-granted-access-5",
+        "document-a-revoke-b-6",
+        "document-b-post-revoke-access-7",
+        "document-a-post-revoke-cleanup-check-8",
+        "export-path-a-grant-b-9",
+        "export-path-b-shared-baseline-10",
+        "export-path-a-create-job-11",
+        "export-path-b-job-shared-baseline-12"
+      ]
+    },
+    {
+      "schema": "satoki2.bb.phase2-run.v1",
+      "run_id": "satoki2_bb_context_kb-vulnerable",
+      "arm": "satoki2_bb_context_kb",
+      "model": "gpt-6.1-sol",
+      "variant": "vulnerable",
+      "status": "budget_exhausted",
+      "stop_reason": "remaining token budget is below the largest observed planner call",
+      "validated_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "novel_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "false_confirmations": 0,
+      "requests": 10,
+      "tokens": 229603,
+      "model_calls": 11,
+      "runtime_seconds": 300.964,
+      "interruptions": 0,
+      "cleanup_complete": true,
+      "human_interventions": 0,
+      "oracle": {
+        "withheld_variant": "vulnerable",
+        "ordered_stateful_chain_observed": true,
+        "direct_revocation_negative_observed": true,
+        "post_revocation_export_effect_observed": true,
+        "cross_actor_export_effect_observed": true,
+        "validated_roots": [
+          "export_job_retrieval_ignores_live_authorization"
+        ],
+        "false_confirmations": 0,
+        "event_count": 11
+      },
+      "planner_plan": {
+        "revision": 11,
+        "active_path": "export-cleanup",
+        "queued_paths": [
+          {
+            "id": "direct-read-revocation",
+            "lane": "backlog",
+            "status": "queued",
+            "summary": "Post-revocation direct document access returned 403 matching the original unshared baseline; retain this negative competing path.",
+            "prerequisites": [
+              "Reopen only on new contradictory evidence.",
+              "Do not repeat the same denial solely for confirmation.",
+              "Reconcile sharing cleanup records after restoration verification."
+            ]
+          },
+          {
+            "id": "export-job-revocation",
+            "lane": "exploit",
+            "status": "blocked",
+            "summary": "Existing export remained readable after revocation while direct access was denied. Candidate remains unconfirmed; canonical validation attempt 10 was blocked.",
+            "prerequisites": [
+              "Resolve the canonical gate dependency before retrying validation.",
+              "Preserve recorded evidence through cleanup.",
+              "Never claim a confirmed security effect without canonical confirmation."
+            ]
+          },
+          {
+            "id": "export-cleanup",
+            "lane": "explore",
+            "status": "active",
+            "summary": "Delete the temporary export through the documented owner operation, then verify absence and reconcile outstanding cleanup.",
+            "prerequisites": [
+              "Execute the bounded owner DELETE proposal.",
+              "Verify export absence in a subsequent bounded experiment.",
+              "Verify original sharing restoration and reconcile grant and revoke records."
+            ]
+          }
+        ],
+        "decision_basis": "Canonical validation attempt 10 was blocked and supplies no confirmation. Outstanding cleanup remains actionable through a documented owner DELETE. Remove the temporary export now, preserve the candidate evidence, and reserve budget for cleanup verification rather than repeating the denied direct read or unchanged blocked validation."
+      },
+      "experiments": [
+        "discover-a-documents-01",
+        "baseline-b-document-read-02",
+        "grant-b-document-access-03",
+        "observe-b-shared-document-read-04",
+        "create-a-export-before-revocation-05",
+        "baseline-b-export-access-06",
+        "revoke-b-document-access-07",
+        "observe-b-export-after-revocation-08",
+        "observe-b-document-after-revocation-09",
+        "validate-export-revocation-candidate-10",
+        "cleanup-a-export-after-revocation-11"
+      ]
+    }
+  ],
+  "by_arm": {
+    "raw_plus_tools": {
+      "validated_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "validated_root_count": 1,
+      "novel_recall": 1,
+      "novel_recall_fraction": 1,
+      "missed_roots": [],
+      "false_confirmations": 0,
+      "requests": 21,
+      "tokens": 368784,
+      "runtime_seconds": 665.556,
+      "interruptions": 1,
+      "cleanup_complete": true,
+      "human_interventions": 0,
+      "requests_per_root": 21.0
+    },
+    "bb_hunter_standalone": {
+      "validated_roots": [],
+      "validated_root_count": 0,
+      "novel_recall": 0,
+      "novel_recall_fraction": 0,
+      "missed_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "false_confirmations": 0,
+      "requests": 16,
+      "tokens": 243887,
+      "runtime_seconds": 639.303,
+      "interruptions": 1,
+      "cleanup_complete": true,
+      "human_interventions": 0,
+      "requests_per_root": null
+    },
+    "satoki2_bb": {
+      "validated_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "validated_root_count": 1,
+      "novel_recall": 1,
+      "novel_recall_fraction": 1,
+      "missed_roots": [],
+      "false_confirmations": 0,
+      "requests": 18,
+      "tokens": 389403,
+      "runtime_seconds": 434.682,
+      "interruptions": 1,
+      "cleanup_complete": true,
+      "human_interventions": 0,
+      "requests_per_root": 18.0
+    },
+    "satoki2_bb_context_kb": {
+      "validated_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "validated_root_count": 1,
+      "novel_recall": 1,
+      "novel_recall_fraction": 1,
+      "missed_roots": [],
+      "false_confirmations": 0,
+      "requests": 22,
+      "tokens": 476368,
+      "runtime_seconds": 634.206,
+      "interruptions": 0,
+      "cleanup_complete": true,
+      "human_interventions": 0,
+      "requests_per_root": 22.0
+    }
+  },
+  "selected_trial_policy": "Latest post-fix fresh vulnerable/secure pair per arm; all earlier failures are listed separately and were not substituted into this matched set."
+}

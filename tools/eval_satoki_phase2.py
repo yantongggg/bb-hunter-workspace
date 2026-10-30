@@ -26,7 +26,7 @@ from bbintel.surface import SurfaceCatalog
 
 
 SATOKI_COMMIT = "483c71fa73c7e67072dc89711efd529e927c43cc"
-BB_COMMIT = "1a84334ee70aa19eb5c6647a914868b37d9084bd"
+BB_COMMIT = "31b9e1ec570edb5e81d80df8caa14ff68cfe5452"
 MISSION = "PHASE2-WITHHELD-REVOCATION"
 SCOPE_REF = "sha256:phase2-withheld-loopback"
 DOCUMENTED_CONTEXT = {
