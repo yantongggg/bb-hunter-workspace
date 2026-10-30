@@ -131,3 +131,26 @@ class OutcomeTests(unittest.TestCase):
         self.assertEqual(result_outcome({}, {'checks': checks})[0], 'NEGATIVE')
         checks['stable_legitimate_baseline'] = False
         self.assertEqual(result_outcome({}, {'checks': checks})[0], 'INCONCLUSIVE')
+
+class KnowledgeBridgeTests(unittest.TestCase):
+    def test_curate_never_crosses_data_roots_or_promotes(self):
+        from unittest.mock import patch
+        from bbintel import core, knowledge
+        from bbintel.partnership import curate_candidate
+        with tempfile.TemporaryDirectory() as tmp, patch.object(core, 'ROOT', Path(tmp)):
+            e = Exchange()
+            rc = candidate()
+            e.put(rc)
+            e.review(rc['id'], 1, reviewer='operator', reason='checked', approve=True)
+            with self.assertRaisesRegex(ValueError, 'KB data root'):
+                curate_candidate(e, rc)
+            layers = {i: Path(tmp) / 'knowledge' / name for i, name in (
+                (1, 'layer1-sources'), (2, 'layer2-verified'), (3, 'layer3-techniques'), (4, 'layer4-skills'))}
+            with patch.object(knowledge, 'LAYER_DIRS', layers):
+                a = curate_candidate(e, rc)
+                self.assertEqual(a, curate_candidate(e, rc))
+                rows = knowledge.sources()
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(rows[0]['pipeline_status'], 'source_recorded')
+                self.assertEqual(rows[0]['verification_status'], 'unverified')
+                self.assertFalse(layers[2].exists())

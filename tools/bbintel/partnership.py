@@ -202,10 +202,13 @@ def curate_candidate(exchange: Exchange, candidate: dict) -> list[str]:
     """Link reviewed source records to the existing KB; never promote a technique."""
     if exchange.root != core.ROOT.resolve() or not exchange.approved(candidate):
         raise ValueError('Curating requires a reviewed candidate in the active workspace')
-    from .knowledge import save_source
+    from .knowledge import LAYER_DIRS, save_source, sources
+    if LAYER_DIRS[1].resolve() != (exchange.root / 'knowledge/layer1-sources').resolve():
+        raise ValueError('KB data root differs from exchange root; configure both roots together')
+    existing = {r.get('url'): r for r in sources()}
     linked = []
     for source in candidate['sources']:
-        ident = 'SRC-RC-' + hashlib.sha256(source['url'].encode()).hexdigest()[:24].upper()
+        ident = existing.get(source['url'], {}).get('id') or ('SRC-RC-' + hashlib.sha256(source['url'].encode()).hexdigest()[:24].upper())
         from .knowledge import layer_dir
         path = layer_dir(1) / (ident + '.json')
         if not path.exists():
