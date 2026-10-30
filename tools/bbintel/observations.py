@@ -1,0 +1,218 @@
+"""Recursive Observation Graph with opaque handles and explicit inference labels."""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from typing import Any
+
+
+MAX_DEPTH = 8
+MAX_FACTS_PER_RESPONSE = 320
+MAX_ARRAY_ITEMS = 40
+_IDENTIFIER_NAME = re.compile(
+    r"(?:^id$|(?:^|[_-])id$|uuid$|guid$|vin$|slug$|(?:^|[_-])ref(?:erence)?$|"
+    r"number$|code$|username$|handle$|name$)", re.I,
+)
+_CAMEL_IDENTIFIER_NAME = re.compile(r"Id$")
+_SECRET_NAME = re.compile(r"token|secret|password|cookie|authorization|session|api[_-]?key", re.I)
+_STATE_NAME = re.compile(r"state|status|phase|stage", re.I)
+
+
+def _pointer(parts: list[str]) -> str:
+    return "/" + "/".join(part.replace("~", "~0").replace("/", "~1") for part in parts)
+
+
+def _scalar(value: Any) -> bool:
+    return value is None or isinstance(value, (str, int, float, bool))
+
+
+def _safe_identifier(name: str, value: Any) -> bool:
+    if (_SECRET_NAME.search(name) or
+            not (_IDENTIFIER_NAME.search(name) or _CAMEL_IDENTIFIER_NAME.search(name)) or
+            isinstance(value, bool) or value is None):
+        return False
+    if isinstance(value, (int, float)):
+        return True
+    return isinstance(value, str) and 1 <= len(value) <= 160 and "\n" not in value
+
+
+class ObservationGraph:
+    """Store observed facts, private handle values, and labelled inferences."""
+
+    def __init__(self, *, expose_semantic_states: bool = False) -> None:
+        self.facts: list[dict[str, Any]] = []
+        self.resources: dict[str, dict[str, Any]] = {}
+        self.relationships: list[dict[str, Any]] = []
+        self._values: dict[str, Any] = {}
+        self._fact_keys: set[tuple[str, str, str, str]] = set()
+        self.expose_semantic_states = expose_semantic_states
+
+    @staticmethod
+    def _handle(endpoint_id: str, field: str, value: Any) -> str:
+        # A handle follows the same observed identifier across collection/detail routes.
+        # The endpoint-specific provenance stays on the resource row and facts.
+        raw = json.dumps([field, value], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        return "ref-" + hashlib.sha256(raw.encode()).hexdigest()[:16]
+
+    def observe(self, *, actor: str, endpoint_id: str, method: str, path: str,
+                status: int, response_text: str, request_key: str,
+                legitimate_workflow: bool = False) -> dict[str, Any]:
+        try:
+            body = json.loads(response_text)
+        except (TypeError, ValueError):
+            body = None
+        before_facts = len(self.facts)
+        found_handles: list[str] = []
+        resource_groups: list[list[str]] = []
+        shapes: set[str] = set()
+        semantic_states: list[dict[str, Any]] = []
+
+        def walk(value: Any, parts: list[str], depth: int) -> set[str]:
+            if len(self.facts) - before_facts >= MAX_FACTS_PER_RESPONSE or depth > MAX_DEPTH:
+                return set()
+            if isinstance(value, dict):
+                shapes.add(_pointer(parts) + ":object")
+                direct_handles: set[str] = set()
+                for key, child in list(value.items())[:80]:
+                    if isinstance(key, str):
+                        child_handles = walk(child, [*parts, key], depth + 1)
+                        if _scalar(child):
+                            direct_handles.update(child_handles)
+                if direct_handles:
+                    resource_groups.append(sorted(direct_handles))
+                return direct_handles
+            if isinstance(value, list):
+                shapes.add(_pointer(parts) + ":array")
+                for index, child in enumerate(value[:MAX_ARRAY_ITEMS]):
+                    walk(child, [*parts, str(index)], depth + 1)
+                return set()
+            if not _scalar(value):
+                return set()
+            field = parts[-1] if parts else "$"
+            pointer = _pointer(parts) if parts else "/"
+            secret_like = bool(_SECRET_NAME.search(field))
+            if (self.expose_semantic_states and _STATE_NAME.search(field) and not secret_like and
+                    isinstance(value, (str, int, float, bool)) and not isinstance(value, float) and
+                    len(str(value)) <= 80 and "\n" not in str(value)):
+                semantic_states.append({"json_pointer": pointer, "field": field, "value": value})
+            key = (actor, endpoint_id, pointer, type(value).__name__)
+            if key not in self._fact_keys:
+                self._fact_keys.add(key)
+                self.facts.append({
+                    "id": "fact-" + hashlib.sha256(json.dumps([actor, endpoint_id, pointer, len(self.facts)]).encode()).hexdigest()[:14],
+                    "kind": "observed", "actor": actor, "endpoint": endpoint_id,
+                    "method": method, "path": path, "json_pointer": pointer,
+                    "field": field, "value_type": "null" if value is None else type(value).__name__,
+                    "secret_like": secret_like, "status": int(status), "request_key": request_key,
+                })
+            if not _safe_identifier(field, value):
+                return set()
+            handle = self._handle(endpoint_id, field, value)
+            self._values[handle] = value
+            row = self.resources.setdefault(handle, {
+                "handle": handle, "kind": "inferred_identifier", "field": field,
+                "value_type": type(value).__name__, "source_endpoint": endpoint_id,
+                "source_pointer": pointer, "associated_actors": [], "seen_by": [],
+                "ownership": "unknown", "basis": [], "created_by": [],
+                "workflow_dependencies": [], "cleanup": [],
+            })
+            if actor not in row["seen_by"]:
+                row["seen_by"].append(actor)
+            if legitimate_workflow and actor != "anonymous" and actor not in row["associated_actors"]:
+                row["associated_actors"].append(actor)
+                row["basis"].append({"kind": "inferred_association", "actor": actor,
+                                     "request_key": request_key,
+                                     "reason": "identifier appeared in an authenticated legitimate workflow"})
+            found_handles.append(handle)
+            return {handle}
+
+        if body is not None:
+            walk(body, [], 0)
+        unique_handles = sorted(set(found_handles))
+        for left_index, left in enumerate(unique_handles):
+            for right in unique_handles[left_index + 1:]:
+                relation = {"kind": "co_observed", "left": left, "right": right,
+                            "endpoint": endpoint_id, "request_key": request_key,
+                            "confidence": "inferred"}
+                if relation not in self.relationships and len(self.relationships) < 500:
+                    self.relationships.append(relation)
+        return {
+            "json_kind": "array" if isinstance(body, list) else "object" if isinstance(body, dict) else
+                         "scalar" if body is not None else "non_json",
+            "field_count": len(self.facts) - before_facts,
+            "resource_handles": unique_handles,
+            "resource_groups": resource_groups[:MAX_ARRAY_ITEMS],
+            "shape_paths": sorted(shapes)[:80],
+            "semantic_states": semantic_states[:40],
+        }
+
+    def mark_created(self, handle: str, *, actor: str, action_id: str, request_key: str,
+                     basis_kind: str, dependencies: list[str] | None = None) -> None:
+        """Record workflow provenance without converting association into ownership."""
+        row = self.resources.get(handle)
+        if row is None:
+            raise ValueError("Unknown observed resource handle")
+        if basis_kind not in {"observed_write_response", "correlated_repeated_observation"}:
+            raise ValueError("Invalid workflow creation basis")
+        provenance = {"actor": actor, "action_id": action_id, "request_key": request_key,
+                      "basis": basis_kind}
+        if provenance not in row["created_by"]:
+            row["created_by"].append(provenance)
+        if actor not in row["associated_actors"]:
+            row["associated_actors"].append(actor)
+        for dependency in dependencies or []:
+            relation = {"action_id": action_id, "resource_ref": dependency,
+                        "kind": "workflow_dependency"}
+            if relation not in row["workflow_dependencies"]:
+                row["workflow_dependencies"].append(relation)
+
+    def mark_cleanup(self, handle: str, *, actor: str, action_id: str, request_key: str,
+                     status: int, verification_status: int) -> None:
+        row = self.resources.get(handle)
+        if row is None:
+            raise ValueError("Unknown observed resource handle")
+        row["cleanup"].append({"actor": actor, "action_id": action_id,
+                               "request_key": request_key, "status": int(status),
+                               "verification_status": int(verification_status)})
+
+    def resolve(self, handle: str) -> Any:
+        if handle not in self._values:
+            raise ValueError("Unknown observed resource handle")
+        return self._values[handle]
+
+    def resource(self, handle: str) -> dict[str, Any]:
+        if handle not in self.resources:
+            raise ValueError("Unknown observed resource handle")
+        return dict(self.resources[handle])
+
+    def counterpart(self, handle: str, actor: str) -> str | None:
+        source = self.resource(handle)
+        candidates = []
+        for other_handle, row in self.resources.items():
+            if other_handle == handle:
+                continue
+            if (row["source_endpoint"] == source["source_endpoint"] and
+                    row["source_pointer"] == source["source_pointer"] and
+                    row["field"] == source["field"] and actor in row["associated_actors"]):
+                candidates.append(other_handle)
+        return sorted(candidates)[0] if candidates else None
+
+    def prompt_view(self, *, max_resources: int = 100, max_facts: int = 120) -> dict[str, Any]:
+        resources = []
+        for row in sorted(self.resources.values(), key=lambda item: item["handle"])[:max_resources]:
+            resources.append({key: row[key] for key in (
+                "handle", "kind", "field", "value_type", "source_endpoint",
+                "source_pointer", "associated_actors", "seen_by", "ownership",
+                "created_by", "workflow_dependencies", "cleanup",
+            )})
+        facts = [{key: row[key] for key in (
+            "id", "kind", "actor", "endpoint", "method", "json_pointer",
+            "field", "value_type", "secret_like", "status",
+        )} for row in self.facts[-max_facts:]]
+        return {"resources": resources, "facts": facts,
+                "relationships": self.relationships[-80:]}
+
+    def to_dict(self) -> dict[str, Any]:
+        """Persist only prompt-safe metadata; private scalar values stay in memory."""
+        return {"schema": "bbintel.observation_graph.v1", **self.prompt_view(max_resources=1000, max_facts=1000)}

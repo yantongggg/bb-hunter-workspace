@@ -18,6 +18,7 @@ from bbintel.evidence import add_evidence, for_hypothesis, merge_for_gate
 from bbintel.hypothesis import expand_from_model, list_hypotheses, load_hypothesis, persist_new, search_hypotheses
 from bbintel.import_existing import import_target
 from bbintel.ingest import classify_source, extract_technique_stub, ingest_source, mark_reproduced, mark_validated, record_failed_experiment, review_and_promote
+from bbintel.investigator import run_lab
 from bbintel.kb_data import seed as seed_kb
 from bbintel.knowledge import retrieve, stats as knowledge_stats
 from bbintel.memory import rebuild_memory, search_memory
@@ -44,6 +45,16 @@ def main() -> None:
     p_target = sub.add_parser("target-status")
     p_target.add_argument("--platform", required=True, choices=PLATFORMS)
     p_target.add_argument("--target", required=True)
+
+    p_investigate = sub.add_parser("investigate-lab", help="Resume bounded owned-resource lab investigation")
+    p_investigate.add_argument("--target", required=True)
+    p_investigate.add_argument("--max-probes", type=int, default=8)
+    p_investigate.add_argument("--planner", choices=("deterministic", "codex"), default="deterministic")
+    p_investigate.add_argument("--validate", action="store_true", help="Run lab controls and evidence gate")
+
+    p_binary = sub.add_parser("binary-inspect", help="Inspect an authorized local CTF ELF")
+    p_binary.add_argument("--path", required=True, type=Path)
+    p_binary.add_argument("--function")
 
     p_reason = sub.add_parser("reason", help="Vendor-agnostic effort recommendation")
     p_reason.add_argument("--task", required=True)
@@ -211,7 +222,7 @@ def main() -> None:
     args = parser.parse_args()
     try:
         _dispatch(args)
-    except (ValueError, FileNotFoundError, FileExistsError) as exc:
+    except (ValueError, RuntimeError, FileNotFoundError, FileExistsError) as exc:
         print("error:", exc, file=sys.stderr)
         sys.exit(2)
 
@@ -222,6 +233,26 @@ def _dispatch(args: argparse.Namespace) -> None:
         return
     if args.cmd == "target-status":
         _json(target_metrics(*_pt(args)))
+        return
+    if args.cmd == "investigate-lab":
+        if args.planner == "codex":
+            from bbintel.agent_runner import CodexPlanner
+            planner = CodexPlanner()
+        else:
+            planner = None
+        state = run_lab("lab", require_slug(args.target, "target"), max_probes=args.max_probes,
+                        planner=planner, validate=args.validate)
+        _json({"phase": state["phase"], "observations": len(state["observations"]),
+               "candidates": state["candidates"], "dead_ends": state["dead_ends"],
+               "probes_this_invocation": state.get("probes_this_invocation", 0),
+               "decisions": state.get("decisions", []),
+               "hypothesis_revisions": state.get("hypothesis_revisions", []),
+               "planner_invocations": state.get("planner_invocations", []),
+               "validation_results": state.get("validation_results", {})})
+        return
+    if args.cmd == "binary-inspect":
+        from bbintel.binary_research import inspect_elf, inspect_function
+        _json(inspect_function(args.path, args.function) if args.function else inspect_elf(args.path))
         return
     if args.cmd == "reason":
         rec = recommend(args.task, args.signal, args.profile)

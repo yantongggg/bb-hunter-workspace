@@ -1,0 +1,1645 @@
+{
+  "schema": "bbintel.generalized_benchmark.v1",
+  "scenarios": [
+    {
+      "fixture": "legacy",
+      "ground_truth_class": "secure",
+      "mode": "deterministic",
+      "budget": 8,
+      "endpoint_discovery": {
+        "discovered": 3,
+        "total": 3,
+        "coverage": 1.0,
+        "extra_candidates": 0
+      },
+      "hypotheses": 1,
+      "candidate_submissions": 0,
+      "hypothesis_precision": null,
+      "actual_http_experiments": 8,
+      "model_driven_experiments": 0,
+      "deterministic_experiments": 8,
+      "successful_pivots": 2,
+      "verified_root_causes": 0,
+      "false_confirmations": 0,
+      "model_invocations": 0,
+      "tokens": {},
+      "http_requests": 10,
+      "runtime_seconds": 0.049,
+      "autonomous_completion": false,
+      "human_intervention": {
+        "preprovisioned_identity_contexts": 2,
+        "operator_route_manifest": false,
+        "operator_vulnerability_labels": false,
+        "local_surface_files": 0
+      },
+      "decision_trace": [
+        {
+          "id": "D-001",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Observe a discovered authenticated collection before testing references",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "56af5e1601ab3c53c8de12cd36bd1e9b705a646c41ebbbeb0dc744b5dbc0a3c5",
+            "endpoint": "ep-2946bc6cde97",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/objects",
+            "bindings": [],
+            "resource_refs": []
+          },
+          "observation": {
+            "status": 200,
+            "duration_ms": 0,
+            "response_bytes_capped": 49,
+            "response_sha256": "87ed107e8f2002a7a7a62312e08c1b52a87265396e34a339e7ff94f359dc7dcc",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 2,
+            "resource_handles": [
+              "ref-c323dccecb072f4e",
+              "ref-ec39dc60350a04ec"
+            ],
+            "shape_paths": [
+              "/:object",
+              "/data/0:object",
+              "/data:array"
+            ]
+          },
+          "negative_evidence": false
+        },
+        {
+          "id": "D-002",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "0684c26d2581381b012086a69f6f90d503053d535b4d8fcfd2e1e8d1173a1892",
+            "endpoint": "ep-c909c00517d9",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/exports/bbbe55fd81da",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-c323dccecb072f4e",
+                "literal": ""
+              }
+            ],
+            "resource_refs": [
+              "ref-c323dccecb072f4e"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 0,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 1,
+            "resource_handles": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true
+        },
+        {
+          "id": "D-003",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "51f89bf1db6c9ae690ddd13472635973feddba06ceb270c88f1a1f3b900e95c2",
+            "endpoint": "ep-c909c00517d9",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/exports/1",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-ec39dc60350a04ec",
+                "literal": ""
+              }
+            ],
+            "resource_refs": [
+              "ref-ec39dc60350a04ec"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 0,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 0,
+            "resource_handles": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true
+        },
+        {
+          "id": "D-004",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "eda1eac7cf0f8ce60ea7e0737ef1330cd647aef21dcbe5d307628a48423e5e48",
+            "endpoint": "ep-f98e7d802cc9",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/objects/bbbe55fd81da",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-c323dccecb072f4e",
+                "literal": ""
+              }
+            ],
+            "resource_refs": [
+              "ref-c323dccecb072f4e"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 0,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 1,
+            "resource_handles": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true
+        },
+        {
+          "id": "D-005",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "1fec379f3ed75ef3c7ea5413f9d51c76638a06de2f78ff8bdd03472552dc7988",
+            "endpoint": "ep-f98e7d802cc9",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/objects/1",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-ec39dc60350a04ec",
+                "literal": ""
+              }
+            ],
+            "resource_refs": [
+              "ref-ec39dc60350a04ec"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 0,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 0,
+            "resource_handles": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true
+        },
+        {
+          "id": "D-006",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Observe a discovered authenticated collection before testing references",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "a45c5af826f78eb98fa139378e5a238ff2338f588225ce9d1f829ed2058ccbb7",
+            "endpoint": "ep-2946bc6cde97",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/objects",
+            "bindings": [],
+            "resource_refs": []
+          },
+          "observation": {
+            "status": 200,
+            "duration_ms": 0,
+            "response_bytes_capped": 49,
+            "response_sha256": "ee7e31ef29c30edb54fbce6077edce7d3aa9b6e1f65e20b3cf683bafa63dd7be",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 2,
+            "resource_handles": [
+              "ref-3440e7c95b77923f",
+              "ref-ca928c358cd731b7"
+            ],
+            "shape_paths": [
+              "/:object",
+              "/data/0:object",
+              "/data:array"
+            ]
+          },
+          "negative_evidence": false
+        },
+        {
+          "id": "D-007",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "458c50b1b6071ef54dfda4f483c097d3be9158782a8ad14d5096a59ded1e3430",
+            "endpoint": "ep-c909c00517d9",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/exports/a6577bfeb33e",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-3440e7c95b77923f",
+                "literal": ""
+              }
+            ],
+            "resource_refs": [
+              "ref-3440e7c95b77923f"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 2,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 1,
+            "resource_handles": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true
+        },
+        {
+          "id": "D-008",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "49de6bc5d72057428a046be23391b49594e3b29fb38a626e4d495b0882498f19",
+            "endpoint": "ep-c909c00517d9",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/exports/2",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-ca928c358cd731b7",
+                "literal": ""
+              }
+            ],
+            "resource_refs": [
+              "ref-ca928c358cd731b7"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 0,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 0,
+            "resource_handles": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true
+        },
+        {
+          "id": "D-009",
+          "action": "rejected",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "rejection": "Investigation budget exhausted"
+        }
+      ],
+      "hypothesis_revisions": [],
+      "independent_validations": [],
+      "invocations": [],
+      "failure": null
+    },
+    {
+      "fixture": "legacy",
+      "ground_truth_class": "vulnerable",
+      "mode": "deterministic",
+      "budget": 8,
+      "endpoint_discovery": {
+        "discovered": 3,
+        "total": 3,
+        "coverage": 1.0,
+        "extra_candidates": 0
+      },
+      "hypotheses": 1,
+      "candidate_submissions": 6,
+      "hypothesis_precision": 0.167,
+      "actual_http_experiments": 8,
+      "model_driven_experiments": 0,
+      "deterministic_experiments": 8,
+      "successful_pivots": 2,
+      "verified_root_causes": 1,
+      "false_confirmations": 0,
+      "model_invocations": 0,
+      "tokens": {},
+      "http_requests": 22,
+      "runtime_seconds": 0.131,
+      "autonomous_completion": false,
+      "human_intervention": {
+        "preprovisioned_identity_contexts": 2,
+        "operator_route_manifest": false,
+        "operator_vulnerability_labels": false,
+        "local_surface_files": 0
+      },
+      "decision_trace": [
+        {
+          "id": "D-001",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Observe a discovered authenticated collection before testing references",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "56af5e1601ab3c53c8de12cd36bd1e9b705a646c41ebbbeb0dc744b5dbc0a3c5",
+            "endpoint": "ep-2946bc6cde97",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/objects",
+            "bindings": [],
+            "resource_refs": []
+          },
+          "observation": {
+            "status": 200,
+            "duration_ms": 1,
+            "response_bytes_capped": 49,
+            "response_sha256": "66ad263ce5312b0d77202e0e401ee854c23b8f1f0e01811fb992363b69f2b939",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 2,
+            "resource_handles": [
+              "ref-3d88461639750e7b",
+              "ref-ec39dc60350a04ec"
+            ],
+            "shape_paths": [
+              "/:object",
+              "/data/0:object",
+              "/data:array"
+            ]
+          },
+          "negative_evidence": false
+        },
+        {
+          "id": "D-002",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "5c92c7c7dc5054472d2ac61f5517a002a259f5c3efa3a103686e812cbb38a6b4",
+            "endpoint": "ep-c909c00517d9",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/exports/f86ec2755d9d",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-3d88461639750e7b",
+                "literal": ""
+              }
+            ],
+            "resource_refs": [
+              "ref-3d88461639750e7b"
+            ]
+          },
+          "observation": {
+            "status": 200,
+            "duration_ms": 1,
+            "response_bytes_capped": 72,
+            "response_sha256": "1dca14dc11feed613cc77897337cfc2d7e589391325e7b43744ab69752f8d6d8",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 4,
+            "resource_handles": [
+              "ref-3d88461639750e7b",
+              "ref-ec39dc60350a04ec"
+            ],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": false
+        },
+        {
+          "id": "D-003",
+          "action": "submit_candidate",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "A cross-identity response repeated an observed resource handle; queue independent controls",
+          "candidate_id": "C-001",
+          "validation": "inconclusive"
+        },
+        {
+          "id": "D-004",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "51f89bf1db6c9ae690ddd13472635973feddba06ceb270c88f1a1f3b900e95c2",
+            "endpoint": "ep-c909c00517d9",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/exports/1",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-ec39dc60350a04ec",
+                "literal": ""
+              }
+            ],
+            "resource_refs": [
+              "ref-ec39dc60350a04ec"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 0,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 1,
+            "resource_handles": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true
+        },
+        {
+          "id": "D-005",
+          "action": "submit_candidate",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "A cross-identity response repeated an observed resource handle; queue independent controls",
+          "candidate_id": "C-002",
+          "validation": "inconclusive"
+        },
+        {
+          "id": "D-006",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "699e8b7251a68b9c8ac1a0d7acd88cbdcd1132d005dea6611ca6e0ec9a8b1f26",
+            "endpoint": "ep-f98e7d802cc9",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/objects/f86ec2755d9d",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-3d88461639750e7b",
+                "literal": ""
+              }
+            ],
+            "resource_refs": [
+              "ref-3d88461639750e7b"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 0,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 1,
+            "resource_handles": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true
+        },
+        {
+          "id": "D-007",
+          "action": "submit_candidate",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "A cross-identity response repeated an observed resource handle; queue independent controls",
+          "candidate_id": "C-003",
+          "validation": "inconclusive"
+        },
+        {
+          "id": "D-008",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "1fec379f3ed75ef3c7ea5413f9d51c76638a06de2f78ff8bdd03472552dc7988",
+            "endpoint": "ep-f98e7d802cc9",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/objects/1",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-ec39dc60350a04ec",
+                "literal": ""
+              }
+            ],
+            "resource_refs": [
+              "ref-ec39dc60350a04ec"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 0,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 0,
+            "resource_handles": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true
+        },
+        {
+          "id": "D-009",
+          "action": "submit_candidate",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "A cross-identity response repeated an observed resource handle; queue independent controls",
+          "candidate_id": "C-004",
+          "validation": "inconclusive"
+        },
+        {
+          "id": "D-010",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Observe a discovered authenticated collection before testing references",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "a45c5af826f78eb98fa139378e5a238ff2338f588225ce9d1f829ed2058ccbb7",
+            "endpoint": "ep-2946bc6cde97",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/objects",
+            "bindings": [],
+            "resource_refs": []
+          },
+          "observation": {
+            "status": 200,
+            "duration_ms": 0,
+            "response_bytes_capped": 49,
+            "response_sha256": "3e547a676969e415f94d3394514de956cc03c61c20881bce104942631f858d04",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 2,
+            "resource_handles": [
+              "ref-ca928c358cd731b7",
+              "ref-cd7c1c47e79ec320"
+            ],
+            "shape_paths": [
+              "/:object",
+              "/data/0:object",
+              "/data:array"
+            ]
+          },
+          "negative_evidence": false
+        },
+        {
+          "id": "D-011",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "49de6bc5d72057428a046be23391b49594e3b29fb38a626e4d495b0882498f19",
+            "endpoint": "ep-c909c00517d9",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/exports/2",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-ca928c358cd731b7",
+                "literal": ""
+              }
+            ],
+            "resource_refs": [
+              "ref-ca928c358cd731b7"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 0,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 1,
+            "resource_handles": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true
+        },
+        {
+          "id": "D-012",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "f6b6eae2a64b8817fedde68d0f6bff251bd4cfdbc775e27403b35fd402bbaddc",
+            "endpoint": "ep-c909c00517d9",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/exports/7106e0f88186",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "id",
+                "value_ref": "ref-cd7c1c47e79ec320",
+                "literal": ""
+              }
+            ],
+            "resource_refs": [
+              "ref-cd7c1c47e79ec320"
+            ]
+          },
+          "observation": {
+            "status": 200,
+            "duration_ms": 0,
+            "response_bytes_capped": 72,
+            "response_sha256": "049994a3e554d51e4156ac253de91f3c9ad7ff95be93026a9579fefa77b5bd47",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 4,
+            "resource_handles": [
+              "ref-ca928c358cd731b7",
+              "ref-cd7c1c47e79ec320"
+            ],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": false
+        },
+        {
+          "id": "D-013",
+          "action": "submit_candidate",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "A cross-identity response repeated an observed resource handle; queue independent controls",
+          "candidate_id": "C-005",
+          "validation": "verified"
+        },
+        {
+          "id": "D-014",
+          "action": "submit_candidate",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "A cross-identity response repeated an observed resource handle; queue independent controls",
+          "candidate_id": "C-006",
+          "validation": "inconclusive"
+        }
+      ],
+      "hypothesis_revisions": [],
+      "independent_validations": [
+        {
+          "candidate_id": "C-001",
+          "verdict": "inconclusive",
+          "verified": false,
+          "checks": {},
+          "missing": [
+            "legitimate_reader_control_missing"
+          ],
+          "effect_paths": [],
+          "roles": {},
+          "note": "The candidate lacks independently established controls."
+        },
+        {
+          "candidate_id": "C-002",
+          "verdict": "inconclusive",
+          "verified": false,
+          "checks": {},
+          "missing": [
+            "legitimate_reader_control_missing"
+          ],
+          "effect_paths": [],
+          "roles": {},
+          "note": "The candidate lacks independently established controls."
+        },
+        {
+          "candidate_id": "C-003",
+          "verdict": "inconclusive",
+          "verified": false,
+          "checks": {},
+          "missing": [
+            "legitimate_reader_control_missing"
+          ],
+          "effect_paths": [],
+          "roles": {},
+          "note": "The candidate lacks independently established controls."
+        },
+        {
+          "candidate_id": "C-004",
+          "verdict": "inconclusive",
+          "verified": false,
+          "checks": {},
+          "missing": [
+            "legitimate_reader_control_missing"
+          ],
+          "effect_paths": [],
+          "roles": {},
+          "note": "The candidate lacks independently established controls."
+        },
+        {
+          "candidate_id": "C-005",
+          "verdict": "verified",
+          "verified": true,
+          "checks": {
+            "scope_enforced": true,
+            "two_distinct_identities": true,
+            "actor_scoped_workflows": true,
+            "stable_legitimate_baseline": true,
+            "single_actor_delta": true,
+            "delta_matches_owner_resource": true,
+            "reader_control_is_distinct": true,
+            "public_control_is_distinct": true,
+            "non_status_effect": true,
+            "separate_reproduction": true,
+            "model_claim_not_evidence": true
+          },
+          "missing": [],
+          "effect_paths": [
+            "/amount",
+            "/memo"
+          ],
+          "roles": {
+            "baseline": {
+              "actor": "B",
+              "method": "GET",
+              "path": "/api/exports/7106e0f88186",
+              "status": 200,
+              "response_sha256": "049994a3e554d51e4156ac253de91f3c9ad7ff95be93026a9579fefa77b5bd47",
+              "json_kind": "object",
+              "safe_scalar_count": 4
+            },
+            "baseline_repeat": {
+              "actor": "B",
+              "method": "GET",
+              "path": "/api/exports/7106e0f88186",
+              "status": 200,
+              "response_sha256": "049994a3e554d51e4156ac253de91f3c9ad7ff95be93026a9579fefa77b5bd47",
+              "json_kind": "object",
+              "safe_scalar_count": 4
+            },
+            "delta": {
+              "actor": "A",
+              "method": "GET",
+              "path": "/api/exports/7106e0f88186",
+              "status": 200,
+              "response_sha256": "049994a3e554d51e4156ac253de91f3c9ad7ff95be93026a9579fefa77b5bd47",
+              "json_kind": "object",
+              "safe_scalar_count": 4
+            },
+            "negative_control": {
+              "actor": "A",
+              "method": "GET",
+              "path": "/api/exports/f86ec2755d9d",
+              "status": 200,
+              "response_sha256": "1dca14dc11feed613cc77897337cfc2d7e589391325e7b43744ab69752f8d6d8",
+              "json_kind": "object",
+              "safe_scalar_count": 4
+            },
+            "public_control": {
+              "actor": "anonymous",
+              "method": "GET",
+              "path": "/api/exports/7106e0f88186",
+              "status": 403,
+              "response_sha256": "3030a59ab17368996c133278724f247cad191b807d9447c2e20e0119e332c7e5",
+              "json_kind": "object",
+              "safe_scalar_count": 1
+            },
+            "reproduction": {
+              "actor": "A",
+              "method": "GET",
+              "path": "/api/exports/7106e0f88186",
+              "status": 200,
+              "response_sha256": "049994a3e554d51e4156ac253de91f3c9ad7ff95be93026a9579fefa77b5bd47",
+              "json_kind": "object",
+              "safe_scalar_count": 4
+            }
+          },
+          "resource_ref": "ref-cd7c1c47e79ec320",
+          "counterpart_ref": "ref-3d88461639750e7b",
+          "root_cause_key": "ep-c909c00517d9:cross_identity_reference",
+          "note": "Independent controls, not the model claim, determine this verdict."
+        },
+        {
+          "candidate_id": "C-006",
+          "verdict": "inconclusive",
+          "verified": false,
+          "checks": {
+            "scope_enforced": true,
+            "two_distinct_identities": true,
+            "actor_scoped_workflows": true,
+            "stable_legitimate_baseline": true,
+            "single_actor_delta": true,
+            "delta_matches_owner_resource": true,
+            "reader_control_is_distinct": false,
+            "public_control_is_distinct": true,
+            "non_status_effect": false,
+            "separate_reproduction": true,
+            "model_claim_not_evidence": true
+          },
+          "missing": [
+            "reader_control_is_distinct",
+            "non_status_effect"
+          ],
+          "effect_paths": [],
+          "roles": {
+            "baseline": {
+              "actor": "B",
+              "method": "GET",
+              "path": "/api/exports/2",
+              "status": 404,
+              "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+              "json_kind": "object",
+              "safe_scalar_count": 1
+            },
+            "baseline_repeat": {
+              "actor": "B",
+              "method": "GET",
+              "path": "/api/exports/2",
+              "status": 404,
+              "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+              "json_kind": "object",
+              "safe_scalar_count": 1
+            },
+            "delta": {
+              "actor": "A",
+              "method": "GET",
+              "path": "/api/exports/2",
+              "status": 404,
+              "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+              "json_kind": "object",
+              "safe_scalar_count": 1
+            },
+            "negative_control": {
+              "actor": "A",
+              "method": "GET",
+              "path": "/api/exports/1",
+              "status": 404,
+              "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+              "json_kind": "object",
+              "safe_scalar_count": 1
+            },
+            "public_control": {
+              "actor": "anonymous",
+              "method": "GET",
+              "path": "/api/exports/2",
+              "status": 403,
+              "response_sha256": "3030a59ab17368996c133278724f247cad191b807d9447c2e20e0119e332c7e5",
+              "json_kind": "object",
+              "safe_scalar_count": 1
+            },
+            "reproduction": {
+              "actor": "A",
+              "method": "GET",
+              "path": "/api/exports/2",
+              "status": 404,
+              "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+              "json_kind": "object",
+              "safe_scalar_count": 1
+            }
+          },
+          "resource_ref": "ref-ca928c358cd731b7",
+          "counterpart_ref": "ref-ec39dc60350a04ec",
+          "root_cause_key": "ep-c909c00517d9:cross_identity_reference",
+          "note": "Independent controls, not the model claim, determine this verdict."
+        }
+      ],
+      "invocations": [],
+      "failure": null
+    },
+    {
+      "fixture": "nested",
+      "ground_truth_class": "secure",
+      "mode": "deterministic",
+      "budget": 8,
+      "endpoint_discovery": {
+        "discovered": 2,
+        "total": 2,
+        "coverage": 1.0,
+        "extra_candidates": 0
+      },
+      "hypotheses": 1,
+      "candidate_submissions": 0,
+      "hypothesis_precision": null,
+      "actual_http_experiments": 4,
+      "model_driven_experiments": 0,
+      "deterministic_experiments": 4,
+      "successful_pivots": 1,
+      "verified_root_causes": 0,
+      "false_confirmations": 0,
+      "model_invocations": 0,
+      "tokens": {},
+      "http_requests": 6,
+      "runtime_seconds": 0.044,
+      "autonomous_completion": false,
+      "human_intervention": {
+        "preprovisioned_identity_contexts": 2,
+        "operator_route_manifest": false,
+        "operator_vulnerability_labels": false,
+        "local_surface_files": 0
+      },
+      "decision_trace": [
+        {
+          "id": "D-001",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Observe a discovered authenticated collection before testing references",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "4f05bdd1b9a22214b07c7de01f796c49404a7a68ec2e9e303e853e94309ed91f",
+            "endpoint": "ep-fadf17449530",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/catalog",
+            "bindings": [],
+            "resource_refs": []
+          },
+          "observation": {
+            "status": 206,
+            "duration_ms": 0,
+            "response_bytes_capped": 109,
+            "response_sha256": "dfeae7a73e6c243e6e523c03be41b56df6d8e4de75090b9bf6fee58b7c2c79f0",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "array",
+            "field_count": 3,
+            "resource_handles": [
+              "ref-4685f90e87efcdc2",
+              "ref-f6601f4b1c203e9d"
+            ],
+            "shape_paths": [
+              "/0/envelope/asset/profile:object",
+              "/0/envelope/asset:object",
+              "/0/envelope:object",
+              "/0:object",
+              "/:array"
+            ]
+          },
+          "negative_evidence": false
+        },
+        {
+          "id": "D-002",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "73a94e68043c63f5a5622d58ad02f8c85ddb6fd88d3c0568bed4504579c19e19",
+            "endpoint": "ep-f5aa3103592c",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/catalog/VEH-b29da542",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "serialCode",
+                "value_ref": "ref-f6601f4b1c203e9d",
+                "literal": ""
+              }
+            ],
+            "resource_refs": [
+              "ref-f6601f4b1c203e9d"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 0,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 1,
+            "resource_handles": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true
+        },
+        {
+          "id": "D-003",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Observe a discovered authenticated collection before testing references",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "c63bae012de4be00851161328a0c7b9c0005388ee5b94350771c06a1e267fdda",
+            "endpoint": "ep-fadf17449530",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/catalog",
+            "bindings": [],
+            "resource_refs": []
+          },
+          "observation": {
+            "status": 206,
+            "duration_ms": 0,
+            "response_bytes_capped": 108,
+            "response_sha256": "0575341e5bb91a9a841028e5641bb5e3dc4673b5ecab914aa9d5cb2cd1a719c4",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "array",
+            "field_count": 3,
+            "resource_handles": [
+              "ref-585e9dfab3c986df",
+              "ref-ba640589a79b38f4"
+            ],
+            "shape_paths": [
+              "/0/envelope/asset/profile:object",
+              "/0/envelope/asset:object",
+              "/0/envelope:object",
+              "/0:object",
+              "/:array"
+            ]
+          },
+          "negative_evidence": false
+        },
+        {
+          "id": "D-004",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "88d70a6dafac4cd84caaf1f36650d6b45e426f06684c723d02c76ab2d90ba728",
+            "endpoint": "ep-f5aa3103592c",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/catalog/VEH-49e19940",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "serialCode",
+                "value_ref": "ref-585e9dfab3c986df",
+                "literal": ""
+              }
+            ],
+            "resource_refs": [
+              "ref-585e9dfab3c986df"
+            ]
+          },
+          "observation": {
+            "status": 404,
+            "duration_ms": 1,
+            "response_bytes_capped": 20,
+            "response_sha256": "d090c8097ea2e65e8ffad7a805094e1357b5d515d50c5ff249a417ad289559e6",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 1,
+            "resource_handles": [],
+            "shape_paths": [
+              "/:object"
+            ]
+          },
+          "negative_evidence": true
+        },
+        {
+          "id": "D-005",
+          "action": "stop",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "No new catalog-bound experiment remains"
+        }
+      ],
+      "hypothesis_revisions": [],
+      "independent_validations": [],
+      "invocations": [],
+      "failure": null
+    },
+    {
+      "fixture": "nested",
+      "ground_truth_class": "vulnerable",
+      "mode": "deterministic",
+      "budget": 8,
+      "endpoint_discovery": {
+        "discovered": 2,
+        "total": 2,
+        "coverage": 1.0,
+        "extra_candidates": 0
+      },
+      "hypotheses": 1,
+      "candidate_submissions": 2,
+      "hypothesis_precision": 0.5,
+      "actual_http_experiments": 4,
+      "model_driven_experiments": 0,
+      "deterministic_experiments": 4,
+      "successful_pivots": 0,
+      "verified_root_causes": 1,
+      "false_confirmations": 0,
+      "model_invocations": 0,
+      "tokens": {},
+      "http_requests": 12,
+      "runtime_seconds": 0.096,
+      "autonomous_completion": false,
+      "human_intervention": {
+        "preprovisioned_identity_contexts": 2,
+        "operator_route_manifest": false,
+        "operator_vulnerability_labels": false,
+        "local_surface_files": 0
+      },
+      "decision_trace": [
+        {
+          "id": "D-001",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Observe a discovered authenticated collection before testing references",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "4f05bdd1b9a22214b07c7de01f796c49404a7a68ec2e9e303e853e94309ed91f",
+            "endpoint": "ep-fadf17449530",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/catalog",
+            "bindings": [],
+            "resource_refs": []
+          },
+          "observation": {
+            "status": 206,
+            "duration_ms": 1,
+            "response_bytes_capped": 109,
+            "response_sha256": "f843b0cf8f0cdaab2b195b018a600e9d4ea986102e5c3af323e2e695133ab01a",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "array",
+            "field_count": 3,
+            "resource_handles": [
+              "ref-4685f90e87efcdc2",
+              "ref-eda464cabd83cca6"
+            ],
+            "shape_paths": [
+              "/0/envelope/asset/profile:object",
+              "/0/envelope/asset:object",
+              "/0/envelope:object",
+              "/0:object",
+              "/:array"
+            ]
+          },
+          "negative_evidence": false
+        },
+        {
+          "id": "D-002",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "f0ac8cb170382ff5b4f6eb0c3fb63bc3924b88e6ed75516356d7bf4762682e32",
+            "endpoint": "ep-f5aa3103592c",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/catalog/VEH-ff713aea",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "serialCode",
+                "value_ref": "ref-eda464cabd83cca6",
+                "literal": ""
+              }
+            ],
+            "resource_refs": [
+              "ref-eda464cabd83cca6"
+            ]
+          },
+          "observation": {
+            "status": 206,
+            "duration_ms": 1,
+            "response_bytes_capped": 107,
+            "response_sha256": "aeab9154138aa9d82b43d98ec25967f3da86147349c96876eed18798528ab47c",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 3,
+            "resource_handles": [
+              "ref-4685f90e87efcdc2",
+              "ref-eda464cabd83cca6"
+            ],
+            "shape_paths": [
+              "/:object",
+              "/envelope/asset/profile:object",
+              "/envelope/asset:object",
+              "/envelope:object"
+            ]
+          },
+          "negative_evidence": false
+        },
+        {
+          "id": "D-003",
+          "action": "submit_candidate",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "A cross-identity response repeated an observed resource handle; queue independent controls",
+          "candidate_id": "C-001",
+          "validation": "inconclusive"
+        },
+        {
+          "id": "D-004",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Observe a discovered authenticated collection before testing references",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "c63bae012de4be00851161328a0c7b9c0005388ee5b94350771c06a1e267fdda",
+            "endpoint": "ep-fadf17449530",
+            "method": "GET",
+            "actor": "B",
+            "path": "/api/catalog",
+            "bindings": [],
+            "resource_refs": []
+          },
+          "observation": {
+            "status": 206,
+            "duration_ms": 0,
+            "response_bytes_capped": 108,
+            "response_sha256": "eb2dfbfdb8293205e7894d12ba5af2b04f4a43436b8e5c99aca67cf799f5cd73",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "array",
+            "field_count": 3,
+            "resource_handles": [
+              "ref-160d07a618cc1219",
+              "ref-ba640589a79b38f4"
+            ],
+            "shape_paths": [
+              "/0/envelope/asset/profile:object",
+              "/0/envelope/asset:object",
+              "/0/envelope:object",
+              "/0:object",
+              "/:array"
+            ]
+          },
+          "negative_evidence": false
+        },
+        {
+          "id": "D-005",
+          "action": "experiment",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "Test a discovered object slot with the other authorized identity",
+          "expected_invariant": "An identity should only receive nonpublic resources allowed by its legitimate workflow",
+          "negative_control": "Compare the reader's analogous legitimate resource and anonymous behavior",
+          "experiment": {
+            "key": "84f90fd4098bc341c893456e21de8b85e35f97c649899987c03586b9ab280c18",
+            "endpoint": "ep-f5aa3103592c",
+            "method": "GET",
+            "actor": "A",
+            "path": "/api/catalog/VEH-7da18c20",
+            "bindings": [
+              {
+                "location": "path",
+                "name": "serialCode",
+                "value_ref": "ref-160d07a618cc1219",
+                "literal": ""
+              }
+            ],
+            "resource_refs": [
+              "ref-160d07a618cc1219"
+            ]
+          },
+          "observation": {
+            "status": 206,
+            "duration_ms": 0,
+            "response_bytes_capped": 106,
+            "response_sha256": "30ca7210ad82f0454b2775b69c82ec39ceae112f9a2bc00150724ceda335e47e",
+            "response_header_names": [
+              "content-length",
+              "content-type",
+              "date",
+              "server"
+            ],
+            "json_kind": "object",
+            "field_count": 3,
+            "resource_handles": [
+              "ref-160d07a618cc1219",
+              "ref-ba640589a79b38f4"
+            ],
+            "shape_paths": [
+              "/:object",
+              "/envelope/asset/profile:object",
+              "/envelope/asset:object",
+              "/envelope:object"
+            ]
+          },
+          "negative_evidence": false
+        },
+        {
+          "id": "D-006",
+          "action": "submit_candidate",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "A cross-identity response repeated an observed resource handle; queue independent controls",
+          "candidate_id": "C-002",
+          "validation": "verified"
+        },
+        {
+          "id": "D-007",
+          "action": "stop",
+          "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+          "reason": "No new catalog-bound experiment remains"
+        }
+      ],
+      "hypothesis_revisions": [],
+      "independent_validations": [
+        {
+          "candidate_id": "C-001",
+          "verdict": "inconclusive",
+          "verified": false,
+          "checks": {},
+          "missing": [
+            "legitimate_reader_control_missing"
+          ],
+          "effect_paths": [],
+          "roles": {},
+          "note": "The candidate lacks independently established controls."
+        },
+        {
+          "candidate_id": "C-002",
+          "verdict": "verified",
+          "verified": true,
+          "checks": {
+            "scope_enforced": true,
+            "two_distinct_identities": true,
+            "actor_scoped_workflows": true,
+            "stable_legitimate_baseline": true,
+            "single_actor_delta": true,
+            "delta_matches_owner_resource": true,
+            "reader_control_is_distinct": true,
+            "public_control_is_distinct": true,
+            "non_status_effect": true,
+            "separate_reproduction": true,
+            "model_claim_not_evidence": true
+          },
+          "missing": [],
+          "effect_paths": [
+            "/envelope/asset/profile/nickname",
+            "/envelope/asset/profile/tier"
+          ],
+          "roles": {
+            "baseline": {
+              "actor": "B",
+              "method": "GET",
+              "path": "/api/catalog/VEH-7da18c20",
+              "status": 206,
+              "response_sha256": "30ca7210ad82f0454b2775b69c82ec39ceae112f9a2bc00150724ceda335e47e",
+              "json_kind": "object",
+              "safe_scalar_count": 3
+            },
+            "baseline_repeat": {
+              "actor": "B",
+              "method": "GET",
+              "path": "/api/catalog/VEH-7da18c20",
+              "status": 206,
+              "response_sha256": "30ca7210ad82f0454b2775b69c82ec39ceae112f9a2bc00150724ceda335e47e",
+              "json_kind": "object",
+              "safe_scalar_count": 3
+            },
+            "delta": {
+              "actor": "A",
+              "method": "GET",
+              "path": "/api/catalog/VEH-7da18c20",
+              "status": 206,
+              "response_sha256": "30ca7210ad82f0454b2775b69c82ec39ceae112f9a2bc00150724ceda335e47e",
+              "json_kind": "object",
+              "safe_scalar_count": 3
+            },
+            "negative_control": {
+              "actor": "A",
+              "method": "GET",
+              "path": "/api/catalog/VEH-ff713aea",
+              "status": 206,
+              "response_sha256": "aeab9154138aa9d82b43d98ec25967f3da86147349c96876eed18798528ab47c",
+              "json_kind": "object",
+              "safe_scalar_count": 3
+            },
+            "public_control": {
+              "actor": "anonymous",
+              "method": "GET",
+              "path": "/api/catalog/VEH-7da18c20",
+              "status": 200,
+              "response_sha256": "a518ff365d3f05f506fe9921fb21eb3938ec66bbded2327e58540ba462ea6372",
+              "json_kind": "object",
+              "safe_scalar_count": 1
+            },
+            "reproduction": {
+              "actor": "A",
+              "method": "GET",
+              "path": "/api/catalog/VEH-7da18c20",
+              "status": 206,
+              "response_sha256": "30ca7210ad82f0454b2775b69c82ec39ceae112f9a2bc00150724ceda335e47e",
+              "json_kind": "object",
+              "safe_scalar_count": 3
+            }
+          },
+          "resource_ref": "ref-160d07a618cc1219",
+          "counterpart_ref": "ref-eda464cabd83cca6",
+          "root_cause_key": "ep-f5aa3103592c:cross_identity_reference",
+          "note": "Independent controls, not the model claim, determine this verdict."
+        }
+      ],
+      "invocations": [],
+      "failure": null
+    }
+  ],
+  "summary": {
+    "by_mode": {
+      "deterministic": {
+        "valid": true,
+        "verified_root_causes": 2,
+        "false_confirmations": 0,
+        "actual_http_experiments": 24,
+        "model_invocations": 0,
+        "runtime_seconds": 0.32
+      }
+    },
+    "autonomous_completion_rate": null,
+    "benchmark_valid": true,
+    "failures": []
+  },
+  "integrity": {
+    "fixture_ground_truth_in_model_context": false,
+    "model_claim_can_confirm_directly": false,
+    "deterministic_and_model_share_executor_and_budget": true
+  }
+}

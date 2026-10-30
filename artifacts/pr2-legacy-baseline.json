@@ -1,0 +1,150 @@
+{
+  "scenarios": [
+    {
+      "scenario": "secure",
+      "mode": "baseline",
+      "network_budget": 8,
+      "requests_total_including_validation": 6,
+      "seconds": 0.032,
+      "candidates": 0,
+      "verified_directional_records": 0,
+      "verified_root_causes": 0,
+      "false_confirmations": 0,
+      "dead_ends": 4,
+      "actual_experiments": [
+        {
+          "endpoint": "detail",
+          "method": "GET",
+          "actor": "B",
+          "resource_owner": "A",
+          "status": 404,
+          "classification": "dead_end"
+        },
+        {
+          "endpoint": "detail",
+          "method": "GET",
+          "actor": "A",
+          "resource_owner": "B",
+          "status": 404,
+          "classification": "dead_end"
+        },
+        {
+          "endpoint": "export",
+          "method": "GET",
+          "actor": "B",
+          "resource_owner": "A",
+          "status": 404,
+          "classification": "dead_end"
+        },
+        {
+          "endpoint": "export",
+          "method": "GET",
+          "actor": "A",
+          "resource_owner": "B",
+          "status": 404,
+          "classification": "dead_end"
+        }
+      ],
+      "decision_trace": [],
+      "model_invocations": 0,
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "invocations": [],
+      "prompt_bytes": 0,
+      "hypothesis_revisions": 0,
+      "route_changes_after_dead_end": 1,
+      "successful_model_pivots": 0,
+      "failed_model_pivots": 0,
+      "autonomous_completion": false,
+      "failure": null
+    },
+    {
+      "scenario": "pivot_vulnerable",
+      "mode": "baseline",
+      "network_budget": 8,
+      "requests_total_including_validation": 18,
+      "seconds": 0.165,
+      "candidates": 2,
+      "verified_directional_records": 2,
+      "verified_root_causes": 1,
+      "false_confirmations": 0,
+      "dead_ends": 2,
+      "actual_experiments": [
+        {
+          "endpoint": "detail",
+          "method": "GET",
+          "actor": "B",
+          "resource_owner": "A",
+          "status": 404,
+          "classification": "dead_end"
+        },
+        {
+          "endpoint": "detail",
+          "method": "GET",
+          "actor": "A",
+          "resource_owner": "B",
+          "status": 404,
+          "classification": "dead_end"
+        },
+        {
+          "endpoint": "export",
+          "method": "GET",
+          "actor": "B",
+          "resource_owner": "A",
+          "status": 200,
+          "classification": "candidate"
+        },
+        {
+          "endpoint": "export",
+          "method": "GET",
+          "actor": "A",
+          "resource_owner": "B",
+          "status": 200,
+          "classification": "candidate"
+        }
+      ],
+      "decision_trace": [],
+      "model_invocations": 0,
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "invocations": [],
+      "prompt_bytes": 0,
+      "hypothesis_revisions": 0,
+      "route_changes_after_dead_end": 1,
+      "successful_model_pivots": 0,
+      "failed_model_pivots": 0,
+      "autonomous_completion": false,
+      "failure": null
+    }
+  ],
+  "summary": {
+    "verified_root_causes": 1,
+    "false_confirmations": 0,
+    "model_invocations": 0,
+    "successful_model_pivots": 0,
+    "failed_model_pivots": 0,
+    "autonomous_completion_rate": null,
+    "benchmark_valid": true,
+    "failures": [],
+    "by_mode": {
+      "baseline": {
+        "candidates": 2,
+        "verified_root_causes": 1,
+        "false_confirmations": 0,
+        "requests_total_including_validation": 24,
+        "model_invocations": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "runtime_seconds": 0.197,
+        "valid": true
+      }
+    }
+  },
+  "same_ids_and_route_manifest": true,
+  "same_investigator_probe_budget": 8,
+  "limitation": "The model receives route shapes and owned collection IDs, never fixture behavior. Runner validation adds independent requests outside the investigator budget. Only a successful real Codex run demonstrates model-driven discovery."
+}

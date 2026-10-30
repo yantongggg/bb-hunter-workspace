@@ -71,6 +71,7 @@ Open this repository in Codex, Claude Code, or Grok. `python3 tools/skill_discov
 Reasoning depth: `python3 tools/bbctl.py reason --task <task>`. Do not hardcode vendor reasoning knobs.
 
 Engine docs: [Research engine](docs/RESEARCH_ENGINE.md), [Architecture audit](docs/ARCHITECTURE_AUDIT.md), [Benchmark](docs/BENCHMARK.md).
+Multi-step isolated-lab research: [Phase 3.2](docs/phase32-multistep-research.md).
 
 The yeswehack/superbank example has **no real test runs** and all endpoint paths are templates.
 
