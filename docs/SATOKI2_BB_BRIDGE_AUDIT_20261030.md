@@ -1,7 +1,7 @@
 # SATOKI2 × BB Hunter bridge audit
 
 Date: 2026-10-30
-Decision: **BB-side Engineering GO for review / actual SATOKI2 and autonomous uplift NO-GO**
+Decision: **Cross-repository Engineering GO for review / autonomous uplift NO-GO**
 
 ## Repository and branch isolation
 
@@ -9,6 +9,10 @@ Decision: **BB-side Engineering GO for review / actual SATOKI2 and autonomous up
 | --- | --- | --- |
 | yantongggg/bb-hunter-workspace | ee2f7f42c4c336b23dabbf0b45abfb45a0c07079 | New branch feature/satoki2-bb-research-bridge |
 | saladbkp/satoki2 | 51007eb953cb91ce6ee23c7e44ca75f5d52d94e8 | Detached read-only audit checkout |
+
+SATOKI2 changes are isolated on feature/bb-hunter-bridge at
+a9b540e9e716f8f2b8f3b56348a8878cd19c75f0. They are not merged into SATOKI2
+main and share no source history with BB Hunter.
 
 The canonical BB Hunter checkout contained unrelated uncommitted edits. It was
 not modified. No Draft PR branch was merged, cherry-picked or used as a base.
@@ -56,16 +60,20 @@ uses nine HTTP requests: two discovery requests, one selected experiment and six
 independent control/reproduction requests. It remains pending canonical
 confirmation.
 
-This is engineering evidence only. The planner in that test is deterministic,
-the fixture is visible in the repository, and no actual SATOKI2 model call is
-made.
+This is engineering evidence only. The planner in that test is deterministic
+and the fixture is visible in the repository.
+
+A separate cross-repository smoke built the SATOKI2 adapter and exercised BB
+Hunter → SATOKI2 executable → SATOKI2 provider abstraction → typed response.
+The provider was a deterministic local process. It verified commit echo, token
+usage handoff and credential-environment isolation, but made no real model call.
 
 ## Frozen benchmark status
 
 The required A/B/C/D autonomous benchmark is not run. A manifest is recorded at
 [benchmark-manifest.v1.json](../integrations/satoki2/benchmark-manifest.v1.json),
 but it is deliberately marked blocked_not_frozen: no fresh withheld twin set or
-SATOKI2 planning-only executable exists at the pinned commits. There are no
+matched real-provider run exists. There are no
 matched discovery, novelty, cost or latency results to report.
 
 Do not replace this missing evidence with the deterministic bridge test, earlier

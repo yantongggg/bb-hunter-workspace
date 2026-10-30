@@ -1,10 +1,11 @@
 {
   "schema": "satoki2.bb.autonomous-benchmark-manifest.v1",
   "status": "blocked_not_frozen",
-  "reason": "The pinned SATOKI2 main has no planning-only bridge executable and no fresh withheld vulnerable/secure twin set was provisioned.",
+  "reason": "The cross-repository planning adapter passes a fake-provider smoke test, but no fresh withheld vulnerable/secure twin set or matched live-provider run was provisioned.",
   "pins": {
     "bb_hunter": "ee2f7f42c4c336b23dabbf0b45abfb45a0c07079",
-    "satoki2": "51007eb953cb91ce6ee23c7e44ca75f5d52d94e8"
+    "satoki2_main": "51007eb953cb91ce6ee23c7e44ca75f5d52d94e8",
+    "satoki2_bridge": "a9b540e9e716f8f2b8f3b56348a8878cd19c75f0"
   },
   "arms": [
     "raw_plus_tools",

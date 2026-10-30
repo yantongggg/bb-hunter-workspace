@@ -8,7 +8,7 @@
   "scope_ref": "sha256:REPLACE_WITH_RECORDED_SCOPE_HASH",
   "pins": {
     "bb_hunter": "ee2f7f42c4c336b23dabbf0b45abfb45a0c07079",
-    "satoki2": "51007eb953cb91ce6ee23c7e44ca75f5d52d94e8"
+    "satoki2": "a9b540e9e716f8f2b8f3b56348a8878cd19c75f0"
   },
   "actors": {
     "A": {"token_env": "BB_LOCAL_ACTOR_A"},
@@ -24,6 +24,6 @@
   "budgets": {"requests": 20, "time_seconds": 300, "tokens": 100000},
   "allow_writes": false,
   "allow_inferred_policy": false,
-  "planner_environment": [],
+  "planner_environment": ["ARTEX_LLM_PROVIDER", "ARTEX_LLM_MODEL", "ARTEX_CODEX_BIN"],
   "state_path": "satoki-bridge-session.json"
 }

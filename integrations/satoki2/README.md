@@ -10,6 +10,8 @@ The exact pins are recorded in [BASELINES.json](BASELINES.json):
 
 - BB Hunter main: ee2f7f42c4c336b23dabbf0b45abfb45a0c07079
 - SATOKI2 main: 51007eb953cb91ce6ee23c7e44ca75f5d52d94e8
+- SATOKI2 planning adapter: a9b540e9e716f8f2b8f3b56348a8878cd19c75f0
+  on feature/bb-hunter-bridge
 
 BB Hunter PRs #7–#10 and SATOKI2 PRs #40–#42 were inspected but are not
 dependencies. Development began from the BB Hunter commit above on
@@ -32,7 +34,7 @@ one ExperimentProposal or pause/stop. BB Hunter then validates the v1 contract,
 scope, actor, endpoint, parameter bindings, request/time/token budget and cleanup
 requirements before its existing ExperimentExecutor can send a request.
 
-The adapter invokes an argv array without a shell and gives the child a minimal
+The BB adapter invokes an argv array without a shell and gives the child a minimal
 environment. BB credential variables and values are removed. The external
 process must echo the pinned SATOKI2 commit. This is defense in depth, not an OS
 network sandbox; production evaluation must additionally run the planner
@@ -62,6 +64,9 @@ collection experiments before continuing dependent experiments.
 
 Copy and review [config.example.json](config.example.json), record the target
 scope, set enabled to true, and run:
+
+    cd /absolute/path/to/pinned/satoki2/src/artex
+    go build -o /reviewed/path/bb-hunter-bridge ./cmd/bb-hunter-bridge
 
     python3 tools/run_satoki_bridge.py \
       --config /absolute/path/to/reviewed-config.json \
@@ -99,15 +104,21 @@ The test uses a deterministic contract driver so it validates BB Hunter's
 adapter, executor and evidence boundary. It does not prove that SATOKI2's model
 autonomously chose the experiments.
 
+The cross-repository smoke also builds SATOKI2's bb-hunter-bridge command and
+runs BB Hunter → SATOKI2 executable → SATOKI2 provider → typed response. Its
+provider is a local deterministic process, so it proves wire compatibility and
+environment isolation, not model quality.
+
 ## Current decision
 
-- BB-side bridge contracts and bounded HTTP loop: **Engineering GO for review**.
-- Actual SATOKI2 Planner invocation: **NO-GO / unavailable on pinned main**.
+- Cross-repository contracts, adapter and bounded HTTP loop:
+  **Engineering GO for review**.
+- Live SATOKI2 model-driven research loop: **NO-GO / not run**.
 - Autonomous discovery uplift: **NO-GO / no matched model runs**.
 
-SATOKI2's pinned main has no stable planning-only API. Its Planner is coupled to
-the ARTEX database, graph and full tool runtime. Embedding it would violate the
-narrow boundary. A future SATOKI2-side PR should implement the documented stdio
-request/response contract without exposing Worker tools. Until that exists and
-passes the frozen benchmark, do not describe this as an autonomous discovery
-improvement.
+SATOKI2's pinned main had no stable planning-only API, so the separate
+feature/bb-hunter-bridge branch implements the documented stdio contract without
+exposing Worker tools. It intentionally uses one provider call rather than the
+full ARTEX Planner, which is coupled to the database, graph and platform tool
+runtime. Until a real provider loop and frozen benchmark pass, do not describe
+this as an autonomous discovery improvement.

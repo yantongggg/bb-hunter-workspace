@@ -9,7 +9,9 @@
   "satoki2": {
     "repository": "saladbkp/satoki2",
     "branch": "main",
-    "commit": "51007eb953cb91ce6ee23c7e44ca75f5d52d94e8"
+    "commit": "51007eb953cb91ce6ee23c7e44ca75f5d52d94e8",
+    "integration_branch": "feature/bb-hunter-bridge",
+    "integration_commit": "a9b540e9e716f8f2b8f3b56348a8878cd19c75f0"
   },
   "excluded_development_lines": [
     "bb-hunter-workspace PR #7",
