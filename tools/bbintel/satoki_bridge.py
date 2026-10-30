@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import subprocess
 import time
@@ -395,6 +396,7 @@ class ResearchBridge:
             state.setdefault("cleanup_outstanding", [])
             state.setdefault("planner_call_inflight", None)
             state.setdefault("max_planner_call_tokens", 0)
+            state.setdefault("max_planner_call_seconds", 0)
             state.setdefault("planner_plan", {
                 "revision": 0, "active_path": "", "queued_paths": [],
                 "decision_basis": "No durable planner decision has been recorded."})
@@ -408,6 +410,7 @@ class ResearchBridge:
             "stop_reason": "", "cleanup_outstanding": [],
             "incomplete_validation": [], "planner_call_inflight": None,
             "max_planner_call_tokens": 0,
+            "max_planner_call_seconds": 0,
             "planner_plan": {"revision": 0, "active_path": "", "queued_paths": [],
                              "decision_basis": "No durable planner decision has been recorded."},
             "elapsed_seconds": 0.0,
@@ -827,6 +830,12 @@ class ResearchBridge:
                 self.state["stop_reason"] = (
                     "remaining token budget is below the largest observed planner call")
                 break
+            time_reserve = int(self.state.get("max_planner_call_seconds") or 0)
+            if self.state["planner_calls"] and remaining["time_seconds"] < time_reserve:
+                self.state["status"] = "budget_exhausted"
+                self.state["stop_reason"] = (
+                    "remaining wall-clock budget is below the longest observed planner call")
+                break
             self.state["planner_call_inflight"] = {
                 "sequence": self.state["planner_calls"] + 1,
                 "started_utc": utc_now(),
@@ -834,6 +843,7 @@ class ResearchBridge:
             }
             self._save()
             self._inject("after_planner_reserved")
+            planner_started = time.monotonic()
             try:
                 decision = self.planner.decide(self._planner_state())
             except (PlannerUnavailable, BridgeContractError) as exc:
@@ -842,6 +852,7 @@ class ResearchBridge:
                     "planner failed with unknown final token usage: " + str(exc))
                 self._save()
                 break
+            planner_seconds = max(1, int(math.ceil(time.monotonic() - planner_started)))
             decision_plan = validate_plan_state(decision.get("plan_state"))
             self.state["planner_calls"] += 1
             usage = decision["usage"]
@@ -849,6 +860,8 @@ class ResearchBridge:
             self.state["token_count"] += decision_tokens
             self.state["max_planner_call_tokens"] = max(
                 int(self.state.get("max_planner_call_tokens") or 0), decision_tokens)
+            self.state["max_planner_call_seconds"] = max(
+                int(self.state.get("max_planner_call_seconds") or 0), planner_seconds)
             self.state["planner_plan"] = decision_plan
             self.state["planner_call_inflight"] = None
             self._save()
