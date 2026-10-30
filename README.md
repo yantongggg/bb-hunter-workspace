@@ -75,6 +75,28 @@ python3 tools/run_cases.py \
 Secrets, cookies, response bodies, private evidence and customer data must not
 be committed, even to this private repository.
 
+## Independent DeepSeek review
+
+An optional DeepSeek integration acts only as an adversarial reviewer while
+Codex remains the primary planner. The API key is stored interactively in macOS
+Keychain, the first request is a harmless connectivity probe, and real candidate
+review is blocked until a synthetic review succeeds. DeepSeek records model,
+token usage, latency, and disagreement but has no finding-confirmation authority.
+The native macOS worker uses `deepseek-v4-pro` with maximum thinking effort,
+reviews changed/stale mature candidates independently, checks balance before
+inference, and notifies the desktop when funds are exhausted.
+
+```bash
+python3 tools/bbctl.py deepseek setup-key
+python3 tools/bbctl.py deepseek ping
+python3 tools/bbctl.py deepseek automation bootstrap \
+  --model deepseek-v4-pro \
+  --approve-external-transfer
+```
+
+See [independent DeepSeek reviewer](docs/DEEPSEEK_REVIEWER.md) for the gated
+canonical-hypothesis command and data-transfer boundary.
+
 ## Tests
 
 Run the suite in a disposable clone outside the active worktree set:

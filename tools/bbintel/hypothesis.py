@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from math import ceil
 from typing import Any
 
 from . import SCHEMA_HYPOTHESIS
@@ -173,18 +174,131 @@ def rank_score(hyp: dict[str, Any]) -> float:
     return hyp["score"]
 
 
-def route_research_queue(hypotheses: list[dict[str, Any]], *, active_limit: int = 5,
-                         exploration_slots: int = 1) -> dict[str, Any]:
+def _matching_target_endpoints(hyp: dict[str, Any], model: dict[str, Any]) -> list[dict[str, Any]]:
+    """Bind applicability to the precise target surface when one is declared."""
+    context = hyp.get("target_context") or {}
+    wanted_path = str(context.get("endpoint") or "")
+    wanted_method = str(context.get("method") or "").upper()
+    wanted_object = str(hyp.get("object_type") or "")
+    matches = []
+    for endpoint in model.get("endpoints") or []:
+        path = str(endpoint.get("path") or endpoint.get("path_template") or "")
+        method = str(endpoint.get("method") or "").upper()
+        objects = {str(value) for value in endpoint.get("object_types") or []}
+        if wanted_path and path != wanted_path:
+            continue
+        if wanted_method and method != wanted_method:
+            continue
+        if wanted_object and objects and wanted_object not in objects:
+            continue
+        matches.append(endpoint)
+    return matches
+
+
+def _decisive_contradiction(hyp: dict[str, Any], claim: dict[str, Any]) -> bool:
+    """Only a precisely bound, credible observation may falsify a boundary claim."""
+    if str(claim.get("claim_type") or "").upper() not in {"OBSERVED", "DOCUMENTED"}:
+        return False
+    if claim.get("credible_source") is not True or claim.get("logically_decisive") is not True:
+        return False
+    expected = hyp.get("security_boundary") or {}
+    actual = claim.get("binding") or {}
+    required = ("actor", "resource", "operation", "version", "permissions")
+    if any(not expected.get(name) or not actual.get(name) for name in required):
+        return False
+    relevant = (*required, "interface")
+    return all(not expected.get(name) or expected.get(name) == actual.get(name)
+               for name in relevant)
+
+
+def _safe_to_experiment(hyp: dict[str, Any]) -> tuple[bool, str]:
+    method = str((hyp.get("target_context") or {}).get("method") or "").upper()
+    operation = str(hyp.get("operation") or "").lower()
+    mutating = method in {"POST", "PUT", "PATCH", "DELETE"} or operation in {
+        "create", "update", "delete", "transition", "privileged",
+    }
+    if not mutating:
+        return True, "read_only"
+    plan = hyp.get("safe_test_plan") or {}
+    bounded = (plan.get("owner_controlled") is True and
+               plan.get("cleanup_verified") is True and
+               isinstance(plan.get("max_requests"), int) and
+               0 < plan["max_requests"] <= 10)
+    return (True, "bounded_owner_controlled") if bounded else (
+        False, "no_bounded_safe_experiment")
+
+
+def _mean_information_gain(history: list[dict[str, Any]], lane: str) -> float:
+    values = [float(row.get("information_gain") or 0) for row in history
+              if row.get("lane") == lane]
+    return sum(values) / len(values) if values else 0.0
+
+
+def _assign_experiment_budgets(rows: list[dict[str, Any]], budget: int) -> None:
+    if not rows:
+        return
+    for row in rows:
+        row["experiment_budget"] = 1
+    remaining = budget - len(rows)
+    for index in range(max(0, remaining)):
+        rows[index % len(rows)]["experiment_budget"] += 1
+
+
+def _discriminating_experiment_plan(active: list[dict[str, Any]],
+                                    history: list[dict[str, Any]],
+                                    limit: int) -> list[dict[str, Any]]:
+    low_information_repeats = {
+        str(row.get("experiment")) for row in history
+        if row.get("experiment") and float(row.get("information_gain") or 0) <= 0.05
+    }
+    coverage: dict[str, dict[str, Any]] = {}
+    for hypothesis in active:
+        for experiment in hypothesis.get("distinguishing_tests") or []:
+            text = str(experiment).strip()
+            if not text or text in low_information_repeats:
+                continue
+            item = coverage.setdefault(text, {
+                "experiment": text, "hypothesis_ids": [],
+                "competing_explanations": [],
+            })
+            item["hypothesis_ids"].append(hypothesis["id"])
+            item["competing_explanations"].extend(
+                str(value) for value in hypothesis.get("competing_explanations") or [])
+    ranked = sorted(coverage.values(), key=lambda row: (
+        len(row["hypothesis_ids"]), len(set(row["competing_explanations"])),
+    ), reverse=True)
+    for item in ranked:
+        item["competing_explanations"] = list(dict.fromkeys(item["competing_explanations"]))
+        item["information_objective"] = "discriminate competing explanations"
+    return ranked[:limit]
+
+
+def route_research_queue(hypotheses: list[dict[str, Any]], *, model: dict[str, Any] | None = None,
+                         active_limit: int = 5, exploration_slots: int | None = 1,
+                         request_budget: int | None = None,
+                         research_history: list[dict[str, Any]] | None = None,
+                         contextual_kb: dict[str, float] | None = None) -> dict[str, Any]:
     """Route evidence-supported hypotheses without treating analogy as target fact."""
+    adaptive_slots_requested = exploration_slots is None
     if active_limit < 1:
         raise ValueError("active_limit must be positive")
-    if exploration_slots < 0 or exploration_slots > active_limit:
+    if exploration_slots is not None and (exploration_slots < 0 or exploration_slots > active_limit):
         raise ValueError("exploration_slots must fit within active_limit")
+    if request_budget is not None and request_budget < 1:
+        raise ValueError("request_budget must be positive")
     supported = []
     exploratory = []
     backlog = []
     for original in hypotheses:
         hyp = dict(original)
+        relevance = float((contextual_kb or {}).get(str(hyp.get("technique_id") or ""), 0))
+        relevance = min(1.0, max(0.0, relevance))
+        hyp["routing_score"] = round(float(hyp.get("score") or 0) + relevance * 0.03, 4)
+        hyp["contextual_kb"] = {
+            "relevance": relevance,
+            "target_evidence": False,
+            "note": "Context changes ranking only; analogy cannot establish applicability",
+        }
         if hyp.get("status") in {"confirmed", "disproved", "inconclusive", "out-of-scope"}:
             hyp["research_lane"] = "backlog"
             hyp["applicability"] = {
@@ -208,12 +322,39 @@ def route_research_queue(hypotheses: list[dict[str, Any]], *, active_limit: int 
                         if str(row.get("direction") or "support").lower() == "contradict"),
                       *(hyp.get("contradicting_evidence") or []),
                   ] if isinstance(row, dict)]
-        contradictions = [row for row in challenges
-                          if str(row.get("claim_type") or "").upper() in
-                          {"OBSERVED", "DOCUMENTED"}]
+        contradictions = [row for row in challenges if _decisive_contradiction(hyp, row)]
+        evidence_binding = "not_evaluated"
+        if model is not None:
+            endpoints = _matching_target_endpoints(hyp, model)
+            observed = [endpoint for endpoint in endpoints
+                        if endpoint.get("observed") or
+                        str(endpoint.get("confidence") or "").lower() in
+                        {"observed", "documented"}]
+            if not endpoints:
+                evidence_binding = "no_target_specific_endpoint"
+                evidence = []
+            elif not observed:
+                evidence_binding = "no_recorded_target_observation"
+                evidence = []
+            else:
+                evidence_binding = "bound_target_evidence"
+                evidence = [*evidence, *({
+                    "claim_type": "OBSERVED" if endpoint.get("observed") else "DOCUMENTED",
+                    "source_id": f"model-endpoint:{endpoint.get('id') or endpoint.get('path')}",
+                    "claim": "The precisely bound target surface is recorded",
+                } for endpoint in observed)]
         tests = [str(value).strip() for value in hyp.get("distinguishing_tests") or []
                  if str(value).strip()]
-        if contradictions:
+        safe, safety = _safe_to_experiment(hyp)
+        if not safe:
+            hyp["research_lane"] = "backlog"
+            hyp["applicability"] = {
+                "status": "blocked",
+                "confirmation_eligible": False,
+                "safety": safety,
+            }
+            backlog.append(hyp)
+        elif contradictions:
             hyp["research_lane"] = "backlog"
             hyp["applicability"] = {
                 "status": "contradicted",
@@ -231,6 +372,7 @@ def route_research_queue(hypotheses: list[dict[str, Any]], *, active_limit: int 
                 "evidence_ids": [str(row.get("source_id") or "") for row in evidence],
                 "falsification_test": tests[0],
                 "challenges": [str(row.get("source_id") or "") for row in challenges],
+                "safety": safety,
             }
             supported.append(hyp)
         else:
@@ -238,6 +380,7 @@ def route_research_queue(hypotheses: list[dict[str, Any]], *, active_limit: int 
                 "status": "unknown",
                 "confirmation_eligible": False,
                 "reason": "No target-specific observed or documented support",
+                "evidence_binding": evidence_binding,
             }
             if tests and (float(hyp.get("novelty") or 0) > 0 or
                           float(hyp.get("testability") or 0) > 0):
@@ -246,12 +389,24 @@ def route_research_queue(hypotheses: list[dict[str, Any]], *, active_limit: int 
             else:
                 hyp["research_lane"] = "backlog"
                 backlog.append(hyp)
-    supported.sort(key=lambda row: float(row.get("score") or 0), reverse=True)
+    supported.sort(key=lambda row: float(row.get("routing_score") or row.get("score") or 0), reverse=True)
     exploratory.sort(key=lambda row: (
         float(row.get("novelty") or 0),
         float(row.get("testability") or 0),
-        float(row.get("score") or 0),
+        float(row.get("routing_score") or row.get("score") or 0),
     ), reverse=True)
+    history = research_history or []
+    exploit_gain = _mean_information_gain(history, "exploit")
+    explore_gain = _mean_information_gain(history, "explore")
+    candidate_count = len(supported) + len(exploratory)
+    uncertainty = len(exploratory) / candidate_count if candidate_count else 0.0
+    if exploration_slots is None:
+        adaptive_slots = 1 if exploratory else 0
+        if uncertainty >= 0.5 or explore_gain > exploit_gain + 0.2:
+            adaptive_slots = max(adaptive_slots, ceil(active_limit * 0.4))
+        if supported:
+            adaptive_slots = min(adaptive_slots, max(0, active_limit - 1))
+        exploration_slots = adaptive_slots
     explore_count = min(exploration_slots, len(exploratory))
     exploit_count = active_limit - explore_count
     exploit = _select_diverse(supported, exploit_count)
@@ -262,48 +417,70 @@ def route_research_queue(hypotheses: list[dict[str, Any]], *, active_limit: int 
             continue
         hyp["research_lane"] = "backlog"
         backlog.append(hyp)
+    total_budget = request_budget if request_budget is not None else len(exploit) + len(explore)
+    if total_budget < len(exploit) + len(explore):
+        raise ValueError("request_budget cannot be smaller than the active queue")
+    if explore and exploit:
+        explore_fraction = min(0.6, max(
+            0.2,
+            0.25 + 0.2 * uncertainty + 0.25 * (explore_gain - exploit_gain),
+        ))
+        explore_budget = round(total_budget * explore_fraction)
+        explore_budget = min(total_budget - len(exploit),
+                             max(len(explore), explore_budget))
+    elif explore:
+        explore_budget = total_budget
+    else:
+        explore_budget = 0
+    exploit_budget = total_budget - explore_budget
+    _assign_experiment_budgets(exploit, exploit_budget)
+    _assign_experiment_budgets(explore, explore_budget)
+    experiment_plan = _discriminating_experiment_plan(
+        [*exploit, *explore], history, total_budget)
     return {
         "active": [*exploit, *explore],
         "exploit": exploit,
         "explore": explore,
         "backlog": backlog,
+        "experiment_plan": experiment_plan,
         "limits": {"active": active_limit, "exploration_slots": exploration_slots},
+        "budgets": {
+            "total_requests": total_budget,
+            "exploit_requests": exploit_budget,
+            "explore_requests": explore_budget,
+            "adaptive": research_history is not None or adaptive_slots_requested,
+            "observed_information_gain": {
+                "exploit": round(exploit_gain, 4), "explore": round(explore_gain, 4),
+            },
+        },
     }
 
 
 def _select_diverse(rows: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
+    """Greedy evidence ranking with diversity as a deliberately small bonus."""
     if limit <= 0:
         return []
-    selected = []
-    seen_objects = set()
-    for row in rows:
-        object_type = str(row.get("object_type") or "-")
-        if object_type in seen_objects:
-            continue
-        selected.append(row)
-        seen_objects.add(object_type)
-        if len(selected) == limit:
-            return selected
-    selected_ids = {row["id"] for row in selected}
-    seen_clusters = {
-        (str(row.get("object_type") or "-"), str(row.get("category") or "-"))
-        for row in selected
-    }
-    for row in rows:
-        cluster = (str(row.get("object_type") or "-"), str(row.get("category") or "-"))
-        if row["id"] in selected_ids or cluster in seen_clusters:
-            continue
-        selected.append(row)
-        selected_ids.add(row["id"])
-        seen_clusters.add(cluster)
-        if len(selected) == limit:
-            return selected
-    for row in rows:
-        if row["id"] in selected_ids:
-            continue
-        selected.append(row)
-        if len(selected) == limit:
-            break
+    remaining = list(enumerate(rows))
+    selected: list[dict[str, Any]] = []
+    while remaining and len(selected) < limit:
+        seen_objects = {str(row.get("object_type") or "-") for row in selected}
+        seen_categories = {str(row.get("category") or "-") for row in selected}
+        seen_deltas = {str(row.get("delta") or "-") for row in selected}
+
+        def utility(item: tuple[int, dict[str, Any]]) -> tuple[float, int]:
+            index, row = item
+            bonus = 0.0
+            if selected and str(row.get("object_type") or "-") not in seen_objects:
+                bonus += 0.04
+            if selected and str(row.get("category") or "-") not in seen_categories:
+                bonus += 0.015
+            if selected and str(row.get("delta") or "-") not in seen_deltas:
+                bonus += 0.01
+            return float(row.get("routing_score") or row.get("score") or 0) + bonus, -index
+
+        chosen = max(remaining, key=utility)
+        remaining.remove(chosen)
+        selected.append(chosen[1])
     return selected
 
 

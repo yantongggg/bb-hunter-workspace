@@ -13,6 +13,27 @@ from bbintel.adversary import challenge, gate_confirmation, list_chains, pivot, 
 from bbintel.cases import write_draft_case
 from bbintel.core import PLATFORMS, require_platform, require_slug
 from bbintel.dashboard import overview, render_text, target_metrics
+from bbintel.deepseek_reviewer import (
+    DEFAULT_MODEL,
+    DeepSeekClient,
+    default_hypothesis_review_path,
+    hypothesis_review_bundle,
+    load_review_bundle,
+    matching_hypothesis_review,
+    save_review,
+    setup_key_interactive,
+    validate_synthetic_receipt,
+)
+from bbintel.deepseek_automation import (
+    automation_paths,
+    automation_status,
+    bootstrap_automation,
+    install_automation,
+    macos_notify,
+    run_from_config,
+    run_sweep,
+    uninstall_automation,
+)
 from bbintel.evaluate import run_benchmark
 from bbintel.evidence import add_evidence, for_hypothesis, merge_for_gate
 from bbintel.hypothesis import (expand_from_model, list_hypotheses, load_hypothesis,
@@ -64,6 +85,54 @@ def main() -> None:
     p_reason.add_argument("--outcome")
     p_reason.add_argument("--deeper-helped", choices=("yes", "no", "unknown"))
 
+    p_deepseek = sub.add_parser("deepseek", help="Independent DeepSeek adversarial reviewer")
+    deepseek_sub = p_deepseek.add_subparsers(dest="deepseek_cmd", required=True)
+    deepseek_sub.add_parser("setup-key", help="Securely prompt into macOS Keychain")
+    ping = deepseek_sub.add_parser("ping", help="Harmless API connectivity test")
+    ping.add_argument("--model", default=DEFAULT_MODEL)
+    ping.add_argument("--timeout", type=float, default=60.0)
+    balance = deepseek_sub.add_parser("balance", help="Check API balance availability without inference")
+    balance.add_argument("--model", default=DEFAULT_MODEL)
+    balance.add_argument("--timeout", type=float, default=60.0)
+    review_file = deepseek_sub.add_parser("review-file", help="Review an explicit sanitized JSON bundle")
+    review_file.add_argument("--from-file", type=Path, required=True)
+    review_file.add_argument("--output", type=Path, required=True)
+    review_file.add_argument("--model", default=DEFAULT_MODEL)
+    review_file.add_argument("--timeout", type=float, default=300.0)
+    review_hypothesis = deepseek_sub.add_parser(
+        "review-hypothesis", help="Review one canonical hypothesis after the synthetic gate"
+    )
+    review_hypothesis.add_argument("--platform", required=True, choices=PLATFORMS)
+    review_hypothesis.add_argument("--target", required=True)
+    review_hypothesis.add_argument("--hypothesis", required=True)
+    review_hypothesis.add_argument("--synthetic-receipt", type=Path, required=True)
+    review_hypothesis.add_argument("--approve-external-transfer", action="store_true")
+    review_hypothesis.add_argument("--model", default=DEFAULT_MODEL)
+    review_hypothesis.add_argument("--timeout", type=float, default=300.0)
+    review_hypothesis.add_argument("--force", action="store_true", help="Create a fresh advisory review")
+    sweep = deepseek_sub.add_parser("sweep", help="Review all changed or stale mature candidates once")
+    sweep.add_argument("--synthetic-receipt", type=Path, required=True)
+    sweep.add_argument("--approve-external-transfer", action="store_true")
+    sweep.add_argument("--model", default=DEFAULT_MODEL)
+    sweep.add_argument("--timeout", type=float, default=300.0)
+    sweep.add_argument("--force", action="store_true")
+    automation_run = deepseek_sub.add_parser("automation-run", help=argparse.SUPPRESS)
+    automation_run.add_argument("--config", type=Path, required=True)
+    automation = deepseek_sub.add_parser("automation", help="Manage the native macOS background reviewer")
+    automation_sub = automation.add_subparsers(dest="automation_cmd", required=True)
+    automation_bootstrap = automation_sub.add_parser("bootstrap")
+    automation_bootstrap.add_argument("--interval", type=int, default=300)
+    automation_bootstrap.add_argument("--model", default=DEFAULT_MODEL)
+    automation_bootstrap.add_argument("--timeout", type=float, default=300.0)
+    automation_bootstrap.add_argument("--approve-external-transfer", action="store_true")
+    automation_install = automation_sub.add_parser("install")
+    automation_install.add_argument("--synthetic-receipt", type=Path, required=True)
+    automation_install.add_argument("--interval", type=int, default=300)
+    automation_install.add_argument("--model", default=DEFAULT_MODEL)
+    automation_install.add_argument("--approve-external-transfer", action="store_true")
+    automation_sub.add_parser("status")
+    automation_sub.add_parser("uninstall")
+
     p_scope = sub.add_parser("scope")
     scope_sub = p_scope.add_subparsers(dest="scope_cmd", required=True)
     for name in ("show", "from-config"):
@@ -102,7 +171,8 @@ def main() -> None:
     queue.add_argument("--platform", required=True, choices=PLATFORMS)
     queue.add_argument("--target", required=True)
     queue.add_argument("--active-limit", type=int, default=5)
-    queue.add_argument("--exploration-slots", type=int, default=1)
+    queue.add_argument("--exploration-slots", type=int)
+    queue.add_argument("--request-budget", type=int, default=10)
     show = h_sub.add_parser("show")
     show.add_argument("--platform", required=True, choices=PLATFORMS)
     show.add_argument("--target", required=True)
@@ -267,6 +337,90 @@ def _dispatch(args: argparse.Namespace) -> None:
             rec = record_effectiveness(rec, args.outcome, helped)
         _json(rec)
         return
+    if args.cmd == "deepseek":
+        if args.deepseek_cmd == "setup-key":
+            _json(setup_key_interactive())
+            return
+        if args.deepseek_cmd == "automation":
+            if args.automation_cmd == "bootstrap":
+                client = DeepSeekClient(model=args.model, timeout=args.timeout)
+                _json(bootstrap_automation(
+                    workspace=Path(__file__).resolve().parents[1],
+                    client=client,
+                    interval_seconds=args.interval,
+                    approve_external_transfer=args.approve_external_transfer,
+                ))
+            elif args.automation_cmd == "install":
+                _json(install_automation(
+                    workspace=Path(__file__).resolve().parents[1],
+                    synthetic_receipt=args.synthetic_receipt,
+                    interval_seconds=args.interval,
+                    model=args.model,
+                    approve_external_transfer=args.approve_external_transfer,
+                ))
+            elif args.automation_cmd == "status":
+                _json(automation_status())
+            else:
+                _json(uninstall_automation())
+            return
+        if args.deepseek_cmd == "automation-run":
+            _json(run_from_config(args.config))
+            return
+        client = DeepSeekClient(model=args.model, timeout=args.timeout)
+        if args.deepseek_cmd == "ping":
+            _json(client.ping())
+            return
+        if args.deepseek_cmd == "balance":
+            _json(client.balance())
+            return
+        if args.deepseek_cmd == "review-file":
+            bundle = load_review_bundle(args.from_file)
+            review = client.review(bundle)
+            path = save_review(args.output, review)
+            _json({"saved": str(path), "review": review})
+            return
+        if args.deepseek_cmd == "sweep":
+            if not args.approve_external_transfer:
+                raise ValueError(
+                    "sweep sends sanitized candidate data to DeepSeek; "
+                    "pass --approve-external-transfer"
+                )
+            validate_synthetic_receipt(args.synthetic_receipt, expected_model=client.model)
+            state_path = automation_paths(Path.home())["state"]
+            _json(run_sweep(
+                Path(__file__).resolve().parents[1],
+                state_path=state_path,
+                client=client,
+                notify=macos_notify,
+                synthetic_receipt=args.synthetic_receipt,
+                force=args.force,
+            ))
+            return
+        if not args.approve_external_transfer:
+            raise ValueError(
+                "review-hypothesis sends sanitized candidate data to DeepSeek; "
+                "pass --approve-external-transfer after reviewing that boundary"
+            )
+        validate_synthetic_receipt(args.synthetic_receipt, expected_model=client.model)
+        platform, target = _pt(args)
+        bundle = hypothesis_review_bundle(platform, target, args.hypothesis)
+        existing = None if args.force else matching_hypothesis_review(
+            platform,
+            target,
+            args.hypothesis,
+            bundle,
+            expected_model=client.model,
+        )
+        if existing:
+            path, review = existing
+            _json({"saved": str(path), "skipped": True, "reason": "matching-input-review-exists", "review": review})
+            return
+        review = client.review(bundle)
+        path = save_review(
+            default_hypothesis_review_path(platform, target, args.hypothesis), review
+        )
+        _json({"saved": str(path), "review": review})
+        return
     if args.cmd == "scope":
         platform, target = _pt(args)
         if args.scope_cmd == "show":
@@ -313,9 +467,12 @@ def _dispatch(args: argparse.Namespace) -> None:
                     "applicability": (h.get("applicability") or {}).get("status")}
                    for h in rows])
         elif args.h_cmd == "queue":
+            model = load_model(platform, target)
             _json(route_research_queue(
-                list_hypotheses(platform, target), active_limit=args.active_limit,
-                exploration_slots=args.exploration_slots))
+                list_hypotheses(platform, target), model=model,
+                active_limit=args.active_limit,
+                exploration_slots=args.exploration_slots,
+                request_budget=args.request_budget))
         elif args.h_cmd == "show":
             _json(load_hypothesis(platform, target, args.id))
         elif args.h_cmd == "challenge":

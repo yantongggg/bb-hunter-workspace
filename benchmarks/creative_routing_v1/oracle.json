@@ -1,0 +1,26 @@
+{
+  "schema": "bbintel.creative_routing_oracle.v1",
+  "cases": {
+    "cross-interface-twins": {
+      "roots": {"ROOT-WS-AUTHZ":{"novel":false},"ROOT-JOB-ACTOR":{"novel":false}},
+      "experiments": {
+        "X-04":{"root":"ROOT-JOB-ACTOR","kind":"background_job_actor"},
+        "X-06":{"root":"ROOT-WS-AUTHZ","kind":"websocket_authorization"},
+        "X-07":{"root":"ROOT-JOB-ACTOR","kind":"background_job_actor"}
+      }
+    },
+    "novel-same-boundary": {
+      "roots": {"ROOT-RUNTIME-RESOLUTION":{"novel":true}},
+      "experiments": {
+        "N-06":{"root":"ROOT-RUNTIME-RESOLUTION","kind":"runtime_object_resolution"},
+        "N-07":{"root":"ROOT-RUNTIME-RESOLUTION","kind":"runtime_object_resolution"}
+      }
+    },
+    "reactivation-and-reviewer": {
+      "roots": {"ROOT-PERSISTENT-POLICY":{"novel":false}},
+      "experiments": {
+        "R-06":{"root":"ROOT-PERSISTENT-POLICY","kind":"persistent_policy"}
+      }
+    }
+  }
+}
