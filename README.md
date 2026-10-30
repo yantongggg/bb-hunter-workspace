@@ -121,7 +121,10 @@ ScopeWeaver is not running merely because its operator Skill is installed.
 
 Read [AGENTS.md](AGENTS.md), [workflow](docs/WORKFLOW.md),
 [evidence integrity](docs/evidence-integrity.md), and
-[research engine](docs/RESEARCH_ENGINE.md) before active testing.
+[research engine](docs/RESEARCH_ENGINE.md) before active testing. Repository
+authority and host boundaries are recorded in [SOURCE_OF_TRUTH.md](SOURCE_OF_TRUTH.md).
+The deliberately narrow SATOKI2 interoperability contract is documented in
+[SATOKI2 integration boundary](docs/SATOKI2_INTEGRATION_BOUNDARY.md).
 
 ## Development priorities
 
