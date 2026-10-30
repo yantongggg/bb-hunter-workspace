@@ -28,6 +28,19 @@ class SourceRuntimeTests(unittest.TestCase):
         self.assertFalse(leads[0]["finding_evidence"])
         self.assertEqual(leads[0]["source_refs"][0]["source"], "routes.py:88")
 
+    def test_attempted_operation_key_preserves_method(self):
+        catalog = SurfaceCatalog()
+        endpoint = catalog.add(
+            "/api/admin/export", methods=["GET", "PATCH"], source="routes.py:88",
+            source_type="source", confidence="documented")
+
+        leads = source_runtime_leads(catalog, attempted=[{
+            "endpoint": endpoint["id"], "method": "GET",
+        }])
+
+        self.assertEqual([(row["endpoint"], row["method"]) for row in leads],
+                         [(endpoint["id"], "PATCH")])
+
 
 if __name__ == "__main__":
     unittest.main()

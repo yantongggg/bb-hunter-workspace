@@ -21,7 +21,8 @@ CLOSURES = (
     "not_applicable",
 )
 ASSERTION_SOURCES = ("MACHINE_OBSERVED", "RESEARCHER_CLAIM")
-_BOUND_FIELDS = ("actor", "resource", "operation", "version", "permissions", "interface")
+_BOUND_FIELDS = ("actor", "resource", "operation", "interface", "version", "permissions",
+                 "attacker_path")
 
 
 def _validate_ruled_out(evidence: dict[str, Any]) -> None:
@@ -45,8 +46,10 @@ def _validate_ruled_out(evidence: dict[str, Any]) -> None:
 class CoverageLedger:
     """Persist and reconcile one closure record per surface/risk pair."""
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, *, verified_evidence_refs: set[str] | None = None):
         self.path = Path(path)
+        self.verified_evidence_refs = frozenset(str(ref) for ref in
+                                                (verified_evidence_refs or set()))
         self.document = read_json(self.path, default={
             "schema": "bbintel.closure_coverage.v1", "entries": [],
         })
@@ -64,6 +67,17 @@ class CoverageLedger:
             raise ValueError("invalid closure")
         if assertion_source not in ASSERTION_SOURCES:
             raise ValueError("invalid assertion_source")
+        if closure == "not_applicable":
+            refs = [str(ref) for ref in evidence.get("applicability_refs") or []]
+            claim_type = str(evidence.get("claim_type") or "").upper()
+            if (claim_type not in {"OBSERVED", "DOCUMENTED"} or not refs or
+                    any(ref not in self.verified_evidence_refs for ref in refs)):
+                closure = "open_proof_gap"
+                evidence = {
+                    "missing": ["verified not-applicable evidence"],
+                    "requested_closure": "not_applicable",
+                    "unverified_evidence": evidence,
+                }
         if closure in {"validated_candidate", "no_issue_observed"} and \
                 assertion_source != "MACHINE_OBSERVED":
             raise ValueError(f"{closure} requires MACHINE_OBSERVED provenance")
@@ -71,10 +85,35 @@ class CoverageLedger:
             raise ValueError("validated_candidate requires independent_validation_ref")
         if closure == "no_issue_observed" and not evidence.get("experiment_refs"):
             raise ValueError("no_issue_observed requires experiment_refs")
+        if closure == "validated_candidate" and \
+                str(evidence["independent_validation_ref"]) not in self.verified_evidence_refs:
+            closure = "open_proof_gap"
+            evidence = {
+                "missing": ["verified independent validation reference"],
+                "requested_closure": "validated_candidate",
+                "unverified_evidence": evidence,
+            }
+        if closure == "no_issue_observed" and any(
+                str(ref) not in self.verified_evidence_refs
+                for ref in evidence.get("experiment_refs") or []):
+            closure = "open_proof_gap"
+            evidence = {
+                "missing": ["verified experiment references"],
+                "requested_closure": "no_issue_observed",
+                "unverified_evidence": evidence,
+            }
         if closure == "open_proof_gap" and not evidence.get("missing"):
             raise ValueError("open_proof_gap requires missing evidence")
         if closure == "ruled_out":
             _validate_ruled_out(evidence)
+            source_id = str((evidence.get("control") or {}).get("source_id") or "")
+            if source_id not in self.verified_evidence_refs:
+                closure = "open_proof_gap"
+                evidence = {
+                    "missing": ["verified decisive control reference"],
+                    "requested_closure": "ruled_out",
+                    "unverified_evidence": evidence,
+                }
         key = self._key(surface, risk_area)
         existing = next((row for row in self.document["entries"]
                          if row["entry_id"] == key), None)
@@ -136,9 +175,16 @@ class CoverageLedger:
 
 def reconcile_research_coverage(path: Path, state: dict[str, Any], catalog: Any) -> dict[str, Any]:
     """Derive honest closure coverage from the runtime's persisted observations."""
-    ledger = CoverageLedger(path)
     decisions = [row for row in state.get("decisions") or []
                  if row.get("action") == "experiment" and row.get("experiment")]
+    independently_validated_ids = {
+        str(row.get("candidate_id")) for row in state.get("validations") or []
+        if row.get("candidate_id") and row.get("independently_validated") is True
+    }
+    verified_refs = {
+        str(row.get("id")) for row in decisions if row.get("id")
+    } | independently_validated_ids
+    ledger = CoverageLedger(path, verified_evidence_refs=verified_refs)
     by_operation: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for decision in decisions:
         experiment = decision.get("experiment") or {}

@@ -423,12 +423,15 @@ class CodexChainResearchPlanner(CodexPlanner):
         decision["alternative_hypotheses"] = []
         decision["chain"] = self._empty_chain()
         self.last_decision_source = "deterministic_preprocessing"
-        source_lead_ids = {str(row.get("endpoint"))
-                           for row in context.get("source_runtime_leads") or []}
+        source_lead_operations = {
+            (str(row.get("endpoint")), str(row.get("method") or "").upper())
+            for row in context.get("source_runtime_leads") or []
+        }
         self.routing_events.append({
             "source": self.last_decision_source,
             "reason": ("source_runtime_observation"
-                       if experiment.get("endpoint") in source_lead_ids else
+                       if (str(experiment.get("endpoint")),
+                           str(experiment.get("method") or "").upper()) in source_lead_operations else
                        "routine_catalog_observation" if not refs else
                        "routine_same_actor_reference_follow"),
             "steps_remaining": context.get("steps_remaining"),
@@ -441,8 +444,13 @@ class CodexChainResearchPlanner(CodexPlanner):
                 DeterministicChainResearchPlanner,
                 DeterministicResearchPlanner,
             )
-            guard = (DeterministicChainResearchPlanner() if context.get("chain_opportunities")
-                     else DeterministicResearchPlanner())
+            concrete_lead = any(
+                row.get("candidate_status") == "not_submitted"
+                for row in context.get("research_leads") or []
+            )
+            guard = (DeterministicResearchPlanner() if concrete_lead else
+                     DeterministicChainResearchPlanner() if context.get("chain_opportunities") else
+                     DeterministicResearchPlanner())
             decision = guard.decide(context)
             decision.setdefault("alternative_hypotheses", [])
             decision.setdefault("chain", self._empty_chain())

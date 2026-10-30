@@ -203,12 +203,11 @@ def _decisive_contradiction(hyp: dict[str, Any], claim: dict[str, Any]) -> bool:
         return False
     expected = hyp.get("security_boundary") or {}
     actual = claim.get("binding") or {}
-    required = ("actor", "resource", "operation", "version", "permissions")
+    required = ("actor", "resource", "operation", "interface", "version", "permissions",
+                "attacker_path")
     if any(not expected.get(name) or not actual.get(name) for name in required):
         return False
-    relevant = (*required, "interface")
-    return all(not expected.get(name) or expected.get(name) == actual.get(name)
-               for name in relevant)
+    return all(expected.get(name) == actual.get(name) for name in required)
 
 
 def _safe_to_experiment(hyp: dict[str, Any]) -> tuple[bool, str]:
@@ -410,7 +409,7 @@ def route_research_queue(hypotheses: list[dict[str, Any]], *, model: dict[str, A
     explore_count = min(exploration_slots, len(exploratory))
     exploit_count = active_limit - explore_count
     exploit = _select_diverse(supported, exploit_count)
-    explore = _select_diverse(exploratory, explore_count)
+    explore = _select_exploratory(exploratory, explore_count)
     selected_ids = {hyp["id"] for hyp in [*exploit, *explore]}
     for hyp in [*supported, *exploratory]:
         if hyp["id"] in selected_ids:
@@ -477,6 +476,35 @@ def _select_diverse(rows: list[dict[str, Any]], limit: int) -> list[dict[str, An
             if selected and str(row.get("delta") or "-") not in seen_deltas:
                 bonus += 0.01
             return float(row.get("routing_score") or row.get("score") or 0) + bonus, -index
+
+        chosen = max(remaining, key=utility)
+        remaining.remove(chosen)
+        selected.append(chosen[1])
+    return selected
+
+
+def _select_exploratory(rows: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
+    """Give testable unknowns a fair slot without ignoring evidence or diversity."""
+    if limit <= 0:
+        return []
+    remaining = list(enumerate(rows))
+    selected: list[dict[str, Any]] = []
+    while remaining and len(selected) < limit:
+        seen_objects = {str(row.get("object_type") or "-") for row in selected}
+        seen_categories = {str(row.get("category") or "-") for row in selected}
+
+        def utility(item: tuple[int, dict[str, Any]]) -> tuple[float, int]:
+            index, row = item
+            score = (
+                float(row.get("novelty") or 0) * 0.5
+                + float(row.get("testability") or 0) * 0.3
+                + float(row.get("routing_score") or row.get("score") or 0) * 0.2
+            )
+            if selected and str(row.get("object_type") or "-") not in seen_objects:
+                score += 0.04
+            if selected and str(row.get("category") or "-") not in seen_categories:
+                score += 0.015
+            return score, -index
 
         chosen = max(remaining, key=utility)
         remaining.remove(chosen)

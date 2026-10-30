@@ -137,6 +137,30 @@ class HypothesisApplicabilityTests(unittest.TestCase):
         self.assertEqual(len(queue["active"]), 3)
         self.assertEqual(queue["explore"][0]["applicability"]["status"], "unknown")
 
+    def test_reserved_explore_slot_prioritizes_novelty_over_exploit_score(self):
+        familiar = empty_hypothesis("lab", "applicability-fixture", "H-201")
+        familiar.update({
+            "score": 0.99, "novelty": 0.2, "testability": 0.9,
+            "supporting_evidence": [{
+                "claim_type": "ANALOGY", "source_id": "CVE-MISLEADING",
+            }],
+            "distinguishing_tests": ["Repeat the familiar identifier swap"],
+        })
+        unknown = empty_hypothesis("lab", "applicability-fixture", "H-202")
+        unknown.update({
+            "score": 0.4, "novelty": 1.0, "testability": 0.9,
+            "supporting_evidence": [{
+                "claim_type": "UNKNOWN", "source_id": "RUNTIME-ANOMALY",
+            }],
+            "distinguishing_tests": ["Compare the unexplained runtime resolution"],
+        })
+
+        queue = route_research_queue(
+            [familiar, unknown], active_limit=1, exploration_slots=1)
+
+        self.assertEqual([row["id"] for row in queue["explore"]], ["H-202"])
+        self.assertEqual([row["id"] for row in queue["backlog"]], ["H-201"])
+
     def test_explore_receives_adaptive_request_budget_from_information_gain(self):
         supported = []
         exploratory = []
@@ -260,6 +284,7 @@ class HypothesisApplicabilityTests(unittest.TestCase):
             "security_boundary": {
                 "actor": "anonymous", "resource": "order:101", "operation": "read",
                 "version": "v1", "permissions": "none", "interface": "REST",
+                "attacker_path": "OrderController.show",
             },
             "supporting_evidence": [{
                 "claim_type": "OBSERVED",
@@ -275,6 +300,7 @@ class HypothesisApplicabilityTests(unittest.TestCase):
                 "binding": {
                     "actor": "anonymous", "resource": "order:101", "operation": "read",
                     "version": "v1", "permissions": "none", "interface": "REST",
+                    "attacker_path": "OrderController.show",
                 },
             }],
             "distinguishing_tests": ["Repeat the anonymous control against the same resource"],
@@ -296,6 +322,7 @@ class HypothesisApplicabilityTests(unittest.TestCase):
             "security_boundary": {
                 "actor": "B", "resource": "order:101", "operation": "subscribe",
                 "version": "v1", "permissions": "reader", "interface": "WebSocket",
+                "attacker_path": "OrderSubscription.authorize",
             },
             "supporting_evidence": [{
                 "claim_type": "OBSERVED", "source_id": "WS-SURFACE",
@@ -308,6 +335,7 @@ class HypothesisApplicabilityTests(unittest.TestCase):
                 "binding": {
                     "actor": "B", "resource": "order:101", "operation": "read",
                     "version": "v1", "permissions": "reader", "interface": "REST",
+                    "attacker_path": "OrderController.show",
                 },
             }],
             "distinguishing_tests": ["Subscribe as B to A's order while holding the object constant"],
@@ -316,8 +344,33 @@ class HypothesisApplicabilityTests(unittest.TestCase):
         queue = route_research_queue([hypothesis], active_limit=1, exploration_slots=0)
 
         self.assertEqual([row["id"] for row in queue["exploit"]], ["H-501"])
-        self.assertEqual(
-            queue["exploit"][0]["applicability"]["challenges"], ["REST-DENY"])
+
+    def test_missing_interface_cannot_decisively_reject_a_boundary_hypothesis(self):
+        hypothesis = empty_hypothesis("lab", "applicability-fixture", "H-502")
+        hypothesis.update({
+            "security_boundary": {
+                "actor": "B", "resource": "order:101", "operation": "subscribe",
+                "version": "v1", "permissions": "reader",
+            },
+            "supporting_evidence": [{
+                "claim_type": "OBSERVED", "source_id": "RUNTIME-SURFACE",
+            }],
+            "contradicting_evidence": [{
+                "claim_type": "OBSERVED", "source_id": "REST-DENY",
+                "credible_source": True, "logically_decisive": True,
+                "binding": {
+                    "actor": "B", "resource": "order:101", "operation": "subscribe",
+                    "version": "v1", "permissions": "reader", "interface": "REST",
+                    "attacker_path": "OrderController.show",
+                },
+            }],
+            "distinguishing_tests": ["Observe the precise interface before rejecting it"],
+        })
+
+        queue = route_research_queue([hypothesis], active_limit=1, exploration_slots=0)
+
+        self.assertEqual([row["id"] for row in queue["exploit"]], ["H-502"])
+        self.assertEqual(queue["exploit"][0]["applicability"]["challenges"], ["REST-DENY"])
 
     def test_model_expansion_produces_a_bounded_mixed_research_queue(self):
         with tempfile.TemporaryDirectory() as temp, use_workspace(Path(temp)):

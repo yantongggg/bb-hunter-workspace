@@ -253,10 +253,11 @@ class DeterministicResearchPlanner:
                                                          "value_ref": resource["handle"], "literal": "",
                                                          "value_type": "reference"}]}}
         priority = ("account", "user", "profile", "vehicle", "order", "catalog", "dashboard", "list")
-        source_priority = {str(row.get("endpoint")): float(row.get("priority") or 0)
+        source_priority = {(str(row.get("endpoint")), str(row.get("method") or "").upper()):
+                           float(row.get("priority") or 0)
                            for row in context.get("source_runtime_leads") or []}
         static = sorted((row for row in endpoints if "GET" in row.get("methods", []) and not row.get("path_slots")),
-                        key=lambda row: (-source_priority.get(str(row["id"]), 0),
+                        key=lambda row: (-source_priority.get((str(row["id"]), "GET"), 0),
                                          not any(word in row["path_template"].lower() for word in priority),
                                          row["path_template"]))
         for endpoint in static:
@@ -318,7 +319,8 @@ class DeterministicChainResearchPlanner:
              tuple(sorted(row.get("resource_refs") or [])))
             for row in context.get("attempted_experiments") or []
         }
-        source_priority = {str(row.get("endpoint")): float(row.get("priority") or 0)
+        source_priority = {(str(row.get("endpoint")), str(row.get("method") or "").upper()):
+                           float(row.get("priority") or 0)
                            for row in context.get("source_runtime_leads") or []}
 
         static_options = []
@@ -330,7 +332,7 @@ class DeterministicChainResearchPlanner:
             for actor in actors:
                 key = (endpoint["id"], "GET", actor, ())
                 if key not in attempted:
-                    static_options.append((-source_priority.get(str(endpoint["id"]), 0),
+                    static_options.append((-source_priority.get((str(endpoint["id"]), "GET"), 0),
                                            endpoint["path_template"], actor, endpoint))
         if static_options:
             _, _, actor, endpoint = sorted(static_options)[0]

@@ -34,7 +34,9 @@ was copied into this repository.
   actor, resource, operation, version, permissions, interface, and attacker
   path. REST denial cannot close WebSocket coverage.
 - Each endpoint and method has separate Closure Coverage. Missing evidence
-  remains an open proof gap, not evidence of safety.
+  remains an open proof gap, not evidence of safety. Closing references must
+  exist in the verified runtime evidence index; provenance labels alone cannot
+  complete coverage.
 
 This is implemented as two small domain modules with narrow interfaces:
 `source_runtime_leads(...)` produces priority hints, while `CoverageLedger`

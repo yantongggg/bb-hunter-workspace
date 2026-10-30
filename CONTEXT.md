@@ -63,4 +63,6 @@ The current evidence state for one precise surface, method, and risk area:
 validated candidate, ruled out, open proof gap, no issue observed, or not
 applicable. Researcher claims remain distinct from machine observations. A
 closure on one interface or operation never closes another, and interrupted or
-gap-bearing coverage is explicitly incomplete.
+gap-bearing coverage is explicitly incomplete. Closing evidence references must
+resolve in the runtime evidence index; an unsupported closure is retained as an
+open proof gap.

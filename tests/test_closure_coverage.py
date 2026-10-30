@@ -13,7 +13,10 @@ from bbintel.surface import SurfaceCatalog
 class ClosureCoverageTests(unittest.TestCase):
     def test_open_proof_gap_is_persisted_and_updated_in_place(self):
         with tempfile.TemporaryDirectory() as directory:
-            ledger = CoverageLedger(Path(directory) / "coverage.json")
+            ledger = CoverageLedger(
+                Path(directory) / "coverage.json",
+                verified_evidence_refs={"VAL-001"},
+            )
             first = ledger.record(
                 surface="WebSocket /orders/{id}",
                 risk_area="cross-interface authorization",
@@ -41,6 +44,7 @@ class ClosureCoverageTests(unittest.TestCase):
         boundary = {
             "actor": "B", "resource": "order:101", "operation": "subscribe",
             "version": "v1", "permissions": "reader", "interface": "WebSocket",
+            "attacker_path": "OrderSubscription.authorize",
         }
         rest_control = {
             "claim_type": "OBSERVED", "source_id": "REST-403",
@@ -49,7 +53,10 @@ class ClosureCoverageTests(unittest.TestCase):
             "binding": {**boundary, "operation": "read", "interface": "REST"},
         }
         with tempfile.TemporaryDirectory() as directory:
-            ledger = CoverageLedger(Path(directory) / "coverage.json")
+            ledger = CoverageLedger(
+                Path(directory) / "coverage.json",
+                verified_evidence_refs={"REST-403"},
+            )
             with self.assertRaisesRegex(ValueError, "precise attacker path"):
                 ledger.record(
                     surface="WebSocket /orders/{id}", risk_area="authorization",
@@ -68,9 +75,63 @@ class ClosureCoverageTests(unittest.TestCase):
         self.assertEqual(row["closure"], "ruled_out")
         self.assertEqual(row["evidence"]["control"]["source_id"], "REST-403")
 
-    def test_only_runtime_observation_can_claim_a_validated_or_clean_result(self):
+    def test_ruled_out_rejects_a_control_without_bound_attacker_path(self):
+        boundary = {
+            "actor": "B", "resource": "order:101", "operation": "subscribe",
+            "version": "v1", "permissions": "reader", "interface": "WebSocket",
+            "attacker_path": "OrderSubscription.authorize",
+        }
+        control = {
+            "claim_type": "OBSERVED", "source_id": "WS-DENY",
+            "location": "OrderSubscription.authorize", "action": "deny non-owner",
+            "before_sink": True, "covers_attacker_path": True,
+            "binding": {key: value for key, value in boundary.items()
+                        if key != "attacker_path"},
+        }
         with tempfile.TemporaryDirectory() as directory:
             ledger = CoverageLedger(Path(directory) / "coverage.json")
+            with self.assertRaisesRegex(ValueError, "precise attacker path"):
+                ledger.record(
+                    surface="WebSocket /orders/{id}", risk_area="authorization",
+                    closure="ruled_out", assertion_source="RESEARCHER_CLAIM",
+                    evidence={"expected_binding": boundary, "control": control},
+                )
+
+    def test_ruled_out_control_source_must_exist_in_verified_evidence_index(self):
+        boundary = {
+            "actor": "B", "resource": "order:101", "operation": "subscribe",
+            "interface": "WebSocket", "version": "v1", "permissions": "reader",
+            "attacker_path": "OrderSubscription.authorize",
+        }
+        evidence = {"expected_binding": boundary, "control": {
+            "claim_type": "OBSERVED", "source_id": "WS-DENY",
+            "location": "OrderSubscription.authorize", "action": "deny non-owner",
+            "before_sink": True, "covers_attacker_path": True, "binding": boundary,
+        }}
+        with tempfile.TemporaryDirectory() as directory:
+            gap = CoverageLedger(Path(directory) / "unverified.json").record(
+                surface="WebSocket /orders/{id}", risk_area="authorization",
+                closure="ruled_out", assertion_source="RESEARCHER_CLAIM",
+                evidence=evidence,
+            )
+            closed = CoverageLedger(
+                Path(directory) / "verified.json",
+                verified_evidence_refs={"WS-DENY"},
+            ).record(
+                surface="WebSocket /orders/{id}", risk_area="authorization",
+                closure="ruled_out", assertion_source="RESEARCHER_CLAIM",
+                evidence=evidence,
+            )
+
+        self.assertEqual(gap["closure"], "open_proof_gap")
+        self.assertEqual(closed["closure"], "ruled_out")
+
+    def test_only_runtime_observation_can_claim_a_validated_or_clean_result(self):
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = CoverageLedger(
+                Path(directory) / "coverage.json",
+                verified_evidence_refs={"D-001", "D-002"},
+            )
             for closure, evidence in (
                 ("validated_candidate", {"independent_validation_ref": "VAL-1"}),
                 ("no_issue_observed", {"experiment_refs": ["D-1"]}),
@@ -98,6 +159,66 @@ class ClosureCoverageTests(unittest.TestCase):
         self.assertEqual(artifact["provenance"]["MACHINE_OBSERVED"], 1)
         self.assertEqual(artifact["provenance"]["RESEARCHER_CLAIM"], 1)
         self.assertEqual(artifact["gaps"][0]["closure"], "open_proof_gap")
+
+    def test_unsupported_not_applicable_claim_remains_an_open_proof_gap(self):
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = CoverageLedger(Path(directory) / "coverage.json")
+            row = ledger.record(
+                surface="WebSocket /private", risk_area="authorization",
+                closure="not_applicable", assertion_source="RESEARCHER_CLAIM",
+                evidence={},
+            )
+            artifact = ledger.artifact(run_status="completed")
+
+        self.assertEqual(row["closure"], "open_proof_gap")
+        self.assertIn("verified not-applicable evidence", row["evidence"]["missing"])
+        self.assertFalse(artifact["complete"])
+        self.assertEqual(artifact["summary"], {"open_proof_gap": 1})
+
+    def test_not_applicable_requires_a_reference_in_the_verified_evidence_index(self):
+        evidence = {
+            "claim_type": "DOCUMENTED",
+            "applicability_refs": ["SCOPE-001"],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            unverified = CoverageLedger(Path(directory) / "unverified.json")
+            gap = unverified.record(
+                surface="Worker resolver", risk_area="browser-only boundary",
+                closure="not_applicable", assertion_source="RESEARCHER_CLAIM",
+                evidence=evidence,
+            )
+            verified = CoverageLedger(
+                Path(directory) / "verified.json",
+                verified_evidence_refs={"SCOPE-001"},
+            )
+            closed = verified.record(
+                surface="Worker resolver", risk_area="browser-only boundary",
+                closure="not_applicable", assertion_source="RESEARCHER_CLAIM",
+                evidence=evidence,
+            )
+
+        self.assertEqual(gap["closure"], "open_proof_gap")
+        self.assertEqual(closed["closure"], "not_applicable")
+
+    def test_declared_validation_reference_does_not_close_coverage_until_verified(self):
+        evidence = {"independent_validation_ref": "VAL-001"}
+        with tempfile.TemporaryDirectory() as directory:
+            gap = CoverageLedger(Path(directory) / "unverified.json").record(
+                surface="GET /private", risk_area="authorization",
+                closure="validated_candidate", assertion_source="MACHINE_OBSERVED",
+                evidence=evidence,
+            )
+            closed = CoverageLedger(
+                Path(directory) / "verified.json",
+                verified_evidence_refs={"VAL-001"},
+            ).record(
+                surface="GET /private", risk_area="authorization",
+                closure="validated_candidate", assertion_source="MACHINE_OBSERVED",
+                evidence=evidence,
+            )
+
+        self.assertEqual(gap["closure"], "open_proof_gap")
+        self.assertEqual(closed["closure"], "validated_candidate")
 
     def test_research_runtime_exposes_unvisited_source_surface_as_a_gap(self):
         catalog = SurfaceCatalog()
