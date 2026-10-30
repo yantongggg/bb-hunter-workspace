@@ -17,7 +17,7 @@ from .generic_validation import IndependentComparisonValidator
 PROPOSAL_SCHEMA = "satoki2.bb.experiment-proposal.v1"
 RESULT_SCHEMA = "satoki2.bb.experiment-result.v1"
 PLANNER_REQUEST_SCHEMA = "satoki2.bb.planner-request.v1"
-PLANNER_RESPONSE_SCHEMA = "satoki2.bb.planner-response.v1"
+PLANNER_RESPONSE_SCHEMA = "satoki2.bb.planner-response.v2"
 SESSION_SCHEMA = "satoki2.bb.bridge-session.v1"
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 PROVENANCE = {"OBSERVED", "DOCUMENTED", "INFERRED", "ANALOGY", "UNKNOWN"}
@@ -109,6 +109,37 @@ def validate_proposal(value: Any) -> dict[str, Any]:
     return value
 
 
+def validate_plan_state(value: Any) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise BridgeContractError("plan_state must be an object")
+    _exact(value, {"revision", "active_path", "queued_paths", "decision_basis"},
+           "plan_state")
+    if (not isinstance(value["revision"], int) or isinstance(value["revision"], bool) or
+            not 0 <= value["revision"] <= 1000):
+        raise BridgeContractError("invalid plan_state revision")
+    _text(value["active_path"], "plan_state.active_path", limit=120,
+          allow_empty=True)
+    _text(value["decision_basis"], "plan_state.decision_basis")
+    items = value["queued_paths"]
+    if not isinstance(items, list) or len(items) > 20:
+        raise BridgeContractError("plan_state queued_paths is invalid")
+    for item in items:
+        _exact(item, {"id", "lane", "status", "summary", "prerequisites"},
+               "plan item")
+        _text(item["id"], "plan item id", limit=120)
+        _text(item["summary"], "plan item summary", limit=500)
+        if item["lane"] not in {"exploit", "explore", "backlog"}:
+            raise BridgeContractError("invalid plan item lane")
+        if item["status"] not in {"active", "queued", "blocked", "completed", "abandoned"}:
+            raise BridgeContractError("invalid plan item status")
+        prerequisites = item["prerequisites"]
+        if (not isinstance(prerequisites, list) or len(prerequisites) > 16 or
+                any(not isinstance(entry, str) or not entry or len(entry) > 240
+                    for entry in prerequisites)):
+            raise BridgeContractError("invalid plan item prerequisites")
+    return value
+
+
 @dataclass(frozen=True)
 class BridgeBudget:
     requests: int
@@ -167,7 +198,7 @@ class StdioSatokiPlanner:
             response = json.loads(completed.stdout)
         except json.JSONDecodeError as exc:
             raise PlannerUnavailable("SATOKI2 planner did not return one JSON response") from exc
-        _exact(response, {"schema", "satoki2_commit", "action", "proposal", "reason", "usage"},
+        _exact(response, {"schema", "satoki2_commit", "action", "proposal", "reason", "usage", "plan_state"},
                "planner response")
         if response["schema"] != PLANNER_RESPONSE_SCHEMA or response["satoki2_commit"] != self.satoki2_commit:
             raise PlannerUnavailable("planner response does not match the pinned SATOKI2 contract")
@@ -182,6 +213,7 @@ class StdioSatokiPlanner:
         if any(not isinstance(response["usage"][name], int) or response["usage"][name] < 0
                for name in response["usage"]):
             raise PlannerUnavailable("invalid planner token usage")
+        response["plan_state"] = validate_plan_state(response["plan_state"])
         return response
 
 
@@ -262,6 +294,22 @@ class RequestRecoveryJournal:
         if changed:
             self._save()
 
+    def reconcile_experiment(self, experiment_id: str, *, cleanup_verified: bool) -> None:
+        """Close an ambiguous write only after explicit host reconciliation."""
+        if not cleanup_verified:
+            return
+        changed = False
+        for row in self.entries:
+            if (row.get("experiment_id") == experiment_id and
+                    row.get("method") not in READ_METHODS and
+                    row.get("status") != "completed"):
+                row["status"] = "completed"
+                row["completed_utc"] = utc_now()
+                row["completion_basis"] = "explicit_cleanup_reconciliation"
+                changed = True
+        if changed:
+            self._save()
+
     def unresolved(self) -> list[dict[str, Any]]:
         return [row for row in self.entries if row.get("status") != "completed"]
 
@@ -325,6 +373,9 @@ class ResearchBridge:
             state.setdefault("incomplete_validation", [])
             state.setdefault("cleanup_outstanding", [])
             state.setdefault("planner_call_inflight", None)
+            state.setdefault("planner_plan", {
+                "revision": 0, "active_path": "", "queued_paths": [],
+                "decision_basis": "No durable planner decision has been recorded."})
             return state
         return {
             "schema": SESSION_SCHEMA, "mission_id": self.mission_id,
@@ -334,6 +385,8 @@ class ResearchBridge:
             "planner_calls": 0, "no_progress_count": 0, "last_progress_fingerprint": "",
             "stop_reason": "", "cleanup_outstanding": [],
             "incomplete_validation": [], "planner_call_inflight": None,
+            "planner_plan": {"revision": 0, "active_path": "", "queued_paths": [],
+                             "decision_basis": "No durable planner decision has been recorded."},
             "elapsed_seconds": 0.0,
         }
 
@@ -544,6 +597,7 @@ class ResearchBridge:
             "cleanup_outstanding": self.state["cleanup_outstanding"],
             "incomplete_validation": self.state["incomplete_validation"],
             "request_journal_unresolved": self.journal.public_unresolved(),
+            "planner_plan": self.state["planner_plan"],
             "rules": {"planner_cannot_execute": True, "planner_cannot_confirm": True,
                       "provenance_labels": sorted(PROVENANCE),
                       "confirmation_owner": "BB Hunter canonical evidence gate"},
@@ -683,6 +737,29 @@ class ResearchBridge:
                              "time_seconds": int(self._elapsed())},
         }
 
+    def resolve_cleanup(self, experiment_id: str, *, status: str,
+                        verified: bool) -> None:
+        """Durably reconcile a host-executed cleanup without replaying the experiment."""
+        _text(experiment_id, "experiment_id")
+        _text(status, "cleanup status", limit=120)
+        record = self.state["experiments"].get(experiment_id)
+        if not record or not isinstance(record.get("result"), dict):
+            raise BridgeContractError("cleanup experiment is unknown")
+        cleanup = {"status": status, "verified": bool(verified)}
+        record["result"]["cleanup"] = cleanup
+        for compact in self.state["results"]:
+            if compact.get("experiment_id") == experiment_id:
+                compact["cleanup"] = cleanup
+        if verified:
+            self.state["cleanup_outstanding"] = [
+                row for row in self.state["cleanup_outstanding"]
+                if not isinstance(row, dict) or row.get("experiment_id") != experiment_id]
+        else:
+            self._cleanup_obligation(experiment_id, "cleanup_unverified")
+        self.journal.reconcile_experiment(
+            experiment_id, cleanup_verified=bool(verified))
+        self._save()
+
     def run(self, *, max_steps: int = 20, resume: bool = False) -> dict[str, Any]:
         if resume and self.state["status"] == "paused":
             if (self.state.get("planner_call_inflight") or
@@ -716,10 +793,12 @@ class ResearchBridge:
                     "planner failed with unknown final token usage: " + str(exc))
                 self._save()
                 break
+            decision_plan = validate_plan_state(decision.get("plan_state"))
             self.state["planner_calls"] += 1
             usage = decision["usage"]
             decision_tokens = usage["input_tokens"] + usage["output_tokens"]
             self.state["token_count"] += decision_tokens
+            self.state["planner_plan"] = decision_plan
             self.state["planner_call_inflight"] = None
             self._save()
             self._inject("after_planner_usage_checkpoint")

@@ -68,6 +68,21 @@ def proposal(experiment_id: str, endpoint: str, actor: str, *,
     }
 
 
+def plan_state(revision: int = 1, active_path: str = "path-a") -> dict:
+    return {
+        "revision": revision,
+        "active_path": active_path,
+        "queued_paths": [
+            {"id": "path-a", "lane": "exploit", "status": "active",
+             "summary": "primary bounded path", "prerequisites": []},
+            {"id": "path-b", "lane": "explore", "status": "queued",
+             "summary": "preserved competing path",
+             "prerequisites": ["negative evidence on path-a"]},
+        ],
+        "decision_basis": "bounded allocation across two competing paths",
+    }
+
+
 class ResourceFixture:
     def __init__(self) -> None:
         rows = {
@@ -149,7 +164,8 @@ class SequentialPlanner:
             action, item, reason = "stop", None, "Bounded plan complete"
         return {"schema": PLANNER_RESPONSE_SCHEMA, "satoki2_commit": SATOKI_COMMIT,
                 "action": action, "proposal": item, "reason": reason,
-                "usage": {"input_tokens": 10, "output_tokens": 5}}
+                "usage": {"input_tokens": 10, "output_tokens": 5},
+                "plan_state": plan_state(self.calls)}
 
 
 class InjectedCrash(BaseException):
@@ -216,11 +232,13 @@ class OneDecisionPlanner:
         if self.used:
             return {"schema": PLANNER_RESPONSE_SCHEMA, "satoki2_commit": SATOKI_COMMIT,
                     "action": "stop", "proposal": None, "reason": "done",
-                    "usage": {"input_tokens": 3, "output_tokens": 2}}
+                    "usage": {"input_tokens": 3, "output_tokens": 2},
+                    "plan_state": plan_state(2)}
         self.used = True
         return {"schema": PLANNER_RESPONSE_SCHEMA, "satoki2_commit": SATOKI_COMMIT,
                 "action": "experiment", "proposal": self.item, "reason": "one bounded action",
-                "usage": {"input_tokens": 10, "output_tokens": 5}}
+                "usage": {"input_tokens": 10, "output_tokens": 5},
+                "plan_state": plan_state()}
 
 
 class ContractTests(unittest.TestCase):
@@ -242,10 +260,12 @@ class ContractTests(unittest.TestCase):
                 "import json, os, sys\n"
                 "request=json.load(sys.stdin)\n"
                 "assert 'BB_SECRET' not in os.environ\n"
-                "print(json.dumps({'schema':'satoki2.bb.planner-response.v1',"
+                "print(json.dumps({'schema':'satoki2.bb.planner-response.v2',"
                 f"'satoki2_commit':'{SATOKI_COMMIT}',"
                 "'action':'stop','proposal':None,'reason':'done',"
-                "'usage':{'input_tokens':1,'output_tokens':1}}))\n",
+                "'usage':{'input_tokens':1,'output_tokens':1},"
+                "'plan_state':{'revision':1,'active_path':'',"
+                "'queued_paths':[],'decision_basis':'done'}}))\n",
                 encoding="utf-8",
             )
             with patch.dict(os.environ, {"BB_SECRET": "do-not-send"}):
@@ -400,6 +420,8 @@ class ClosedLoopTests(unittest.TestCase):
                     self.assertEqual(restored_executor.request_count, 1)
                     self.assertEqual(len(restored_executor.attempted), 1)
                     self.assertEqual(second.state["token_count"], 15)
+                    self.assertEqual(second.state["planner_plan"]["revision"], 1)
+                    self.assertEqual(len(second.state["planner_plan"]["queued_paths"]), 2)
                     self.assertGreaterEqual(second.state["elapsed_seconds"], 1)
                     before = second._remaining()
                     second.run(max_steps=1, resume=True)
@@ -473,6 +495,13 @@ class ClosedLoopTests(unittest.TestCase):
                     second.run(max_steps=2, resume=True)
                     self.assertEqual(second.state["status"], "paused")
                     self.assertEqual(fixture.write_count, 1)
+                    second.resolve_cleanup(
+                        "EXP-WRITE-CRASH", status="verified_after_reconciliation",
+                        verified=True)
+                    self.assertFalse(second.state["cleanup_outstanding"])
+                    self.assertFalse(second.journal.unresolved())
+                    self.assertTrue(second.state["experiments"][
+                        "EXP-WRITE-CRASH"]["result"]["cleanup"]["verified"])
         finally:
             fixture.stop()
 
