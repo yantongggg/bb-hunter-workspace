@@ -58,3 +58,4 @@ ctf/**/flags.private*
 
 # Runtime exchange locking, never evidence
 /collaboration/.lock
+**/collaboration/.lock

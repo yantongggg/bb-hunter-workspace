@@ -38,6 +38,8 @@ class Partnership:
         self.offered: dict[str, dict] = {}
         self.decisions: list[dict] = []
         self.requests: list[dict] = []
+        self.pending: dict[str, dict] = {}
+        self.committed: set[str] = set()
 
     def context(self, stage: str) -> dict:
         rows = checkpoint(self.platform, self.target, stage)
@@ -58,38 +60,56 @@ class Partnership:
                 'candidates': [{'ref': ref(r), 'title': r['title'], 'claims': r['claims'],
                                 'research': r['research'], 'sources': r['sources']} for r in rows]}
 
-    def record_decision(self, decision: dict, decision_id: str) -> None:
+    def prepare_decision(self, decision: dict, decision_id: str) -> None:
+        """Validate the whole collaboration batch without mutating persistent state."""
+        if not isinstance(decision, dict):
+            raise ValueError('Invalid decision')
+        if decision.get('action') not in {'experiment', 'submit_candidate', 'submit_chain', 'cleanup', 'stop'}:
+            raise ValueError('Invalid research action')
+        if not isinstance(decision.get('hypothesis'), str) or not 8 <= len(decision['hypothesis']) <= 600:
+            raise ValueError('Invalid research hypothesis')
+        for field in ('reason', 'expected_invariant', 'negative_control'):
+            if not isinstance(decision.get(field), str) or len(decision[field]) > 600:
+                raise ValueError('Invalid research explanation')
         decisions = decision.get('partnership', [])
         if not isinstance(decisions, list) or len(decisions) > 20:
             raise ValueError('Invalid partnership decisions')
+        seen = set()
         for choice in decisions:
             if not isinstance(choice, dict) or set(choice) != {'id', 'version', 'action', 'reason'}:
                 raise ValueError('Malformed partnership decision')
             key = f"{choice['id']}@{choice['version']}"
-            if key not in self.offered or choice['action'] not in {'USE', 'SKIP', 'DEFER'}:
-                raise ValueError('Unknown or unreceived candidate decision')
+            if key not in self.offered or key in seen or choice['action'] not in {'USE', 'SKIP', 'DEFER'}:
+                raise ValueError('Unknown, repeated or unreceived candidate decision')
+            seen.add(key)
             if not isinstance(choice['reason'], str) or not choice['reason'].strip():
                 raise ValueError('Candidate decision requires reason')
-            reference = ref(self.offered[key])
-            state_path = self.exchange.base / 'state' / self.platform / (self.target + '.json')
-            prior = core.read_json(state_path)['records'][key]['events'][-1]['status']
-            if prior in {'USED', 'SKIPPED'}:
-                continue
-            self.exchange.transition(self.platform, self.target, reference, 'CONSIDERED',
-                                     choice['reason'], [decision_id])
-            if choice['action'] in {'USE', 'SKIP'}:
-                self.exchange.transition(self.platform, self.target, reference,
-                                         'USED' if choice['action'] == 'USE' else 'SKIPPED',
-                                         choice['reason'], [decision_id])
-            self.decisions.append({**choice, 'hypothesis_id': decision_id})
         question = decision.get('research_question', '')
-        if question:
-            if not isinstance(question, str) or len(question) > 2000:
-                raise ValueError('Invalid public research question')
-            self.requests.append({'question': question, 'hypothesis_id': decision_id})
+        if not isinstance(question, str) or len(question) > 2000:
+            raise ValueError('Invalid public research question')
+        self.pending[decision_id] = decision
+
+    def commit_decisions(self, completed: list[dict]) -> None:
+        for row in completed:
+            ident = row['id']
+            if ident in self.committed or ident not in self.pending:
+                continue
+            decision = self.pending[ident]
+            # Only a completed, validated core decision can commit adoption.
+            if row.get('action') != decision.get('action') or row.get('hypothesis') != decision.get('hypothesis'):
+                continue
+            receipt = {'hypothesis_id': self.run_id + ':' + ident,
+                       'decision': row, 'partnership': decision.get('partnership', [])}
+            self.exchange.transition_batch(self.platform, self.target, decision.get('partnership', []), receipt)
+            for choice in decision.get('partnership', []):
+                self.decisions.append({**choice, 'hypothesis_id': receipt['hypothesis_id']})
+            if decision.get('research_question'):
+                self.requests.append({'question': decision['research_question'], 'hypothesis_id': receipt['hypothesis_id']})
+            self.committed.add(ident)
 
     def finish(self, state: dict) -> dict:
         """Save a sanitized immutable run before writing feedback; never confirm findings."""
+        self.commit_decisions(state.get("decisions", []))
         # Receipt does not prove consideration. Close unread/undecided leads honestly.
         for row in self.offered.values():
             path = self.exchange.base / 'state' / self.platform / (self.target + '.json')
@@ -159,6 +179,28 @@ def verify_feedback(exchange: Exchange, feedback: dict) -> Path:
     return artifact
 
 
+def verify_provenance(exchange: Exchange, record: dict, active: set | None = None,
+                      done: set | None = None) -> set[tuple[str, int]]:
+    """Resolve all links, including RQ -> FB, with cycle and artifact checks."""
+    from .collaboration import validate
+    validate(record)
+    active = set() if active is None else active
+    done = set() if done is None else done
+    key = (record['id'], record['version'])
+    if key in active:
+        raise ValueError('Cyclic collaboration provenance')
+    if key in done:
+        return done
+    active.add(key)
+    if record['kind'] == 'FB':
+        verify_feedback(exchange, record)
+    for link in record['links'] + record.get('rc_refs', []):
+        verify_provenance(exchange, exchange.get(link['id'], link['version']), active, done)
+    active.remove(key)
+    done.add(key)
+    return done
+
+
 def request_from_feedback(exchange: Exchange, feedback: dict, question: str = '') -> dict:
     verify_feedback(exchange, feedback)
     gap = {'NEGATIVE': 'negative_result', 'BLOCKED': 'blocked_execution',
@@ -189,8 +231,7 @@ def follow_up(exchange: Exchange, candidate: dict) -> dict:
         raise ValueError('Follow-up must link feedback or a research request')
     for reference in linked:
         original = exchange.get(reference['id'], reference['version'])
-        if original['kind'] == 'FB':
-            verify_feedback(exchange, original)
+        verify_provenance(exchange, original)
     result = exchange.put(candidate)
     sync = exchange.base / 'follow-ups' / f"{candidate['id']}.v{candidate['version']}.json"
     core.write_json(sync, {'candidate': ref(candidate), 'answers': linked,

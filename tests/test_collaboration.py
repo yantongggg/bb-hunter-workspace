@@ -85,14 +85,15 @@ class PartnershipTests(unittest.TestCase):
             context = p.context('research_start')
             self.assertEqual(context['candidates'][0]['ref'], ref(rc))
             self.assertIn('Think Wild', context['authority'])
-            p.record_decision({'partnership': [{'id': rc['id'], 'version': 1,
+            p.prepare_decision({'action': 'stop', 'hypothesis': 'A concrete hypothesis', 'reason': '', 'expected_invariant': '', 'negative_control': '', 'partnership': [{'id': rc['id'], 'version': 1,
                               'action': 'USE', 'reason': 'test independent child permission'}]}, 'D-001')
+            p.commit_decisions([{'id': 'D-001', 'action': 'stop', 'hypothesis': 'A concrete hypothesis'}])
             self.assertEqual(p.context('checkpoint')['candidates'], [])
             state = json.loads((e.base / 'state/lab/test-lab.json').read_text())
             events = state['records']['RC-TEST@1']['events']
             self.assertEqual([x['status'] for x in events], ['RECEIVED', 'CONSIDERED', 'USED'])
             with self.assertRaises(ValueError):
-                p.record_decision({'partnership': [{'id': 'RC-UNRECEIVED', 'version': 1,
+                p.prepare_decision({'action': 'stop', 'hypothesis': 'A concrete hypothesis', 'reason': '', 'expected_invariant': '', 'negative_control': '', 'partnership': [{'id': 'RC-UNRECEIVED', 'version': 1,
                                    'action': 'USE', 'reason': 'bad'}]}, 'D-002')
 
 class FeedbackTests(unittest.TestCase):
@@ -154,3 +155,63 @@ class KnowledgeBridgeTests(unittest.TestCase):
                 self.assertEqual(rows[0]['pipeline_status'], 'source_recorded')
                 self.assertEqual(rows[0]['verification_status'], 'unverified')
                 self.assertFalse(layers[2].exists())
+
+class TransactionAndProvenanceTests(unittest.TestCase):
+    def test_invalid_action_and_mixed_batch_cannot_leave_used_or_receipts(self):
+        from unittest.mock import patch
+        from bbintel import core
+        from bbintel.partnership import Partnership
+        with tempfile.TemporaryDirectory() as tmp, patch.object(core, 'ROOT', Path(tmp)):
+            e = Exchange()
+            rc = candidate()
+            e.put(rc)
+            e.review(rc['id'], 1, reviewer='operator', reason='checked', approve=True)
+            p = Partnership('lab', 'test-lab')
+            p.context('start')
+            base = {'action': 'stop', 'hypothesis': 'Valid research hypothesis', 'reason': '',
+                    'expected_invariant': '', 'negative_control': '',
+                    'partnership': [{'id': rc['id'], 'version': 1, 'action': 'USE', 'reason': 'considered'}]}
+            for decision in ({**base, 'action': 'invented'},
+                             {**base, 'partnership': [*base['partnership'], {'bad': 'entry'}]}):
+                with self.assertRaises(ValueError): p.prepare_decision(decision, 'D-001')
+                state = json.loads((e.base / 'state/lab/test-lab.json').read_text())
+                self.assertEqual([v['status'] for v in state['records']['RC-TEST@1']['events']], ['RECEIVED'])
+                self.assertFalse((e.base / 'decision-receipts').exists())
+            p.prepare_decision(base, 'D-001')
+            p.commit_decisions([])
+            self.assertFalse((e.base / 'decision-receipts').exists())
+            p.commit_decisions([{'id': 'D-001', 'action': 'rejected', 'hypothesis': base['hypothesis']}])
+            self.assertFalse((e.base / 'decision-receipts').exists())
+
+    def test_rq_only_followup_verifies_origin_and_rejects_cycles(self):
+        from unittest.mock import patch
+        from bbintel import core
+        from bbintel.partnership import Partnership, verify_provenance, follow_up
+        with tempfile.TemporaryDirectory() as tmp, patch.object(core, 'ROOT', Path(tmp)):
+            p = Partnership('lab', 'test-lab')
+            fb = p.finish({'decisions': [], 'interruption': {'type': 'NoModel'}})
+            rq = p.exchange.records('RQ')[0]
+            self.assertIn((fb['id'], 1), verify_provenance(p.exchange, rq))
+            rc = candidate()
+            rc['links'] = [ref(rq)]
+            artifact = Path(tmp) / fb['run']['artifact']
+            original = artifact.read_bytes()
+            artifact.unlink()
+            with self.assertRaises(ValueError): verify_provenance(p.exchange, rq)
+            with self.assertRaises(ValueError): follow_up(p.exchange, rc)
+            artifact.write_bytes(b'{}')
+            with self.assertRaises(ValueError): verify_provenance(p.exchange, rq)
+            with self.assertRaises(ValueError): follow_up(p.exchange, rc)
+            artifact.write_bytes(original)
+            follow_up(p.exchange, rc)
+            cyclic = {**rq, 'links': [ref(rq)]}
+            p.exchange.path(rq).write_text(json.dumps(cyclic))
+            with self.assertRaisesRegex(ValueError, 'Cyclic'): verify_provenance(p.exchange, cyclic)
+
+class ClaimMapTests(unittest.TestCase):
+    def test_optional_claim_keys_preserve_labels_and_reject_bad_indices(self):
+        rc = candidate()
+        rc['claim_keys'] = {'root_cause': [0], 'architecture_relevance': [0]}
+        validate(rc)
+        rc['claim_keys']['affected_versions'] = [99]
+        with self.assertRaisesRegex(ValueError, 'outside claims'): validate(rc)
