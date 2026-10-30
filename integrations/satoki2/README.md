@@ -109,6 +109,11 @@ runs BB Hunter → SATOKI2 executable → SATOKI2 provider → typed response. I
 provider is a local deterministic process, so it proves wire compatibility and
 environment isolation, not model quality.
 
+Machine-readable engineering evidence is recorded in
+[ENGINEERING_RESULTS_20261030.json](ENGINEERING_RESULTS_20261030.json). The
+scientifically missing comparison is recorded explicitly in
+[MATCHED_COMPARISON_20261030.md](MATCHED_COMPARISON_20261030.md).
+
 ## Current decision
 
 - Cross-repository contracts, adapter and bounded HTTP loop:
