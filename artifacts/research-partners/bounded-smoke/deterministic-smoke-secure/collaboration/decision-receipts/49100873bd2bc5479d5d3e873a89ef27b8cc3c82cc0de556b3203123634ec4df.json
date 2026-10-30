@@ -1,0 +1,12 @@
+{
+  "hypothesis_id": "RUN-A915D32FE34A4AEB91D61DA7F1C0BA12:D-005",
+  "decision": {
+    "id": "D-005",
+    "action": "stop",
+    "phase": "research",
+    "hypothesis": "Actor-scoped object references may be inconsistently authorized",
+    "reason": "No new catalog-bound experiment remains",
+    "decision_source": "deterministic"
+  },
+  "partnership": []
+}

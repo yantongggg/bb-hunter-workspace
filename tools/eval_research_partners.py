@@ -22,6 +22,7 @@ from bbintel.agent_runner import CodexResearchPlanner
 from bbintel.collaboration import Exchange
 from bbintel.deterministic_research import DeterministicResearchPlanner
 from bbintel.scope import record_scope
+from bbintel.evaluation_budget import Budget, BoundedPlanner, Limits
 from bbintel.web_research import run_web_research
 from eval_generalized_loop import fixture, fixture_sha256
 
@@ -41,8 +42,9 @@ class RawContext:
         return self.planner.decide({k: v for k, v in context.items() if k in keep})
 
 
-def trial(arm, vulnerable, rc, output, budget):
-    handler, _ = fixture('nested', vulnerable)
+def trial(arm, vulnerable, rc, output, budget, limits, seed):
+    identifiers = tuple('VEH-' + hashlib.sha256(f'{seed}:{i}'.encode()).hexdigest()[:12] for i in (0, 1))
+    handler, _ = fixture('nested', vulnerable, frozen_identifiers=identifiers)
     server = ThreadingHTTPServer(('127.0.0.1', 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -63,8 +65,10 @@ def trial(arm, vulnerable, rc, output, budget):
             record_scope('lab', 'comparison-lab', {'source_kind': 'local-lab', 'retrieval_status': 'recorded',
                                                    'in_scope': [{'kind': 'host', 'value': '127.0.0.1'}]})
             planner = DeterministicResearchPlanner() if arm == 'deterministic-smoke' else CodexResearchPlanner(timeout=30)
-            if arm == 'raw': planner = RawContext(planner)
-            with patch.dict(os.environ, {'PARTNER_A': 'cookie-a', 'PARTNER_B': 'cookie-b'}):
+            if arm == 'raw-context-ablation': planner = RawContext(planner)
+            admission = Budget(limits)
+            planner = BoundedPlanner(planner, admission)
+            with patch.dict(os.environ, {'PARTNER_A': 'cookie-a', 'PARTNER_B': 'cookie-b'}), admission.transport():
                 state = run_web_research('lab', 'comparison-lab', max_experiments=budget,
                                         planner=planner, collaboration=arm in {'xixi', 'deterministic-smoke'})
             destination = output / label
@@ -85,6 +89,8 @@ def trial(arm, vulnerable, rc, output, budget):
             blocked = bool(state.get('interruption'))
             return {'arm': arm, 'scenario': 'vulnerable' if vulnerable else 'secure',
                     'fixture_sha256': fixture_sha256('nested', vulnerable), 'experiment_budget': budget,
+                    'frozen_identifiers_sha256': hashlib.sha256(json.dumps(identifiers).encode()).hexdigest(),
+                    'budget_admission': admission.snapshot(),
                     'status': 'BLOCKED' if blocked else 'COMPLETE', 'failure': state.get('interruption'),
                     'top5_precision': None if blocked or not candidates else top_hits / len(candidates),
                     'top5_denominator': len(candidates),
@@ -108,19 +114,26 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--mode', choices=['smoke', 'comparison'], required=True)
     parser.add_argument('--budget', type=int, default=8)
+    parser.add_argument('--request-cap', type=int, default=40)
+    parser.add_argument('--call-cap', type=int, default=14)
+    parser.add_argument('--token-cap', type=int, default=20000)
+    parser.add_argument('--seconds-cap', type=float, default=60)
+    parser.add_argument('--seed', default='partners-heldout-20261030')
     args = parser.parse_args()
+    limits = Limits(args.request_cap, args.call_cap, args.token_cap, args.seconds_cap)
     if args.output.exists():
         raise ValueError('Use a fresh output directory to preserve earlier evidence')
     rc = core.read_json(args.candidate)
-    arms = ['deterministic-smoke'] if args.mode == 'smoke' else ['raw', 'current', 'xixi']
-    rows = [trial(arm, vulnerable, rc, args.output, args.budget)
+    arms = ['deterministic-smoke'] if args.mode == 'smoke' else ['raw-context-ablation', 'current', 'xixi']
+    rows = [trial(arm, vulnerable, rc, args.output, args.budget, limits, args.seed)
             for arm in arms for vulnerable in (True, False)]
     result = {'schema': 'research-partners.evaluation.v1', 'mode': args.mode,
               'fixture_source_sha256': hashlib.sha256(Path(__file__).with_name('eval_generalized_loop.py').read_bytes()).hexdigest(),
               'rows': rows, 'go': False,
               'interpretation': 'Operational deterministic smoke is not autonomous or benefit evidence.' if args.mode == 'smoke'
               else 'No uplift claim: blocked rows are unmeasured. Raw is a context ablation, not a separately validated baseline. '
-                   'Held-out evaluation with frozen opaque IDs and hard request/model/token/time caps remains required.'}
+                   'IDs and admission budgets are frozen across arms. The existing Codex adapter lacks an enforceable total-token cap, '
+                   'so bounded comparison refuses inference; a cap-capable authorized adapter and independent Raw baseline remain required.'}
     core.write_json(args.output / 'report.json', result)
     print(json.dumps(result, indent=2))
 

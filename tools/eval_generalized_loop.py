@@ -25,12 +25,12 @@ from bbintel.scope import record_scope
 from bbintel.web_research import run_web_research
 
 
-def fixture(kind: str, vulnerable: bool):
+def fixture(kind: str, vulnerable: bool, *, frozen_identifiers: tuple[str, str] | None = None):
     if kind == "legacy":
-        identifiers = (secrets.token_hex(6), secrets.token_hex(6))
+        identifiers = frozen_identifiers or (secrets.token_hex(6), secrets.token_hex(6))
         ground_truth = {"/api/objects", "/api/objects/{id}", "/api/exports/{id}"}
     else:
-        identifiers = ("VEH-" + secrets.token_hex(4), "VEH-" + secrets.token_hex(4))
+        identifiers = frozen_identifiers or ("VEH-" + secrets.token_hex(4), "VEH-" + secrets.token_hex(4))
         ground_truth = {"/api/catalog", "/api/catalog/{serialCode}"}
 
     class Handler(BaseHTTPRequestHandler):

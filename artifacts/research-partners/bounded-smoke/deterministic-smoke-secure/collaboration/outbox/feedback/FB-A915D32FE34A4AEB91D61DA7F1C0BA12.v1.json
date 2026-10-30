@@ -1,0 +1,48 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "FB",
+  "id": "FB-A915D32FE34A4AEB91D61DA7F1C0BA12",
+  "version": 1,
+  "author": "BB Hunter Agent",
+  "created_utc": "2026-10-30T10:34:30Z",
+  "title": "Research feedback: comparison-lab",
+  "links": [],
+  "claims": [
+    {
+      "text": "No independently validated result; status codes or skipped experiments are not proof.",
+      "label": "OBSERVED",
+      "evidence": [
+        "platforms/lab/comparison-lab/research/partnership_runs/RUN-A915D32FE34A4AEB91D61DA7F1C0BA12.json"
+      ]
+    }
+  ],
+  "run": {
+    "platform": "lab",
+    "target": "comparison-lab",
+    "id": "RUN-A915D32FE34A4AEB91D61DA7F1C0BA12",
+    "artifact": "platforms/lab/comparison-lab/research/partnership_runs/RUN-A915D32FE34A4AEB91D61DA7F1C0BA12.json",
+    "sha256": "1e2ffdaee7a74b56bd5d97342590843648277fefc6024f2ec7aa9bbaff9d3b8f"
+  },
+  "hypothesis_ids": [
+    "RUN-A915D32FE34A4AEB91D61DA7F1C0BA12:D-001",
+    "RUN-A915D32FE34A4AEB91D61DA7F1C0BA12:D-002",
+    "RUN-A915D32FE34A4AEB91D61DA7F1C0BA12:D-003",
+    "RUN-A915D32FE34A4AEB91D61DA7F1C0BA12:D-004",
+    "RUN-A915D32FE34A4AEB91D61DA7F1C0BA12:D-005"
+  ],
+  "rc_refs": [
+    {
+      "id": "RC-XIXI-SPREE-22588",
+      "version": 1
+    }
+  ],
+  "results": [],
+  "outcome": "INCONCLUSIVE",
+  "reason": "No independently validated result; status codes or skipped experiments are not proof.",
+  "metrics": {
+    "http_requests": 6,
+    "model_calls": 0,
+    "tokens": {},
+    "runtime_seconds": 0.069
+  }
+}

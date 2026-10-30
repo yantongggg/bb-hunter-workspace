@@ -1,0 +1,237 @@
+{
+  "schema": "research-partners.evaluation.v1",
+  "mode": "comparison",
+  "fixture_source_sha256": "513836b7aa33aea89febba9430233000b81e635e385f77288d7e193371ccec6a",
+  "rows": [
+    {
+      "arm": "raw-context-ablation",
+      "scenario": "vulnerable",
+      "fixture_sha256": "d30fd6cf22e141d69824226029be7eecca053748d4fbc74f0cafff7666c9e905",
+      "experiment_budget": 8,
+      "frozen_identifiers_sha256": "1165ce213b23bc97fb385b79a6a03c794902b9290b69919ab485f43ef321cd9b",
+      "budget_admission": {
+        "limits": {
+          "http_requests": 40,
+          "model_calls": 14,
+          "tokens": 20000,
+          "seconds": 60
+        },
+        "http_attempts_admitted": 2,
+        "model_calls_admitted": 0,
+        "tokens_observed": 0,
+        "elapsed_seconds": 0.0235,
+        "rejections": [
+          "adapter_has_no_enforceable_total_token_cap"
+        ]
+      },
+      "status": "BLOCKED",
+      "failure": {
+        "type": "BudgetExceeded",
+        "message": "adapter_has_no_enforceable_total_token_cap"
+      },
+      "top5_precision": null,
+      "top5_denominator": 0,
+      "independently_validated_root_causes": null,
+      "false_confirmations": null,
+      "http_requests": 2,
+      "engine_http_requests": 2,
+      "model_calls": 0,
+      "successful_model_responses": 0,
+      "tokens": {},
+      "runtime_seconds": 0.022,
+      "artifact": "raw-context-ablation-vulnerable/state.json"
+    },
+    {
+      "arm": "raw-context-ablation",
+      "scenario": "secure",
+      "fixture_sha256": "2838d2bf10597998edaf5519ab33799388464bc7b1d37e95f179b4c32cedde74",
+      "experiment_budget": 8,
+      "frozen_identifiers_sha256": "1165ce213b23bc97fb385b79a6a03c794902b9290b69919ab485f43ef321cd9b",
+      "budget_admission": {
+        "limits": {
+          "http_requests": 40,
+          "model_calls": 14,
+          "tokens": 20000,
+          "seconds": 60
+        },
+        "http_attempts_admitted": 2,
+        "model_calls_admitted": 0,
+        "tokens_observed": 0,
+        "elapsed_seconds": 0.0153,
+        "rejections": [
+          "adapter_has_no_enforceable_total_token_cap"
+        ]
+      },
+      "status": "BLOCKED",
+      "failure": {
+        "type": "BudgetExceeded",
+        "message": "adapter_has_no_enforceable_total_token_cap"
+      },
+      "top5_precision": null,
+      "top5_denominator": 0,
+      "independently_validated_root_causes": null,
+      "false_confirmations": null,
+      "http_requests": 2,
+      "engine_http_requests": 2,
+      "model_calls": 0,
+      "successful_model_responses": 0,
+      "tokens": {},
+      "runtime_seconds": 0.014,
+      "artifact": "raw-context-ablation-secure/state.json"
+    },
+    {
+      "arm": "current",
+      "scenario": "vulnerable",
+      "fixture_sha256": "d30fd6cf22e141d69824226029be7eecca053748d4fbc74f0cafff7666c9e905",
+      "experiment_budget": 8,
+      "frozen_identifiers_sha256": "1165ce213b23bc97fb385b79a6a03c794902b9290b69919ab485f43ef321cd9b",
+      "budget_admission": {
+        "limits": {
+          "http_requests": 40,
+          "model_calls": 14,
+          "tokens": 20000,
+          "seconds": 60
+        },
+        "http_attempts_admitted": 2,
+        "model_calls_admitted": 0,
+        "tokens_observed": 0,
+        "elapsed_seconds": 0.0298,
+        "rejections": [
+          "adapter_has_no_enforceable_total_token_cap"
+        ]
+      },
+      "status": "BLOCKED",
+      "failure": {
+        "type": "BudgetExceeded",
+        "message": "adapter_has_no_enforceable_total_token_cap"
+      },
+      "top5_precision": null,
+      "top5_denominator": 0,
+      "independently_validated_root_causes": null,
+      "false_confirmations": null,
+      "http_requests": 2,
+      "engine_http_requests": 2,
+      "model_calls": 0,
+      "successful_model_responses": 0,
+      "tokens": {},
+      "runtime_seconds": 0.028,
+      "artifact": "current-vulnerable/state.json"
+    },
+    {
+      "arm": "current",
+      "scenario": "secure",
+      "fixture_sha256": "2838d2bf10597998edaf5519ab33799388464bc7b1d37e95f179b4c32cedde74",
+      "experiment_budget": 8,
+      "frozen_identifiers_sha256": "1165ce213b23bc97fb385b79a6a03c794902b9290b69919ab485f43ef321cd9b",
+      "budget_admission": {
+        "limits": {
+          "http_requests": 40,
+          "model_calls": 14,
+          "tokens": 20000,
+          "seconds": 60
+        },
+        "http_attempts_admitted": 2,
+        "model_calls_admitted": 0,
+        "tokens_observed": 0,
+        "elapsed_seconds": 0.0165,
+        "rejections": [
+          "adapter_has_no_enforceable_total_token_cap"
+        ]
+      },
+      "status": "BLOCKED",
+      "failure": {
+        "type": "BudgetExceeded",
+        "message": "adapter_has_no_enforceable_total_token_cap"
+      },
+      "top5_precision": null,
+      "top5_denominator": 0,
+      "independently_validated_root_causes": null,
+      "false_confirmations": null,
+      "http_requests": 2,
+      "engine_http_requests": 2,
+      "model_calls": 0,
+      "successful_model_responses": 0,
+      "tokens": {},
+      "runtime_seconds": 0.015,
+      "artifact": "current-secure/state.json"
+    },
+    {
+      "arm": "xixi",
+      "scenario": "vulnerable",
+      "fixture_sha256": "d30fd6cf22e141d69824226029be7eecca053748d4fbc74f0cafff7666c9e905",
+      "experiment_budget": 8,
+      "frozen_identifiers_sha256": "1165ce213b23bc97fb385b79a6a03c794902b9290b69919ab485f43ef321cd9b",
+      "budget_admission": {
+        "limits": {
+          "http_requests": 40,
+          "model_calls": 14,
+          "tokens": 20000,
+          "seconds": 60
+        },
+        "http_attempts_admitted": 2,
+        "model_calls_admitted": 0,
+        "tokens_observed": 0,
+        "elapsed_seconds": 0.0203,
+        "rejections": [
+          "adapter_has_no_enforceable_total_token_cap"
+        ]
+      },
+      "status": "BLOCKED",
+      "failure": {
+        "type": "BudgetExceeded",
+        "message": "adapter_has_no_enforceable_total_token_cap"
+      },
+      "top5_precision": null,
+      "top5_denominator": 0,
+      "independently_validated_root_causes": null,
+      "false_confirmations": null,
+      "http_requests": 2,
+      "engine_http_requests": 2,
+      "model_calls": 0,
+      "successful_model_responses": 0,
+      "tokens": {},
+      "runtime_seconds": 0.016,
+      "artifact": "xixi-vulnerable/state.json"
+    },
+    {
+      "arm": "xixi",
+      "scenario": "secure",
+      "fixture_sha256": "2838d2bf10597998edaf5519ab33799388464bc7b1d37e95f179b4c32cedde74",
+      "experiment_budget": 8,
+      "frozen_identifiers_sha256": "1165ce213b23bc97fb385b79a6a03c794902b9290b69919ab485f43ef321cd9b",
+      "budget_admission": {
+        "limits": {
+          "http_requests": 40,
+          "model_calls": 14,
+          "tokens": 20000,
+          "seconds": 60
+        },
+        "http_attempts_admitted": 2,
+        "model_calls_admitted": 0,
+        "tokens_observed": 0,
+        "elapsed_seconds": 0.027,
+        "rejections": [
+          "adapter_has_no_enforceable_total_token_cap"
+        ]
+      },
+      "status": "BLOCKED",
+      "failure": {
+        "type": "BudgetExceeded",
+        "message": "adapter_has_no_enforceable_total_token_cap"
+      },
+      "top5_precision": null,
+      "top5_denominator": 0,
+      "independently_validated_root_causes": null,
+      "false_confirmations": null,
+      "http_requests": 2,
+      "engine_http_requests": 2,
+      "model_calls": 0,
+      "successful_model_responses": 0,
+      "tokens": {},
+      "runtime_seconds": 0.02,
+      "artifact": "xixi-secure/state.json"
+    }
+  ],
+  "go": false,
+  "interpretation": "No uplift claim: blocked rows are unmeasured. Raw is a context ablation, not a separately validated baseline. IDs and admission budgets are frozen across arms. The existing Codex adapter lacks an enforceable total-token cap, so bounded comparison refuses inference; a cap-capable authorized adapter and independent Raw baseline remain required."
+}
