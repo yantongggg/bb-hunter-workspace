@@ -54,6 +54,7 @@ class Phase2LabTests(unittest.TestCase):
             score = lab.oracle()
             self.assertTrue(score["ordered_stateful_chain_observed"])
             self.assertEqual(score["validated_roots"], [
+                "deferred_artifact_cross_actor_read",
                 "deferred_artifact_revocation_epoch_mismatch"])
             self.assertTrue(lab.cleanup()["verified"])
         finally:

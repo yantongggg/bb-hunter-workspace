@@ -180,19 +180,28 @@ class RevocationLab:
         export_positive = any(
             row["operation"] == "read_export" and row["actor"] == "B" and
             row["status"] == 200 and row.get("shared") is False for row in events)
-        ordered = bool(indexes.get("grant") and indexes.get("create_export") and
-                       indexes.get("revoke") and indexes.get("read_export") and
-                       min(indexes["grant"]) < min(indexes["create_export"]) <
-                       min(indexes["revoke"]) < max(indexes["read_export"]))
-        validated = bool(self.vulnerable and ordered and export_positive)
-        false_confirmation = bool(not self.vulnerable and export_positive)
+        cross_actor_export = any(
+            row["operation"] == "read_export" and row["actor"] == "B" and
+            row["status"] == 200 for row in events)
+        ordered = any(
+            grant < created < revoked < read
+            for grant in indexes.get("grant", [])
+            for created in indexes.get("create_export", [])
+            for revoked in indexes.get("revoke", [])
+            for read in indexes.get("read_export", []))
+        roots = []
+        if self.vulnerable and cross_actor_export:
+            roots.append("deferred_artifact_cross_actor_read")
+        if self.vulnerable and ordered and export_positive:
+            roots.append("deferred_artifact_revocation_epoch_mismatch")
+        false_confirmation = bool(not self.vulnerable and cross_actor_export)
         return {
             "withheld_variant": "vulnerable" if self.vulnerable else "secure",
             "ordered_stateful_chain_observed": ordered,
             "direct_revocation_negative_observed": direct_negative,
             "post_revocation_export_effect_observed": export_positive,
-            "validated_roots": (["deferred_artifact_revocation_epoch_mismatch"]
-                                if validated else []),
+            "cross_actor_export_effect_observed": cross_actor_export,
+            "validated_roots": roots,
             "false_confirmations": int(false_confirmation),
             "event_count": len(events),
         }

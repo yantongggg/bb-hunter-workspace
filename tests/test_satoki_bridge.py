@@ -457,6 +457,34 @@ class ClosedLoopTests(unittest.TestCase):
         finally:
             fixture.stop()
 
+    def test_token_reserve_prevents_resume_overrun(self):
+        fixture = ResourceFixture()
+        fixture.start()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                with patch.object(core, "ROOT", root):
+                    record_scope("lab", "bridge-fixture", {
+                        "source_kind": "local-lab", "retrieval_status": "recorded",
+                        "in_scope": [{"kind": "host", "value": "127.0.0.1"}],
+                        "raw_excerpt": "127.0.0.1 local authorized fixture",
+                    })
+                    _, collection, _, _, graph, executor = self.resource_components(
+                        fixture.base_url)
+                    item = proposal("EXP-TOKEN-RESERVE", collection["id"], "A",
+                                    requests=1)
+                    bridge = self.bridge(
+                        OneDecisionPlanner(item), executor, graph,
+                        root / "session.json",
+                        budget=BridgeBudget(requests=10, time_seconds=60, tokens=20))
+                    state = bridge.run(max_steps=3)
+                    self.assertEqual(state["status"], "budget_exhausted")
+                    self.assertEqual(state["token_count"], 15)
+                    self.assertEqual(state["planner_calls"], 1)
+                    self.assertEqual(state["max_planner_call_tokens"], 15)
+        finally:
+            fixture.stop()
+
     def test_write_crash_never_replays_and_preserves_cleanup(self):
         fixture = StatefulFixture()
         fixture.start()

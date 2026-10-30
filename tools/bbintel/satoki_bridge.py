@@ -394,6 +394,7 @@ class ResearchBridge:
             state.setdefault("incomplete_validation", [])
             state.setdefault("cleanup_outstanding", [])
             state.setdefault("planner_call_inflight", None)
+            state.setdefault("max_planner_call_tokens", 0)
             state.setdefault("planner_plan", {
                 "revision": 0, "active_path": "", "queued_paths": [],
                 "decision_basis": "No durable planner decision has been recorded."})
@@ -406,6 +407,7 @@ class ResearchBridge:
             "planner_calls": 0, "no_progress_count": 0, "last_progress_fingerprint": "",
             "stop_reason": "", "cleanup_outstanding": [],
             "incomplete_validation": [], "planner_call_inflight": None,
+            "max_planner_call_tokens": 0,
             "planner_plan": {"revision": 0, "active_path": "", "queued_paths": [],
                              "decision_basis": "No durable planner decision has been recorded."},
             "elapsed_seconds": 0.0,
@@ -819,6 +821,12 @@ class ResearchBridge:
                 self.state["status"] = "budget_exhausted"
                 self.state["stop_reason"] = "explicit bridge budget exhausted"
                 break
+            reserve = int(self.state.get("max_planner_call_tokens") or 0)
+            if self.state["planner_calls"] and remaining["tokens"] < reserve:
+                self.state["status"] = "budget_exhausted"
+                self.state["stop_reason"] = (
+                    "remaining token budget is below the largest observed planner call")
+                break
             self.state["planner_call_inflight"] = {
                 "sequence": self.state["planner_calls"] + 1,
                 "started_utc": utc_now(),
@@ -839,6 +847,8 @@ class ResearchBridge:
             usage = decision["usage"]
             decision_tokens = usage["input_tokens"] + usage["output_tokens"]
             self.state["token_count"] += decision_tokens
+            self.state["max_planner_call_tokens"] = max(
+                int(self.state.get("max_planner_call_tokens") or 0), decision_tokens)
             self.state["planner_plan"] = decision_plan
             self.state["planner_call_inflight"] = None
             self._save()
