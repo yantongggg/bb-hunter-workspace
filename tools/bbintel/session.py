@@ -36,6 +36,8 @@ def save_session(session: dict[str, Any]) -> Path:
 
 
 def start_session(platform: str, target: str, use_roles: bool | None = None) -> dict[str, Any]:
+    from .partnership import checkpoint
+    checkpoint(platform, target, "research_start")
     existing = load_active(platform, target)
     if existing and existing.get("status") == "active":
         return existing
@@ -114,6 +116,8 @@ def _phase_ready(platform: str, target: str, phase: str) -> tuple[bool, str]:
 
 
 def advance(platform: str, target: str, force: bool = False) -> dict[str, Any]:
+    from .partnership import checkpoint
+    checkpoint(platform, target, "phase_checkpoint")
     session = load_active(platform, target) or start_session(platform, target)
     idx = SESSION_PHASES.index(session.get("phase") or "program_selection")
     if idx >= len(SESSION_PHASES) - 1:

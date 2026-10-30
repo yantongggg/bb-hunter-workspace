@@ -70,3 +70,27 @@ class ExchangeTests(unittest.TestCase):
 
 
 if __name__ == '__main__': unittest.main()
+
+class PartnershipTests(unittest.TestCase):
+    def test_actual_context_delivery_and_explicit_decision(self):
+        from unittest.mock import patch
+        from bbintel import core
+        from bbintel.partnership import Partnership
+        with tempfile.TemporaryDirectory() as tmp, patch.object(core, 'ROOT', Path(tmp)):
+            e = Exchange()
+            rc = candidate()
+            e.put(rc)
+            e.review(rc['id'], 1, reviewer='operator', reason='checked', approve=True)
+            p = Partnership('lab', 'test-lab')
+            context = p.context('research_start')
+            self.assertEqual(context['candidates'][0]['ref'], ref(rc))
+            self.assertIn('Think Wild', context['authority'])
+            p.record_decision({'partnership': [{'id': rc['id'], 'version': 1,
+                              'action': 'USE', 'reason': 'test independent child permission'}]}, 'D-001')
+            self.assertEqual(p.context('checkpoint')['candidates'], [])
+            state = json.loads((e.base / 'state/lab/test-lab.json').read_text())
+            events = state['records']['RC-TEST@1']['events']
+            self.assertEqual([x['status'] for x in events], ['RECEIVED', 'CONSIDERED', 'USED'])
+            with self.assertRaises(ValueError):
+                p.record_decision({'partnership': [{'id': 'RC-UNRECEIVED', 'version': 1,
+                                   'action': 'USE', 'reason': 'bad'}]}, 'D-002')
