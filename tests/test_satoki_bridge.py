@@ -267,7 +267,7 @@ class ContractTests(unittest.TestCase):
         write = {**read, "method": "POST"}
         write_key = executor.prepare(write)["key"]
         executor.state_epoch += 1
-        self.assertEqual(write_key, executor.prepare(write)["key"])
+        self.assertNotEqual(write_key, executor.prepare(write)["key"])
 
     def test_proposal_is_strict_and_keeps_provenance(self):
         valid = proposal("EXP-1", "ep-detail", "A")

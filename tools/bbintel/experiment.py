@@ -166,7 +166,9 @@ class ExperimentExecutor:
             path += "?" + urlencode(sorted((name, _string(value)) for name, value in query_values.items()))
         libbb.check_path(path)
         body = body_values or None
-        epoch = self.state_epoch if method in _READ_METHODS else None
+        # The durable epoch distinguishes a legitimate transition in a new
+        # state from replay of the same write after a crash in the old state.
+        epoch = self.state_epoch
         request_key = hashlib.sha256(json.dumps(
             [method, actor, path, body, epoch], ensure_ascii=False, sort_keys=True, separators=(",", ":"),
         ).encode()).hexdigest()
