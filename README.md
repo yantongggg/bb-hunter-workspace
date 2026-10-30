@@ -1,85 +1,135 @@
 # BB Hunter Workspace
 
-Private, version-controlled **bug bounty research workspace**. Organize everything by **platform → target → timestamped run**. Built so an agent and a human can hunt the way paid researchers actually hunt: product first, object/role matrix, one-delta experiments, persisted-state proof.
+BB Hunter is a private, evidence-first workspace for authorised Web and API bug
+bounty research. It combines target and scope records, controlled A/B cases,
+bounded model planning, deterministic comparators, resumable research state,
+independent validation and sanitized reporting.
 
-Method catalog: [docs/HUNTING_PLAYBOOK.md](docs/HUNTING_PLAYBOOK.md).
+The project is designed around a simple rule: an HTTP status or model claim is
+not a finding. Live-program candidates require scope authorization, linked run
+evidence, controls, reproduction and independent semantic review.
 
-## Directory structure
+## Current state
+
+As of 2026-10-30 the main research engine supports:
+
+- program scope and path authorization enforced again in the shared transport;
+- actor-separated bearer or cookie contexts without exposing credentials to
+  the model planner;
+- surface ingestion from HTML, JavaScript, HAR and OpenAPI;
+- deterministic and bounded model-driven experiment selection;
+- authorization, business-logic and multi-step workflow research;
+- one-delta A/B cases, negative/public controls and independent reproduction;
+- a write-ahead workflow journal with conservative same-actor cleanup;
+- evidence hashes whose later mutation revokes verification;
+- local Web and binary fixtures plus saved, scrubbed benchmark artifacts.
+
+The current benchmark does **not** establish live bounty discovery uplift. On
+the recorded Phase 3 fixture, the deterministic comparator found two validated
+root causes while the model run found none despite substantially higher token
+and runtime cost. See [review findings](docs/REVIEW_AND_OPEN_ISSUES_20261030.md).
+
+## Repository layout
 
 ```text
-.agents/skills/                     Coordinator + specialist SKILL.md files
-knowledge/                          Four-layer KB (sources, verified, techniques)
-platforms/
-  bugcrowd/<target>/
-  yeswehack/<target>/
-  hackerone/<target>/
-  lab/shop-lab/                     Intentionally vulnerable evaluation API
-    target.json                     Base URL, actor env names, program URL
-    README.md                       Surface, hypotheses and progress
-    cases/*.json                    Reusable request and assertion definitions
-    runs/<timestamp>/               command.sh, results.jsonl, summary.md
-    reports/                        Sanitized proof
-    evidence/                       Redacted notes only
-    research/                       Model, hypotheses, evidence, sessions, scope
-templates/target/                   New-target scaffolding
-templates/case-library/             API, authz, logic, race, GraphQL, SSRF cases
-tools/libbb.py                      Shared HTTPS helpers (no raw bodies)
-tools/bbctl.py                      Research intelligence CLI
-tools/bbintel/                      Modeling, hypotheses, KB, sessions, lab
-tools/lab_server.py                 Local shop-lab (127.0.0.1 only)
-tools/new_target.py                 Create target folder
-tools/run_cases.py                  Dry-run and sequential HTTPS replay
-tools/ab_compare.py                 Same case as token A vs token B
-tools/race_run.py                   Bounded concurrent replay
-tools/ingest_surface.py             Local JS / HAR / OpenAPI path extract
-tools/compare_runs.py               Compare historic results.jsonl
-scripts/save.sh                     Commit and push local changes
-docs/                               Playbook, workflow, case spec, engine, audit
+.agents/skills/              coordinator and specialist research skills
+knowledge/                   sources, verified cases, techniques and failures
+platforms/<platform>/<name>/ target, scope, cases, research and sanitized runs
+templates/case-library/      reusable authorization and business-logic cases
+tools/bbintel/               research engine, evidence, scope and workflow core
+tools/bbctl.py               status, model, hypothesis, session and finding CLI
+tools/run_cases.py           dry-run/execute case runner
+tools/run_web_research.py    bounded generalized research entry point
+artifacts/                   scrubbed benchmark outputs with recorded provenance
+tests/                       deterministic safety and regression contracts
+docs/                        workflow, architecture, benchmark and audit records
 ```
 
-## Get started
+## Quick start
+
+Create a target and inspect cases without sending HTTP:
 
 ```bash
 python3 tools/new_target.py --platform hackerone --target example-bank
 python3 tools/run_cases.py --platform hackerone --target example-bank
-```
-
-The last command is a **DRY RUN**. It does not send HTTP. Set an authorized HTTPS host in `target.json`, edit cases, load local env vars, then:
-
-```bash
-export BB_TOKEN_A='local-test-token-a'
-export BB_TOKEN_B='local-test-token-b'
-python3 tools/run_cases.py --platform hackerone --target example-bank --execute
-python3 tools/ab_compare.py --platform hackerone --target example-bank --case AUTHZ-001-own-profile.json --execute
-```
-
-Every execution writes a new timestamped run. Historic runs are preserved.
-
-```bash
-python3 tools/compare_runs.py path/to/old/results.jsonl path/to/new/results.jsonl
-python3 -m unittest discover -s tests -v
 python3 tools/bbctl.py status
-python3 tools/bbctl.py evaluate
 ```
 
-Do not push from this branch without explicit approval. `scripts/save.sh` commits **and** pushes.
+Before any live request:
+
+1. record the official program policy in `research/scope.json`;
+2. configure only self-owned test identities through environment variables;
+3. review every case's baseline, one modification, expected invariant and
+   negative control;
+4. use `--execute` only for an explicitly authorized HTTPS origin.
+
+Example:
+
+```bash
+export BB_TOKEN_A='owned-test-token-a'
+export BB_TOKEN_B='owned-test-token-b'
+python3 tools/run_cases.py \
+  --platform hackerone --target example-bank --execute
+```
+
+Secrets, cookies, response bodies, private evidence and customer data must not
+be committed, even to this private repository.
+
+## Tests
+
+Run the suite in a disposable clone or worktree:
+
+```bash
+python3 -m unittest discover -s tests -v
+git diff --check
+```
+
+The current suite passes, but some benchmark tests write research state under
+tracked fixture directories. Until test isolation is fixed, do not run the
+full suite in a working copy containing irreplaceable uncommitted research.
+
+Useful local evaluations:
+
+```bash
+python3 tools/bbctl.py evaluate
+python3 tools/eval_unseen_integrity.py --generation-only
+python3 tools/eval_generalized_loop.py --help
+python3 tools/eval_chain_research.py --help
+```
+
+Treat generated hypotheses as candidates. Recall without precision is not a
+useful bounty outcome.
 
 ## Skills
 
-Open this repository in Codex, Claude Code, or Grok. `python3 tools/skill_discovery.py` links `.agents/skills` into `~/.grok/skills` and `[skills] paths` so Grok loads the hunters from any working directory. Start with **$bb-hunter**. Dispatch **$js-recon**, **$api-surface-mapper**, **$api-authz-hunter**, **$api-auth-session**, **$api-input-contract**, **$business-logic-hunter**, **$race-state-hunter**, **$graphql-api-hunter**, **$ssrf-callback-hunter**, **$adversarial-reasoner**, **$knowledge-curator**, **$source-assisted-hunter**. Validate with **$false-positive-validator** and `bbctl finding confirm`. Write with **$bb-proof-reporter**.
+Open the repository in Codex, Claude Code or Grok and start with `$bb-hunter`.
+Specialists include API surface, authorization/session, input contracts,
+business logic, races, GraphQL, SSRF, source-assisted review, adversarial
+reasoning, knowledge curation and false-positive validation.
 
-Reasoning depth: `python3 tools/bbctl.py reason --task <task>`. Do not hardcode vendor reasoning knobs.
+`$ctf-solver` and the ScopeWeaver integration are separate capabilities.
+ScopeWeaver is not running merely because its operator Skill is installed.
 
-Engine docs: [Research engine](docs/RESEARCH_ENGINE.md), [Architecture audit](docs/ARCHITECTURE_AUDIT.md), [Benchmark](docs/BENCHMARK.md).
-Multi-step isolated-lab research: [Phase 3.2](docs/phase32-multistep-research.md).
+## Evidence and reporting boundary
 
-The yeswehack/superbank example has **no real test runs** and all endpoint paths are templates.
+- Lab findings may be machine-confirmed against fixture ground truth.
+- Live-program findings remain candidates until independent semantic review.
+- A response hash proves artifact consistency, not whether a resource was
+  intended to be public or whether a program accepts the impact.
+- Vendor acceptance or bounty payment must be recorded separately from local
+  reproduction status.
 
-Never commit secrets, cookies, access tokens, raw requests/responses, customer or banking data even to a private repository. See [Workflow](docs/WORKFLOW.md) and [Case format](docs/CASE_FORMAT.md).
+Read [AGENTS.md](AGENTS.md), [workflow](docs/WORKFLOW.md),
+[evidence integrity](docs/evidence-integrity.md), and
+[research engine](docs/RESEARCH_ENGINE.md) before active testing.
 
-## CTF solving and ScopeWeaver (ARTEX)
+## Development priorities
 
-- **$ctf-solver** works through web / pwn / reverse / crypto / forensics CTF challenges under `ctf/<event>/<challenge>/`.
-- **$scopeweaver-operator** talks to a separately running ScopeWeaver/ARTEX service. See [ScopeWeaver + Codex setup](integrations/scopeweaver/README.md).
-
-ScopeWeaver is **not** running just because these Skills exist.
+1. Make all tests and evaluations hermetic and non-mutating by default.
+2. Improve top-k precision and validated findings per request/hour rather than
+   generating more hypotheses.
+3. Add CI, automated secret scanning and a repository-wide licence.
+4. Separate large benchmark artifacts from the core review diff and define a
+   retention policy.
+5. Reconcile the independent `research-engagements` branch through its own
+   evidence and privacy review; it was not implicitly merged here.
