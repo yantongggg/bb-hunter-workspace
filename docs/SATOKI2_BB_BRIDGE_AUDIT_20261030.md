@@ -48,6 +48,10 @@ The session checkpoints:
 - cleanup obligations;
 - no-progress state and stop reason.
 
+The public session is paired with a chmod-0600 private Graph/executor checkpoint
+and request write-ahead journal. Every request consumes budget and records its
+intent before transport. State-changing entries are never automatically replayed
+after a crash; ambiguous responses remain cleanup/reconciliation obligations.
 Provider or process failures pause with a recoverable classification. Invalid
 contracts, scope mismatches, unknown endpoints and missing cleanup handlers fail
 closed. Raw response bodies and credential material are not checkpointed.

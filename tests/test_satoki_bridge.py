@@ -6,6 +6,7 @@ import os
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -151,6 +152,77 @@ class SequentialPlanner:
                 "usage": {"input_tokens": 10, "output_tokens": 5}}
 
 
+class InjectedCrash(BaseException):
+    pass
+
+
+class CrashAt:
+    def __init__(self, point):
+        self.point = point
+        self.triggered = False
+
+    def __call__(self, point):
+        if point == self.point and not self.triggered:
+            self.triggered = True
+            raise InjectedCrash(point)
+
+
+class StatefulFixture:
+    def __init__(self):
+        self.write_count = 0
+        fixture = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_POST(self):
+                if self.headers.get("Authorization") != "Bearer token-a":
+                    return self.reply(401, {"error": "auth"})
+                fixture.write_count += 1
+                return self.reply(201, {"actionId": f"A-{fixture.write_count}",
+                                        "status": "created"})
+
+            def reply(self, status, body):
+                raw = json.dumps(body).encode()
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+
+    @property
+    def base_url(self):
+        return f"http://127.0.0.1:{self.server.server_port}"
+
+    def start(self):
+        self.thread.start()
+
+    def stop(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=2)
+
+
+class OneDecisionPlanner:
+    def __init__(self, item):
+        self.item = item
+        self.used = False
+
+    def decide(self, _state):
+        if self.used:
+            return {"schema": PLANNER_RESPONSE_SCHEMA, "satoki2_commit": SATOKI_COMMIT,
+                    "action": "stop", "proposal": None, "reason": "done",
+                    "usage": {"input_tokens": 3, "output_tokens": 2}}
+        self.used = True
+        return {"schema": PLANNER_RESPONSE_SCHEMA, "satoki2_commit": SATOKI_COMMIT,
+                "action": "experiment", "proposal": self.item, "reason": "one bounded action",
+                "usage": {"input_tokens": 10, "output_tokens": 5}}
+
+
 class ContractTests(unittest.TestCase):
     def test_proposal_is_strict_and_keeps_provenance(self):
         valid = proposal("EXP-1", "ep-detail", "A")
@@ -187,6 +259,43 @@ class ContractTests(unittest.TestCase):
 
 
 class ClosedLoopTests(unittest.TestCase):
+    @staticmethod
+    def resource_components(base_url):
+        catalog = SurfaceCatalog()
+        collection = catalog.add(
+            "/api/resources", methods=["GET"], source="test",
+            source_type="fixture", confidence="observed")
+        detail = catalog.add(
+            "/api/resources/{resourceId}", methods=["GET"], source="test",
+            source_type="fixture", confidence="observed")
+        catalog.classify_access_intent(
+            "/api/resources/{resourceId}", intent="owner_only",
+            source="withheld local fixture oracle",
+            evidence_kind="fixture_oracle", lab=True)
+        auth = AuthContextStore.from_config(
+            {"actors": {"A": {"token_env": "ACTOR_A"},
+                        "B": {"token_env": "ACTOR_B"}}},
+            {"ACTOR_A": "token-a", "ACTOR_B": "token-b"})
+        graph = ObservationGraph()
+        executor = ExperimentExecutor(
+            base_url=base_url, platform="lab", target="bridge-fixture",
+            lab=True, catalog=catalog, graph=graph, auth=auth)
+        return catalog, collection, detail, auth, graph, executor
+
+    @staticmethod
+    def bridge(planner, executor, graph, state_path, *, crash_injector=None,
+               cleanup_handler=None, budget=None):
+        return ResearchBridge(
+            planner=planner, executor=executor,
+            validator=IndependentComparisonValidator(executor, graph),
+            mission_id="MISSION-1", platform="lab", target="bridge-fixture",
+            scope_ref="sha256:fixture-scope", satoki2_commit=SATOKI_COMMIT,
+            bb_hunter_commit=BB_COMMIT, state_path=state_path,
+            budget=budget or BridgeBudget(
+                requests=20, time_seconds=60, tokens=10000),
+            crash_injector=crash_injector, cleanup_handler=cleanup_handler,
+        )
+
     def test_real_bounded_http_loop_and_independent_controls(self):
         fixture = ResourceFixture()
         fixture.start()
@@ -254,6 +363,158 @@ class ClosedLoopTests(unittest.TestCase):
         item["cleanup"] = {"required": True, "steps": ["delete created fixture"],
                            "verification": "authenticated read returns 404"}
         self.assertEqual(validate_proposal(item)["method"], "POST")
+
+    def test_graph_executor_and_cumulative_budgets_restore_after_crash(self):
+        fixture = ResourceFixture()
+        fixture.start()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                state_path = root / "session.json"
+                with patch.object(core, "ROOT", root):
+                    record_scope("lab", "bridge-fixture", {
+                        "source_kind": "local-lab", "retrieval_status": "recorded",
+                        "in_scope": [{"kind": "host", "value": "127.0.0.1"}],
+                        "raw_excerpt": "127.0.0.1 local authorized fixture",
+                    })
+                    _, collection, _, _, graph, executor = self.resource_components(
+                        fixture.base_url)
+                    item = proposal("EXP-RESTORE", collection["id"], "A", requests=1)
+                    crash = CrashAt("before_session_checkpoint")
+                    first = self.bridge(
+                        OneDecisionPlanner(item), executor, graph, state_path,
+                        crash_injector=crash)
+                    time.sleep(1.05)
+                    with self.assertRaises(InjectedCrash):
+                        first.run(max_steps=1)
+
+                    _, _, _, _, restored_graph, restored_executor = (
+                        self.resource_components(fixture.base_url))
+                    second = self.bridge(
+                        OneDecisionPlanner(item), restored_executor, restored_graph,
+                        state_path)
+                    values = [restored_graph.resolve(handle)
+                              for handle in restored_graph.resources]
+                    self.assertIn("R-A-742", values)
+                    self.assertEqual(second.state["request_count"], 1)
+                    self.assertEqual(restored_executor.request_count, 1)
+                    self.assertEqual(len(restored_executor.attempted), 1)
+                    self.assertEqual(second.state["token_count"], 15)
+                    self.assertGreaterEqual(second.state["elapsed_seconds"], 1)
+                    before = second._remaining()
+                    second.run(max_steps=1, resume=True)
+                    self.assertEqual(second.state["request_count"], 1)
+                    self.assertLess(second._remaining()["tokens"], before["tokens"])
+        finally:
+            fixture.stop()
+
+    def test_write_crash_never_replays_and_preserves_cleanup(self):
+        fixture = StatefulFixture()
+        fixture.start()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                state_path = root / "session.json"
+                with patch.object(core, "ROOT", root):
+                    record_scope("lab", "bridge-fixture", {
+                        "source_kind": "local-lab", "retrieval_status": "recorded",
+                        "in_scope": [{"kind": "host", "value": "127.0.0.1"}],
+                        "raw_excerpt": "127.0.0.1 local authorized fixture",
+                    })
+
+                    def components():
+                        catalog = SurfaceCatalog()
+                        endpoint = catalog.add(
+                            "/api/actions", methods=["POST"], source="test",
+                            source_type="fixture", confidence="observed",
+                            body_fields=["note"])
+                        auth = AuthContextStore.from_config(
+                            {"actors": {"A": {"token_env": "ACTOR_A"},
+                                        "B": {"token_env": "ACTOR_B"}}},
+                            {"ACTOR_A": "token-a", "ACTOR_B": "token-b"})
+                        graph = ObservationGraph()
+                        executor = ExperimentExecutor(
+                            base_url=fixture.base_url, platform="lab",
+                            target="bridge-fixture", lab=True, catalog=catalog,
+                            graph=graph, auth=auth, allow_writes=True)
+                        return endpoint, graph, executor
+
+                    endpoint, graph, executor = components()
+                    item = proposal("EXP-WRITE-CRASH", endpoint["id"], "A", requests=1)
+                    item["method"] = "POST"
+                    item["parameter_bindings"] = [{
+                        "location": "json", "name": "note", "value_ref": "",
+                        "literal": "bounded", "value_type": "string"}]
+                    item["cleanup"] = {
+                        "required": True, "steps": ["remove created action"],
+                        "verification": "authenticated read reports absence"}
+                    crash = CrashAt("after_http_before_journal")
+                    first = self.bridge(
+                        OneDecisionPlanner(item), executor, graph, state_path,
+                        crash_injector=crash,
+                        cleanup_handler=lambda *_: {
+                            "status": "verified", "verified": True})
+                    with self.assertRaises(InjectedCrash):
+                        first.run(max_steps=1)
+                    self.assertEqual(fixture.write_count, 1)
+
+                    _, restored_graph, restored_executor = components()
+                    second = self.bridge(
+                        OneDecisionPlanner(item), restored_executor, restored_graph,
+                        state_path,
+                        cleanup_handler=lambda *_: {
+                            "status": "verified", "verified": True})
+                    recovered = second.state["experiments"]["EXP-WRITE-CRASH"]["result"]
+                    self.assertEqual(
+                        recovered["recoverable_failure"]["classification"],
+                        "ambiguous_state_change_after_crash")
+                    self.assertTrue(second.state["cleanup_outstanding"])
+                    self.assertEqual(second.state["request_count"], 1)
+                    second.run(max_steps=2, resume=True)
+                    self.assertEqual(second.state["status"], "paused")
+                    self.assertEqual(fixture.write_count, 1)
+        finally:
+            fixture.stop()
+
+    def test_interrupted_validation_is_preserved_without_false_confirmation(self):
+        fixture = ResourceFixture()
+        fixture.start()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                state_path = root / "session.json"
+                with patch.object(core, "ROOT", root):
+                    record_scope("lab", "bridge-fixture", {
+                        "source_kind": "local-lab", "retrieval_status": "recorded",
+                        "in_scope": [{"kind": "host", "value": "127.0.0.1"}],
+                        "raw_excerpt": "127.0.0.1 local authorized fixture",
+                    })
+                    _, collection, detail, _, graph, executor = (
+                        self.resource_components(fixture.base_url))
+                    crash = CrashAt("before_independent_validation")
+                    first = self.bridge(
+                        SequentialPlanner(collection["id"], detail["id"]),
+                        executor, graph, state_path, crash_injector=crash)
+                    with self.assertRaises(InjectedCrash):
+                        first.run(max_steps=5)
+                    self.assertEqual(first.state["request_count"], 3)
+
+                    _, collection2, detail2, _, restored_graph, restored_executor = (
+                        self.resource_components(fixture.base_url))
+                    second = self.bridge(
+                        SequentialPlanner(collection2["id"], detail2["id"]),
+                        restored_executor, restored_graph, state_path)
+                    self.assertIn(
+                        "EXP-CROSS-READ", second.state["incomplete_validation"])
+                    self.assertEqual(second.state["status"], "paused")
+                    recovered = second.state["experiments"]["EXP-CROSS-READ"]["result"]
+                    self.assertFalse(
+                        recovered["independent_validation"]["independently_validated"])
+                    self.assertNotEqual(
+                        recovered["independent_validation"].get("status"), "confirmed")
+                    self.assertEqual(second.state["request_count"], 3)
+        finally:
+            fixture.stop()
 
 
 if __name__ == "__main__":

@@ -56,9 +56,18 @@ authorization and invalid-experiment failures.
 Experiment IDs are idempotency keys. Repeating the same ID and payload returns
 the stored result without a second request. Reusing an ID with different content
 pauses the session. State is atomically checkpointed after each experiment.
-Opaque resource values are intentionally not persisted in the public session;
-after a process restart, the caller must reconstruct them through authorized
-collection experiments before continuing dependent experiments.
+Opaque resource values, catalog observations and executor replay state are
+persisted only in a chmod-0600 private checkpoint beside the public session.
+They are restored before a resumed Planner call and are never included in model
+context.
+
+Every HTTP attempt is reserved in a chmod-0600 write-ahead journal before the
+transport runs. Request budget is consumed at reservation time. A crash after a
+state-changing request may leave the outcome ambiguous, but the same request key
+is never replayed automatically. The session pauses with its cleanup obligation
+and incomplete validation visible. Completed Planner usage is checkpointed
+before execution; an interrupted Planner call with unknown final usage also
+pauses instead of resetting the token budget.
 
 ## Explicit entrypoint
 
@@ -77,10 +86,9 @@ scope, set enabled to true, and run:
 Both the configuration flag and --enable are required. Nothing changes the
 existing BB Hunter Planner or default CLI behavior.
 
-A paused, pin-matched session can be continued explicitly with --resume. After
-a process restart, private resource values are not restored from the public
-checkpoint; the Planner must first repeat authorized collection steps to
-reconstruct any opaque handles needed by dependent experiments.
+A paused, pin-matched session can be continued explicitly with --resume.
+Ambiguous state-changing requests and unknown Planner usage require manual
+reconciliation first and cannot be bypassed with --resume.
 
 State-changing experiments fail closed unless they declare cleanup and the host
 application supplies a cleanup handler. The current CLI intentionally supplies
@@ -103,6 +111,10 @@ HTTP closed loop:
 The test uses a deterministic contract driver so it validates BB Hunter's
 adapter, executor and evidence boundary. It does not prove that SATOKI2's model
 autonomously chose the experiments.
+
+Crash-injection regressions cover reservation-before-send, response-before-WAL,
+response-before-session-checkpoint, Graph/executor restoration, cumulative
+budgets, cleanup obligations and interrupted independent validation.
 
 The cross-repository smoke also builds SATOKI2's bb-hunter-bridge command and
 runs BB Hunter → SATOKI2 executable → SATOKI2 provider → typed response. Its

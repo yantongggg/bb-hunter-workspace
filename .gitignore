@@ -42,6 +42,8 @@ venv/
 **/credentials.json
 **/research/workflow_journal.json
 **/satoki-bridge-session.json
+**/satoki-bridge-session-private.json
+**/satoki-bridge-session-journal.json
 **/bridge-artifacts/
 **/headers.private.json
 **/evidence/private/

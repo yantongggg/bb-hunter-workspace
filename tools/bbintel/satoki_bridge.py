@@ -185,6 +185,93 @@ class StdioSatokiPlanner:
         return response
 
 
+class RequestRecoveryJournal:
+    """Private write-ahead log for every bridge-owned HTTP attempt."""
+
+    SCHEMA = "satoki2.bb.request-journal.v1"
+
+    def __init__(self, path: Path):
+        self.path = path
+        if path.is_file():
+            value = read_json(path)
+            if (not isinstance(value, dict) or value.get("schema") != self.SCHEMA or
+                    not isinstance(value.get("entries"), list)):
+                raise BridgeContractError("invalid bridge request journal")
+            self.entries = value["entries"]
+        else:
+            self.entries: list[dict[str, Any]] = []
+
+    def _save(self) -> None:
+        write_json(self.path, {"schema": self.SCHEMA, "updated_utc": utc_now(),
+                               "entries": self.entries})
+        os.chmod(self.path, 0o600)
+
+    def begin(self, request: dict[str, Any], *, experiment_id: str,
+              proposal_sha256: str, phase: str, replay: bool,
+              cleanup_required: bool) -> str:
+        if len(self.entries) >= 10000:
+            raise BridgeContractError("bridge request journal is full")
+        method = str(request.get("method") or "").upper()
+        request_key = str(request.get("key") or "")
+        if method not in READ_METHODS and any(
+                row.get("request_key") == request_key and row.get("method") not in READ_METHODS
+                for row in self.entries):
+            raise BridgeContractError(
+                "state-changing request was already journaled and cannot be replayed")
+        ticket = f"BR-{len(self.entries) + 1:06d}"
+        self.entries.append({
+            "ticket": ticket, "experiment_id": experiment_id,
+            "proposal_sha256": proposal_sha256, "phase": phase,
+            "status": "started", "started_utc": utc_now(), "replay": bool(replay),
+            "request_key": request_key, "method": method,
+            "actor": request.get("actor"), "endpoint": request.get("endpoint"),
+            "resource_refs": list(request.get("resource_refs") or []),
+            "path_sha256": hashlib.sha256(str(request.get("path") or "").encode()).hexdigest(),
+            "body_sha256": _digest(request.get("body")),
+            "cleanup_required": bool(cleanup_required),
+        })
+        self._save()
+        return ticket
+
+    def finish(self, ticket: str, *, execution: dict[str, Any] | None,
+               error: BaseException | None) -> None:
+        row = next((item for item in self.entries if item.get("ticket") == ticket), None)
+        if row is None or row.get("status") != "started":
+            raise BridgeContractError("request completion does not match a journal entry")
+        if error is not None:
+            row.update({"status": "failure_observed", "failure_class": type(error).__name__,
+                        "finished_utc": utc_now()})
+        else:
+            sanitized = {key: value for key, value in (execution or {}).items()
+                         if key != "_response_text"}
+            row.update({"status": "response_observed", "execution": sanitized,
+                        "finished_utc": utc_now()})
+        self._save()
+
+    def complete_experiment(self, experiment_id: str, *, cleanup_verified: bool) -> None:
+        changed = False
+        for row in self.entries:
+            if row.get("experiment_id") != experiment_id:
+                continue
+            if row.get("method") not in READ_METHODS and not cleanup_verified:
+                continue
+            if row.get("status") in {"response_observed", "failure_observed"}:
+                row["status"] = "completed"
+                row["completed_utc"] = utc_now()
+                changed = True
+        if changed:
+            self._save()
+
+    def unresolved(self) -> list[dict[str, Any]]:
+        return [row for row in self.entries if row.get("status") != "completed"]
+
+    def public_unresolved(self) -> list[dict[str, Any]]:
+        return [{key: row.get(key) for key in (
+            "ticket", "experiment_id", "phase", "status", "method", "actor",
+            "endpoint", "cleanup_required")}
+            for row in self.unresolved()]
+
+
 class ResearchBridge:
     """Run a sequential planning loop while keeping SATOKI2 outside the executor."""
 
@@ -193,7 +280,8 @@ class ResearchBridge:
                  mission_id: str, platform: str, target: str, scope_ref: str,
                  satoki2_commit: str, bb_hunter_commit: str, state_path: Path,
                  budget: BridgeBudget, max_no_progress: int = 3,
-                 cleanup_handler: Callable[[dict[str, Any], dict[str, Any]], dict[str, Any]] | None = None):
+                 cleanup_handler: Callable[[dict[str, Any], dict[str, Any]], dict[str, Any]] | None = None,
+                 crash_injector: Callable[[str], None] | None = None):
         self.planner = planner
         self.executor = executor
         self.validator = validator
@@ -207,8 +295,24 @@ class ResearchBridge:
         self.budget = budget
         self.max_no_progress = max_no_progress
         self.cleanup_handler = cleanup_handler
+        self.crash_injector = crash_injector
+        self.private_path = state_path.with_name(state_path.stem + "-private.json")
+        self.journal = RequestRecoveryJournal(
+            state_path.with_name(state_path.stem + "-journal.json"))
+        self._active_experiment = ""
+        self._active_proposal_sha256 = ""
+        self._active_phase = "execution"
+        self._active_request_limit = 0
+        self._active_requests = 0
+        self._active_cleanup_required = False
         self.started = time.monotonic()
         self.state = self._load()
+        self._restore_private()
+        self._elapsed_base = float(self.state.get("elapsed_seconds") or 0)
+        self.started = time.monotonic()
+        self.executor.before_request = self._before_request
+        self.executor.after_request = self._after_request
+        self._reconcile_recovery()
 
     def _load(self) -> dict[str, Any]:
         if self.state_path.is_file():
@@ -217,6 +321,10 @@ class ResearchBridge:
                     state.get("satoki2_commit") != self.satoki2_commit or
                     state.get("bb_hunter_commit") != self.bb_hunter_commit):
                 raise BridgeContractError("saved bridge state does not match the pinned session")
+            state.setdefault("elapsed_seconds", 0.0)
+            state.setdefault("incomplete_validation", [])
+            state.setdefault("cleanup_outstanding", [])
+            state.setdefault("planner_call_inflight", None)
             return state
         return {
             "schema": SESSION_SCHEMA, "mission_id": self.mission_id,
@@ -225,20 +333,202 @@ class ResearchBridge:
             "experiments": {}, "results": [], "request_count": 0, "token_count": 0,
             "planner_calls": 0, "no_progress_count": 0, "last_progress_fingerprint": "",
             "stop_reason": "", "cleanup_outstanding": [],
+            "incomplete_validation": [], "planner_call_inflight": None,
+            "elapsed_seconds": 0.0,
         }
 
+    def _elapsed(self) -> float:
+        return self._elapsed_base + max(0.0, time.monotonic() - self.started)
+
+    def _save_private(self) -> None:
+        value = {
+            "schema": "satoki2.bb.private-checkpoint.v1",
+            "mission_id": self.mission_id,
+            "satoki2_commit": self.satoki2_commit,
+            "bb_hunter_commit": self.bb_hunter_commit,
+            "updated_utc": utc_now(),
+            "elapsed_seconds": self._elapsed(),
+            "graph": self.executor.graph.private_checkpoint(),
+            "catalog": self.executor.catalog.to_dict(),
+            "executor": {
+                "attempted": sorted(self.executor.attempted),
+                "request_count": self.executor.request_count,
+            },
+        }
+        write_json(self.private_path, value)
+        os.chmod(self.private_path, 0o600)
+
+    def _restore_private(self) -> None:
+        if not self.private_path.is_file():
+            if self.state.get("request_count") or self.state.get("results"):
+                self.state["status"] = "paused"
+                self.state["stop_reason"] = "private recovery checkpoint is missing"
+            return
+        value = read_json(self.private_path)
+        if (not isinstance(value, dict) or
+                value.get("schema") != "satoki2.bb.private-checkpoint.v1" or
+                value.get("mission_id") != self.mission_id or
+                value.get("satoki2_commit") != self.satoki2_commit or
+                value.get("bb_hunter_commit") != self.bb_hunter_commit):
+            raise BridgeContractError("private recovery checkpoint does not match the session")
+        self.executor.graph.restore_private_checkpoint(value.get("graph") or {})
+        self.executor.catalog.restore_checkpoint(value.get("catalog") or {})
+        executor_state = value.get("executor") or {}
+        attempted = executor_state.get("attempted") or []
+        if not isinstance(attempted, list) or any(not isinstance(item, str) for item in attempted):
+            raise BridgeContractError("invalid executor recovery checkpoint")
+        self.executor.attempted = set(attempted)
+        restored_requests = int(executor_state.get("request_count") or 0)
+        self.executor.request_count = max(
+            restored_requests, int(self.state.get("request_count") or 0))
+        self.state["request_count"] = max(
+            int(self.state.get("request_count") or 0), restored_requests)
+        self.state["elapsed_seconds"] = max(
+            float(self.state.get("elapsed_seconds") or 0),
+            float(value.get("elapsed_seconds") or 0))
+
     def _save(self) -> None:
+        self.state["elapsed_seconds"] = self._elapsed()
         self.state["updated_utc"] = utc_now()
+        self._save_private()
         write_json(self.state_path, self.state)
         os.chmod(self.state_path, 0o600)
 
     def _remaining(self) -> dict[str, int]:
-        elapsed = int(time.monotonic() - self.started)
+        elapsed = int(self._elapsed())
         return {
             "requests": max(0, self.budget.requests - self.state["request_count"]),
             "time_seconds": max(0, self.budget.time_seconds - elapsed),
             "tokens": max(0, self.budget.tokens - self.state["token_count"]),
         }
+
+    def _inject(self, point: str) -> None:
+        if self.crash_injector:
+            self.crash_injector(point)
+
+    def _cleanup_obligation(self, experiment_id: str, status: str) -> None:
+        current = next((row for row in self.state["cleanup_outstanding"]
+                        if isinstance(row, dict) and
+                        row.get("experiment_id") == experiment_id), None)
+        if current is None:
+            current = {"experiment_id": experiment_id}
+            self.state["cleanup_outstanding"].append(current)
+        current.update({"status": status, "updated_utc": utc_now()})
+
+    def _before_request(self, request: dict[str, Any], replay: bool) -> str:
+        if not self._active_experiment:
+            raise BridgeContractError("HTTP request has no active bridge experiment")
+        if self._remaining()["requests"] <= 0:
+            raise BridgeContractError("bridge request budget exhausted")
+        if self._active_request_limit and self._active_requests >= self._active_request_limit:
+            raise BridgeContractError("experiment request budget exhausted")
+        ticket = self.journal.begin(
+            request, experiment_id=self._active_experiment,
+            proposal_sha256=self._active_proposal_sha256,
+            phase=self._active_phase, replay=replay,
+            cleanup_required=self._active_cleanup_required)
+        self._active_requests += 1
+        self.state["request_count"] += 1
+        if request["method"] not in READ_METHODS:
+            self._cleanup_obligation(self._active_experiment, "request_ambiguous")
+        self._save()
+        self._inject("after_request_reserved")
+        return ticket
+
+    def _after_request(self, ticket: str, request: dict[str, Any],
+                       execution: dict[str, Any] | None,
+                       error: BaseException | None) -> None:
+        self._inject("after_http_before_journal")
+        self.journal.finish(ticket, execution=execution, error=error)
+        if request["method"] not in READ_METHODS and execution is not None:
+            self._cleanup_obligation(self._active_experiment, "pending_cleanup")
+        self._save()
+        self._inject("after_response_journaled")
+
+    @staticmethod
+    def _compact_result(result: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "experiment_id": result["experiment_id"],
+            "disposition": result["disposition"],
+            "observation": result["observations"],
+            "contradictions": result["contradicting_observations"],
+            "proof_gaps": result["remaining_proof_gaps"],
+            "cleanup": result["cleanup"],
+            "independent_validation": result["independent_validation"],
+        }
+
+    def _recovery_result(self, row: dict[str, Any]) -> dict[str, Any]:
+        execution = row.get("execution") if isinstance(row.get("execution"), dict) else {}
+        observation = execution.get("observation") if isinstance(execution, dict) else {}
+        is_write = row.get("method") not in READ_METHODS
+        if row.get("status") == "started":
+            classification = (
+                "ambiguous_state_change_after_crash" if is_write else "interrupted_request")
+        elif row.get("status") == "failure_observed":
+            classification = "request_failure_before_checkpoint"
+        else:
+            classification = "response_observed_before_experiment_checkpoint"
+        cleanup = (
+            {"status": "pending_manual_reconciliation", "verified": False}
+            if is_write else {"status": "not_required", "verified": True})
+        return {
+            "schema": RESULT_SCHEMA, "mission_id": self.mission_id,
+            "experiment_id": row.get("experiment_id"), "disposition": "inconclusive",
+            "observations": observation or {}, "response_metadata": {},
+            "evidence_artifacts": [], "state_changes": [],
+            "contradicting_observations": [],
+            "remaining_proof_gaps": [
+                "experiment interrupted before durable completion",
+                "independent validation remains incomplete",
+            ],
+            "cleanup": cleanup,
+            "independent_validation": {
+                "status": "incomplete", "independently_validated": False},
+            "recoverable_failure": {
+                "classification": classification, "recoverable": not is_write,
+                "detail": "request journal preserved the interrupted boundary"},
+            "budget_usage": {
+                "requests": 1, "tokens": 0, "time_seconds": int(self._elapsed())},
+        }
+
+    def _reconcile_recovery(self) -> None:
+        changed = False
+        recovered_read_experiments: set[str] = set()
+        for row in self.journal.unresolved():
+            experiment_id = str(row.get("experiment_id") or "")
+            if not experiment_id:
+                continue
+            if (row.get("phase") == "validation" and
+                    experiment_id not in self.state["incomplete_validation"]):
+                self.state["incomplete_validation"].append(experiment_id)
+                changed = True
+            if row.get("method") not in READ_METHODS:
+                self._cleanup_obligation(experiment_id, "recovery_required")
+                changed = True
+            else:
+                recovered_read_experiments.add(experiment_id)
+            if experiment_id not in self.state["experiments"]:
+                result = self._recovery_result(row)
+                self.state["experiments"][experiment_id] = {
+                    "proposal_sha256": row.get("proposal_sha256"), "result": result}
+                self.state["results"].append(self._compact_result(result))
+                changed = True
+        for experiment_id in recovered_read_experiments:
+            self.journal.complete_experiment(experiment_id, cleanup_verified=True)
+        if self.state.get("planner_call_inflight"):
+            self.state["status"] = "paused"
+            self.state["stop_reason"] = "planner call interrupted with unknown token usage"
+            changed = True
+        elif self.journal.unresolved():
+            self.state["status"] = "paused"
+            self.state["stop_reason"] = "request recovery reconciliation required"
+            changed = True
+        elif self.state["incomplete_validation"]:
+            self.state["status"] = "paused"
+            self.state["stop_reason"] = "independent validation was interrupted"
+            changed = True
+        if changed:
+            self._save()
 
     def _planner_state(self) -> dict[str, Any]:
         return {
@@ -252,6 +542,8 @@ class ResearchBridge:
             "observation_graph": self.executor.graph.prompt_view(),
             "recent_results": self.state["results"][-12:],
             "cleanup_outstanding": self.state["cleanup_outstanding"],
+            "incomplete_validation": self.state["incomplete_validation"],
+            "request_journal_unresolved": self.journal.public_unresolved(),
             "rules": {"planner_cannot_execute": True, "planner_cannot_confirm": True,
                       "provenance_labels": sorted(PROVENANCE),
                       "confirmation_owner": "BB Hunter canonical evidence gate"},
@@ -310,7 +602,13 @@ class ResearchBridge:
         if proposal["method"] not in READ_METHODS and self.cleanup_handler is None:
             raise BridgeContractError("state-changing experiment requires a configured cleanup handler")
         intention = self._intention(proposal)
-        before_requests = self.executor.request_count
+        before_requests = self.state["request_count"]
+        self._active_experiment = proposal["experiment_id"]
+        self._active_proposal_sha256 = _digest(proposal)
+        self._active_phase = "execution"
+        self._active_request_limit = proposal["budgets"]["requests"]
+        self._active_requests = 0
+        self._active_cleanup_required = bool(proposal["cleanup"]["required"])
         try:
             execution = self.executor.execute(intention)
             disposition, failure = "observed", None
@@ -329,10 +627,18 @@ class ResearchBridge:
             "canonical_confirmation": "required",
         }
         candidate = self._candidate(proposal) if disposition == "observed" else None
-        consumed = self.executor.request_count - before_requests
-        remaining_for_controls = self._remaining()["requests"] - consumed
+        remaining_for_controls = self._remaining()["requests"]
         if candidate and remaining_for_controls >= 6 and proposal["budgets"]["requests"] >= 7:
+            if proposal["experiment_id"] not in self.state["incomplete_validation"]:
+                self.state["incomplete_validation"].append(proposal["experiment_id"])
+            self._active_phase = "validation"
+            self._save()
+            self._inject("before_independent_validation")
             validation = self.validator.validate(candidate, intention)
+            self.state["incomplete_validation"] = [
+                item for item in self.state["incomplete_validation"]
+                if item != proposal["experiment_id"]]
+            self._save()
         elif candidate:
             validation = {"status": "inconclusive", "independently_validated": False,
                           "missing": ["independent_control_request_budget"],
@@ -342,14 +648,18 @@ class ResearchBridge:
         if disposition == "observed" and proposal["method"] not in READ_METHODS:
             cleanup = self.cleanup_handler(proposal, execution)  # type: ignore[misc]
             if not cleanup.get("verified"):
-                self.state["cleanup_outstanding"].append(proposal["experiment_id"])
+                self._cleanup_obligation(proposal["experiment_id"], "cleanup_unverified")
+            else:
+                self.state["cleanup_outstanding"] = [
+                    row for row in self.state["cleanup_outstanding"]
+                    if not isinstance(row, dict) or
+                    row.get("experiment_id") != proposal["experiment_id"]]
             state_changes.append({"kind": "bounded_write",
                                   "cleanup_status": cleanup.get("status")})
         sanitized_execution = {key: value for key, value in execution.items()
                                if key != "_response_text"}
         evidence = [self._artifact(proposal["experiment_id"], sanitized_execution)]
-        used_requests = self.executor.request_count - before_requests
-        self.state["request_count"] += used_requests
+        used_requests = self.state["request_count"] - before_requests
         observations = sanitized_execution.get("observation", {}) if disposition == "observed" else {}
         contradictions = []
         if disposition == "observed" and observations.get("status", 0) >= 400:
@@ -370,11 +680,17 @@ class ResearchBridge:
             "remaining_proof_gaps": sorted(set(proof_gaps)), "cleanup": cleanup,
             "independent_validation": validation, "recoverable_failure": failure,
             "budget_usage": {"requests": used_requests, "tokens": 0,
-                             "time_seconds": int(time.monotonic() - self.started)},
+                             "time_seconds": int(self._elapsed())},
         }
 
     def run(self, *, max_steps: int = 20, resume: bool = False) -> dict[str, Any]:
         if resume and self.state["status"] == "paused":
+            if (self.state.get("planner_call_inflight") or
+                    any(row.get("method") not in READ_METHODS
+                        for row in self.journal.unresolved())):
+                self.state["stop_reason"] = "manual recovery is required before resume"
+                self._save()
+                return self.state
             self.state["status"] = "running"
             self.state["stop_reason"] = ""
         if self.state["status"] != "running":
@@ -385,16 +701,28 @@ class ResearchBridge:
                 self.state["status"] = "budget_exhausted"
                 self.state["stop_reason"] = "explicit bridge budget exhausted"
                 break
+            self.state["planner_call_inflight"] = {
+                "sequence": self.state["planner_calls"] + 1,
+                "started_utc": utc_now(),
+                "remaining_tokens": remaining["tokens"],
+            }
+            self._save()
+            self._inject("after_planner_reserved")
             try:
                 decision = self.planner.decide(self._planner_state())
             except (PlannerUnavailable, BridgeContractError) as exc:
                 self.state["status"] = "paused"
-                self.state["stop_reason"] = "planner contract failure: " + str(exc)
+                self.state["stop_reason"] = (
+                    "planner failed with unknown final token usage: " + str(exc))
+                self._save()
                 break
             self.state["planner_calls"] += 1
             usage = decision["usage"]
             decision_tokens = usage["input_tokens"] + usage["output_tokens"]
             self.state["token_count"] += decision_tokens
+            self.state["planner_call_inflight"] = None
+            self._save()
+            self._inject("after_planner_usage_checkpoint")
             if self.state["token_count"] > self.budget.tokens:
                 self.state["status"] = "budget_exhausted"
                 self.state["stop_reason"] = "planner token budget exhausted"
@@ -435,15 +763,7 @@ class ResearchBridge:
                     }
                 self.state["experiments"][proposal["experiment_id"]] = {
                     "proposal_sha256": proposal_digest, "result": result}
-            compact = {
-                "experiment_id": result["experiment_id"],
-                "disposition": result["disposition"],
-                "observation": result["observations"],
-                "contradictions": result["contradicting_observations"],
-                "proof_gaps": result["remaining_proof_gaps"],
-                "cleanup": result["cleanup"],
-                "independent_validation": result["independent_validation"],
-            }
+            compact = self._compact_result(result)
             self.state["results"].append(compact)
             fingerprint = _digest({"observation": compact["observation"],
                                    "proof_gaps": compact["proof_gaps"]})
@@ -452,6 +772,16 @@ class ResearchBridge:
             else:
                 self.state["last_progress_fingerprint"] = fingerprint
                 self.state["no_progress_count"] = 0
+            self._inject("before_session_checkpoint")
+            self._save()
+            cleanup_still_open = any(
+                isinstance(row, dict) and
+                row.get("experiment_id") == result["experiment_id"]
+                for row in self.state["cleanup_outstanding"])
+            self.journal.complete_experiment(
+                result["experiment_id"],
+                cleanup_verified=bool(result["cleanup"].get("verified")) and
+                not cleanup_still_open)
             self._save()
             if self.state["no_progress_count"] >= self.max_no_progress:
                 self.state["status"] = "paused"
