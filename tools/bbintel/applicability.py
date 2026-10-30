@@ -29,12 +29,18 @@ def _scope_precondition(model: dict, scope: dict | None) -> bool:
 def _matching_endpoints(hyp: dict, model: dict) -> list[dict]:
     context = hyp.get("target_context") or {}
     target_path = str(context.get("endpoint") or "")
+    target_method = str(context.get("method") or "").upper()
     object_type = str(hyp.get("object_type") or "")
     matches = []
     for ep in model.get("endpoints") or []:
         path = str(ep.get("path") or "")
         if target_path:
             if path != target_path:
+                continue
+            if target_method and str(ep.get("method") or "").upper() != target_method:
+                continue
+            declared_types = ep.get("object_types") or []
+            if object_type and declared_types and object_type not in declared_types:
                 continue
         elif not object_type or object_type not in (ep.get("object_types") or []):
             continue
