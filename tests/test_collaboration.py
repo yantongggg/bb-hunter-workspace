@@ -67,10 +67,6 @@ class ExchangeTests(unittest.TestCase):
         self.assertEqual(a, self.exchange.migrate_legacy())
         self.assertEqual(old.read_bytes(), (Path(self.tmp.name) / a['files'][0]['archive']).read_bytes())
         self.assertEqual(self.exchange.poll('lab', 'test-lab', 'start'), [])
-
-
-if __name__ == '__main__': unittest.main()
-
 class PartnershipTests(unittest.TestCase):
     def test_actual_context_delivery_and_explicit_decision(self):
         from unittest.mock import patch
@@ -118,3 +114,42 @@ class FeedbackTests(unittest.TestCase):
             self.assertFalse(partner.exchange.approved(rc))
             artifact.write_text('{}')
             with self.assertRaises(ValueError): verify_feedback(partner.exchange, fb)
+class OutcomeTests(unittest.TestCase):
+    def test_outcomes_do_not_infer_negative_from_status(self):
+        from bbintel.partnership import result_outcome
+        self.assertEqual(result_outcome({'rejection': 'Duplicate candidate for the same endpoint'}, {})[0], 'DUPLICATE')
+        self.assertEqual(result_outcome({}, {'independently_validated': True})[0], 'VALIDATED')
+        self.assertEqual(result_outcome({}, {'status': 403})[0], 'INCONCLUSIVE')
+        checks = dict.fromkeys(('scope_enforced', 'two_distinct_identities', 'actor_scoped_workflows',
+                               'stable_legitimate_baseline', 'reader_control_is_distinct', 'public_control_is_distinct'), True)
+        checks['delta_matches_owner_resource'] = False
+        self.assertEqual(result_outcome({}, {'checks': checks})[0], 'NEGATIVE')
+        checks['stable_legitimate_baseline'] = False
+        self.assertEqual(result_outcome({}, {'checks': checks})[0], 'INCONCLUSIVE')
+
+class KnowledgeBridgeTests(unittest.TestCase):
+    def test_curate_never_crosses_data_roots_or_promotes(self):
+        from unittest.mock import patch
+        from bbintel import core, knowledge
+        from bbintel.partnership import curate_candidate
+        with tempfile.TemporaryDirectory() as tmp, patch.object(core, 'ROOT', Path(tmp)):
+            e = Exchange()
+            rc = candidate()
+            e.put(rc)
+            e.review(rc['id'], 1, reviewer='operator', reason='checked', approve=True)
+            with self.assertRaisesRegex(ValueError, 'KB data root'):
+                curate_candidate(e, rc)
+            layers = {i: Path(tmp) / 'knowledge' / name for i, name in (
+                (1, 'layer1-sources'), (2, 'layer2-verified'), (3, 'layer3-techniques'), (4, 'layer4-skills'))}
+            with patch.object(knowledge, 'LAYER_DIRS', layers):
+                a = curate_candidate(e, rc)
+                self.assertEqual(a, curate_candidate(e, rc))
+                rows = knowledge.sources()
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(rows[0]['pipeline_status'], 'source_recorded')
+                self.assertEqual(rows[0]['verification_status'], 'unverified')
+                self.assertFalse(layers[2].exists())
+
+
+if __name__ == '__main__':
+    unittest.main()
