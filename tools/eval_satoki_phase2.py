@@ -18,7 +18,8 @@ from bbintel.generic_validation import IndependentComparisonValidator
 from bbintel.observations import ObservationGraph
 from bbintel.phase2_lab import RevocationLab
 from bbintel.satoki_bridge import (
-    BridgeBudget, PLANNER_RESPONSE_SCHEMA, ResearchBridge, StdioSatokiPlanner,
+    BridgeBudget, PLANNER_RESPONSE_SCHEMA, PlannerUnavailable, ResearchBridge,
+    StdioSatokiPlanner,
 )
 from bbintel.scope import record_scope
 from bbintel.surface import SurfaceCatalog
@@ -101,7 +102,10 @@ class DirectBridgePlanner(CodexPlanner):
                   "slot names and opaque value_ref handles from state. For stop/pause proposal is null. "
                   "Return JSON only.\n" + json.dumps(visible, ensure_ascii=False,
                                                      separators=(",", ":")))
-        answer = self._invoke(prompt, response_schema, "medium")
+        try:
+            answer = self._invoke(prompt, response_schema, "medium")
+        except RuntimeError as exc:
+            raise PlannerUnavailable(str(exc)) from exc
         metric = self.invocations[-1]
         usage = metric.get("usage") or {}
         input_tokens = int(usage.get("input_tokens", 0))
@@ -236,6 +240,8 @@ def run_one(*, arm: str, vulnerable: bool, model: str, satoki_binary: Path,
             bridge.resolve_cleanup(str(row["experiment_id"]),
                                    status=cleanup["status"], verified=True)
         state = bridge.state
+        if "planner failed with unknown final token usage" in state.get("stop_reason", ""):
+            interruptions += 1
         oracle = lab.oracle()
         plan = state.get("planner_plan") or {}
         result = {
@@ -272,6 +278,10 @@ def summarize(rows: list[dict[str, Any]], model: str) -> dict[str, Any]:
         by_arm[arm] = {
             "validated_roots": roots, "validated_root_count": len(roots),
             "novel_recall": len(roots),
+            "novel_recall_fraction": round(len(roots) / 2, 3),
+            "missed_roots": sorted(set([
+                "deferred_artifact_cross_actor_read",
+                "deferred_artifact_revocation_epoch_mismatch"]) - set(roots)),
             "false_confirmations": sum(row["false_confirmations"] for row in selected),
             "requests": sum(row["requests"] for row in selected),
             "tokens": sum(row["tokens"] for row in selected),
@@ -279,6 +289,8 @@ def summarize(rows: list[dict[str, Any]], model: str) -> dict[str, Any]:
             "interruptions": sum(row["interruptions"] for row in selected),
             "cleanup_complete": all(row["cleanup_complete"] for row in selected),
             "human_interventions": sum(row["human_interventions"] for row in selected),
+            "requests_per_root": (round(sum(row["requests"] for row in selected) /
+                                        len(roots), 3) if roots else None),
         }
     return {
         "schema": "satoki2.bb.phase2-matched-benchmark.v1",
