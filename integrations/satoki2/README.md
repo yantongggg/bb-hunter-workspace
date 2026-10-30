@@ -1,0 +1,113 @@
+# SATOKI2 research bridge
+
+This directory contains the default-off BB Hunter side of a narrow SATOKI2
+planning bridge. It is an interoperability layer, not a source merge and not a
+replacement for BB Hunter's Planner.
+
+## Verified baselines
+
+The exact pins are recorded in [BASELINES.json](BASELINES.json):
+
+- BB Hunter main: ee2f7f42c4c336b23dabbf0b45abfb45a0c07079
+- SATOKI2 main: 51007eb953cb91ce6ee23c7e44ca75f5d52d94e8
+
+BB Hunter PRs #7–#10 and SATOKI2 PRs #40–#42 were inspected but are not
+dependencies. Development began from the BB Hunter commit above on
+feature/satoki2-bb-research-bridge. SATOKI2 was audited from a detached,
+read-only checkout.
+
+## Trust boundary
+
+SATOKI2 receives only:
+
+- a compact target and scope reference;
+- public actor references and one-way credential-group identifiers;
+- the bounded Surface Catalog;
+- opaque resource handles and sanitized observation metadata;
+- previous dispositions, proof gaps, cleanup status and remaining budgets.
+
+SATOKI2 does not receive BB Hunter credentials, cookies, raw response bodies,
+private traffic, direct HTTP tools or a confirmation capability. It may return
+one ExperimentProposal or pause/stop. BB Hunter then validates the v1 contract,
+scope, actor, endpoint, parameter bindings, request/time/token budget and cleanup
+requirements before its existing ExperimentExecutor can send a request.
+
+The adapter invokes an argv array without a shell and gives the child a minimal
+environment. BB credential variables and values are removed. The external
+process must echo the pinned SATOKI2 commit. This is defense in depth, not an OS
+network sandbox; production evaluation must additionally run the planner
+process in a reviewed network-isolated container.
+
+The independent comparison validator remains separate. Even a successfully
+validated local candidate is returned as pending_canonical_confirmation;
+SATOKI2 cannot set BB Hunter's finding status.
+
+## Contracts
+
+- [ExperimentProposal v1](contracts/v1/experiment-proposal.schema.json)
+- [ExperimentResult v1](contracts/v1/experiment-result.schema.json)
+
+Proposals retain OBSERVED, DOCUMENTED, INFERRED, ANALOGY or UNKNOWN provenance.
+A negative runtime outcome remains separate from tool, infrastructure, timeout,
+authorization and invalid-experiment failures.
+
+Experiment IDs are idempotency keys. Repeating the same ID and payload returns
+the stored result without a second request. Reusing an ID with different content
+pauses the session. State is atomically checkpointed after each experiment.
+Opaque resource values are intentionally not persisted in the public session;
+after a process restart, the caller must reconstruct them through authorized
+collection experiments before continuing dependent experiments.
+
+## Explicit entrypoint
+
+Copy and review [config.example.json](config.example.json), record the target
+scope, set enabled to true, and run:
+
+    python3 tools/run_satoki_bridge.py \
+      --config /absolute/path/to/reviewed-config.json \
+      --satoki-checkout /absolute/path/to/pinned/satoki2 \
+      --planner-command-json '["/absolute/path/to/satoki-planner-adapter"]' \
+      --enable
+
+Both the configuration flag and --enable are required. Nothing changes the
+existing BB Hunter Planner or default CLI behavior.
+
+A paused, pin-matched session can be continued explicitly with --resume. After
+a process restart, private resource values are not restored from the public
+checkpoint; the Planner must first repeat authorized collection steps to
+reconstruct any opaque handles needed by dependent experiments.
+
+State-changing experiments fail closed unless they declare cleanup and the host
+application supplies a cleanup handler. The current CLI intentionally supplies
+no write cleanup handler, so it is read-only even if a proposal requests a
+write.
+
+## What is actually validated
+
+Running python3 -m unittest tests.test_satoki_bridge -v executes a real loopback
+HTTP closed loop:
+
+1. collect actor A's resource;
+2. collect actor B's analogous resource;
+3. propose a cross-identity detail read;
+4. execute through BB Hunter's scoped transport;
+5. run legitimate baseline, changed actor, reader-owned negative control,
+   anonymous control and separate reproduction;
+6. write hash-addressed sanitized evidence and stop.
+
+The test uses a deterministic contract driver so it validates BB Hunter's
+adapter, executor and evidence boundary. It does not prove that SATOKI2's model
+autonomously chose the experiments.
+
+## Current decision
+
+- BB-side bridge contracts and bounded HTTP loop: **Engineering GO for review**.
+- Actual SATOKI2 Planner invocation: **NO-GO / unavailable on pinned main**.
+- Autonomous discovery uplift: **NO-GO / no matched model runs**.
+
+SATOKI2's pinned main has no stable planning-only API. Its Planner is coupled to
+the ARTEX database, graph and full tool runtime. Embedding it would violate the
+narrow boundary. A future SATOKI2-side PR should implement the documented stdio
+request/response contract without exposing Worker tools. Until that exists and
+passes the frozen benchmark, do not describe this as an autonomous discovery
+improvement.

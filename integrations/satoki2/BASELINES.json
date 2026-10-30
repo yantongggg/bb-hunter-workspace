@@ -1,0 +1,23 @@
+{
+  "schema": "bbintel.integration-baselines.v1",
+  "recorded_date": "2026-10-30",
+  "bb_hunter": {
+    "repository": "yantongggg/bb-hunter-workspace",
+    "branch": "main",
+    "commit": "ee2f7f42c4c336b23dabbf0b45abfb45a0c07079"
+  },
+  "satoki2": {
+    "repository": "saladbkp/satoki2",
+    "branch": "main",
+    "commit": "51007eb953cb91ce6ee23c7e44ca75f5d52d94e8"
+  },
+  "excluded_development_lines": [
+    "bb-hunter-workspace PR #7",
+    "bb-hunter-workspace PR #8",
+    "bb-hunter-workspace PR #9",
+    "bb-hunter-workspace PR #10",
+    "satoki2 PR #40",
+    "satoki2 PR #41",
+    "satoki2 PR #42"
+  ]
+}
