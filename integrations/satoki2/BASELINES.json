@@ -11,7 +11,7 @@
     "branch": "main",
     "commit": "51007eb953cb91ce6ee23c7e44ca75f5d52d94e8",
     "integration_branch": "feature/bb-hunter-bridge",
-    "integration_commit": "4c60d84eb5f431200368648bf561aeb9f1410f24"
+    "integration_commit": "1b4d4aef978189584717117ab750b0d13e725d37"
   },
   "excluded_development_lines": [
     "bb-hunter-workspace PR #7",

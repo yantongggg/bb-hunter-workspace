@@ -23,7 +23,7 @@ from bbintel.surface import SurfaceCatalog
 from eval_satoki_phase2 import DirectBridgePlanner, satoki_planner
 
 
-SATOKI_COMMIT = "4c60d84eb5f431200368648bf561aeb9f1410f24"
+SATOKI_COMMIT = "1b4d4aef978189584717117ab750b0d13e725d37"
 MISSION = "PHASE21-WITHHELD-GENERALIZATION"
 SCOPE_REF = "sha256:phase21-withheld-loopback-v1"
 BUDGET = BridgeBudget(requests=48, time_seconds=480, tokens=360000)

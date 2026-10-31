@@ -301,6 +301,29 @@ class ContractTests(unittest.TestCase):
         finally:
             fixture.stop()
 
+    def test_public_token_accounting_metadata_is_not_treated_as_a_credential(self):
+        fixture = ResourceFixture()
+        fixture.start()
+        try:
+            _, collection, _, _, graph, executor = ClosedLoopTests.resource_components(
+                fixture.base_url)
+            with tempfile.TemporaryDirectory() as tmp:
+                bridge = ResearchBridge(
+                    planner=OneDecisionPlanner(proposal("EXP-METADATA", collection["id"], "A")),
+                    executor=executor,
+                    validator=IndependentComparisonValidator(executor, graph),
+                    mission_id="MISSION-1", platform="lab", target="bridge-fixture",
+                    scope_ref="sha256:fixture-scope", satoki2_commit=SATOKI_COMMIT,
+                    bb_hunter_commit=BB_COMMIT, state_path=Path(tmp) / "session.json",
+                    budget=BridgeBudget(requests=2, time_seconds=10, tokens=100),
+                    knowledge_context={"estimated_token_overhead": 719,
+                                       "usage": {"input_tokens": 10, "output_tokens": 2}},
+                )
+                self.assertEqual(bridge._planner_state()["context_kb"][
+                    "estimated_token_overhead"], 719)
+        finally:
+            fixture.stop()
+
     def test_stdio_adapter_pins_commit_and_strips_bb_credentials(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

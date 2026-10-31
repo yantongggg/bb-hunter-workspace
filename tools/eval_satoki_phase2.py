@@ -26,7 +26,7 @@ from bbintel.scope import record_scope
 from bbintel.surface import SurfaceCatalog
 
 
-SATOKI_COMMIT = "4c60d84eb5f431200368648bf561aeb9f1410f24"
+SATOKI_COMMIT = "1b4d4aef978189584717117ab750b0d13e725d37"
 BB_COMMIT = "31b9e1ec570edb5e81d80df8caa14ff68cfe5452"
 MISSION = "PHASE2-WITHHELD-REVOCATION"
 SCOPE_REF = "sha256:phase2-withheld-loopback"

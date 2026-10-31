@@ -26,6 +26,9 @@ READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 PROVENANCE = {"OBSERVED", "DOCUMENTED", "INFERRED", "ANALOGY", "UNKNOWN"}
 _SENSITIVE_KEY_PARTS = {"token", "secret", "password", "cookie", "authorization",
                         "credential", "bearer"}
+_PUBLIC_TOKEN_METADATA = {"tokens", "token_count", "input_tokens", "output_tokens",
+                          "remaining_tokens", "max_planner_call_tokens",
+                          "estimated_token_overhead"}
 
 
 class BridgeContractError(ValueError):
@@ -48,7 +51,7 @@ def _contains_sensitive_key(value: Any) -> bool:
     if isinstance(value, dict):
         for key, child in value.items():
             normalized = str(key).lower().replace("-", "_")
-            if normalized == "credential_group":
+            if normalized == "credential_group" or normalized in _PUBLIC_TOKEN_METADATA:
                 if _contains_sensitive_key(child):
                     return True
                 continue
