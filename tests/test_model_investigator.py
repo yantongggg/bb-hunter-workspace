@@ -190,6 +190,12 @@ class ModelLoopTests(unittest.TestCase):
         self.assertEqual(classify_codex_failure(
             '{"type":"error","message":"opaque failure"}', ""),
             ("provider_error", False))
+        self.assertEqual(classify_codex_failure(
+            "", "bb-hunter-bridge: codex cli used its own tool instead of ARTEX tools"),
+            ("internal_tool", False))
+        self.assertEqual(classify_codex_failure(
+            "", "bb-hunter-bridge: codex cli denied the request"),
+            ("policy_denied", False))
 
         def rejected(cmd, **_kwargs):
             return CompletedProcess(cmd, 1, "", f"connection reset: {secret}")
