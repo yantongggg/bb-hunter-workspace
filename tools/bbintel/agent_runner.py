@@ -207,6 +207,44 @@ def _schema_diagnostic(stdout: str, stderr: str) -> str | None:
     return output[output.index(marker):output.index(marker) + 500].strip()
 
 
+def classify_codex_failure(stdout: str, stderr: str) -> tuple[str, bool]:
+    """Classify a CLI failure without persisting provider output.
+
+    The boolean only records whether a later, separately authorized call may be
+    reasonable. It never triggers an automatic retry: interrupted benchmark
+    trials and unknown token usage must remain visible.
+    """
+    text = (stderr + "\n" + stdout).lower()
+    patterns = (
+        ("authentication", False, ("please log in", "login required", "failed to refresh token",
+                                    "access token could not be refreshed", "authentication expired")),
+        ("hardware_key_required", False, ("authorized hardware keys", "hardware key")),
+        ("policy_denied", False, ("policy denied", "cybersecurity risk", "request was blocked")),
+        ("rate_limited", True, ("rate limit", "too many requests", "status 429", "usage limit")),
+        ("model_unavailable", True, ("model is not available", "model_not_found",
+                                      "unsupported model", "does not exist or you do not have access")),
+        ("server_error", True, ("status 500", "status 502", "status 503", "status 504",
+                                 "internal server error", "service unavailable")),
+        ("transport", True, ("connection reset", "connection refused", "connection closed",
+                              "error sending request", "failed to connect", "dns error",
+                              "timed out while", "stream disconnected", "transport error")),
+        ("invalid_schema", False, ("invalid schema for response_format",)),
+        ("configuration", False, ("unexpected argument", "unknown config key",
+                                   "invalid configuration", "strict config")),
+    )
+    for name, retry_eligible, needles in patterns:
+        if any(needle in text for needle in needles):
+            return name, retry_eligible
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("type") == "error" or event.get("error"):
+            return "provider_error", False
+    return "cli_exit", False
+
+
 class CodexPlanner:
     decision_source = "model"
 
@@ -281,7 +319,9 @@ class CodexPlanner:
                                         timeout=self.timeout, check=False)
             except subprocess.TimeoutExpired as exc:
                 self.invocations.append({"effort": effort, "seconds": round(time.monotonic() - started, 3),
-                                         "status": "timeout", "prompt_bytes": len(prompt.encode())})
+                                         "status": "timeout", "error_class": "timeout",
+                                         "retry_eligible": True,
+                                         "prompt_bytes": len(prompt.encode())})
                 raise RuntimeError("Codex planner timed out") from exc
             metric = {"effort": effort, "seconds": round(time.monotonic() - started, 3),
                       "status": "ok" if result.returncode == 0 else "failed", "exit_code": result.returncode,
@@ -317,14 +357,26 @@ class CodexPlanner:
             diagnostic = _schema_diagnostic(result.stdout, result.stderr) if result.returncode else None
             if diagnostic:
                 metric["status"] = "invalid_schema"
+                metric["error_class"] = "invalid_schema"
+                metric["retry_eligible"] = False
                 metric["diagnostic"] = diagnostic
+            elif result.returncode:
+                error_class, retry_eligible = classify_codex_failure(
+                    result.stdout, result.stderr)
+                metric["error_class"] = error_class
+                metric["retry_eligible"] = retry_eligible
+                metric["stdout_bytes"] = len(result.stdout.encode())
+                metric["stderr_bytes"] = len(result.stderr.encode())
             self.invocations.append(metric)
             if metric["tool_calls"]:
                 raise RuntimeError("Codex planner attempted a tool call; this decision is invalid")
             if diagnostic:
                 raise RuntimeError("Codex planner schema rejected: " + diagnostic)
             if result.returncode != 0 or not output_path.is_file():
-                raise RuntimeError(f"Codex planner invocation failed (exit {result.returncode}); no experiment was selected")
+                error_class = str(metric.get("error_class") or "missing_output")
+                raise RuntimeError(
+                    f"Codex planner invocation failed ({error_class}; exit {result.returncode}); "
+                    "no experiment was selected")
             try:
                 return json.loads(output_path.read_text())
             except ValueError as exc:

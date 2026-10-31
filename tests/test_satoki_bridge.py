@@ -243,6 +243,23 @@ class OneDecisionPlanner:
 
 
 class ContractTests(unittest.TestCase):
+    def test_phase21_preflight_gate_rejects_partial_or_tool_using_samples(self):
+        from eval_satoki_phase21 import SATOKI_COMMIT, valid_preflight
+        sample = {
+            "schema": "satoki2.bb.codex-preflight.v1", "ready": True,
+            "model": "model-a", "satoki2_commit": SATOKI_COMMIT,
+            "attempts_required": 1,
+            "codex_version": {"exit_code": 0}, "login_status": {"exit_code": 0},
+            "direct": [{"status": "ok", "exit_code": 0, "tool_calls": 0,
+                        "model": "model-a"}],
+            "satoki2": [{"status": "ok"}],
+        }
+        self.assertTrue(valid_preflight(sample, "model-a"))
+        self.assertFalse(valid_preflight({**sample, "satoki2": []}, "model-a"))
+        unsafe = json.loads(json.dumps(sample))
+        unsafe["direct"][0]["tool_calls"] = 1
+        self.assertFalse(valid_preflight(unsafe, "model-a"))
+
     def test_read_recheck_is_scoped_to_persisted_state_epoch(self):
         catalog = SurfaceCatalog()
         endpoint = catalog.add(
@@ -359,6 +376,34 @@ class ContractTests(unittest.TestCase):
             self.assertEqual(result["action"], "stop")
             self.assertEqual(adapter.attestation["checkout_commit"], commit)
             self.assertRegex(adapter.attestation["command_sha256"], r"^[a-f0-9]{64}$")
+
+    def test_stdio_adapter_preserves_sanitized_provider_failure_class(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script = root / "planner.py"
+            script.write_text(
+                "import sys\n"
+                "print('HTTP status 429: rate limit; private-detail', file=sys.stderr)\n"
+                "raise SystemExit(1)\n",
+                encoding="utf-8",
+            )
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "add", "planner.py"], check=True)
+            subprocess.run(
+                ["git", "-C", str(root), "-c", "user.name=Bridge Test",
+                 "-c", "user.email=bridge-test@example.invalid", "commit", "-qm", "fixture"],
+                check=True)
+            commit = subprocess.run(
+                ["git", "-C", str(root), "rev-parse", "HEAD"], check=True,
+                text=True, capture_output=True).stdout.strip()
+            adapter = StdioSatokiPlanner(
+                [sys.executable, str(script)], satoki2_commit=commit, cwd=root)
+            with self.assertRaisesRegex(
+                    Exception, r"SATOKI2 planner failed \(rate_limited; exit 1\)") as raised:
+                adapter.decide({"remaining_budget": {"time_seconds": 5}})
+            self.assertNotIn("private-detail", str(raised.exception))
+            self.assertEqual(adapter.last_failure["error_class"], "rate_limited")
+            self.assertTrue(adapter.last_failure["retry_eligible"])
 
     def test_stdio_adapter_rejects_mismatched_or_dirty_checkout(self):
         with tempfile.TemporaryDirectory() as tmp:

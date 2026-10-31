@@ -1,0 +1,35 @@
+{
+  "schema": "satoki2.bb.codex-preflight.v1",
+  "model": "gpt-6.1-sol",
+  "satoki2_commit": "1b4d4aef978189584717117ab750b0d13e725d37",
+  "attempts_required": 3,
+  "codex_version": {"exit_code": 0, "stdout": "codex-cli 0.165.0", "stderr_bytes": 0},
+  "login_status": {"exit_code": 0, "stdout": "", "stderr_bytes": 24},
+  "direct": [
+    {"effort": "high", "seconds": 5.801, "status": "ok", "exit_code": 0,
+     "prompt_bytes": 198, "tool_calls": 0, "model": "gpt-6.1-sol",
+     "usage": {"input_tokens": 11093, "cached_input_tokens": 0,
+               "cache_write_input_tokens": 0, "output_tokens": 33,
+               "reasoning_output_tokens": 12}},
+    {"effort": "high", "seconds": 4.851, "status": "ok", "exit_code": 0,
+     "prompt_bytes": 198, "tool_calls": 0, "model": "gpt-6.1-sol",
+     "usage": {"input_tokens": 11095, "cached_input_tokens": 0,
+               "cache_write_input_tokens": 0, "output_tokens": 33,
+               "reasoning_output_tokens": 12}},
+    {"effort": "high", "seconds": 4.911, "status": "ok", "exit_code": 0,
+     "prompt_bytes": 198, "tool_calls": 0, "model": "gpt-6.1-sol",
+     "usage": {"input_tokens": 11097, "cached_input_tokens": 0,
+               "cache_write_input_tokens": 0, "output_tokens": 19,
+               "reasoning_output_tokens": 0}}
+  ],
+  "satoki2": [
+    {"status": "ok", "action": "pause",
+     "usage": {"input_tokens": 16267, "output_tokens": 268}},
+    {"status": "ok", "action": "pause",
+     "usage": {"input_tokens": 16265, "output_tokens": 266}},
+    {"status": "ok", "action": "pause",
+     "usage": {"input_tokens": 16267, "output_tokens": 264}}
+  ],
+  "ready": true,
+  "runtime_seconds": 47.17
+}

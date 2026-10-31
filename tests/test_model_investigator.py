@@ -181,6 +181,29 @@ class ModelLoopTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             _normalize_decision({"action": "stop", "experiment": {"params": []}})
 
+    def test_codex_failure_is_classified_without_persisting_provider_text(self):
+        from subprocess import CompletedProcess
+        from bbintel.agent_runner import CodexPlanner, classify_codex_failure
+        secret = "private-provider-detail"
+        self.assertEqual(classify_codex_failure("", "HTTP status 429: rate limit"),
+                         ("rate_limited", True))
+        self.assertEqual(classify_codex_failure(
+            '{"type":"error","message":"opaque failure"}', ""),
+            ("provider_error", False))
+
+        def rejected(cmd, **_kwargs):
+            return CompletedProcess(cmd, 1, "", f"connection reset: {secret}")
+
+        with patch("bbintel.agent_runner.shutil.which", return_value="/usr/bin/codex"), \
+             patch("bbintel.agent_runner.subprocess.run", side_effect=rejected):
+            planner = CodexPlanner()
+            with self.assertRaisesRegex(RuntimeError, r"transport; exit 1") as raised:
+                planner.decide({"recent_experiments": []})
+        self.assertNotIn(secret, str(raised.exception))
+        self.assertEqual(planner.invocations[0]["error_class"], "transport")
+        self.assertTrue(planner.invocations[0]["retry_eligible"])
+        self.assertNotIn("diagnostic", planner.invocations[0])
+
     def test_benchmark_marks_model_schema_failure_invalid(self):
         from eval_model_loop_blind import build_report
         row = {"scenario": "pivot_vulnerable", "mode": "codex", "verified_root_causes": 0,

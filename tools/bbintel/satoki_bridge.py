@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
+from .agent_runner import classify_codex_failure
 from .core import read_json, utc_now, write_json
 from .experiment import ExperimentExecutor
 from .generic_validation import IndependentComparisonValidator
@@ -194,6 +195,7 @@ class StdioSatokiPlanner:
         self.allowed_environment = tuple(allowed_environment)
         self.blocked_environment = blocked_environment or set()
         self.blocked_values = {value for value in (blocked_values or set()) if value}
+        self.last_failure: dict[str, Any] | None = None
         try:
             head = subprocess.run(
                 ["git", "-C", str(cwd), "rev-parse", "HEAD"], text=True,
@@ -237,6 +239,7 @@ class StdioSatokiPlanner:
         return safe
 
     def decide(self, state: dict[str, Any]) -> dict[str, Any]:
+        self.last_failure = None
         request = {"schema": PLANNER_REQUEST_SCHEMA, "satoki2_commit": self.satoki2_commit,
                    "research_state": state}
         payload = _stable(request)
@@ -251,9 +254,23 @@ class StdioSatokiPlanner:
                 timeout=max(1, min(self.timeout, remaining_time)), check=False,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
+            self.last_failure = {
+                "error_class": "timeout" if isinstance(exc, subprocess.TimeoutExpired)
+                else "process_unavailable",
+                "retry_eligible": True,
+            }
             raise PlannerUnavailable(f"SATOKI2 planner unavailable: {type(exc).__name__}") from exc
         if completed.returncode != 0:
-            raise PlannerUnavailable(f"SATOKI2 planner exited with status {completed.returncode}")
+            error_class, retry_eligible = classify_codex_failure(
+                completed.stdout, completed.stderr)
+            self.last_failure = {
+                "error_class": error_class, "retry_eligible": retry_eligible,
+                "exit_code": completed.returncode,
+                "stdout_bytes": len(completed.stdout.encode()),
+                "stderr_bytes": len(completed.stderr.encode()),
+            }
+            raise PlannerUnavailable(
+                f"SATOKI2 planner failed ({error_class}; exit {completed.returncode})")
         try:
             response = json.loads(completed.stdout)
         except json.JSONDecodeError as exc:
