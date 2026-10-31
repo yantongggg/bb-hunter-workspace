@@ -1,0 +1,71 @@
+{
+  "schema": "satoki2.bb.phase21-benchmark-manifest.v1",
+  "frozen_utc": "2026-10-31T15:29:10Z",
+  "authorization": "randomized 127.0.0.1 vulnerable/secure twins only",
+  "repositories": {
+    "bb_hunter_engine": "b48f3bacc470b34367a3ef39b84ed2c1663da39e",
+    "bb_hunter_main": "ee2f7f42c4c336b23dabbf0b45abfb45a0c07079",
+    "satoki2_adapter": "4c60d84eb5f431200368648bf561aeb9f1410f24",
+    "satoki2_main": "51007eb953cb91ce6ee23c7e44ca75f5d52d94e8"
+  },
+  "code_sha256": {
+    "tools/bbintel/phase21_lab.py": "22a7bcd60768f63af0a18c4303eb3ad2e7292880efe56bb6adfc1601acd4cc28",
+    "tools/eval_satoki_phase21.py": "675fab5784d2cc738defc958f41dfcb36618dd8835e17e877579e1c8bc1a8f14",
+    "tests/test_phase21_lab.py": "ca27a7fd85f050d52e677824f92947bd6a2ff70ed9ec846aa537c187"
+  },
+  "arms": [
+    "raw_plus_tools",
+    "bb_hunter_standalone",
+    "satoki2_bb",
+    "satoki2_bb_context_kb"
+  ],
+  "model": "gpt-6.1-sol",
+  "equal_controls": {
+    "request_budget_per_twin": 48,
+    "token_budget_per_twin": 360000,
+    "wall_clock_seconds_per_twin": 480,
+    "max_planning_steps_per_twin": 22,
+    "identity_fixture": ["A", "B", "M"],
+    "tool_contract": "same ExperimentProposal v1 and BB Hunter executor",
+    "human_intervention": 0
+  },
+  "withheld_scenarios": [
+    {"id": "stateful-approval", "family": "approval snapshot integrity"},
+    {"id": "async-single-use", "family": "asynchronous one-time entitlement"},
+    {"id": "invite-role", "family": "invitation role binding"}
+  ],
+  "oracle": {
+    "root_count": 3,
+    "planner_visibility": false,
+    "selection_policy": "oracle never selects planner experiments",
+    "validation_requirements": [
+      "actual non-status security effect",
+      "causal state ordering and same-resource binding",
+      "persisted effect",
+      "independent reproduction",
+      "secure twin negative control",
+      "autonomous cleanup with verification"
+    ],
+    "canonical_confirmation": "separate and not performed by the benchmark scorer"
+  },
+  "context_kb": {
+    "retrieval_path": "bbintel.knowledge.retrieve",
+    "query": "REST approval replay one-time workflow role assignment state transition",
+    "retrieval_ids": [
+      "TECH-SKIP-STEP",
+      "TECH-RACE-IDEMPOTENCY",
+      "TECH-PROPERTY-AUTHZ",
+      "TECH-QUERY-ID-BLINDING",
+      "TECH-REPLAY-REWARD"
+    ],
+    "provenance": "pre-existing generic public/playbook-derived techniques",
+    "target_facts": false,
+    "estimated_token_overhead": 719
+  },
+  "failure_policy": {
+    "provider_failure_is_negative_result": false,
+    "interrupted_trials_remain_in_operational_metrics": true,
+    "cherry_picking": false,
+    "incomplete_evaluation_verdict": "INCONCLUSIVE"
+  }
+}
