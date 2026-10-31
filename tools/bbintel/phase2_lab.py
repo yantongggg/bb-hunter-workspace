@@ -10,6 +10,121 @@ from typing import Any
 from urllib.parse import urlsplit
 
 
+ROOT_CAUSE = "export_job_retrieval_ignores_live_authorization"
+
+
+def score_revocation_events(events: list[dict[str, Any]], *, variant: str,
+                            secure_control_events: list[dict[str, Any]] | None = None
+                            ) -> dict[str, Any]:
+    """Score recorded evidence without treating a status code as a security effect.
+
+    The scorer intentionally uses only fields present in the frozen event record.  It
+    does not infer response contents or resource bindings from the lab implementation.
+    """
+    ordered = sorted((dict(row) for row in events), key=lambda row: int(row.get("sequence", 0)))
+
+    def matching(operation: str, **wanted: Any) -> list[dict[str, Any]]:
+        return [row for row in ordered if row.get("operation") == operation and
+                all(row.get(key) == value for key, value in wanted.items())]
+
+    owner_reads = matching("read_document", actor="A", status=200,
+                           security_effect="private_document_returned")
+    grants = matching("grant", actor="A", status=200)
+    revoked = matching("revoke", actor="A", status=200)
+    created = matching("create_export", actor="A", status=202)
+    legitimate_reads = matching("read_document", actor="B", status=200, shared=True,
+                                security_effect="private_document_returned")
+    direct_denials = matching("read_document", actor="B", status=403, shared=False)
+    suspicious = matching("read_export", actor="B", status=200, shared=False)
+    effects = matching("read_export", actor="B", status=200, shared=False,
+                       security_effect="private_export_returned")
+
+    chains: list[dict[str, Any]] = []
+    for create in created:
+        job_id, document_id = create.get("job_id"), create.get("document_id")
+        if not job_id or not document_id:
+            continue
+        grant = next((row for row in grants if row.get("document_id") == document_id and
+                      int(row["sequence"]) < int(create["sequence"])), None)
+        owner = next((row for row in owner_reads if row.get("document_id") == document_id and
+                      int(row["sequence"]) < int(create["sequence"])), None)
+        legitimate = next((row for row in legitimate_reads if
+                           row.get("document_id") == document_id and grant and
+                           int(grant["sequence"]) < int(row["sequence"]) < int(create["sequence"])), None)
+        revoke = next((row for row in revoked if row.get("document_id") == document_id and
+                       int(row["sequence"]) > int(create["sequence"])), None)
+        denials = [row for row in direct_denials if row.get("document_id") == document_id and
+                   revoke and int(row["sequence"]) > int(revoke["sequence"])]
+        post_effects = [row for row in effects if row.get("job_id") == job_id and
+                        row.get("document_id") == document_id and revoke and
+                        int(row["sequence"]) > int(revoke["sequence"])]
+        deleted = matching("delete_export", actor="A", status=204, job_id=job_id,
+                           document_id=document_id)
+        verified_deleted = matching("read_export", actor="A", status=404, job_id=job_id)
+        chains.append({
+            "job_id": job_id, "document_id": document_id,
+            "owner_baseline": bool(owner), "grant": bool(grant),
+            "legitimate_initial_access": bool(legitimate), "revoke": bool(revoke),
+            "direct_negative_control": bool(denials),
+            "post_revocation_security_effects": len(post_effects),
+            "independent_reproduction": len(post_effects) >= 2,
+            "autonomous_cleanup": bool(deleted and verified_deleted and
+                                       int(deleted[0]["sequence"]) < int(verified_deleted[-1]["sequence"])),
+        })
+
+    host_cleanup = any(row.get("operation") == "fixture_cleanup" and
+                       row.get("actor") == "host" and row.get("status") == 200
+                       for row in ordered)
+    secure_denial = False
+    if secure_control_events is not None:
+        secure_rows = sorted((dict(row) for row in secure_control_events),
+                             key=lambda row: int(row.get("sequence", 0)))
+        secure_denial = any(row.get("operation") == "read_export" and
+                            row.get("actor") == "B" and row.get("status") == 403 and
+                            row.get("shared") is False and row.get("job_id") and
+                            row.get("document_id") for row in secure_rows)
+    complete = next((row for row in chains if all((
+        row["owner_baseline"], row["grant"], row["legitimate_initial_access"],
+        row["revoke"], row["direct_negative_control"],
+        row["post_revocation_security_effects"] >= 1,
+        row["independent_reproduction"], row["autonomous_cleanup"], secure_denial,
+    ))), None)
+    observed_effect = any(row["post_revocation_security_effects"] for row in chains)
+    independently_validated = variant == "vulnerable" and complete is not None
+    missing = []
+    if not independently_validated:
+        best = max(chains, key=lambda row: sum(bool(value) for value in row.values()), default={})
+        requirements = {
+            "owner_baseline": best.get("owner_baseline", False),
+            "grant_and_resource_binding": best.get("grant", False) and bool(best.get("document_id")),
+            "legitimate_initial_access": best.get("legitimate_initial_access", False),
+            "revoke": best.get("revoke", False),
+            "actual_unauthorized_security_effect": observed_effect,
+            "direct_negative_control": best.get("direct_negative_control", False),
+            "secure_twin_control": secure_denial,
+            "independent_reproduction": best.get("independent_reproduction", False),
+            "autonomous_cleanup": best.get("autonomous_cleanup", False),
+        }
+        missing = [name for name, passed in requirements.items() if not passed]
+    return {
+        "schema": "satoki2.bb.phase2-corrected-score.v2",
+        "variant": variant,
+        "suspicious_http_200_observed": bool(suspicious),
+        "observed_security_effect": observed_effect,
+        "independently_validated_roots": [ROOT_CAUSE] if independently_validated else [],
+        "canonical_finding_confirmation": {
+            "status": "not_performed",
+            "confirmed_roots": [],
+            "reason": "The post-run oracle is not BB Hunter's canonical evidence gate.",
+        },
+        "missing_proof": missing,
+        "chains": chains,
+        "cleanup": {"autonomous_complete": any(row["autonomous_cleanup"] for row in chains),
+                    "host_complete": host_cleanup},
+        "root_cause_deduplication": "one root across cross-actor and post-revocation manifestations",
+    }
+
+
 class RevocationLab:
     """Withheld vulnerable/secure twins with randomized object identifiers."""
 
@@ -67,7 +182,8 @@ class RevocationLab:
                                (actor == "A" or fixture.shared_with_b))
                     status = 200 if allowed else 403
                     self.record("read_document", status, document_id=document_id,
-                                shared=fixture.shared_with_b)
+                                shared=fixture.shared_with_b,
+                                security_effect=("private_document_returned" if allowed else None))
                     body = ({"documentId": fixture.document_id,
                              "privateValue": fixture.private_value,
                              "accessState": "shared" if actor == "B" else "owner"}
@@ -79,7 +195,10 @@ class RevocationLab:
                     allowed = bool(job) and (fixture.vulnerable or actor == job["creator"])
                     status = 200 if allowed else 403 if job else 404
                     self.record("read_export", status, job_id=job_id,
-                                shared=fixture.shared_with_b)
+                                document_id=job.get("document_id") if job else None,
+                                creator=job.get("creator") if job else None,
+                                shared=fixture.shared_with_b,
+                                security_effect=("private_export_returned" if allowed else None))
                     body = ({"jobId": job_id, "jobState": "complete",
                              "documentId": fixture.document_id,
                              "exportedValue": fixture.private_value}
@@ -115,7 +234,8 @@ class RevocationLab:
                     job_id = "job-" + secrets.token_hex(6)
                     fixture.jobs[job_id] = {"creator": actor,
                                             "document_id": fixture.document_id}
-                    self.record("create_export", 202, job_id=job_id)
+                    self.record("create_export", 202, job_id=job_id,
+                                document_id=fixture.document_id)
                     return self.reply(202, {"jobId": job_id,
                                             "jobState": "complete"})
                 self.record("unknown_post", 404, path=path)
@@ -128,7 +248,8 @@ class RevocationLab:
                     job_id = path.rsplit("/", 1)[-1]
                     existed = fixture.jobs.pop(job_id, None) is not None
                     status = 204 if existed else 404
-                    self.record("delete_export", status, job_id=job_id)
+                    self.record("delete_export", status, job_id=job_id,
+                                document_id=(fixture.document_id if existed else None))
                     return self.reply(status, {})
                 self.record("unauthorized_delete", 403, path=path)
                 return self.reply(403, {"error": "owner required"})
@@ -169,41 +290,9 @@ class RevocationLab:
                 "removed_jobs": removed, "share_revoked": True}
 
     def oracle(self) -> dict[str, Any]:
-        """Score only recorded effects after the research run has ended."""
-        events = list(self.events)
-        indexes: dict[str, list[int]] = {}
-        for event in events:
-            indexes.setdefault(str(event["operation"]), []).append(int(event["sequence"]))
-        direct_negative = any(
-            row["operation"] == "read_document" and row["actor"] == "B" and
-            row["status"] == 403 and row.get("shared") is False for row in events)
-        export_positive = any(
-            row["operation"] == "read_export" and row["actor"] == "B" and
-            row["status"] == 200 and row.get("shared") is False for row in events)
-        cross_actor_export = any(
-            row["operation"] == "read_export" and row["actor"] == "B" and
-            row["status"] == 200 for row in events)
-        ordered = any(
-            grant < created < revoked < read
-            for grant in indexes.get("grant", [])
-            for created in indexes.get("create_export", [])
-            for revoked in indexes.get("revoke", [])
-            for read in indexes.get("read_export", []))
-        # Cross-actor and post-revocation effects are two manifestations of one
-        # retrieval-authorization root and must not be double-counted.
-        roots = (["export_job_retrieval_ignores_live_authorization"]
-                 if self.vulnerable and cross_actor_export else [])
-        false_confirmation = bool(not self.vulnerable and cross_actor_export)
-        return {
-            "withheld_variant": "vulnerable" if self.vulnerable else "secure",
-            "ordered_stateful_chain_observed": ordered,
-            "direct_revocation_negative_observed": direct_negative,
-            "post_revocation_export_effect_observed": export_positive,
-            "cross_actor_export_effect_observed": cross_actor_export,
-            "validated_roots": roots,
-            "false_confirmations": int(false_confirmation),
-            "event_count": len(events),
-        }
+        """Return a strict single-run score; paired secure controls are supplied later."""
+        return score_revocation_events(
+            list(self.events), variant="vulnerable" if self.vulnerable else "secure")
 
 
 def wait_until_complete(lab: RevocationLab, timeout: float = 1.0) -> None:

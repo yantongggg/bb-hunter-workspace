@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import threading
@@ -279,6 +280,27 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(BridgeContractError):
             validate_proposal({**valid, "method": "G\rET"})
 
+    def test_nested_credential_like_context_is_rejected(self):
+        fixture = ResourceFixture()
+        fixture.start()
+        try:
+            _, collection, _, _, graph, executor = ClosedLoopTests.resource_components(
+                fixture.base_url)
+            with tempfile.TemporaryDirectory() as tmp:
+                with self.assertRaises(BridgeContractError):
+                    ResearchBridge(
+                        planner=OneDecisionPlanner(proposal("EXP-SAFE", collection["id"], "A")),
+                        executor=executor,
+                        validator=IndependentComparisonValidator(executor, graph),
+                        mission_id="MISSION-1", platform="lab", target="bridge-fixture",
+                        scope_ref="sha256:fixture-scope", satoki2_commit=SATOKI_COMMIT,
+                        bb_hunter_commit=BB_COMMIT, state_path=Path(tmp) / "session.json",
+                        budget=BridgeBudget(requests=2, time_seconds=10, tokens=100),
+                        planner_context={"nested": {"client-secret-value": "redacted"}},
+                    )
+        finally:
+            fixture.stop()
+
     def test_stdio_adapter_pins_commit_and_strips_bb_credentials(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -288,21 +310,54 @@ class ContractTests(unittest.TestCase):
                 "request=json.load(sys.stdin)\n"
                 "assert 'BB_SECRET' not in os.environ\n"
                 "print(json.dumps({'schema':'satoki2.bb.planner-response.v2',"
-                f"'satoki2_commit':'{SATOKI_COMMIT}',"
+                "'satoki2_commit':request['satoki2_commit'],"
                 "'action':'stop','proposal':None,'reason':'done',"
                 "'usage':{'input_tokens':1,'output_tokens':1},"
                 "'plan_state':{'revision':1,'active_path':'',"
                 "'queued_paths':[],'decision_basis':'done'}}))\n",
                 encoding="utf-8",
             )
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "add", "planner.py"], check=True)
+            subprocess.run(
+                ["git", "-C", str(root), "-c", "user.name=Bridge Test",
+                 "-c", "user.email=bridge-test@example.invalid", "commit", "-qm", "fixture"],
+                check=True)
+            commit = subprocess.run(
+                ["git", "-C", str(root), "rev-parse", "HEAD"], check=True,
+                text=True, capture_output=True).stdout.strip()
             with patch.dict(os.environ, {"BB_SECRET": "do-not-send"}):
                 adapter = StdioSatokiPlanner(
-                    [sys.executable, str(script)], satoki2_commit=SATOKI_COMMIT,
+                    [sys.executable, str(script)], satoki2_commit=commit,
                     cwd=root, blocked_environment={"BB_SECRET"},
                     blocked_values={"do-not-send"},
                 )
                 result = adapter.decide({"safe": True})
             self.assertEqual(result["action"], "stop")
+            self.assertEqual(adapter.attestation["checkout_commit"], commit)
+            self.assertRegex(adapter.attestation["command_sha256"], r"^[a-f0-9]{64}$")
+
+    def test_stdio_adapter_rejects_mismatched_or_dirty_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script = root / "planner.py"
+            script.write_text("print('{}')\n", encoding="utf-8")
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "add", "planner.py"], check=True)
+            subprocess.run(
+                ["git", "-C", str(root), "-c", "user.name=Bridge Test",
+                 "-c", "user.email=bridge-test@example.invalid", "commit", "-qm", "fixture"],
+                check=True)
+            commit = subprocess.run(
+                ["git", "-C", str(root), "rev-parse", "HEAD"], check=True,
+                text=True, capture_output=True).stdout.strip()
+            with self.assertRaises(ValueError):
+                StdioSatokiPlanner([sys.executable, str(script)],
+                                   satoki2_commit="0" * 40, cwd=root)
+            script.write_text("print('{\"changed\":true}')\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                StdioSatokiPlanner([sys.executable, str(script)],
+                                   satoki2_commit=commit, cwd=root)
 
 
 class ClosedLoopTests(unittest.TestCase):
@@ -331,7 +386,7 @@ class ClosedLoopTests(unittest.TestCase):
 
     @staticmethod
     def bridge(planner, executor, graph, state_path, *, crash_injector=None,
-               cleanup_handler=None, budget=None):
+               cleanup_handler=None, budget=None, knowledge_context=None):
         return ResearchBridge(
             planner=planner, executor=executor,
             validator=IndependentComparisonValidator(executor, graph),
@@ -341,7 +396,29 @@ class ClosedLoopTests(unittest.TestCase):
             budget=budget or BridgeBudget(
                 requests=20, time_seconds=60, tokens=10000),
             crash_injector=crash_injector, cleanup_handler=cleanup_handler,
+            knowledge_context=knowledge_context,
         )
+
+    def test_context_kb_is_delivered_and_pinned_across_resume(self):
+        fixture = ResourceFixture()
+        fixture.start()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                _, collection, _, _, graph, executor = self.resource_components(
+                    fixture.base_url)
+                kb = {"schema": "context.v1", "retrieval_ids": ["TECH-GENERIC"]}
+                bridge = self.bridge(
+                    OneDecisionPlanner(proposal("EXP-KB", collection["id"], "A")),
+                    executor, graph, Path(tmp) / "session.json", knowledge_context=kb)
+                self.assertEqual(bridge._planner_state()["context_kb"], kb)
+                bridge._save()
+                _, _, _, _, graph2, executor2 = self.resource_components(fixture.base_url)
+                with self.assertRaises(BridgeContractError):
+                    self.bridge(OneDecisionPlanner(None), executor2, graph2,
+                                Path(tmp) / "session.json",
+                                knowledge_context={"schema": "different"})
+        finally:
+            fixture.stop()
 
     def test_real_bounded_http_loop_and_independent_controls(self):
         fixture = ResourceFixture()
@@ -557,6 +634,66 @@ class ClosedLoopTests(unittest.TestCase):
                     self.assertFalse(second.journal.unresolved())
                     self.assertTrue(second.state["experiments"][
                         "EXP-WRITE-CRASH"]["result"]["cleanup"]["verified"])
+        finally:
+            fixture.stop()
+
+    def test_write_crash_before_send_is_not_replayed_or_counted_as_sent(self):
+        fixture = StatefulFixture()
+        fixture.start()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                state_path = root / "session.json"
+                with patch.object(core, "ROOT", root):
+                    record_scope("lab", "bridge-fixture", {
+                        "source_kind": "local-lab", "retrieval_status": "recorded",
+                        "in_scope": [{"kind": "host", "value": "127.0.0.1"}],
+                        "raw_excerpt": "127.0.0.1 local authorized fixture",
+                    })
+
+                    def components():
+                        catalog = SurfaceCatalog()
+                        endpoint = catalog.add(
+                            "/api/actions", methods=["POST"], source="test",
+                            source_type="fixture", confidence="observed",
+                            body_fields=["note"])
+                        auth = AuthContextStore.from_config(
+                            {"actors": {"A": {"token_env": "ACTOR_A"},
+                                        "B": {"token_env": "ACTOR_B"}}},
+                            {"ACTOR_A": "token-a", "ACTOR_B": "token-b"})
+                        graph = ObservationGraph()
+                        executor = ExperimentExecutor(
+                            base_url=fixture.base_url, platform="lab",
+                            target="bridge-fixture", lab=True, catalog=catalog,
+                            graph=graph, auth=auth, allow_writes=True)
+                        return endpoint, graph, executor
+
+                    endpoint, graph, executor = components()
+                    item = proposal("EXP-BEFORE-SEND", endpoint["id"], "A", requests=1)
+                    item["method"] = "POST"
+                    item["parameter_bindings"] = [{
+                        "location": "json", "name": "note", "value_ref": "",
+                        "literal": "bounded", "value_type": "string"}]
+                    item["cleanup"] = {
+                        "required": True, "steps": ["reconcile action absence"],
+                        "verification": "host confirms no action exists"}
+                    first = self.bridge(
+                        OneDecisionPlanner(item), executor, graph, state_path,
+                        crash_injector=CrashAt("after_request_reserved"),
+                        cleanup_handler=lambda *_: {"status": "verified", "verified": True})
+                    with self.assertRaises(InjectedCrash):
+                        first.run(max_steps=1)
+                    self.assertEqual(fixture.write_count, 0)
+
+                    _, graph2, executor2 = components()
+                    second = self.bridge(
+                        OneDecisionPlanner(item), executor2, graph2, state_path,
+                        cleanup_handler=lambda *_: {"status": "verified", "verified": True})
+                    self.assertEqual(second.state["request_count"], 1)
+                    self.assertEqual(second.state["status"], "paused")
+                    second.run(max_steps=2, resume=True)
+                    self.assertEqual(fixture.write_count, 0)
+                    self.assertTrue(second.state["cleanup_outstanding"])
         finally:
             fixture.stop()
 

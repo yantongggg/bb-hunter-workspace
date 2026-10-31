@@ -5,6 +5,8 @@ import hashlib
 import json
 import math
 import os
+import re
+import shutil
 import subprocess
 import time
 from dataclasses import dataclass
@@ -22,6 +24,8 @@ PLANNER_RESPONSE_SCHEMA = "satoki2.bb.planner-response.v2"
 SESSION_SCHEMA = "satoki2.bb.bridge-session.v1"
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 PROVENANCE = {"OBSERVED", "DOCUMENTED", "INFERRED", "ANALOGY", "UNKNOWN"}
+_SENSITIVE_KEY_PARTS = {"token", "secret", "password", "cookie", "authorization",
+                        "credential", "bearer"}
 
 
 class BridgeContractError(ValueError):
@@ -44,9 +48,15 @@ def _contains_sensitive_key(value: Any) -> bool:
     if isinstance(value, dict):
         for key, child in value.items():
             normalized = str(key).lower().replace("-", "_")
+            if normalized == "credential_group":
+                if _contains_sensitive_key(child):
+                    return True
+                continue
             if normalized in {"token", "access_token", "refresh_token", "secret",
                               "password", "cookie", "authorization", "api_key",
-                              "session_cookie"}:
+                              "session_cookie"} or any(
+                                  part in _SENSITIVE_KEY_PARTS
+                                  for part in re.split(r"_+", normalized)):
                 return True
             if _contains_sensitive_key(child):
                 return True
@@ -181,6 +191,37 @@ class StdioSatokiPlanner:
         self.allowed_environment = tuple(allowed_environment)
         self.blocked_environment = blocked_environment or set()
         self.blocked_values = {value for value in (blocked_values or set()) if value}
+        try:
+            head = subprocess.run(
+                ["git", "-C", str(cwd), "rev-parse", "HEAD"], text=True,
+                capture_output=True, timeout=10, check=True).stdout.strip()
+            dirty = subprocess.run(
+                ["git", "-C", str(cwd), "status", "--porcelain", "--untracked-files=no"],
+                text=True, capture_output=True, timeout=10, check=True).stdout.strip()
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise ValueError("SATOKI2 checkout commit cannot be verified") from exc
+        if head != satoki2_commit or dirty:
+            raise ValueError("SATOKI2 checkout does not exactly match the pinned clean commit")
+        command_files: list[dict[str, str]] = []
+        for index, part in enumerate(self.command):
+            candidate = Path(part)
+            if index == 0 and not candidate.is_absolute():
+                resolved = shutil.which(part)
+                candidate = Path(resolved) if resolved else candidate
+            elif not candidate.is_absolute():
+                candidate = cwd / candidate
+            if candidate.is_file():
+                command_files.append({
+                    "argument": str(index), "path": str(candidate.resolve()),
+                    "sha256": hashlib.sha256(candidate.read_bytes()).hexdigest(),
+                })
+        if not command_files:
+            raise ValueError("SATOKI2 planner executable cannot be attested")
+        self.attestation = {
+            "checkout_commit": head,
+            "command_sha256": _digest({"argv": self.command, "files": command_files}),
+            "files": command_files,
+        }
 
     def _environment(self) -> dict[str, str]:
         safe: dict[str, str] = {}
@@ -346,7 +387,8 @@ class ResearchBridge:
                  budget: BridgeBudget, max_no_progress: int = 3,
                  cleanup_handler: Callable[[dict[str, Any], dict[str, Any]], dict[str, Any]] | None = None,
                  crash_injector: Callable[[str], None] | None = None,
-                 planner_context: dict[str, Any] | None = None):
+                 planner_context: dict[str, Any] | None = None,
+                 knowledge_context: dict[str, Any] | None = None):
         self.planner = planner
         self.executor = executor
         self.validator = validator
@@ -366,6 +408,12 @@ class ResearchBridge:
                 _contains_sensitive_key(context)):
             raise BridgeContractError("planner_context is unsafe")
         self.planner_context = json.loads(_stable(context))
+        knowledge = knowledge_context or {}
+        if (not isinstance(knowledge, dict) or len(_stable(knowledge).encode()) > 32768 or
+                _contains_sensitive_key(knowledge)):
+            raise BridgeContractError("knowledge_context is unsafe")
+        self.knowledge_context = json.loads(_stable(knowledge))
+        self.knowledge_context_sha256 = _digest(self.knowledge_context)
         self.private_path = state_path.with_name(state_path.stem + "-private.json")
         self.journal = RequestRecoveryJournal(
             state_path.with_name(state_path.stem + "-journal.json"))
@@ -389,7 +437,9 @@ class ResearchBridge:
             state = read_json(self.state_path)
             if (state.get("schema") != SESSION_SCHEMA or state.get("mission_id") != self.mission_id or
                     state.get("satoki2_commit") != self.satoki2_commit or
-                    state.get("bb_hunter_commit") != self.bb_hunter_commit):
+                    state.get("bb_hunter_commit") != self.bb_hunter_commit or
+                    state.get("knowledge_context_sha256", _digest({})) !=
+                    self.knowledge_context_sha256):
                 raise BridgeContractError("saved bridge state does not match the pinned session")
             state.setdefault("elapsed_seconds", 0.0)
             state.setdefault("incomplete_validation", [])
@@ -404,6 +454,7 @@ class ResearchBridge:
         return {
             "schema": SESSION_SCHEMA, "mission_id": self.mission_id,
             "satoki2_commit": self.satoki2_commit, "bb_hunter_commit": self.bb_hunter_commit,
+            "knowledge_context_sha256": self.knowledge_context_sha256,
             "created_utc": utc_now(), "updated_utc": utc_now(), "status": "running",
             "experiments": {}, "results": [], "request_count": 0, "token_count": 0,
             "planner_calls": 0, "no_progress_count": 0, "last_progress_fingerprint": "",
@@ -615,11 +666,15 @@ class ResearchBridge:
             self._save()
 
     def _planner_state(self) -> dict[str, Any]:
+        pins = {"satoki2": self.satoki2_commit, "bb_hunter": self.bb_hunter_commit}
+        attestation = getattr(self.planner, "attestation", None)
+        if isinstance(attestation, dict):
+            pins["planner_command_sha256"] = str(attestation.get("command_sha256") or "")
         return {
             "mission": {"id": self.mission_id,
                         "target": {"platform": self.platform, "name": self.target},
                         "scope_ref": self.scope_ref},
-            "pins": {"satoki2": self.satoki2_commit, "bb_hunter": self.bb_hunter_commit},
+            "pins": pins,
             "remaining_budget": self._remaining(),
             "surface_catalog": self.executor.catalog.prompt_view(),
             "actors": self.executor.auth.public_context(),
@@ -630,6 +685,7 @@ class ResearchBridge:
             "request_journal_unresolved": self.journal.public_unresolved(),
             "planner_plan": self.state["planner_plan"],
             "documented_context": self.planner_context,
+            "context_kb": self.knowledge_context,
             "rules": {"planner_cannot_execute": True, "planner_cannot_confirm": True,
                       "provenance_labels": sorted(PROVENANCE),
                       "confirmation_owner": "BB Hunter canonical evidence gate"},

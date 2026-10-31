@@ -10,7 +10,7 @@ The exact pins are recorded in [BASELINES.json](BASELINES.json):
 
 - BB Hunter main: ee2f7f42c4c336b23dabbf0b45abfb45a0c07079
 - SATOKI2 main: 51007eb953cb91ce6ee23c7e44ca75f5d52d94e8
-- SATOKI2 planning adapter: 483c71fa73c7e67072dc89711efd529e927c43cc
+- SATOKI2 planning adapter: 4c60d84eb5f431200368648bf561aeb9f1410f24
   on feature/bb-hunter-bridge
 
 BB Hunter PRs #7–#10 and SATOKI2 PRs #40–#42 were inspected but are not

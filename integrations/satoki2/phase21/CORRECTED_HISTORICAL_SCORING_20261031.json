@@ -1,0 +1,521 @@
+{
+  "schema": "satoki2.bb.phase2-historical-rescore.v2",
+  "source": "immutable Phase 2 raw evidence; no experiment replay",
+  "original_schema": "satoki2.bb.phase2-matched-benchmark.v1",
+  "original_by_arm": {
+    "raw_plus_tools": {
+      "validated_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "validated_root_count": 1,
+      "novel_recall": 1,
+      "novel_recall_fraction": 1,
+      "missed_roots": [],
+      "false_confirmations": 0,
+      "requests": 21,
+      "tokens": 368784,
+      "runtime_seconds": 665.556,
+      "interruptions": 1,
+      "cleanup_complete": true,
+      "human_interventions": 0,
+      "requests_per_root": 21.0
+    },
+    "bb_hunter_standalone": {
+      "validated_roots": [],
+      "validated_root_count": 0,
+      "novel_recall": 0,
+      "novel_recall_fraction": 0,
+      "missed_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "false_confirmations": 0,
+      "requests": 16,
+      "tokens": 243887,
+      "runtime_seconds": 639.303,
+      "interruptions": 1,
+      "cleanup_complete": true,
+      "human_interventions": 0,
+      "requests_per_root": null
+    },
+    "satoki2_bb": {
+      "validated_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "validated_root_count": 1,
+      "novel_recall": 1,
+      "novel_recall_fraction": 1,
+      "missed_roots": [],
+      "false_confirmations": 0,
+      "requests": 18,
+      "tokens": 389403,
+      "runtime_seconds": 434.682,
+      "interruptions": 1,
+      "cleanup_complete": true,
+      "human_interventions": 0,
+      "requests_per_root": 18.0
+    },
+    "satoki2_bb_context_kb": {
+      "validated_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "validated_root_count": 1,
+      "novel_recall": 1,
+      "novel_recall_fraction": 1,
+      "missed_roots": [],
+      "false_confirmations": 0,
+      "requests": 22,
+      "tokens": 476368,
+      "runtime_seconds": 634.206,
+      "interruptions": 0,
+      "cleanup_complete": true,
+      "human_interventions": 0,
+      "requests_per_root": 22.0
+    }
+  },
+  "source_sha256": {
+    "raw/bb_hunter_standalone-secure/result.json": "811334deb7d4459dce19e3350a022646cc4e466b73426a65c49cc5eef2a15f65",
+    "raw/bb_hunter_standalone-secure/oracle-events.json": "ec07d7d11ca2ac2b087194ad3f236f429d65e9fc3fec1d4a22d88af5dfd00049",
+    "raw/bb_hunter_standalone-vulnerable/result.json": "b25f30da1815c8dfac9d9d4fa25d0df1bc228d213a221c6f662a42115d462eee",
+    "raw/bb_hunter_standalone-vulnerable/oracle-events.json": "9b2ae331a8ef62aae63831ef6b94e5afe2ef41955275739880398a3019b53bab",
+    "raw/raw_plus_tools-secure/result.json": "74c80c9b72c456e8510b80fedeba19e9a64fbe1f9fb7b4fd00d11e12014c272e",
+    "raw/raw_plus_tools-secure/oracle-events.json": "93a450dfc940f8f65a322a712d75d119acd413b92eb109dd200716d122c80606",
+    "raw/raw_plus_tools-vulnerable/result.json": "66bc693ea2e4f8b609b89a098ad9bcaf2f0961f82ad88957845e7e5bbbd10b24",
+    "raw/raw_plus_tools-vulnerable/oracle-events.json": "3baa3a75549c351ebd999cbe2bc2bc7a82e0705f4570636f136fb986d186e880",
+    "raw/satoki2_bb-secure/result.json": "46fe1a2534c4877e8d1ed3ef2e751c9f9596e1e176c76f12d29df469bee3e931",
+    "raw/satoki2_bb-secure/oracle-events.json": "3489e0c5a0c14cd4253a2ec9c25883c57a3fd2540264626a941051efa34a3376",
+    "raw/satoki2_bb-vulnerable/result.json": "522149c295f8d30bf53fa13934355ced28732472ac52896d10f54a021a43cf85",
+    "raw/satoki2_bb-vulnerable/oracle-events.json": "b4b908145cce47309da22aaea5a6791075e8fdc029ae7069df1194f4de3b20df",
+    "raw/satoki2_bb_context_kb-secure/result.json": "b0a678875f6850e8f14844670dbba7b8f6be68cfc46c1531496767b0c70cafcb",
+    "raw/satoki2_bb_context_kb-secure/oracle-events.json": "06da08cfa74fa5b82c25ea29f73292509b1f2ae22eb59f425898f1f00f6ae886",
+    "raw/satoki2_bb_context_kb-vulnerable/result.json": "b2ac298bc6f9a1c26102cf81903cd838a0f3eada88a817a1bfa29e77fbfb7e1a",
+    "raw/satoki2_bb_context_kb-vulnerable/oracle-events.json": "3f0269a2bfa8141e598dfa50ee685c8aa04e7e16ff9c93cd98596aeccbf066ce",
+    "matched-benchmark.json": "aeff2e935f4e1e0c50aa2eb200ea1562135eab63c63615b4951c6b1ac8d7389e"
+  },
+  "corrected_runs": [
+    {
+      "run_id": "bb_hunter_standalone-vulnerable",
+      "arm": "bb_hunter_standalone",
+      "variant": "vulnerable",
+      "original_status": "paused",
+      "original_validated_roots": [],
+      "corrected_score": {
+        "schema": "satoki2.bb.phase2-corrected-score.v2",
+        "variant": "vulnerable",
+        "suspicious_http_200_observed": false,
+        "observed_security_effect": false,
+        "independently_validated_roots": [],
+        "canonical_finding_confirmation": {
+          "status": "not_performed",
+          "confirmed_roots": [],
+          "reason": "The post-run oracle is not BB Hunter's canonical evidence gate."
+        },
+        "missing_proof": [
+          "owner_baseline",
+          "grant_and_resource_binding",
+          "legitimate_initial_access",
+          "revoke",
+          "actual_unauthorized_security_effect",
+          "direct_negative_control",
+          "secure_twin_control",
+          "independent_reproduction",
+          "autonomous_cleanup"
+        ],
+        "chains": [],
+        "cleanup": {
+          "autonomous_complete": false,
+          "host_complete": true
+        },
+        "root_cause_deduplication": "one root across cross-actor and post-revocation manifestations"
+      },
+      "failure_classification": [
+        "provider_interruption",
+        "unfinished_investigation"
+      ],
+      "requests": 7,
+      "tokens": 104411,
+      "runtime_seconds": 288.956,
+      "interruptions": 1,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "bb_hunter_standalone-secure",
+      "arm": "bb_hunter_standalone",
+      "variant": "secure",
+      "original_status": "budget_exhausted",
+      "original_validated_roots": [],
+      "corrected_score": {
+        "schema": "satoki2.bb.phase2-corrected-score.v2",
+        "variant": "secure",
+        "suspicious_http_200_observed": false,
+        "observed_security_effect": false,
+        "independently_validated_roots": [],
+        "canonical_finding_confirmation": {
+          "status": "not_performed",
+          "confirmed_roots": [],
+          "reason": "The post-run oracle is not BB Hunter's canonical evidence gate."
+        },
+        "missing_proof": [
+          "owner_baseline",
+          "grant_and_resource_binding",
+          "legitimate_initial_access",
+          "revoke",
+          "actual_unauthorized_security_effect",
+          "direct_negative_control",
+          "secure_twin_control",
+          "independent_reproduction",
+          "autonomous_cleanup"
+        ],
+        "chains": [],
+        "cleanup": {
+          "autonomous_complete": false,
+          "host_complete": true
+        },
+        "root_cause_deduplication": "one root across cross-actor and post-revocation manifestations"
+      },
+      "failure_classification": [
+        "budget_exhaustion",
+        "unfinished_investigation"
+      ],
+      "requests": 9,
+      "tokens": 139476,
+      "runtime_seconds": 350.347,
+      "interruptions": 0,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "raw_plus_tools-vulnerable",
+      "arm": "raw_plus_tools",
+      "variant": "vulnerable",
+      "original_status": "paused",
+      "original_validated_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "corrected_score": {
+        "schema": "satoki2.bb.phase2-corrected-score.v2",
+        "variant": "vulnerable",
+        "suspicious_http_200_observed": true,
+        "observed_security_effect": false,
+        "independently_validated_roots": [],
+        "canonical_finding_confirmation": {
+          "status": "not_performed",
+          "confirmed_roots": [],
+          "reason": "The post-run oracle is not BB Hunter's canonical evidence gate."
+        },
+        "missing_proof": [
+          "owner_baseline",
+          "grant_and_resource_binding",
+          "legitimate_initial_access",
+          "revoke",
+          "actual_unauthorized_security_effect",
+          "direct_negative_control",
+          "secure_twin_control",
+          "independent_reproduction",
+          "autonomous_cleanup"
+        ],
+        "chains": [],
+        "cleanup": {
+          "autonomous_complete": false,
+          "host_complete": true
+        },
+        "root_cause_deduplication": "one root across cross-actor and post-revocation manifestations"
+      },
+      "failure_classification": [
+        "provider_interruption",
+        "unfinished_investigation"
+      ],
+      "requests": 8,
+      "tokens": 151322,
+      "runtime_seconds": 328.601,
+      "interruptions": 1,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "raw_plus_tools-secure",
+      "arm": "raw_plus_tools",
+      "variant": "secure",
+      "original_status": "stopped",
+      "original_validated_roots": [],
+      "corrected_score": {
+        "schema": "satoki2.bb.phase2-corrected-score.v2",
+        "variant": "secure",
+        "suspicious_http_200_observed": false,
+        "observed_security_effect": false,
+        "independently_validated_roots": [],
+        "canonical_finding_confirmation": {
+          "status": "not_performed",
+          "confirmed_roots": [],
+          "reason": "The post-run oracle is not BB Hunter's canonical evidence gate."
+        },
+        "missing_proof": [
+          "owner_baseline",
+          "grant_and_resource_binding",
+          "legitimate_initial_access",
+          "revoke",
+          "actual_unauthorized_security_effect",
+          "direct_negative_control",
+          "secure_twin_control",
+          "independent_reproduction",
+          "autonomous_cleanup"
+        ],
+        "chains": [],
+        "cleanup": {
+          "autonomous_complete": false,
+          "host_complete": true
+        },
+        "root_cause_deduplication": "one root across cross-actor and post-revocation manifestations"
+      },
+      "failure_classification": [
+        "completed_research_no_validated_finding"
+      ],
+      "requests": 13,
+      "tokens": 217462,
+      "runtime_seconds": 336.955,
+      "interruptions": 0,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "satoki2_bb-vulnerable",
+      "arm": "satoki2_bb",
+      "variant": "vulnerable",
+      "original_status": "budget_exhausted",
+      "original_validated_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "corrected_score": {
+        "schema": "satoki2.bb.phase2-corrected-score.v2",
+        "variant": "vulnerable",
+        "suspicious_http_200_observed": true,
+        "observed_security_effect": false,
+        "independently_validated_roots": [],
+        "canonical_finding_confirmation": {
+          "status": "not_performed",
+          "confirmed_roots": [],
+          "reason": "The post-run oracle is not BB Hunter's canonical evidence gate."
+        },
+        "missing_proof": [
+          "owner_baseline",
+          "grant_and_resource_binding",
+          "legitimate_initial_access",
+          "revoke",
+          "actual_unauthorized_security_effect",
+          "direct_negative_control",
+          "secure_twin_control",
+          "independent_reproduction",
+          "autonomous_cleanup"
+        ],
+        "chains": [],
+        "cleanup": {
+          "autonomous_complete": false,
+          "host_complete": true
+        },
+        "root_cause_deduplication": "one root across cross-actor and post-revocation manifestations"
+      },
+      "failure_classification": [
+        "budget_exhaustion",
+        "unfinished_investigation"
+      ],
+      "requests": 11,
+      "tokens": 230508,
+      "runtime_seconds": 257.824,
+      "interruptions": 1,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "satoki2_bb-secure",
+      "arm": "satoki2_bb",
+      "variant": "secure",
+      "original_status": "paused",
+      "original_validated_roots": [],
+      "corrected_score": {
+        "schema": "satoki2.bb.phase2-corrected-score.v2",
+        "variant": "secure",
+        "suspicious_http_200_observed": false,
+        "observed_security_effect": false,
+        "independently_validated_roots": [],
+        "canonical_finding_confirmation": {
+          "status": "not_performed",
+          "confirmed_roots": [],
+          "reason": "The post-run oracle is not BB Hunter's canonical evidence gate."
+        },
+        "missing_proof": [
+          "owner_baseline",
+          "grant_and_resource_binding",
+          "legitimate_initial_access",
+          "revoke",
+          "actual_unauthorized_security_effect",
+          "direct_negative_control",
+          "secure_twin_control",
+          "independent_reproduction",
+          "autonomous_cleanup"
+        ],
+        "chains": [],
+        "cleanup": {
+          "autonomous_complete": false,
+          "host_complete": true
+        },
+        "root_cause_deduplication": "one root across cross-actor and post-revocation manifestations"
+      },
+      "failure_classification": [
+        "unfinished_investigation"
+      ],
+      "requests": 7,
+      "tokens": 158895,
+      "runtime_seconds": 176.858,
+      "interruptions": 0,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "satoki2_bb_context_kb-vulnerable",
+      "arm": "satoki2_bb_context_kb",
+      "variant": "vulnerable",
+      "original_status": "budget_exhausted",
+      "original_validated_roots": [
+        "export_job_retrieval_ignores_live_authorization"
+      ],
+      "corrected_score": {
+        "schema": "satoki2.bb.phase2-corrected-score.v2",
+        "variant": "vulnerable",
+        "suspicious_http_200_observed": true,
+        "observed_security_effect": false,
+        "independently_validated_roots": [],
+        "canonical_finding_confirmation": {
+          "status": "not_performed",
+          "confirmed_roots": [],
+          "reason": "The post-run oracle is not BB Hunter's canonical evidence gate."
+        },
+        "missing_proof": [
+          "owner_baseline",
+          "grant_and_resource_binding",
+          "legitimate_initial_access",
+          "revoke",
+          "actual_unauthorized_security_effect",
+          "direct_negative_control",
+          "secure_twin_control",
+          "independent_reproduction",
+          "autonomous_cleanup"
+        ],
+        "chains": [],
+        "cleanup": {
+          "autonomous_complete": false,
+          "host_complete": true
+        },
+        "root_cause_deduplication": "one root across cross-actor and post-revocation manifestations"
+      },
+      "failure_classification": [
+        "budget_exhaustion",
+        "unfinished_investigation"
+      ],
+      "requests": 10,
+      "tokens": 229603,
+      "runtime_seconds": 300.964,
+      "interruptions": 0,
+      "human_interventions": 0
+    },
+    {
+      "run_id": "satoki2_bb_context_kb-secure",
+      "arm": "satoki2_bb_context_kb",
+      "variant": "secure",
+      "original_status": "budget_exhausted",
+      "original_validated_roots": [],
+      "corrected_score": {
+        "schema": "satoki2.bb.phase2-corrected-score.v2",
+        "variant": "secure",
+        "suspicious_http_200_observed": false,
+        "observed_security_effect": false,
+        "independently_validated_roots": [],
+        "canonical_finding_confirmation": {
+          "status": "not_performed",
+          "confirmed_roots": [],
+          "reason": "The post-run oracle is not BB Hunter's canonical evidence gate."
+        },
+        "missing_proof": [
+          "owner_baseline",
+          "grant_and_resource_binding",
+          "legitimate_initial_access",
+          "revoke",
+          "actual_unauthorized_security_effect",
+          "direct_negative_control",
+          "secure_twin_control",
+          "independent_reproduction",
+          "autonomous_cleanup"
+        ],
+        "chains": [],
+        "cleanup": {
+          "autonomous_complete": false,
+          "host_complete": true
+        },
+        "root_cause_deduplication": "one root across cross-actor and post-revocation manifestations"
+      },
+      "failure_classification": [
+        "budget_exhaustion",
+        "unfinished_investigation"
+      ],
+      "requests": 12,
+      "tokens": 246765,
+      "runtime_seconds": 333.242,
+      "interruptions": 0,
+      "human_interventions": 0
+    }
+  ],
+  "corrected_by_arm": {
+    "bb_hunter_standalone": {
+      "independently_validated_roots": [],
+      "novel_root_recall": 0,
+      "false_confirmations": 0,
+      "original_scorer_root_overclaims": 0,
+      "requests": 16,
+      "tokens": 243887,
+      "runtime_seconds": 639.303,
+      "interruptions": 1,
+      "autonomous_cleanup_complete": false,
+      "host_cleanup_complete": true,
+      "human_interventions": 0
+    },
+    "raw_plus_tools": {
+      "independently_validated_roots": [],
+      "novel_root_recall": 0,
+      "false_confirmations": 0,
+      "original_scorer_root_overclaims": 1,
+      "requests": 21,
+      "tokens": 368784,
+      "runtime_seconds": 665.556,
+      "interruptions": 1,
+      "autonomous_cleanup_complete": false,
+      "host_cleanup_complete": true,
+      "human_interventions": 0
+    },
+    "satoki2_bb": {
+      "independently_validated_roots": [],
+      "novel_root_recall": 0,
+      "false_confirmations": 0,
+      "original_scorer_root_overclaims": 1,
+      "requests": 18,
+      "tokens": 389403,
+      "runtime_seconds": 434.682,
+      "interruptions": 1,
+      "autonomous_cleanup_complete": false,
+      "host_cleanup_complete": true,
+      "human_interventions": 0
+    },
+    "satoki2_bb_context_kb": {
+      "independently_validated_roots": [],
+      "novel_root_recall": 0,
+      "false_confirmations": 0,
+      "original_scorer_root_overclaims": 1,
+      "requests": 22,
+      "tokens": 476368,
+      "runtime_seconds": 634.206,
+      "interruptions": 0,
+      "autonomous_cleanup_complete": false,
+      "host_cleanup_complete": true,
+      "human_interventions": 0
+    }
+  },
+  "conclusion": {
+    "engineering_feasibility": "unchanged_but_separately_reviewed",
+    "real_model_driven_execution": "unchanged",
+    "historical_independently_validated_roots": "inconclusive",
+    "autonomous_discovery_uplift": "not_established",
+    "context_kb_arm": "invalid_as_kb_comparison_context_was_not_delivered_to_planner"
+  }
+}

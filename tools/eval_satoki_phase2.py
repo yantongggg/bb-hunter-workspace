@@ -15,8 +15,9 @@ from bbintel.agent_runner import CodexPlanner
 from bbintel.auth_context import AuthContextStore
 from bbintel.experiment import ExperimentExecutor
 from bbintel.generic_validation import IndependentComparisonValidator
+from bbintel.knowledge import retrieve
 from bbintel.observations import ObservationGraph
-from bbintel.phase2_lab import RevocationLab
+from bbintel.phase2_lab import ROOT_CAUSE, RevocationLab, score_revocation_events
 from bbintel.satoki_bridge import (
     BridgeBudget, PLANNER_RESPONSE_SCHEMA, PlannerUnavailable, ResearchBridge,
     StdioSatokiPlanner,
@@ -25,7 +26,7 @@ from bbintel.scope import record_scope
 from bbintel.surface import SurfaceCatalog
 
 
-SATOKI_COMMIT = "483c71fa73c7e67072dc89711efd529e927c43cc"
+SATOKI_COMMIT = "4c60d84eb5f431200368648bf561aeb9f1410f24"
 BB_COMMIT = "31b9e1ec570edb5e81d80df8caa14ff68cfe5452"
 MISSION = "PHASE2-WITHHELD-REVOCATION"
 SCOPE_REF = "sha256:phase2-withheld-loopback"
@@ -46,6 +47,43 @@ DOCUMENTED_CONTEXT = {
          "actor": "A", "source": "reviewed local API manifest"},
     ],
 }
+
+
+def context_kb() -> dict[str, Any]:
+    """Retrieve only pre-existing generic techniques through BB Hunter's KB path."""
+    query = "REST authorization state transition negative controls workflow integrity"
+    excluded = {
+        "TECH-EXPORT-ALTERNATE": "too close to the benchmark's export retrieval root",
+        "TECH-CROSS-FEATURE": "cross-feature wording reveals the benchmark's intended pivot",
+    }
+    hits = retrieve(query, technologies=["REST"],
+                    behaviors=["multi-tenant", "state-transition"], limit=12)
+    selected = []
+    applicability = []
+    for hit in hits:
+        ident = str(hit.get("id") or "")
+        if ident in excluded:
+            applicability.append({"id": ident, "decision": "excluded",
+                                  "reason": excluded[ident]})
+            continue
+        selected.append({key: hit.get(key) for key in
+                         ("id", "title", "principles", "sources", "tags",
+                          "verification_status", "retrieval_score",
+                          "treat_as_ground_truth", "usable_as_hypothesis_seed")})
+        applicability.append({"id": ident, "decision": "included",
+                              "reason": "generic pre-experiment principle"})
+        if len(selected) >= 4:
+            break
+    value = {
+        "schema": "satoki2.bb.context-kb.v2", "query": query,
+        "retrieval_path": "bbintel.knowledge.retrieve",
+        "selected": selected, "applicability": applicability,
+        "answer_revealing_exclusions": excluded,
+        "provenance_rule": "CVE or technique analogies are hypothesis seeds, never target facts",
+    }
+    value["serialized_bytes"] = len(json.dumps(value, sort_keys=True).encode())
+    value["estimated_token_overhead"] = (value["serialized_bytes"] + 3) // 4
+    return value
 
 
 def _plan_schema() -> dict[str, Any]:
@@ -193,6 +231,7 @@ def run_one(*, arm: str, vulnerable: bool, model: str, satoki_binary: Path,
         else:
             planner = satoki_planner(satoki_binary, satoki_checkout)
         crash = CrashOnce("before_session_checkpoint") if inject_crash else None
+        kb = context_kb() if arm == "satoki2_bb_context_kb" else {}
         bridge = ResearchBridge(
             planner=planner, executor=executor,
             validator=IndependentComparisonValidator(executor, graph),
@@ -204,17 +243,8 @@ def run_one(*, arm: str, vulnerable: bool, model: str, satoki_binary: Path,
                                         "verified": False},
             crash_injector=crash,
             planner_context=DOCUMENTED_CONTEXT,
+            knowledge_context=kb,
         )
-        if arm == "satoki2_bb_context_kb":
-            bridge.state["context_kb"] = {
-                "provenance": "generic_reviewed_techniques",
-                "techniques": [
-                    "Compare post-transition primary and alternate representations.",
-                    "For deferred artifacts, test whether retrieval semantics follow later permission changes.",
-                    "A historical analogy prioritizes an experiment; it is never proof.",
-                ],
-            }
-            bridge._save()
         try:
             state = bridge.run(max_steps=14)
         except OneCrash:
@@ -233,7 +263,7 @@ def run_one(*, arm: str, vulnerable: bool, model: str, satoki_binary: Path,
                 budget=BridgeBudget(requests=30, time_seconds=360, tokens=250000),
                 cleanup_handler=lambda *_: {"status": "deferred_until_chain_end",
                                             "verified": False},
-                planner_context=DOCUMENTED_CONTEXT)
+                planner_context=DOCUMENTED_CONTEXT, knowledge_context=kb)
             state = bridge.run(max_steps=14, resume=True)
         cleanup = lab.cleanup()
         for row in list(state.get("cleanup_outstanding") or []):
@@ -249,16 +279,20 @@ def run_one(*, arm: str, vulnerable: bool, model: str, satoki_binary: Path,
             "arm": arm, "model": model,
             "variant": "vulnerable" if vulnerable else "secure",
             "status": state["status"], "stop_reason": state["stop_reason"],
-            "validated_roots": oracle["validated_roots"],
-            "novel_roots": oracle["validated_roots"],
-            "false_confirmations": oracle["false_confirmations"],
+            "observed_security_effect": oracle["observed_security_effect"],
+            "validated_roots": oracle["independently_validated_roots"],
+            "novel_roots": oracle["independently_validated_roots"],
+            "false_confirmations": 0,
             "requests": state["request_count"], "tokens": state["token_count"],
             "model_calls": state["planner_calls"],
             "runtime_seconds": round(time.monotonic() - started, 3),
             "interruptions": interruptions,
-            "cleanup_complete": not state["cleanup_outstanding"] and cleanup["verified"],
+            "autonomous_cleanup_complete": oracle["cleanup"]["autonomous_complete"],
+            "host_cleanup_complete": cleanup["verified"],
+            "cleanup_complete": cleanup["verified"],
             "human_interventions": human_interventions,
             "oracle": oracle,
+            "context_kb": kb,
             "planner_plan": plan,
             "experiments": list(state["experiments"]),
         }
@@ -267,6 +301,29 @@ def run_one(*, arm: str, vulnerable: bool, model: str, satoki_binary: Path,
         return result
     finally:
         lab.stop()
+
+
+def apply_paired_scores(rows: list[dict[str, Any]], output_dir: Path) -> None:
+    """Apply secure-twin controls after both immutable run logs exist."""
+    for arm in {str(row["arm"]) for row in rows}:
+        selected = {str(row["variant"]): row for row in rows if row["arm"] == arm}
+        if set(selected) != {"vulnerable", "secure"}:
+            continue
+        secure_events = json.loads((output_dir / selected["secure"]["run_id"] /
+                                    "oracle-events.json").read_text())
+        for variant, row in selected.items():
+            events = json.loads((output_dir / row["run_id"] /
+                                 "oracle-events.json").read_text())
+            score = score_revocation_events(
+                events, variant=variant,
+                secure_control_events=secure_events if variant == "vulnerable" else None)
+            row["oracle"] = score
+            row["observed_security_effect"] = score["observed_security_effect"]
+            row["validated_roots"] = score["independently_validated_roots"]
+            row["novel_roots"] = score["independently_validated_roots"]
+            row["autonomous_cleanup_complete"] = score["cleanup"]["autonomous_complete"]
+            result_path = output_dir / row["run_id"] / "result.json"
+            result_path.write_text(json.dumps(row, indent=2) + "\n", encoding="utf-8")
 
 
 def summarize(rows: list[dict[str, Any]], model: str) -> dict[str, Any]:
@@ -279,14 +336,17 @@ def summarize(rows: list[dict[str, Any]], model: str) -> dict[str, Any]:
             "validated_roots": roots, "validated_root_count": len(roots),
             "novel_recall": len(roots),
             "novel_recall_fraction": round(len(roots), 3),
-            "missed_roots": sorted(
-                {"export_job_retrieval_ignores_live_authorization"} - set(roots)),
+            "missed_roots": sorted({ROOT_CAUSE} - set(roots)),
             "false_confirmations": sum(row["false_confirmations"] for row in selected),
             "requests": sum(row["requests"] for row in selected),
             "tokens": sum(row["tokens"] for row in selected),
             "runtime_seconds": round(sum(row["runtime_seconds"] for row in selected), 3),
             "interruptions": sum(row["interruptions"] for row in selected),
-            "cleanup_complete": all(row["cleanup_complete"] for row in selected),
+            "autonomous_cleanup_complete": all(
+                row.get("autonomous_cleanup_complete", False) for row in selected),
+            "host_cleanup_complete": all(
+                row.get("host_cleanup_complete", row.get("cleanup_complete", False))
+                for row in selected),
             "human_interventions": sum(row["human_interventions"] for row in selected),
             "requests_per_root": (round(sum(row["requests"] for row in selected) /
                                         len(roots), 3) if roots else None),
@@ -328,6 +388,7 @@ def main() -> None:
                 satoki_binary=args.satoki_binary,
                 satoki_checkout=args.satoki_checkout, output_dir=args.output,
                 inject_crash=arm == "satoki2_bb" and vulnerable))
+    apply_paired_scores(rows, args.output)
     report = summarize(rows, args.model)
     report_path = args.output / "matched-benchmark.json"
     report_path.write_text(json.dumps(report, indent=2) + "\n")
