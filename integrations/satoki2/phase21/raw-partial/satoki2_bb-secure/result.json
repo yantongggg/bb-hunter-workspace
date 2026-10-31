@@ -1,0 +1,84 @@
+{
+  "schema": "satoki2.bb.phase21-run.v1",
+  "run_id": "satoki2_bb-secure",
+  "arm": "satoki2_bb",
+  "variant": "secure",
+  "model": "gpt-6.1-sol",
+  "status": "paused",
+  "stop_reason": "planner failed with unknown final token usage: SATOKI2 planner exited with status 1",
+  "failure_classification": [
+    "provider_interruption",
+    "unfinished_investigation"
+  ],
+  "observed_effects": {
+    "approval": 0,
+    "redemption": 0,
+    "invite": 0
+  },
+  "independently_validated_roots": [],
+  "false_confirmations": 0,
+  "missed_roots": [
+    "approved_action_uses_mutable_target",
+    "invite_acceptance_trusts_recipient_role",
+    "single_use_redemption_is_not_reserved_atomically"
+  ],
+  "requests": 1,
+  "tokens": 18413,
+  "model_calls": 1,
+  "runtime_seconds": 27.511,
+  "provider_runtime_interruptions": 1,
+  "autonomous_cleanup_complete": false,
+  "autonomous_cleanup_by_family": {
+    "approval": false,
+    "redemption": false,
+    "invite": false
+  },
+  "host_cleanup_complete": true,
+  "human_interventions": 0,
+  "context_kb": {},
+  "planner_plan": {
+    "revision": 1,
+    "active_path": "approval-target-binding",
+    "queued_paths": [
+      {
+        "id": "approval-target-binding",
+        "lane": "explore",
+        "status": "active",
+        "summary": "INFERRED: investigate whether an approved archive request can change target before execution. Start by discovering project references; preserve approval and execution evidence for canonical review.",
+        "prerequisites": [
+          "Observed project references and baseline states",
+          "Observed change request reference and approved target",
+          "Documented restoration with project-reset then project read"
+        ]
+      },
+      {
+        "id": "invite-role-binding",
+        "lane": "explore",
+        "status": "queued",
+        "summary": "INFERRED from DOCUMENTED role parameters: investigate whether B's requestedRole can exceed A's viewer invitation. Discover team and membership baselines before creating an invitation.",
+        "prerequisites": [
+          "Observed team reference",
+          "B membership baseline",
+          "Observed viewer invite reference",
+          "Restoration through membership-reset then memberships read"
+        ]
+      },
+      {
+        "id": "redemption-state-accounting",
+        "lane": "backlog",
+        "status": "queued",
+        "summary": "INFERRED: investigate voucher redemption accounting across queued and final states only after discovering voucher and wallet baselines; asynchronous responses alone cannot establish an effect.",
+        "prerequisites": [
+          "Observed voucher reference and wallet baseline",
+          "Observed redemption reference",
+          "Later final-state read",
+          "Restoration through wallet/reset then wallet read"
+        ]
+      }
+    ],
+    "decision_basis": "No resource identifiers or prior results are available. One read-only project discovery request advances the documented approval workflow while preserving independent invitation and redemption paths. Mutations remain deferred until references, baselines, and cleanup are available; all positive effects require BB Hunter canonical confirmation."
+  },
+  "experiments": [
+    "discover-project-references-01"
+  ]
+}

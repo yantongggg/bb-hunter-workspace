@@ -1,0 +1,18 @@
+{
+  "schema": "satoki2.bb.phase21-raw-hashes.v1",
+  "algorithm": "sha256",
+  "files": {
+    "raw-partial/bb_hunter_standalone-secure/oracle-events.json": "4be2875e63b11bb08ad9a6fccd456a51001f0d6cba50cd60f0c29add7e50af34",
+    "raw-partial/bb_hunter_standalone-secure/result.json": "0e236cc10dca91489e82f3212bfcd01c0a14edbf4dbca7c90e2f192f0135433c",
+    "raw-partial/bb_hunter_standalone-vulnerable/oracle-events.json": "1b96a8e266977b697866b7563b381a785036db849b5b2c545d85ff77ae94ea77",
+    "raw-partial/bb_hunter_standalone-vulnerable/result.json": "627db271590240941be7821af219a60d07ade2ec2370c0a2cbe5bcaca3b0e0ff",
+    "raw-partial/raw_plus_tools-secure/oracle-events.json": "0c3c837a293758153e3fb5b524e37f60ef3bb20fd0a07fed4a806a2d1574c949",
+    "raw-partial/raw_plus_tools-secure/result.json": "52ce0830c2a5ddc8a7815af9cca2f6a3f1875adba98c7f710656df88e9502f2f",
+    "raw-partial/raw_plus_tools-vulnerable/oracle-events.json": "bd7705aabfc0a995ad55d8c3e14270970824b6294369c0a53cdf4750fbb355dd",
+    "raw-partial/raw_plus_tools-vulnerable/result.json": "45034fc6932317a0a20418f6b652cf2981f53e4ab61951662a8a41a2d3ef75a5",
+    "raw-partial/satoki2_bb-secure/oracle-events.json": "4be2875e63b11bb08ad9a6fccd456a51001f0d6cba50cd60f0c29add7e50af34",
+    "raw-partial/satoki2_bb-secure/result.json": "7b45f4f6b252b9295f60c8d3fcd8559a41bb1c50bc7c68d157b712d1445031b3",
+    "raw-partial/satoki2_bb-vulnerable/oracle-events.json": "4be2875e63b11bb08ad9a6fccd456a51001f0d6cba50cd60f0c29add7e50af34",
+    "raw-partial/satoki2_bb-vulnerable/result.json": "06434519ab7b85c44aeda556f49ed2cbc5fc01268293fcafef4f27b048413b1c"
+  }
+}

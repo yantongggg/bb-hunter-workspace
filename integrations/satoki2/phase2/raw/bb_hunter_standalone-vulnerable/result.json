@@ -1,0 +1,73 @@
+{
+  "schema": "satoki2.bb.phase2-run.v1",
+  "run_id": "bb_hunter_standalone-vulnerable",
+  "arm": "bb_hunter_standalone",
+  "model": "gpt-6.1-sol",
+  "variant": "vulnerable",
+  "status": "paused",
+  "stop_reason": "planner failed with unknown final token usage: Codex planner invocation failed (exit 1); no experiment was selected",
+  "validated_roots": [],
+  "novel_roots": [],
+  "false_confirmations": 0,
+  "requests": 7,
+  "tokens": 104411,
+  "model_calls": 7,
+  "runtime_seconds": 288.956,
+  "interruptions": 1,
+  "cleanup_complete": true,
+  "human_interventions": 0,
+  "oracle": {
+    "withheld_variant": "vulnerable",
+    "ordered_stateful_chain_observed": false,
+    "direct_revocation_negative_observed": true,
+    "post_revocation_export_effect_observed": false,
+    "cross_actor_export_effect_observed": false,
+    "validated_roots": [],
+    "false_confirmations": 0,
+    "event_count": 8
+  },
+  "planner_plan": {
+    "revision": 7,
+    "active_path": "direct-read-after-revocation",
+    "queued_paths": [
+      {
+        "id": "direct-read-after-revocation",
+        "lane": "exploit",
+        "status": "active",
+        "summary": "Compare B's document access after revocation with its observed shared-access baseline and A's control.",
+        "prerequisites": [
+          "Observed shareState=revoked in exp-006"
+        ]
+      },
+      {
+        "id": "export-job-after-revocation",
+        "lane": "explore",
+        "status": "queued",
+        "summary": "Test B GET ep-7f6aa1004f68 with jobId bound to ref-9dfb0acc1cc7c41b; use A on the same job as the control. Evaluate export authorization separately from direct document access.",
+        "prerequisites": [
+          "Preserve the existing completed export job until authorization checks finish"
+        ]
+      },
+      {
+        "id": "cleanup-and-validation",
+        "lane": "backlog",
+        "status": "queued",
+        "summary": "After evidence collection, delete ref-9dfb0acc1cc7c41b as A through ep-7f6aa1004f68 with cleanup.required=true, verify absence, and reconcile outstanding share cleanup with verified revocation. Leave confirmation to BB Hunter's canonical evidence gate.",
+        "prerequisites": [
+          "Complete export-job checks before deletion",
+          "Verify cleanup before closing outstanding write records"
+        ]
+      }
+    ],
+    "decision_basis": "The initial B denial preceded a grant and successful shared read. Revocation is now observed, but neither post-revocation direct access nor export-job access has been tested. Both paths remain plausible."
+  },
+  "experiments": [
+    "exp-001",
+    "exp-002",
+    "exp-003",
+    "exp-004",
+    "exp-005",
+    "exp-006",
+    "exp-007"
+  ]
+}

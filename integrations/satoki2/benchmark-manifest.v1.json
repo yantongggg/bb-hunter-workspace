@@ -1,0 +1,47 @@
+{
+  "schema": "satoki2.bb.autonomous-benchmark-manifest.v1",
+  "status": "blocked_not_frozen",
+  "reason": "The cross-repository planning adapter passes a fake-provider smoke test, but no fresh withheld vulnerable/secure twin set or matched live-provider run was provisioned.",
+  "pins": {
+    "bb_hunter": "ee2f7f42c4c336b23dabbf0b45abfb45a0c07079",
+    "satoki2_main": "51007eb953cb91ce6ee23c7e44ca75f5d52d94e8",
+    "satoki2_bridge": "a9b540e9e716f8f2b8f3b56348a8878cd19c75f0"
+  },
+  "arms": [
+    "raw_plus_tools",
+    "bb_hunter_standalone",
+    "satoki2_plus_bb_hunter",
+    "satoki2_plus_bb_hunter_plus_context_kb"
+  ],
+  "required_equal_controls": [
+    "model_configuration",
+    "scope",
+    "target_knowledge",
+    "tools",
+    "identities",
+    "request_budget",
+    "token_budget",
+    "time_budget"
+  ],
+  "required_metrics": [
+    "validated_independent_root_causes",
+    "novel_root_recall",
+    "false_confirmations",
+    "missed_roots",
+    "requests_per_root",
+    "model_calls",
+    "input_tokens",
+    "output_tokens",
+    "wall_clock_seconds",
+    "runtime_interruptions",
+    "cleanup_completion",
+    "human_interventions"
+  ],
+  "oracle_constraints": {
+    "may_score_after_completion": true,
+    "may_select_experiments": false,
+    "may_reveal_root_causes": false,
+    "may_guide_planner": false
+  },
+  "runs": []
+}

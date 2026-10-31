@@ -216,3 +216,48 @@ class ObservationGraph:
     def to_dict(self) -> dict[str, Any]:
         """Persist only prompt-safe metadata; private scalar values stay in memory."""
         return {"schema": "bbintel.observation_graph.v1", **self.prompt_view(max_resources=1000, max_facts=1000)}
+
+    def private_checkpoint(self) -> dict[str, Any]:
+        """Return restart state for a chmod-0600 local vault, never model context."""
+        return {
+            "schema": "bbintel.observation_graph.private.v1",
+            "expose_semantic_states": self.expose_semantic_states,
+            "facts": self.facts,
+            "resources": self.resources,
+            "relationships": self.relationships,
+            "values": self._values,
+        }
+
+    def restore_private_checkpoint(self, value: dict[str, Any]) -> None:
+        """Restore a trusted local vault while rechecking its bounded shape."""
+        if (not isinstance(value, dict) or
+                value.get("schema") != "bbintel.observation_graph.private.v1"):
+            raise ValueError("Invalid Observation Graph checkpoint")
+        facts = value.get("facts")
+        resources = value.get("resources")
+        relationships = value.get("relationships")
+        values = value.get("values")
+        if (not isinstance(facts, list) or len(facts) > 10000 or
+                not isinstance(resources, dict) or len(resources) > 5000 or
+                not isinstance(relationships, list) or len(relationships) > 5000 or
+                not isinstance(values, dict) or len(values) > 5000):
+            raise ValueError("Observation Graph checkpoint exceeds bounds")
+        if set(resources) != set(values):
+            raise ValueError("Observation Graph checkpoint handle set is inconsistent")
+        for handle, scalar in values.items():
+            if (not isinstance(handle, str) or not handle.startswith("ref-") or
+                    not _scalar(scalar) or isinstance(scalar, str) and
+                    (len(scalar) > 160 or "\n" in scalar)):
+                raise ValueError("Observation Graph checkpoint contains an unsafe value")
+        self.facts = facts
+        self.resources = resources
+        self.relationships = relationships
+        self._values = values
+        self.expose_semantic_states = bool(value.get("expose_semantic_states"))
+        self._fact_keys = {
+            (str(row.get("actor") or ""), str(row.get("endpoint") or ""),
+             str(row.get("json_pointer") or ""),
+             "NoneType" if row.get("value_type") == "null" else
+             str(row.get("value_type") or ""))
+            for row in facts if isinstance(row, dict)
+        }

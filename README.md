@@ -126,7 +126,9 @@ Read [AGENTS.md](AGENTS.md), [workflow](docs/WORKFLOW.md),
 [research engine](docs/RESEARCH_ENGINE.md) before active testing. Repository
 authority and host boundaries are recorded in [SOURCE_OF_TRUTH.md](SOURCE_OF_TRUTH.md).
 The deliberately narrow SATOKI2 interoperability contract is documented in
-[SATOKI2 integration boundary](docs/SATOKI2_INTEGRATION_BOUNDARY.md).
+[SATOKI2 integration boundary](docs/SATOKI2_INTEGRATION_BOUNDARY.md). The
+default-off implementation and its current validation limits are documented in
+[the SATOKI2 bridge integration guide](integrations/satoki2/README.md).
 
 ## Development priorities
 

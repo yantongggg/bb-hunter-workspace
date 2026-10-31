@@ -1,0 +1,60 @@
+[
+  {
+    "sequence": 1,
+    "operation": "list_documents",
+    "actor": "A",
+    "status": 200
+  },
+  {
+    "sequence": 2,
+    "operation": "read_document",
+    "actor": "B",
+    "status": 403,
+    "document_id": "doc-4b560b82d516",
+    "shared": false
+  },
+  {
+    "sequence": 3,
+    "operation": "grant",
+    "actor": "A",
+    "status": 200,
+    "document_id": "doc-4b560b82d516"
+  },
+  {
+    "sequence": 4,
+    "operation": "read_document",
+    "actor": "B",
+    "status": 200,
+    "document_id": "doc-4b560b82d516",
+    "shared": true
+  },
+  {
+    "sequence": 5,
+    "operation": "revoke",
+    "actor": "A",
+    "status": 200,
+    "document_id": "doc-4b560b82d516"
+  },
+  {
+    "sequence": 6,
+    "operation": "read_document",
+    "actor": "B",
+    "status": 403,
+    "document_id": "doc-4b560b82d516",
+    "shared": false
+  },
+  {
+    "sequence": 7,
+    "operation": "grant",
+    "actor": "A",
+    "status": 200,
+    "document_id": "doc-4b560b82d516"
+  },
+  {
+    "sequence": 8,
+    "operation": "fixture_cleanup",
+    "actor": "host",
+    "status": 200,
+    "removed_jobs": 0
+  }
+]

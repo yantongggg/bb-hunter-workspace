@@ -1,0 +1,29 @@
+{
+  "schema": "bbintel.satoki_bridge_config.v1",
+  "enabled": false,
+  "mission_id": "MISSION-LOCAL-001",
+  "platform": "lab",
+  "target": "reviewed-local-target",
+  "base_url": "http://127.0.0.1:8471",
+  "scope_ref": "sha256:REPLACE_WITH_RECORDED_SCOPE_HASH",
+  "pins": {
+    "bb_hunter": "ee2f7f42c4c336b23dabbf0b45abfb45a0c07079",
+    "satoki2": "1b4d4aef978189584717117ab750b0d13e725d37"
+  },
+  "actors": {
+    "A": {"token_env": "BB_LOCAL_ACTOR_A"},
+    "B": {"token_env": "BB_LOCAL_ACTOR_B"}
+  },
+  "surface": [
+    {"name": "collection", "path_template": "/api/resources", "methods": ["GET"], "confidence": "observed"},
+    {"name": "detail", "path_template": "/api/resources/{resourceId}", "methods": ["GET"], "confidence": "observed"}
+  ],
+  "access_intents": [
+    {"path_template": "/api/resources/{resourceId}", "intent": "owner_only", "source": "withheld local fixture oracle", "evidence_kind": "fixture_oracle"}
+  ],
+  "budgets": {"requests": 20, "time_seconds": 300, "tokens": 100000},
+  "allow_writes": false,
+  "allow_inferred_policy": false,
+  "planner_environment": ["ARTEX_LLM_PROVIDER", "ARTEX_LLM_MODEL", "ARTEX_CODEX_BIN"],
+  "state_path": "satoki-bridge-session.json"
+}
