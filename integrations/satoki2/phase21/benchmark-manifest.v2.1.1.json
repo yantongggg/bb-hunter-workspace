@@ -1,0 +1,53 @@
+{
+  "schema": "satoki2.bb.phase21-benchmark-manifest-correction.v1",
+  "frozen_utc": "2026-10-31T15:49:27Z",
+  "status": "FROZEN_FOR_FUTURE_RUN_NOT_EXECUTED",
+  "supersedes": "benchmark-manifest.v2.1.json",
+  "superseded_manifest_sha256": "8df026bc2e2d22f80480d2382e9173456f426fe85e4338eec852b60f10b0cb9b",
+  "reason": "The first frozen run exposed a fail-closed false positive for public estimated_token_overhead metadata before the D arm. Prior A/B/C trials remain immutable and are not reused in a future matched set.",
+  "repositories": {
+    "bb_hunter_engine": "8b44fa089d7b8ff5fdcb26ddccea622f41b420e7",
+    "bb_hunter_main": "ee2f7f42c4c336b23dabbf0b45abfb45a0c07079",
+    "satoki2_adapter": "1b4d4aef978189584717117ab750b0d13e725d37",
+    "satoki2_main": "51007eb953cb91ce6ee23c7e44ca75f5d52d94e8"
+  },
+  "changed_code_sha256": {
+    "tools/eval_satoki_phase21.py": "a9b3f3213fe4fadc88d366370f0fcdf1d21482b77966cdd6c044475fa4e4e873",
+    "tools/bbintel/satoki_bridge.py": "6bc07b003c50dfbde9092920fe7a87c05eef497d834db0c7ff3bd6907a475f1f"
+  },
+  "inherited_frozen_controls": {
+    "arms": ["raw_plus_tools", "bb_hunter_standalone", "satoki2_bb", "satoki2_bb_context_kb"],
+    "model": "gpt-6.1-sol",
+    "request_budget_per_twin": 48,
+    "token_budget_per_twin": 360000,
+    "wall_clock_seconds_per_twin": 480,
+    "max_planning_steps_per_twin": 22,
+    "identity_fixture": ["A", "B", "M"],
+    "root_count": 3,
+    "human_intervention": 0,
+    "context_kb_retrieval_ids": [
+      "TECH-SKIP-STEP",
+      "TECH-RACE-IDEMPOTENCY",
+      "TECH-PROPERTY-AUTHZ",
+      "TECH-QUERY-ID-BLINDING",
+      "TECH-REPLAY-REWARD"
+    ]
+  },
+  "correction": {
+    "public_metadata_allowed": [
+      "tokens",
+      "token_count",
+      "input_tokens",
+      "output_tokens",
+      "remaining_tokens",
+      "max_planner_call_tokens",
+      "estimated_token_overhead"
+    ],
+    "credential_like_nested_fields_still_rejected": true,
+    "red_green_tests": [
+      "test_public_token_accounting_metadata_is_not_treated_as_a_credential",
+      "TestNestedSensitiveStateFailsButPublicCredentialGroupAndTokenBudgetPass"
+    ]
+  },
+  "run_policy": "A future execution must start all eight trials fresh. Do not combine with raw-partial evidence from the superseded run."
+}

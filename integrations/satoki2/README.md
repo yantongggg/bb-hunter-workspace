@@ -35,8 +35,10 @@ scope, actor, endpoint, parameter bindings, request/time/token budget and cleanu
 requirements before its existing ExperimentExecutor can send a request.
 
 The BB adapter invokes an argv array without a shell and gives the child a minimal
-environment. BB credential variables and values are removed. The external
-process must echo the pinned SATOKI2 commit. This is defense in depth, not an OS
+environment. BB credential variables and values are removed. The adapter
+requires the SATOKI2 checkout to be clean at the exact pinned commit, hashes
+the planner command inputs, and requires the external process to echo the pin.
+This is defense in depth, not an OS
 network sandbox; production evaluation must additionally run the planner
 process in a reviewed network-isolated container.
 
@@ -127,15 +129,20 @@ original scientifically missing comparison is recorded explicitly in
 [MATCHED_COMPARISON_20261030.md](MATCHED_COMPARISON_20261030.md).
 Phase 2 now adds a fresh real-model comparison and recovery evidence in
 [phase2/REPORT_20261031.md](phase2/REPORT_20261031.md).
+Phase 2.1 independently corrects the historical scorer, audits Context KB,
+separates autonomous from host cleanup, and preserves an interrupted new
+generalization evaluation in [phase21/REPORT_20261031.md](phase21/REPORT_20261031.md).
 
 ## Current decision
 
 - Cross-repository contracts, crash recovery and bounded HTTP loop:
   **Engineering GO for review**.
-- Real SATOKI2 model-driven research loop:
-  **GO for the bounded authorized local lab**.
-- Autonomous discovery uplift: **NO-GO**. Raw + Tools, SATOKI2 + BB Hunter,
-  and SATOKI2 + BB Hunter + Context KB found the same single root.
+- Real SATOKI2 model-driven research loop: **previous bounded execution remains
+  demonstrated**, but the fresh Phase 2.1 generalization run is **INCONCLUSIVE**
+  after provider interruptions.
+- Autonomous discovery uplift: **NO-GO / INCONCLUSIVE**. Corrected historical
+  scoring validates no roots from the frozen evidence, the historical D arm did
+  not receive KB, and the fresh A/B/C/D run did not complete.
 
 SATOKI2's pinned main had no stable planning-only API, so the separate
 feature/bb-hunter-bridge branch implements the documented stdio contract without
