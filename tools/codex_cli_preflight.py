@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import time
@@ -13,17 +14,23 @@ from bbintel.agent_runner import CodexPlanner, classify_codex_failure
 from bbintel.satoki_bridge import StdioSatokiPlanner
 
 
-def command_status(command: list[str]) -> dict:
+def command_status(command: list[str], *, kind: str) -> dict:
     completed = subprocess.run(command, text=True, capture_output=True,
                                timeout=20, check=False)
     value = {
         "exit_code": completed.returncode,
-        "stdout": completed.stdout.strip()[:200],
+        "stdout_bytes": len(completed.stdout.encode()),
         "stderr_bytes": len(completed.stderr.encode()),
     }
     if completed.returncode:
-        value["error_class"], value["retry_eligible"] = classify_codex_failure(
-            completed.stdout, completed.stderr)
+        value.update(classify_codex_failure(
+            completed.stdout, completed.stderr).metadata())
+        value["exit_code"] = completed.returncode
+    elif kind == "version":
+        match = re.search(r"\bcodex-cli\s+([0-9][0-9A-Za-z._-]*)", completed.stdout)
+        value["version"] = match.group(1) if match else "unknown"
+    elif kind == "login":
+        value["authenticated"] = True
     return value
 
 
@@ -66,8 +73,9 @@ def main() -> None:
     report = {
         "schema": "satoki2.bb.codex-preflight.v1", "model": args.model,
         "satoki2_commit": args.satoki_commit, "attempts_required": args.attempts,
-        "codex_version": command_status([str(args.codex_bin), "--version"]),
-        "login_status": command_status([str(args.codex_bin), "login", "status"]),
+        "codex_version": command_status([str(args.codex_bin), "--version"], kind="version"),
+        "login_status": command_status(
+            [str(args.codex_bin), "login", "status"], kind="login"),
         "direct": [], "satoki2": [], "ready": False,
     }
     try:

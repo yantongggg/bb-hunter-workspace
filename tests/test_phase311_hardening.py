@@ -64,7 +64,7 @@ class PlannerIsolationTests(unittest.TestCase):
             "UNRELATED_SECRET_ALIAS": "phase311-actor-secret",
         }, clear=False), patch(
             "bbintel.agent_runner.shutil.which", return_value="/usr/bin/codex"
-        ), patch("bbintel.agent_runner.subprocess.run", side_effect=fake_run):
+        ), patch("bbintel.agent_runner._run_codex_command", side_effect=fake_run):
             planner = CodexResearchPlanner(timeout=1)
             planner.configure_isolation(
                 credential_env_names={"ACTOR_A_SECRET"},

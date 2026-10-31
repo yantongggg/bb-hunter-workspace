@@ -6,14 +6,16 @@ import json
 import math
 import os
 import re
+import signal
 import shutil
 import subprocess
 import time
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from .agent_runner import classify_codex_failure
+from .agent_runner import CodexFailure, classify_codex_failure
 from .core import read_json, utc_now, write_json
 from .experiment import ExperimentExecutor
 from .generic_validation import IndependentComparisonValidator
@@ -30,6 +32,37 @@ _SENSITIVE_KEY_PARTS = {"token", "secret", "password", "cookie", "authorization"
 _PUBLIC_TOKEN_METADATA = {"tokens", "token_count", "input_tokens", "output_tokens",
                           "remaining_tokens", "max_planner_call_tokens",
                           "estimated_token_overhead"}
+
+
+def _run_planner_command(command: list[str], *, payload: str, cwd: Path,
+                         env: dict[str, str], timeout: int) -> subprocess.CompletedProcess[str]:
+    process = subprocess.Popen(
+        command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, cwd=cwd, env=env, start_new_session=(os.name == "posix"))
+    try:
+        stdout, stderr = process.communicate(input=payload, timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        if os.name == "posix":
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+        else:
+            process.terminate()
+        try:
+            stdout, stderr = process.communicate(timeout=2)
+        except subprocess.TimeoutExpired:
+            if os.name == "posix":
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            else:
+                process.kill()
+            stdout, stderr = process.communicate()
+        exc.stdout, exc.stderr = stdout, stderr
+        raise
+    return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
 
 
 class BridgeContractError(ValueError):
@@ -177,6 +210,38 @@ class BridgeBudget:
     tokens: int
 
 
+_PROVIDER_FAILURE_FIELDS = {
+    "error_class", "exit_code", "retry_eligible", "recovery", "duration_ms",
+    "stdout_bytes", "stderr_bytes", "output_produced", "answer_parsed",
+    "usage_known", "canceled", "model", "adapter_version", "correlation_id",
+}
+
+
+def _structured_provider_failure(stderr: str) -> dict[str, Any] | None:
+    for line in stderr.splitlines():
+        try:
+            value = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(value, dict) or value.get("schema") != "satoki2.bb.provider-failure.v1":
+            continue
+        if set(value) != _PROVIDER_FAILURE_FIELDS | {"schema"}:
+            continue
+        if (value.get("error_class") not in {
+                "policy_denied", "authentication_required", "hardware_key_required",
+                "rate_limited", "model_unavailable", "transport_failure",
+                "server_failure", "schema_failure", "internal_tool_failure",
+                "configuration_failure", "timeout", "process_exit_unknown"} or
+                value.get("recovery") not in {
+                    "terminal", "operator_action", "diagnostic_retry"} or
+                not isinstance(value.get("retry_eligible"), bool) or
+                not isinstance(value.get("correlation_id"), str) or
+                not value["correlation_id"]):
+            continue
+        return {key: value[key] for key in _PROVIDER_FAILURE_FIELDS}
+    return None
+
+
 class StdioSatokiPlanner:
     """Invoke one pinned external planner command without a shell or BB credentials."""
 
@@ -245,53 +310,77 @@ class StdioSatokiPlanner:
         payload = _stable(request)
         if any(secret in payload for secret in self.blocked_values):
             raise PlannerUnavailable("planner request contains credential material")
+        started = time.monotonic()
         try:
             remaining_time = int((state.get("remaining_budget") or {}).get(
                 "time_seconds", self.timeout))
-            completed = subprocess.run(
-                self.command, input=payload + "\n", text=True, capture_output=True,
-                cwd=self.cwd, env=self._environment(),
-                timeout=max(1, min(self.timeout, remaining_time)), check=False,
-            )
+            completed = _run_planner_command(
+                self.command, payload=payload + "\n", cwd=self.cwd,
+                env=self._environment(),
+                timeout=max(1, min(self.timeout, remaining_time)))
         except (OSError, subprocess.TimeoutExpired) as exc:
-            self.last_failure = {
-                "error_class": "timeout" if isinstance(exc, subprocess.TimeoutExpired)
-                else "process_unavailable",
-                "retry_eligible": True,
-            }
+            error_class = "timeout" if isinstance(exc, subprocess.TimeoutExpired) \
+                else "process_exit_unknown"
+            retry = isinstance(exc, subprocess.TimeoutExpired)
+            self.last_failure = CodexFailure(
+                error_class, retry, "diagnostic_retry" if retry else "operator_action",
+                duration_ms=int((time.monotonic() - started) * 1000),
+                model=os.environ.get("ARTEX_LLM_MODEL", ""),
+                adapter_version="bb-hunter-satoki-stdio/v2",
+                correlation_id=str(uuid.uuid4()), canceled=retry).metadata()
             raise PlannerUnavailable(f"SATOKI2 planner unavailable: {type(exc).__name__}") from exc
         if completed.returncode != 0:
-            error_class, retry_eligible = classify_codex_failure(
-                completed.stdout, completed.stderr)
-            self.last_failure = {
-                "error_class": error_class, "retry_eligible": retry_eligible,
-                "exit_code": completed.returncode,
-                "stdout_bytes": len(completed.stdout.encode()),
-                "stderr_bytes": len(completed.stderr.encode()),
-            }
+            structured = _structured_provider_failure(completed.stderr)
+            if structured is not None:
+                self.last_failure = structured
+                self.last_failure["exit_code"] = completed.returncode
+            else:
+                classified = classify_codex_failure(completed.stdout, completed.stderr)
+                self.last_failure = CodexFailure(
+                    classified.error_class, classified.retry_eligible, classified.recovery,
+                    exit_code=completed.returncode,
+                    duration_ms=int((time.monotonic() - started) * 1000),
+                    stdout_bytes=len(completed.stdout.encode()),
+                    stderr_bytes=len(completed.stderr.encode()),
+                    output_produced=bool(completed.stdout), answer_parsed=False,
+                    usage_known=False, model=os.environ.get("ARTEX_LLM_MODEL", ""),
+                    adapter_version="bb-hunter-satoki-stdio/v2",
+                    correlation_id=str(uuid.uuid4())).metadata()
             raise PlannerUnavailable(
-                f"SATOKI2 planner failed ({error_class}; exit {completed.returncode})")
+                f"SATOKI2 planner failed ({self.last_failure['error_class']}; "
+                f"correlation_id={self.last_failure['correlation_id']})")
         try:
             response = json.loads(completed.stdout)
-        except json.JSONDecodeError as exc:
-            raise PlannerUnavailable("SATOKI2 planner did not return one JSON response") from exc
-        _exact(response, {"schema", "satoki2_commit", "action", "proposal", "reason", "usage", "plan_state"},
-               "planner response")
-        if response["schema"] != PLANNER_RESPONSE_SCHEMA or response["satoki2_commit"] != self.satoki2_commit:
-            raise PlannerUnavailable("planner response does not match the pinned SATOKI2 contract")
-        if response["action"] not in {"experiment", "pause", "stop"}:
-            raise PlannerUnavailable("invalid planner action")
-        if response["action"] == "experiment":
-            response["proposal"] = validate_proposal(response["proposal"])
-        elif response["proposal"] is not None:
-            raise PlannerUnavailable("non-experiment action included a proposal")
-        _text(response["reason"], "planner reason")
-        _exact(response["usage"], {"input_tokens", "output_tokens"}, "planner usage")
-        if any(not isinstance(response["usage"][name], int) or response["usage"][name] < 0
-               for name in response["usage"]):
-            raise PlannerUnavailable("invalid planner token usage")
-        response["plan_state"] = validate_plan_state(response["plan_state"])
-        return response
+            _exact(response, {"schema", "satoki2_commit", "action", "proposal", "reason", "usage", "plan_state"},
+                   "planner response")
+            if response["schema"] != PLANNER_RESPONSE_SCHEMA or response["satoki2_commit"] != self.satoki2_commit:
+                raise BridgeContractError("planner response does not match the pinned SATOKI2 contract")
+            if response["action"] not in {"experiment", "pause", "stop"}:
+                raise BridgeContractError("invalid planner action")
+            if response["action"] == "experiment":
+                response["proposal"] = validate_proposal(response["proposal"])
+            elif response["proposal"] is not None:
+                raise BridgeContractError("non-experiment action included a proposal")
+            _text(response["reason"], "planner reason")
+            _exact(response["usage"], {"input_tokens", "output_tokens"}, "planner usage")
+            if any(not isinstance(response["usage"][name], int) or response["usage"][name] < 0
+                   for name in response["usage"]):
+                raise BridgeContractError("invalid planner token usage")
+            response["plan_state"] = validate_plan_state(response["plan_state"])
+            return response
+        except (json.JSONDecodeError, BridgeContractError, KeyError, TypeError) as exc:
+            self.last_failure = CodexFailure(
+                "schema_failure", False, "operator_action", exit_code=0,
+                duration_ms=int((time.monotonic() - started) * 1000),
+                stdout_bytes=len(completed.stdout.encode()),
+                stderr_bytes=len(completed.stderr.encode()),
+                output_produced=bool(completed.stdout), answer_parsed=False,
+                usage_known=False, model=os.environ.get("ARTEX_LLM_MODEL", ""),
+                adapter_version="bb-hunter-satoki-stdio/v2",
+                correlation_id=str(uuid.uuid4())).metadata()
+            raise PlannerUnavailable(
+                "SATOKI2 planner response failed validation "
+                f"(correlation_id={self.last_failure['correlation_id']})") from exc
 
 
 class RequestRecoveryJournal:
@@ -467,6 +556,7 @@ class ResearchBridge:
             state.setdefault("planner_call_inflight", None)
             state.setdefault("max_planner_call_tokens", 0)
             state.setdefault("max_planner_call_seconds", 0)
+            state.setdefault("provider_failures", [])
             state.setdefault("planner_plan", {
                 "revision": 0, "active_path": "", "queued_paths": [],
                 "decision_basis": "No durable planner decision has been recorded."})
@@ -480,6 +570,7 @@ class ResearchBridge:
             "planner_calls": 0, "no_progress_count": 0, "last_progress_fingerprint": "",
             "stop_reason": "", "cleanup_outstanding": [],
             "incomplete_validation": [], "planner_call_inflight": None,
+            "provider_failures": [],
             "max_planner_call_tokens": 0,
             "max_planner_call_seconds": 0,
             "planner_plan": {"revision": 0, "active_path": "", "queued_paths": [],
@@ -923,9 +1014,26 @@ class ResearchBridge:
             try:
                 decision = self.planner.decide(self._planner_state())
             except (PlannerUnavailable, BridgeContractError) as exc:
+                failure = getattr(self.planner, "last_failure", None)
+                if isinstance(failure, dict):
+                    safe_failure = {
+                        key: failure[key] for key in _PROVIDER_FAILURE_FIELDS
+                        if key in failure
+                    }
+                else:
+                    safe_failure = CodexFailure(
+                        "schema_failure", False, "operator_action",
+                        adapter_version="bb-hunter-bridge/v2",
+                        correlation_id=str(uuid.uuid4())).metadata()
+                safe_failure["sequence"] = self.state["planner_calls"] + 1
+                safe_failure["recorded_utc"] = utc_now()
+                self.state["provider_failures"] = (
+                    list(self.state.get("provider_failures") or []) + [safe_failure])[-20:]
                 self.state["status"] = "paused"
                 self.state["stop_reason"] = (
-                    "planner failed with unknown final token usage: " + str(exc))
+                    "planner failed with unknown final token usage "
+                    f"(class={safe_failure['error_class']} "
+                    f"correlation_id={safe_failure['correlation_id']})")
                 self._save()
                 break
             planner_seconds = max(1, int(math.ceil(time.monotonic() - planner_started)))

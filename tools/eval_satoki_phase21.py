@@ -133,8 +133,11 @@ def provider_failure_detail(planner: Any) -> dict[str, Any]:
     for invocation in reversed(invocations):
         if invocation.get("status") != "ok":
             return {key: invocation[key] for key in (
-                "status", "error_class", "retry_eligible", "exit_code",
-                "stdout_bytes", "stderr_bytes") if key in invocation}
+                "status", "error_class", "retry_eligible", "recovery",
+                "exit_code", "duration_ms", "stdout_bytes", "stderr_bytes",
+                "output_produced", "answer_parsed", "usage_known", "canceled",
+                "model", "adapter_version", "correlation_id")
+                    if key in invocation}
     return {}
 
 

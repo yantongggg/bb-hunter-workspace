@@ -59,7 +59,7 @@ class InvestigatorTests(unittest.TestCase):
             return CompletedProcess(cmd, 0, "", "")
 
         with patch("bbintel.agent_runner.shutil.which", return_value="/usr/bin/codex"), \
-             patch("bbintel.agent_runner.subprocess.run", side_effect=fake_run):
+             patch("bbintel.agent_runner._run_codex_command", side_effect=fake_run):
             planner = CodexPlanner()
             self.assertEqual(planner.choose(options, []), options[0])
             self.assertIn('model_reasoning_effort="high"', seen[0][0])

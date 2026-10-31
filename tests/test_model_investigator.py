@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -153,7 +154,7 @@ class ModelLoopTests(unittest.TestCase):
                                            "classification": "dead_end"}],
                    "attempted": [], "candidate_count": 0, "probes_remaining": 3}
         with patch("bbintel.agent_runner.shutil.which", return_value="/usr/bin/codex"), \
-             patch("bbintel.agent_runner.subprocess.run", side_effect=fake_run):
+             patch("bbintel.agent_runner._run_codex_command", side_effect=fake_run):
             planner = CodexPlanner()
             decoded = planner.decide(context)
             self.assertEqual(decoded["experiment"]["params"], {"view": "compact"})
@@ -167,48 +168,130 @@ class ModelLoopTests(unittest.TestCase):
 
     def test_schema_rejection_is_diagnostic_and_invalid_output_fails_closed(self):
         from subprocess import CompletedProcess
-        from bbintel.agent_runner import CodexPlanner
-        bad_schema = "Invalid schema for response_format 'codex_output_schema':\n'schema.properties.experiment.properties.params.properties' is required for object schemas."
+        from bbintel.agent_runner import CodexInvocationError, CodexPlanner
+        secret = "private-schema-provider-detail"
+        bad_schema = "Invalid schema for response_format: " + secret
         def rejected(cmd, **_kwargs):
             return CompletedProcess(cmd, 1, "", bad_schema)
         with patch("bbintel.agent_runner.shutil.which", return_value="/usr/bin/codex"), \
-             patch("bbintel.agent_runner.subprocess.run", side_effect=rejected):
+             patch("bbintel.agent_runner._run_codex_command", side_effect=rejected):
             planner = CodexPlanner()
-            with self.assertRaisesRegex(RuntimeError, "params.properties"):
+            with self.assertRaises(CodexInvocationError) as raised:
                 planner.decide({"recent_experiments": []})
-            self.assertEqual(planner.invocations[0]["status"], "invalid_schema")
-            self.assertIn("params.properties", planner.invocations[0]["diagnostic"])
+            self.assertEqual(raised.exception.failure.error_class, "schema_failure")
+            self.assertNotIn(secret, str(raised.exception))
+            self.assertEqual(planner.invocations[0]["error_class"], "schema_failure")
+            self.assertNotIn("diagnostic", planner.invocations[0])
         with self.assertRaises(ValueError):
             _normalize_decision({"action": "stop", "experiment": {"params": []}})
 
     def test_codex_failure_is_classified_without_persisting_provider_text(self):
         from subprocess import CompletedProcess
-        from bbintel.agent_runner import CodexPlanner, classify_codex_failure
+        from bbintel.agent_runner import CodexInvocationError, CodexPlanner, classify_codex_failure
         secret = "private-provider-detail"
-        self.assertEqual(classify_codex_failure("", "HTTP status 429: rate limit"),
-                         ("rate_limited", True))
+        failure = classify_codex_failure("", "HTTP status 429: rate limit")
+        self.assertEqual((failure.error_class, failure.retry_eligible, failure.recovery),
+                         ("rate_limited", True, "diagnostic_retry"))
         self.assertEqual(classify_codex_failure(
-            '{"type":"error","message":"opaque failure"}', ""),
-            ("provider_error", False))
+            '{"type":"error","message":"opaque failure"}', "").error_class,
+            "process_exit_unknown")
         self.assertEqual(classify_codex_failure(
-            "", "bb-hunter-bridge: codex cli used its own tool instead of ARTEX tools"),
-            ("internal_tool", False))
+            "", "bb-hunter-bridge: codex cli used its own tool instead of ARTEX tools").error_class,
+            "internal_tool_failure")
         self.assertEqual(classify_codex_failure(
-            "", "bb-hunter-bridge: codex cli denied the request"),
-            ("policy_denied", False))
+            "", "bb-hunter-bridge: codex cli denied the request").error_class,
+            "policy_denied")
 
         def rejected(cmd, **_kwargs):
-            return CompletedProcess(cmd, 1, "", f"connection reset: {secret}")
+            return CompletedProcess(cmd, 1,
+                '{"type":"turn.completed","usage":{"input_tokens":17,"output_tokens":3}}',
+                f"connection reset: {secret}")
 
         with patch("bbintel.agent_runner.shutil.which", return_value="/usr/bin/codex"), \
-             patch("bbintel.agent_runner.subprocess.run", side_effect=rejected):
+             patch("bbintel.agent_runner._run_codex_command", side_effect=rejected):
             planner = CodexPlanner()
-            with self.assertRaisesRegex(RuntimeError, r"transport; exit 1") as raised:
+            with self.assertRaises(CodexInvocationError) as raised:
                 planner.decide({"recent_experiments": []})
         self.assertNotIn(secret, str(raised.exception))
-        self.assertEqual(planner.invocations[0]["error_class"], "transport")
+        self.assertEqual(planner.invocations[0]["error_class"], "transport_failure")
         self.assertTrue(planner.invocations[0]["retry_eligible"])
+        self.assertEqual(planner.invocations[0]["recovery"], "diagnostic_retry")
+        self.assertTrue(planner.invocations[0]["usage_known"])
+        self.assertEqual(planner.invocations[0]["usage"]["input_tokens"], 17)
+        self.assertRegex(planner.invocations[0]["correlation_id"], r"^[0-9a-f-]{36}$")
+        self.assertFalse(planner.invocations[0]["output_produced"])
+        self.assertFalse(planner.invocations[0]["answer_parsed"])
         self.assertNotIn("diagnostic", planner.invocations[0])
+
+    def test_preflight_command_metadata_never_persists_raw_output(self):
+        from subprocess import CompletedProcess
+        from codex_cli_preflight import command_status
+        secret = "private-command-output"
+        with patch("codex_cli_preflight.subprocess.run", return_value=CompletedProcess(
+                ["codex"], 1, "", "connection reset " + secret)):
+            status = command_status(["codex"], kind="login")
+        self.assertEqual(status["error_class"], "transport_failure")
+        self.assertNotIn(secret, json.dumps(status))
+
+        with patch("codex_cli_preflight.subprocess.run", return_value=CompletedProcess(
+                ["codex"], 0, "codex-cli 1.2.3 " + secret, "")):
+            status = command_status(["codex"], kind="version")
+        self.assertEqual(status["version"], "1.2.3")
+        self.assertNotIn(secret, json.dumps(status))
+
+    def test_codex_process_tree_cancellation_is_bounded(self):
+        if os.name != "posix":
+            self.skipTest("process-group fixture is POSIX-specific")
+        from bbintel.agent_runner import _run_codex_command
+        command = [sys.executable, "-c",
+                   "import subprocess,time; subprocess.Popen(['sleep','60']); time.sleep(60)"]
+        started = time.monotonic()
+        with self.assertRaises(subprocess.TimeoutExpired):
+            _run_codex_command(command, input="", env=dict(os.environ), timeout=0.1)
+        self.assertLess(time.monotonic() - started, 3)
+
+    def test_codex_timeout_and_invalid_output_have_complete_safe_metadata(self):
+        from subprocess import CompletedProcess
+        from bbintel.agent_runner import CodexInvocationError, CodexPlanner
+        timeout = subprocess.TimeoutExpired(["codex"], 1, output="", stderr="private-timeout")
+        with patch("bbintel.agent_runner.shutil.which", return_value="/usr/bin/codex"), \
+             patch("bbintel.agent_runner._run_codex_command", side_effect=timeout):
+            planner = CodexPlanner()
+            with self.assertRaises(CodexInvocationError) as raised:
+                planner.decide({"recent_experiments": []})
+        self.assertEqual(raised.exception.failure.error_class, "timeout")
+        self.assertNotIn("private-timeout", str(raised.exception))
+        self.assertTrue(planner.invocations[0]["canceled"])
+
+        def invalid(cmd, **_kwargs):
+            Path(cmd[cmd.index("--output-last-message") + 1]).write_text(
+                "private-invalid-answer")
+            return CompletedProcess(cmd, 0, '{"type":"turn.started"}', "")
+        with patch("bbintel.agent_runner.shutil.which", return_value="/usr/bin/codex"), \
+             patch("bbintel.agent_runner._run_codex_command", side_effect=invalid):
+            planner = CodexPlanner()
+            with self.assertRaises(CodexInvocationError) as raised:
+                planner.decide({"recent_experiments": []})
+        metric = planner.invocations[0]
+        self.assertEqual(raised.exception.failure.error_class, "schema_failure")
+        self.assertNotIn("private-invalid-answer", str(raised.exception))
+        self.assertTrue(metric["output_produced"])
+        self.assertFalse(metric["answer_parsed"])
+        self.assertFalse(metric["usage_known"])
+
+    def test_codex_success_without_usage_is_explicit(self):
+        from subprocess import CompletedProcess
+        from bbintel.agent_runner import CodexPlanner
+        def no_usage(cmd, **_kwargs):
+            Path(cmd[cmd.index("--output-last-message") + 1]).write_text(
+                '{"owner":"A","reader":"B"}')
+            return CompletedProcess(cmd, 0, '{"type":"turn.started"}', "")
+        with patch("bbintel.agent_runner.shutil.which", return_value="/usr/bin/codex"), \
+             patch("bbintel.agent_runner._run_codex_command", side_effect=no_usage):
+            planner = CodexPlanner()
+            planner.choose([{"owner": "A", "reader": "B"}], [])
+        self.assertFalse(planner.invocations[0]["usage_known"])
+        self.assertNotIn("usage", planner.invocations[0])
 
     def test_benchmark_marks_model_schema_failure_invalid(self):
         from eval_model_loop_blind import build_report
@@ -261,11 +344,11 @@ class ModelLoopTests(unittest.TestCase):
             return CompletedProcess(cmd, 0,
                 '{"type":"item.started","item":{"type":"command_execution"}}', "")
         with patch("bbintel.agent_runner.shutil.which", return_value="/usr/bin/codex"), \
-             patch("bbintel.agent_runner.subprocess.run", side_effect=fake_run):
+             patch("bbintel.agent_runner._run_codex_command", side_effect=fake_run):
             planner = CodexPlanner()
-            with self.assertRaisesRegex(RuntimeError, "tool call"):
+            with self.assertRaisesRegex(RuntimeError, "internal tool failure"):
                 planner.decide({"endpoints": [], "resources": {}, "recent_experiments": []})
-            self.assertEqual(planner.invocations[0]["status"], "rejected_tool_use")
+            self.assertEqual(planner.invocations[0]["error_class"], "internal_tool_failure")
 
     def test_rejects_unobserved_and_undeclared_requests(self):
         endpoints = [{"id": "detail", "path_template": "/api/objects/{id}",
