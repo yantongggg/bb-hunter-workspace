@@ -16,6 +16,19 @@ FETCH_RE = re.compile(
     r"""(?:fetch|axios\.(?:get|post|put|patch|delete)|XMLHttpRequest)\s*\(\s*['"`]([^'"`]+)['"`]""",
     re.I,
 )
+PREFIX_ASSIGN_RE = re.compile(
+    r'''\b([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*["'`]([A-Za-z0-9_-]+/)["'`]'''
+)
+OBJECT_ASSIGN_RE = re.compile(
+    r'''\b([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*\{([^{}]{1,65536})\}''',
+    re.S,
+)
+ROUTE_ENTRY_RE = re.compile(
+    r'''\b([A-Z][A-Z0-9_]{1,})\s*:\s*["'`]([^"'`\r\n]{1,600})["'`]'''
+)
+ROUTE_USE_RE = re.compile(
+    r'''\b([A-Za-z_$][A-Za-z0-9_$]*)\s*\+\s*([A-Za-z_$][A-Za-z0-9_$]*)\.([A-Z][A-Z0-9_]{1,})'''
+)
 PARAM_RE = re.compile(
     r"\b(userId|accountId|orgId|organizationId|tenantId|shopId|orderId|invoiceId|fileId|documentId|"
     r"customerId|profileId|memberId|role|isAdmin|redirect_uri|client_id|clientId|api[_-]?key)\b",
@@ -61,8 +74,55 @@ def interesting_path(path: str) -> bool:
     return any(n in lowered for n in needles)
 
 
+def relative_api_path(value: str) -> str | None:
+    """Return a safe slash-prefixed API-looking route constant."""
+    candidate = value.replace("\\/", "/").split("?", 1)[0].strip()
+    if candidate.startswith(("http://", "https://", "//")):
+        return None
+    candidate = "/" + candidate.lstrip("/")
+    if "\\" in candidate or ".." in candidate.split("/"):
+        return None
+    if not re.fullmatch(r"/[A-Za-z0-9_\-./{}:$~<>]+", candidate):
+        return None
+    return candidate if interesting_path(candidate) else None
+
+
+def route_constant_paths(text: str) -> set[str]:
+    """Resolve minified `prefix + ROUTES.KEY` expressions without executing JS."""
+    prefixes = {name: value for name, value in PREFIX_ASSIGN_RE.findall(text)}
+    route_maps: dict[str, dict[str, str]] = {}
+    standalone_by_map: dict[str, set[str]] = {}
+    for match in OBJECT_ASSIGN_RE.finditer(text):
+        name, body = match.groups()
+        entries: dict[str, str] = {}
+        standalone: set[str] = set()
+        for key, value in ROUTE_ENTRY_RE.findall(body):
+            path = relative_api_path(value)
+            if path:
+                entries[key] = value
+                standalone.add(path)
+        if entries:
+            route_maps[name] = entries
+            standalone_by_map[name] = standalone
+    resolved: set[str] = set()
+    prefixed_maps: set[str] = set()
+    for prefix_name, routes_name, key in ROUTE_USE_RE.findall(text):
+        prefix = prefixes.get(prefix_name)
+        route = route_maps.get(routes_name, {}).get(key)
+        if prefix is None or route is None:
+            continue
+        prefixed_maps.add(routes_name)
+        combined = relative_api_path(prefix.rstrip("/") + "/" + route.lstrip("/"))
+        if combined:
+            resolved.add(combined)
+    for name, paths in standalone_by_map.items():
+        if name not in prefixed_maps:
+            resolved.update(paths)
+    return resolved
+
+
 def scan_text(text: str, source: str) -> dict:
-    paths = set()
+    paths = route_constant_paths(text)
     for match in PATH_RE.finditer(text):
         path = match.group(1)
         if interesting_path(path):

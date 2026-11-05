@@ -85,6 +85,19 @@ class IngestTests(unittest.TestCase):
         blob = json.dumps(found)
         self.assertNotIn("AKIAIOSFODNN7EXAMPLE", blob)
 
+    def test_minified_route_constants_are_joined_with_service_prefixes(self):
+        text = (
+            'og="identity/",ig="workshop/",sg={'
+            'LOGIN:"api/auth/login",BUY_PRODUCT:"api/shop/orders",'
+            'ORDER:"api/shop/orders/<orderId>"};'
+            'const a=og+sg.LOGIN,b=ig+sg.BUY_PRODUCT,c=ig+sg.ORDER;'
+            'fetch(a,{method:"POST"});fetch(b,{method:"POST"});fetch(c)'
+        )
+        found = ingest_surface.scan_text(text, "minified.js")
+        self.assertIn("/identity/api/auth/login", found["paths"])
+        self.assertIn("/workshop/api/shop/orders", found["paths"])
+        self.assertIn("/workshop/api/shop/orders/<orderId>", found["paths"])
+
     def test_openapi(self):
         tmp = Path("/tmp/bb-hunter-openapi-test.json")
         tmp.write_text(
