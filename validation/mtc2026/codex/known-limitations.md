@@ -12,10 +12,11 @@
 - The derived BB Research Command Center has a dirty worktree and is a separate
   presentation repository. This branch extends the canonical `bbctl status`
   dashboard data rather than modifying that unrelated worktree.
-- Final readiness must remain NO-GO until both real reviewer integrations and
-  competition-mode acceptance evidence succeed against the same frozen commit.
-- The Juice Shop rehearsal exercised the complete 180-minute structure in a
-  compressed run. A literal three-hour dress rehearsal remains pending.
-- Chrome was exercised; Safari and Firefox compatibility remain untested.
+- Multi-model final readiness must remain NO-GO until both real reviewer
+  integrations succeed against the same frozen commit.
+- A literal three-hour Mattermost rehearsal and shorter shop/Nextcloud drills
+  are available, but the newly added planning-freeze gate still needs one fresh
+  application rehearsal where the plan precedes the first test action.
+- Chrome was exercised; Safari, Firefox and a real screen reader remain untested.
 - The saved crAPI mapper control validates route extraction, not endpoint
   reachability, authorization, or vulnerability.

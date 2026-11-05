@@ -1,0 +1,40 @@
+{
+  "schema": "bbintel.builder_test_results.v1",
+  "candidate_commit": "d524b7f670ede07ebfaf0e58c2663c7780dad4e6",
+  "executed_utc": "2026-11-05T23:58:36Z",
+  "status": "PASS",
+  "environment": {
+    "host": "macOS arm64",
+    "python": "3.11.15",
+    "isolation": "disposable full clone outside active worktrees"
+  },
+  "focused": {
+    "command": "PYTHONPATH=tools python3 -m unittest tests.test_competition_mode tests.test_multi_model_validation",
+    "tests_run": 36,
+    "skipped": 0,
+    "returncode": 0
+  },
+  "full_regression": {
+    "command": "PYTHONPATH=tools python3.11 -m unittest discover -s tests",
+    "tests_run": 227,
+    "skipped": 6,
+    "duration_seconds": 33.631,
+    "returncode": 0,
+    "log": "validation/mtc2026/codex/logs/planning-freeze-d524b7f-isolated.log",
+    "log_sha256": "ec5fcc5eb9f85bfc4d8b0970519f7e00c681f6c50d313c03d041dac40276b411",
+    "log_bytes": 4888
+  },
+  "verified_behaviors": [
+    "First execution requires a complete plan and design",
+    "Canonical plan and design SHA-256 values are frozen before the first execution event",
+    "Plan and design replacement is rejected after the freeze",
+    "Subsequent execution rejects frozen planning-content drift",
+    "Finalization rejects frozen planning-content drift",
+    "Competition status and rendered reports expose planning-baseline state"
+  ],
+  "limitations": [
+    "Unit and integration tests prove artifact controls, not judging outcomes",
+    "A fresh application rehearsal must still exercise the planning freeze before the first real test action",
+    "DeepSeek and Claude independent reviewer gates remain unavailable"
+  ]
+}

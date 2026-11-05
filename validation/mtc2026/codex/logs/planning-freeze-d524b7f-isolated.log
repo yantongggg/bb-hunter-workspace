@@ -1,0 +1,100 @@
+candidate_commit=d524b7f670ede07ebfaf0e58c2663c7780dad4e6
+Python 3.11.15
+environment=disposable full clone outside active worktree
+command=PYTHONPATH=tools python3.11 -m unittest discover -s tests
+...................s........................................usage: ab_compare.py [-h] --platform {bugcrowd,yeswehack,hackerone,lab}
+                     --target TARGET --case CASE [--token-env-a TOKEN_ENV_A]
+                     [--token-env-b TOKEN_ENV_B] [--execute]
+                     [--timeout TIMEOUT]
+ab_compare.py: error: Execution scope is not authorized: No scope.json. Record official policy before expanding testing.
+..usage: run_cases.py [-h] --platform {bugcrowd,yeswehack,hackerone,lab}
+                    --target TARGET [--case CASE] [--execute]
+                    [--timeout TIMEOUT]
+run_cases.py: error: Execution scope is not authorized: No scope.json. Record official policy before expanding testing.
+...........usage: race_run.py [-h] --platform {bugcrowd,yeswehack,hackerone,lab} --target
+                   TARGET --case CASE [--workers WORKERS] [--repeat REPEAT]
+                   [--execute] [--timeout TIMEOUT]
+race_run.py: error: Execution scope is not authorized: Host is listed out of scope in the recorded policy.
+.........................................................................................................................sssss............................
+----------------------------------------------------------------------
+Ran 227 tests in 33.631s
+
+OK (skipped=6)
+Target: hackerone/audit-fixture; mode: EXECUTE; GET /ping; BB_TOKEN_A vs BB_TOKEN_B
+Target: lab/audit-fixture; mode: EXECUTE; GET /ping; workers=2 repeat=2
+Target: lab/audit-fixture; mode: EXECUTE; cases: 1
+  RACE-001.json: GET /ping (race-state-hunter)
+RACE-001.json: PASS HTTP 200
+Saved: platforms/lab/audit-fixture/runs/20261105-235812-UTC
+Target: lab/verified-fixture; mode: EXECUTE; cases: 5
+  baseline.json: GET /api/orders/101 (other)
+  delta.json: GET /api/orders/101 (other)
+  effect.json: GET /api/orders/101 (other)
+  negative_control.json: GET /api/orders/202 (other)
+  public_control.json: GET /api/orders/101 (other)
+baseline.json: PASS HTTP 200
+delta.json: PASS HTTP 200
+effect.json: PASS HTTP 200
+negative_control.json: PASS HTTP 200
+public_control.json: PASS HTTP 200
+Saved: platforms/lab/verified-fixture/runs/20261105-235831-UTC
+Target: lab/verified-fixture; mode: EXECUTE; cases: 5
+  baseline.json: GET /api/orders/101 (other)
+  delta.json: GET /api/orders/101 (other)
+  effect.json: GET /api/orders/101 (other)
+  negative_control.json: GET /api/orders/202 (other)
+  public_control.json: GET /api/orders/101 (other)
+baseline.json: PASS HTTP 200
+delta.json: PASS HTTP 200
+effect.json: PASS HTTP 200
+negative_control.json: PASS HTTP 200
+public_control.json: PASS HTTP 200
+Saved: platforms/lab/verified-fixture/runs/20261105-235832-UTC
+Target: lab/verified-fixture; mode: EXECUTE; cases: 5
+  baseline.json: GET /api/orders/101 (other)
+  delta.json: GET /api/orders/101 (other)
+  effect.json: GET /api/orders/101 (other)
+  negative_control.json: GET /api/orders/202 (other)
+  public_control.json: GET /api/orders/101 (other)
+baseline.json: PASS HTTP 200
+delta.json: PASS HTTP 200
+effect.json: PASS HTTP 200
+negative_control.json: PASS HTTP 200
+public_control.json: PASS HTTP 401
+Saved: platforms/lab/verified-fixture/runs/20261105-235833-UTC
+Target: lab/verified-fixture; mode: EXECUTE; cases: 5
+  baseline.json: GET /api/orders/101 (other)
+  delta.json: GET /api/orders/101 (other)
+  effect.json: GET /api/orders/101 (other)
+  negative_control.json: GET /api/orders/202 (other)
+  public_control.json: GET /api/orders/101 (other)
+baseline.json: PASS HTTP 200
+delta.json: PASS HTTP 200
+effect.json: PASS HTTP 200
+negative_control.json: PASS HTTP 200
+public_control.json: PASS HTTP 401
+Saved: platforms/lab/verified-fixture/runs/20261105-235834-UTC
+Target: lab/verified-fixture; mode: EXECUTE; cases: 5
+  baseline.json: GET /api/orders/101 (other)
+  delta.json: GET /api/orders/101 (other)
+  effect.json: GET /api/orders/101 (other)
+  negative_control.json: GET /api/orders/202 (other)
+  public_control.json: GET /api/orders/101 (other)
+baseline.json: PASS HTTP 200
+delta.json: PASS HTTP 200
+effect.json: PASS HTTP 200
+negative_control.json: PASS HTTP 200
+public_control.json: PASS HTTP 401
+Saved: platforms/lab/verified-fixture/runs/20261105-235835-UTC
+Target: lab/verified-fixture; mode: EXECUTE; cases: 5
+  baseline.json: GET /api/orders/101 (other)
+  delta.json: GET /api/orders/101 (other)
+  effect.json: GET /api/orders/101 (other)
+  negative_control.json: GET /api/orders/202 (other)
+  public_control.json: GET /api/orders/101 (other)
+baseline.json: PASS HTTP 200
+delta.json: PASS HTTP 200
+effect.json: PASS HTTP 200
+negative_control.json: PASS HTTP 200
+public_control.json: PASS HTTP 401
+Saved: platforms/lab/verified-fixture/runs/20261105-235836-UTC

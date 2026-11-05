@@ -1,6 +1,6 @@
 # Codex implementation report
 
-Candidate implementation commit: `95541d602c04f7221b597ed2d306368aca61686c`.
+Candidate implementation commit: `d524b7f670ede07ebfaf0e58c2663c7780dad4e6`.
 
 ## Implemented
 
@@ -48,6 +48,21 @@ external-root CLI support and explicit outcome/resource states.
 The candidate passed 23 focused tests and 222 full-suite tests with 6 skips in a
 disposable clone. See `rehearsal-improvements-test-results.json`. This is builder
 evidence only and does not change the independent-provider status above.
+
+## Planning-integrity follow-up
+
+The browser-driven Nextcloud drill exposed a process failure: execution started
+without a contemporaneously frozen plan. Candidate
+`d524b7f670ede07ebfaf0e58c2663c7780dad4e6` requires complete planning and design
+before the first execution, freezes canonical hashes before the execution event,
+rejects plan/design replacement, and revalidates the hashes on later executions
+and finalization. Status and rendered reports expose a pending, frozen or
+tampered baseline.
+
+The candidate passed 36 focused tests and 227 full-suite tests with 6 skips in a
+disposable Python 3.11 clone. Raw output and hashes are recorded in
+`planning-freeze-test-results.json`. This remains builder evidence; it neither
+substitutes for a fresh planning-first rehearsal nor changes reviewer availability.
 
 ## Readiness
 
