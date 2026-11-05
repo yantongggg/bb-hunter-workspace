@@ -124,12 +124,74 @@ class CompetitionModeTests(unittest.TestCase):
         state = competition.record_plan(self.run_id, self.plan(), self.root)
         self.assertEqual(state["plan"]["objective"], "Assess release risk")
 
+    def test_first_execution_freezes_plan_and_design_hashes_before_execution(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
+        competition.record_design(self.run_id, self.design(), self.root)
+
+        state = competition.record_execution(
+            self.run_id, case_id="TC-001", status="PASS", actual="Expected state observed",
+            evidence_refs=["evidence/TC-001.json"], verification_status="VERIFIED", root=self.root,
+        )
+
+        freeze = state["planning_freeze"]
+        self.assertRegex(freeze["plan_sha256"], r"^[0-9a-f]{64}$")
+        self.assertRegex(freeze["design_sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(state["events"][-2]["type"], "PLANNING_BASELINE_FROZEN")
+        self.assertEqual(state["events"][-1]["type"], "TEST_EXECUTED")
+
+        status = competition.status(self.run_id, self.root)
+        self.assertEqual(status["planning_baseline"]["status"], "FROZEN")
+        self.assertEqual(status["planning_baseline"]["plan_sha256"], freeze["plan_sha256"])
+        report = competition.render_report(self.run_id, self.root)
+        self.assertIn("Planning baseline: **FROZEN**", report)
+
+    def test_frozen_planning_baseline_rejects_plan_or_design_replacement(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
+        competition.record_design(self.run_id, self.design(), self.root)
+        competition.record_execution(
+            self.run_id, case_id="TC-001", status="PASS", actual="Expected state observed",
+            evidence_refs=["evidence/TC-001.json"], verification_status="VERIFIED", root=self.root,
+        )
+
+        with self.assertRaisesRegex(competition.CompetitionError, "planning baseline is frozen"):
+            competition.record_plan(self.run_id, self.plan(), self.root)
+        with self.assertRaisesRegex(competition.CompetitionError, "planning baseline is frozen"):
+            competition.record_design(self.run_id, self.design(), self.root)
+
+    def test_subsequent_execution_rejects_tampered_frozen_plan(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
+        competition.record_design(self.run_id, self.design(), self.root)
+        competition.record_execution(
+            self.run_id, case_id="TC-001", status="PASS", actual="Expected state observed",
+            evidence_refs=["evidence/TC-001.json"], verification_status="VERIFIED", root=self.root,
+        )
+        run_path = self.root / self.run_id / "run.json"
+        state = json.loads(run_path.read_text(encoding="utf-8"))
+        state["plan"]["objective"] = "Tampered after freeze"
+        run_path.write_text(json.dumps(state) + "\n", encoding="utf-8")
+
+        with self.assertRaisesRegex(competition.CompetitionError, "planning baseline hash mismatch"):
+            competition.record_execution(
+                self.run_id, case_id="TC-001", status="PASS", actual="Second observation",
+                evidence_refs=["evidence/TC-001-repeat.json"], verification_status="VERIFIED",
+                root=self.root,
+            )
+
     def test_unexecuted_case_cannot_be_misreported_as_verified(self):
         competition.record_design(self.run_id, self.design(), self.root)
         with self.assertRaisesRegex(competition.CompetitionError, "evidence"):
             competition.record_execution(
                 self.run_id, case_id="TC-001", status="PASS", actual="Observed",
                 evidence_refs=[], verification_status="VERIFIED", root=self.root,
+            )
+
+    def test_execution_requires_complete_plan_before_freezing(self):
+        competition.record_design(self.run_id, self.design(), self.root)
+        with self.assertRaisesRegex(competition.CompetitionError, "plan and design"):
+            competition.record_execution(
+                self.run_id, case_id="TC-001", status="PASS", actual="Observed",
+                evidence_refs=["evidence/TC-001.json"], verification_status="VERIFIED",
+                root=self.root,
             )
 
     def test_reproduced_defect_requires_multiple_attempts_and_evidence(self):
@@ -220,6 +282,7 @@ class CompetitionModeTests(unittest.TestCase):
         self.assertEqual(event["prior_evidence_refs"], ["evidence/observation.json"])
 
     def test_contradictory_review_rejects_defect_and_reconciles_linked_execution(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
         competition.record_design(self.run_id, self.design(), self.root)
         competition.record_execution(
             self.run_id, case_id="TC-001", status="FAIL", actual="No feedback observed",
@@ -282,6 +345,19 @@ class CompetitionModeTests(unittest.TestCase):
                 self.run_id, "manifest.json", root=self.root, now="2026-11-14T04:53:00Z"
             )
 
+    def test_finalize_rejects_planning_content_changed_after_freeze(self):
+        self.complete_artifact_set()
+        run_path = self.root / self.run_id / "run.json"
+        state = json.loads(run_path.read_text(encoding="utf-8"))
+        state["test_cases"][0]["expected"] = "Tampered after the first execution"
+        run_path.write_text(json.dumps(state) + "\n", encoding="utf-8")
+        self.write_manifest()
+
+        with self.assertRaisesRegex(competition.CompetitionError, "planning baseline hash mismatch"):
+            competition.finalize_run(
+                self.run_id, "manifest.json", root=self.root, now="2026-11-14T04:53:00Z"
+            )
+
     def test_finalize_rejects_evidence_reference_missing_from_manifest(self):
         self.complete_artifact_set()
         competition.record_nonfunctional(self.run_id, {
@@ -307,6 +383,7 @@ class CompetitionModeTests(unittest.TestCase):
             )
 
     def test_status_and_report_separate_every_execution_outcome(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
         cases = []
         for number in range(1, 5):
             cases.append({

@@ -15,6 +15,7 @@ fixture, not an official score or broad product certification.
 | UAT summary omitted the inconclusive count | Explicit pass/fail/blocked/inconclusive/untested totals; `ran` definition is printed | UAT renderer and CLI tests |
 | Numeric zeros looked like measured resource consumption | Default measurement status `UNAVAILABLE` and null values | Competition initialization regression test |
 | Isolated run commands required Python imports | `--root` on every Competition Mode command | Subprocess test initializes and reads an external run |
+| A later browser drill started execution before freezing its written plan | First execution now requires complete plan/design, freezes canonical hashes before the execution event, and blocks replacement or hash drift | Public API tests cover freeze order, replacement rejection, subsequent-execution tampering and finalization tampering |
 
 ## Evidence contract
 
@@ -29,7 +30,6 @@ block finalization.
 
 - Exercise the new commands in another bounded unfamiliar-application drill.
 - Add sanitized execution-receipt generation instead of authoring receipts by hand.
-- Add plan/design hash freeze enforcement before first execution.
 - Add built-in report/reference linting and a documented Python 3.11 guard.
 - Complete Safari and real assistive-technology coverage when authorised tooling is available.
 

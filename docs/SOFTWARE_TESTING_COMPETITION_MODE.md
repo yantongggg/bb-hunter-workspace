@@ -40,6 +40,15 @@ count in an immutable event and can reconcile a linked execution explicitly.
 Unexecuted tests remain unverified. The final eight normalized minutes freeze new
 discovery and direct the operator to validate submissions.
 
+The first `execute` requires both a complete plan and executable design. Before
+that execution is appended, Competition Mode automatically freezes canonical
+SHA-256 hashes of the recorded plan and design and writes a
+`PLANNING_BASELINE_FROZEN` event. Plan or design replacement is rejected after
+the freeze. Every later execution and `finalize` revalidates both hashes, so a
+manual edit to `run.json` cannot silently convert a post-hoc plan into a
+contemporaneous one. `competition status` and the rendered report expose the
+baseline as `PENDING`, `FROZEN`, or `TAMPERED`.
+
 `finalize` is available only during that freeze window (or after the deadline).
 It requires a summary, all six artifact categories, and a JSON manifest whose
 `run_id`, file sizes and SHA-256 values revalidate. Every local evidence reference in

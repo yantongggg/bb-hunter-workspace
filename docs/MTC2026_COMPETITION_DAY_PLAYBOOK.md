@@ -1,0 +1,160 @@
+# Malaysia Testing Cup 2026 — Competition-Day Playbook
+
+Event: Saturday 14 November 2026, 10:00-13:00 MYT. Official language: English.
+The official score has six 20-point core categories plus two 5-point bonuses.
+Quality, reproducibility and the complete testing process matter more than raw
+defect volume.
+
+Primary references:
+
+- <https://mstb.org/testing-cup/>
+- <https://www.worldbesttester.com/info>
+
+## Non-negotiable rules
+
+1. Work only as the registered team. AI tools are allowed and encouraged, but
+   outside human assistance and collaboration with other teams are not.
+2. The surprise browser application is not a flag CTF. Security is one product
+   risk and one non-functional angle, not the whole strategy.
+3. A feature request or improvement is not a defect.
+4. Never submit an AI/scanner claim without reproducing and observing it.
+5. Submit a few strong reports continuously; do not save every report for the
+   final minutes.
+6. At T-8 minutes, stop discovery and validate existing submissions.
+
+## 09:30-10:00 preflight
+
+- Log into the competition platform and organizer meeting space; the platform
+  has no built-in chat for announcements.
+- Confirm both team members can access the account and understand who submits.
+- Open the evidence folder, English templates, clock, browser profiles and
+  screenshot/recording tool.
+- Confirm the exact start/stop time and any scope/rule updates from the briefing.
+- Do not prepare application-specific cases: the SUT must remain unknown.
+
+## Three-hour execution clock
+
+| Time | Primary outcome | Required artifact |
+| --- | --- | --- |
+| 00-10 | Understand objective, scope, constraints and top product risks | One-page risk-based test plan |
+| 10-30 | Map personas, features, data, workflows and states; select techniques | Risk/feature matrix, 12-20 test conditions, executable cases/charters |
+| 30-100 | Execute highest-risk end-to-end workflows and report verified failures continuously | Execution ledger, evidence and submitted reports |
+| 100-130 | Boundary, negative, state, permissions, recovery and deliberate non-functional sweep | Functional depth plus accessibility/usability/responsive/performance observations |
+| 130-155 | Reproduce, run controls, consolidate duplicates and improve top reports | Two-attempt evidence for every retained defect |
+| 155-172 | Write stakeholder summary and release judgement | Final summary with coverage, counts, risks and confidence |
+| 172-180 | No new exploration; inspect every required field and submit | Submission audit and immutable evidence manifest |
+
+## First 30 minutes: artifacts before execution
+
+The test plan must state:
+
+- objective and scope;
+- ranked product risks;
+- approach and named techniques;
+- environment, data and role assumptions;
+- constraints and exclusions;
+- 180-minute schedule;
+- exit criteria and evidence rules.
+
+The design artifact must connect each high risk to a test condition and an
+oracle. Prefer equivalence partitioning, boundary value analysis, decision
+tables, state transitions and use-case testing. Every executable case needs
+preconditions, minimal steps and an expected result.
+
+If Competition Mode is used, record plan and design before the first execution.
+The first `execute` automatically freezes their hashes. A `PENDING` or
+`TAMPERED` planning baseline means execution must stop until resolved.
+
+## Two-person split
+
+**Explorer**
+
+- core happy paths, personas, workflow/state and data integrity;
+- establishes trustworthy baseline fixtures;
+- reproduces and verifies persisted state.
+
+**Challenger/Reporter**
+
+- boundaries, negative cases, authorization, recovery and non-functional work;
+- challenges oracles and false positives;
+- files reports continuously and maintains the summary/coverage ledger.
+
+Swap or peer-review critical findings. For a solo run, alternate 25-minute
+exploration blocks with 5-minute evidence/report blocks.
+
+## Fast risk model
+
+Prioritize by impact × likelihood × observability:
+
+1. irreversible data loss, wrong money/status, privacy or cross-user exposure;
+2. broken primary workflow or state transition;
+3. permission/persona inconsistency and stale/replayed actions;
+4. boundary validation and error recovery;
+5. accessibility, responsive layout, usability and performance observations;
+6. cosmetic issues only when they materially affect use.
+
+For a security/authorization candidate, use owner, cross-owner, no-token,
+invalid-token, adjacent-endpoint and persisted-state controls. For a UI
+candidate, inspect primary evidence at native resolution and reproduce in a
+fresh state before promotion.
+
+## Defect report gate
+
+A report is ready only when it has:
+
+- specific outcome-focused title;
+- environment, role, preconditions and test data;
+- numbered minimal reproduction steps;
+- expected versus actual result;
+- frequency/reproduction count;
+- business/user impact;
+- justified severity and priority;
+- evidence that shows the claimed state;
+- workaround or residual state when relevant.
+
+Reject or reclassify the report if evidence contradicts the prose. Do not use
+majority voting or AI confidence as proof.
+
+## Non-functional minimum
+
+Reserve a deliberate block and record methods, not just impressions:
+
+- keyboard traversal and accessible names;
+- one narrow mobile viewport and document overflow;
+- error feedback and recovery after invalid/duplicate actions;
+- three bounded timing observations with environment caveats;
+- privacy/security checks only within the organizer's rules.
+
+No SLA means timing is an observation, not automatically a performance defect.
+Automated accessibility results are candidates until the DOM and accessibility
+tree support them.
+
+## AI use worth documenting
+
+- expand boundary partitions and decision-table combinations;
+- challenge coverage and missing controls;
+- normalize execution notes into English reports;
+- compare expected/actual wording and detect contradictions;
+- summarize residual risk after human-verified execution.
+
+Record the useful AI contribution and the human validation. Never submit
+generated evidence, invented execution, or an unverified severity claim.
+
+## Final summary skeleton
+
+1. Scope, environment and approach
+2. Features/personas/workflows covered
+3. Executed totals: PASS, FAIL, BLOCKED, INCONCLUSIVE and untested
+4. Defects by severity/status, with critical findings first
+5. Non-functional observations
+6. Blocked and deliberately untested areas
+7. Residual product risks
+8. GO / CONDITIONAL-GO / NO-GO recommendation and confidence
+
+## Abort conditions
+
+- Do not spend more than five minutes fixing optional tooling.
+- Stop a hypothesis after two unsupported attempts unless new evidence changes it.
+- Stop broad scanners, brute force, load tests or destructive actions unless the
+  organizer explicitly authorizes them.
+- Stop all testing at the hard deadline even if a candidate is unfinished.

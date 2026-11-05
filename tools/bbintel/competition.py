@@ -6,6 +6,7 @@ pretend that planned tests were executed.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -80,6 +81,7 @@ def init_run(
         "duration_minutes": duration_minutes,
         "status": "RUNNING",
         "plan": None,
+        "planning_freeze": None,
         "test_conditions": [],
         "test_cases": [],
         "executions": [],
@@ -136,12 +138,39 @@ def _save(run_id: str, state: dict[str, Any], root: Path | None = None) -> dict[
     return state
 
 
+def _artifact_sha256(value: Any) -> str:
+    body = json.dumps(
+        value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    return hashlib.sha256(body).hexdigest()
+
+
+def _design_artifact(state: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "test_conditions": state["test_conditions"],
+        "test_cases": state["test_cases"],
+    }
+
+
+def _verify_planning_freeze(state: dict[str, Any]) -> None:
+    freeze = state.get("planning_freeze")
+    if not freeze:
+        raise CompetitionError("Planning baseline is not frozen")
+    if (
+        _artifact_sha256(state["plan"]) != freeze.get("plan_sha256")
+        or _artifact_sha256(_design_artifact(state)) != freeze.get("design_sha256")
+    ):
+        raise CompetitionError("Frozen planning baseline hash mismatch")
+
+
 def record_plan(run_id: str, plan: dict[str, Any], root: Path | None = None) -> dict[str, Any]:
     required = ("objective", "scope", "risks", "approach", "constraints", "schedule", "exit_criteria")
     missing = [key for key in required if not plan.get(key)]
     if missing:
         raise CompetitionError("Test plan missing: " + ", ".join(missing))
     state = load_run(run_id, root)
+    if state.get("planning_freeze"):
+        raise CompetitionError("The planning baseline is frozen and cannot be replaced")
     state["plan"] = {**plan, "recorded_utc": utc_now()}
     state["events"].append({"utc": utc_now(), "type": "TEST_PLAN_RECORDED"})
     return _save(run_id, state, root)
@@ -164,6 +193,8 @@ def record_design(run_id: str, design: dict[str, Any], root: Path | None = None)
             if not case.get(field):
                 raise CompetitionError(f"{ident} missing {field}")
     state = load_run(run_id, root)
+    if state.get("planning_freeze"):
+        raise CompetitionError("The planning baseline is frozen and cannot be replaced")
     state["test_conditions"] = conditions
     state["test_cases"] = cases
     state["events"].append({"utc": utc_now(), "type": "TEST_DESIGN_RECORDED"})
@@ -187,6 +218,23 @@ def record_execution(
         raise CompetitionError("Unknown test case ID")
     if verification_status == "VERIFIED" and not evidence_refs:
         raise CompetitionError("Verified execution requires evidence references")
+    if not state.get("plan") or not state.get("test_conditions") or not state.get("test_cases"):
+        raise CompetitionError("Complete plan and design are required before execution")
+    if not state.get("planning_freeze"):
+        frozen = utc_now()
+        state["planning_freeze"] = {
+            "frozen_utc": frozen,
+            "plan_sha256": _artifact_sha256(state["plan"]),
+            "design_sha256": _artifact_sha256(_design_artifact(state)),
+        }
+        state["events"].append({
+            "utc": frozen,
+            "type": "PLANNING_BASELINE_FROZEN",
+            "plan_sha256": state["planning_freeze"]["plan_sha256"],
+            "design_sha256": state["planning_freeze"]["design_sha256"],
+        })
+    else:
+        _verify_planning_freeze(state)
     row = {
         "case_id": case_id,
         "executed_utc": utc_now(),
@@ -380,6 +428,7 @@ def finalize_run(
     state = load_run(run_id, root)
     if state.get("status") != "RUNNING":
         raise CompetitionError("Competition run is not running")
+    _verify_planning_freeze(state)
     current = (now or utc_now())
     if not phase(state, current)["discovery_frozen"]:
         raise CompetitionError("Run can only be finalized during the submission-validation window")
@@ -465,6 +514,23 @@ def execution_outcomes(state: dict[str, Any]) -> dict[str, int]:
     }
 
 
+def planning_baseline(state: dict[str, Any]) -> dict[str, Any]:
+    freeze = state.get("planning_freeze")
+    if not freeze:
+        return {"status": "PENDING", "integrity": "PENDING"}
+    matches = (
+        _artifact_sha256(state["plan"]) == freeze.get("plan_sha256")
+        and _artifact_sha256(_design_artifact(state)) == freeze.get("design_sha256")
+    )
+    return {
+        "status": "FROZEN" if matches else "TAMPERED",
+        "integrity": "PASS" if matches else "FAIL",
+        "frozen_utc": freeze.get("frozen_utc"),
+        "plan_sha256": freeze.get("plan_sha256"),
+        "design_sha256": freeze.get("design_sha256"),
+    }
+
+
 def status(run_id: str, root: Path | None = None, now: str | None = None) -> dict[str, Any]:
     state = load_run(run_id, root)
     return {
@@ -472,6 +538,7 @@ def status(run_id: str, root: Path | None = None, now: str | None = None) -> dic
         "application": state["application"],
         "clock": phase(state, now),
         "scorecard": scorecard(state),
+        "planning_baseline": planning_baseline(state),
         "execution_outcomes": execution_outcomes(state),
         "counts": {
             "conditions": len(state["test_conditions"]),
@@ -486,9 +553,11 @@ def status(run_id: str, root: Path | None = None, now: str | None = None) -> dic
 def render_report(run_id: str, root: Path | None = None) -> str:
     state = load_run(run_id, root)
     card = scorecard(state)
+    baseline = planning_baseline(state)
     lines = [
         f"# Competition Test Report — {state['application']}", "",
         f"Run: `{run_id}`", f"Environment: {state['environment']}", "",
+        f"Planning baseline: **{baseline['status']}**", "",
         "## Readiness", "",
         "| Category | Status |", "| --- | --- |",
     ]
