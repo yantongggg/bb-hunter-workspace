@@ -14,4 +14,3 @@
   dashboard data rather than modifying that unrelated worktree.
 - Final readiness must remain NO-GO until both real reviewer integrations and
   competition-mode acceptance evidence succeed against the same frozen commit.
-

@@ -32,4 +32,3 @@ final/
 
 Missing reviewers remain PENDING. A real failed availability probe may write a
 BLOCKED `availability.json`, but must not write an evaluation receipt.
-

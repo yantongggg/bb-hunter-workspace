@@ -61,4 +61,3 @@ Center. It deliberately does not modify the separate dirty presentation repo.
 This does not claim general autonomous black-box readiness. crAPI, OrangeHRM,
 an unfamiliar cross-application fixture and a full 180-minute simulation still
 require successful bounded runs before GO.
-

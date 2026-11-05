@@ -93,4 +93,3 @@ python3 tools/bbctl.py validation status
 Do not run reviewer commands before the candidate commit and evidence files are
 immutable. If a fix changes the commit, freeze a new manifest and rerun every
 affected gate.
-

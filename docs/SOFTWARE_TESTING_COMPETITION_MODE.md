@@ -30,4 +30,3 @@ the operator to validate submissions.
 
 Its scorecard reports readiness of the six core categories. It is not an
 official score and does not award points based on artifact existence alone.
-

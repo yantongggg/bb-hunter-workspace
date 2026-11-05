@@ -26,4 +26,3 @@ both reviewers against the same frozen candidate, and complete an unfamiliar-
 application competition simulation before reconsidering GO.
 
 No merge, release or deployment is authorized by this report.
-
