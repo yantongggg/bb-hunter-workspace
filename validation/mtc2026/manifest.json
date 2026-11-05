@@ -2,9 +2,9 @@
   "schema": "bbintel.validation_manifest.v1",
   "repository": "https://github.com/yantongggg/bb-hunter-workspace.git",
   "candidate_commit": "0741b9282cc7916757749af2612c6049e757c224",
-  "frozen_utc": "2026-11-05T22:31:14Z",
-  "training_environment": "macOS arm64; Python 3.11; disposable full clone; authorised local Mattermost fixture",
-  "fixture_version": "retest-catalog-v2; Mattermost Team Edition 12.0.1; candidate 0741b92",
+  "frozen_utc": "2026-11-05T23:08:29Z",
+  "training_environment": "macOS arm64; Python 3.11; disposable full clone; authorised local Mattermost and shop fixtures",
+  "fixture_version": "retest-catalog-v2; Mattermost 12.0.1; shop-lab integrity drill; candidate 0741b92",
   "artifacts": [
     {
       "kind": "fixture",
@@ -32,10 +32,16 @@
     },
     {
       "kind": "evidence",
+      "path": "validation/mtc2026/codex/shop-integrity-30m-rehearsal.json",
+      "sha256": "1f272b2441a7b0dbf1c7dbda8fef59349dbf38d9015bfdfac7dad1f7d3e1cec7",
+      "bytes": 2682
+    },
+    {
+      "kind": "evidence",
       "path": "validation/mtc2026/codex/test-results.json",
       "sha256": "a21e224a2954522902b0a26bfc939cb7cc85f1b75d988ae2b050fe28529af895",
       "bytes": 1872
     }
   ],
-  "candidate_digest": "558fbeee20a38a4b35976b3ceff36b9095d534ab4ab93434acdff2d61f07fe9c"
+  "candidate_digest": "5bf54f851264452705da283a86b191e2fd4c658b59b162153792475417ace760"
 }
