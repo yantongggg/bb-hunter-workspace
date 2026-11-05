@@ -38,6 +38,19 @@ class ValidationError(RuntimeError):
     """Bounded validation failure safe to show to an operator."""
 
 
+def _failure_reason(exc: BaseException) -> str:
+    """Return a bounded error without argv, prompts, credentials, or response bodies."""
+    if isinstance(exc, subprocess.TimeoutExpired):
+        return f"TimeoutExpired: provider command exceeded {exc.timeout} seconds"
+    if isinstance(exc, urllib.error.HTTPError):
+        return f"HTTPError: provider returned HTTP {exc.code}"
+    if isinstance(exc, ValidationError):
+        return "ValidationError: " + str(exc)[:800]
+    if isinstance(exc, (urllib.error.URLError, TimeoutError, OSError)):
+        return type(exc).__name__ + ": provider connection or process failed"
+    return type(exc).__name__ + ": provider returned an invalid response"
+
+
 def _stable(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
@@ -303,7 +316,7 @@ def deepseek_evaluate(
             urllib.error.HTTPError, TimeoutError, OSError, KeyError, IndexError,
             TypeError, json.JSONDecodeError) as exc:
         row = _availability(
-            "deepseek", "BLOCKED", type(exc).__name__ + ": " + str(exc), model=model,
+            "deepseek", "BLOCKED", _failure_reason(exc), model=model,
             latency_ms=round((time.monotonic() - started) * 1000, 1),
         )
         write_json(output_dir / "availability.json", row)
@@ -470,7 +483,7 @@ def claude_review_and_retest(
     except (ValidationError, subprocess.SubprocessError, OSError, json.JSONDecodeError,
             KeyError, TypeError) as exc:
         row = _availability(
-            "claude", "BLOCKED", type(exc).__name__ + ": " + str(exc), model=model,
+            "claude", "BLOCKED", _failure_reason(exc), model=model,
             latency_ms=round((time.monotonic() - started) * 1000, 1) if 'started' in locals() else None,
         )
         write_json(output_dir / "availability.json", row)

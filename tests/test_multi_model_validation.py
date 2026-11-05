@@ -128,6 +128,13 @@ class MultiModelValidationTests(unittest.TestCase):
         with self.assertRaises((json.JSONDecodeError, mmv.ValidationError)):
             mmv._claude_result(envelope)
 
+    def test_provider_timeout_reason_never_contains_prompt_or_argv(self):
+        exc = subprocess.TimeoutExpired(["claude", "-p", "PRIVATE PROMPT"], 30)
+        reason = mmv._failure_reason(exc)
+        self.assertIn("exceeded 30 seconds", reason)
+        self.assertNotIn("PRIVATE PROMPT", reason)
+        self.assertNotIn("claude", reason)
+
     def test_claude_selects_and_host_executes_in_isolated_clone(self):
         with tempfile.TemporaryDirectory() as temp:
             repo, fixture, evidence = self.make_repo(Path(temp))
