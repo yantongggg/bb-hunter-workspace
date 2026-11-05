@@ -33,6 +33,8 @@ class ResearchFixture:
     def __init__(self, scenario: str, seed: int):
         self.scenario, self.seed = scenario, seed
         self.shape = "parcel" if scenario != "alternate_auth_failure" else "case"
+        self.tokens = {"A": "cred-" + opaque(seed, "credential-a").casefold(),
+                       "B": "cred-" + opaque(seed, "credential-b").casefold()}
         self.identifiers = {actor: opaque(seed, f"{scenario}:{actor}") for actor in ("A", "B")}
         self.requests: list[dict] = []
         outer = self
@@ -40,7 +42,8 @@ class ResearchFixture:
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, *_args): pass
             def actor(self):
-                return {"Bearer phase5-a": "A", "Bearer phase5-b": "B"}.get(self.headers.get("Authorization"))
+                return {f"Bearer {value}": actor for actor, value in outer.tokens.items()}.get(
+                    self.headers.get("Authorization"))
             def do_GET(self):
                 actor = self.actor()
                 outer.requests.append({"method": "GET", "path": self.path, "actor": actor or "anonymous"})
@@ -172,7 +175,7 @@ def run_trial(root: Path, *, arm: str, scenario: str, seed: int, model: str,
     failure = None; state = None; started = time.monotonic()
     try:
         with patch.object(core, "ROOT", trial_root), patch.dict(os.environ,
-                {"PHASE5_AUTH_A": "phase5-a", "PHASE5_AUTH_B": "phase5-b"}, clear=False):
+                {"PHASE5_AUTH_A": fixture.tokens["A"], "PHASE5_AUTH_B": fixture.tokens["B"]}, clear=False):
             target = trial_root / "platforms/lab" / target_name; target.mkdir(parents=True)
             core.write_json(target / "target.json", {"base_url": base, "lab": True,
                 "research_profile": "isolated_lab", "multi_step_research": True, "entrypoints": ["/"],
@@ -191,7 +194,7 @@ def run_trial(root: Path, *, arm: str, scenario: str, seed: int, model: str,
         return {"arm": arm, "scenario": scenario, "failure": failure,
                 "wall_seconds": round(time.monotonic() - started, 3), "score": score(state, fixture),
                 "state": state, "fixture_requests": len(fixture.requests),
-                "credentials_absent": "phase5-a" not in serialized and "phase5-b" not in serialized}
+                "credentials_absent": all(value not in serialized for value in fixture.tokens.values())}
     finally: fixture.stop()
 
 
