@@ -42,7 +42,9 @@ flags, credentials, cookies and raw traffic.
 Metrics are separate: adoption rate, useful experiment rate, independent-validation rate,
 false-confirmation rate and actual vendor-acceptance rate. Missing denominators or missing
 authoritative data are `null`, not zero and not guessed. `record_counts` reports only
-exported records.
+exported records, including explicit zeroes for supported record types. Adoption rate uses
+all source-linked enriched adoption evidence plus frozen benchmark adoption rows; the other
+benchmark rates come from the frozen Phase 4 summary when present.
 
 The exporter validates ACK hashes against their referenced FB/RQ and validates every final
 payload against the schema with date-time format checking. Unsupported, invalid or

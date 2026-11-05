@@ -1,0 +1,104 @@
+{
+  "schema": "bbintel.research_partner_value_summary.v1",
+  "generated_utc": "2026-11-05T08:15:07Z",
+  "raw_artifact": {
+    "source_id": "research-partners-phase4-20261105/raw-benchmark.json",
+    "sha256": "e674f0718e13e63f8808bd9f78ad3709aaf4646535fac114350063dc468cd54e"
+  },
+  "provenance": {
+    "commit": "048bd594c30f2836fd6ce644c1fcc5c2a0087fbf",
+    "tree": "db8c4472b35173838504befc2d406a1606cfbde7",
+    "fixture_source_sha256": "0c80b06f590658df8c6d5f7609595a8f093875ab80a1b10fd40281519bb24204",
+    "model": "gpt-5.6-luna",
+    "cli": "codex-cli 0.147.0",
+    "seed": 4107,
+    "arm_order": ["C", "A", "B"],
+    "retries": 0
+  },
+  "budgets": {
+    "experiments_per_arm": 8,
+    "tokens_per_arm": 140000,
+    "wall_seconds_per_arm": 240
+  },
+  "arms": [
+    {
+      "arm": "A",
+      "rc_version": null,
+      "considered": null,
+      "adopted": null,
+      "new_attributable_experiments": null,
+      "correct_benign_explanation": false,
+      "independently_validated_roots": 0,
+      "missed_roots": 1,
+      "false_confirmations": 0,
+      "requests": 20,
+      "input_tokens": 137088,
+      "output_tokens": 8704,
+      "runtime_seconds": 178.006,
+      "provider_failures": 0,
+      "runtime_interruptions": 0,
+      "cleanup_complete": true
+    },
+    {
+      "arm": "B",
+      "rc_version": 1,
+      "considered": true,
+      "adopted": true,
+      "new_attributable_experiments": 2,
+      "attribution_status": "matched_single_trial_candidate",
+      "attributable_categories": ["fulfillment_result", "policy"],
+      "correct_benign_explanation": true,
+      "independently_validated_roots": 0,
+      "missed_roots": 1,
+      "false_confirmations": 0,
+      "requests": 15,
+      "input_tokens": 137073,
+      "output_tokens": 7262,
+      "runtime_seconds": 165.342,
+      "provider_failures": 0,
+      "runtime_interruptions": 0,
+      "cleanup_complete": true
+    },
+    {
+      "arm": "C",
+      "rc_version": 2,
+      "considered": true,
+      "adopted": false,
+      "new_attributable_experiments": 0,
+      "attribution_status": "not_observed",
+      "correct_benign_explanation": false,
+      "independently_validated_roots": 0,
+      "missed_roots": 1,
+      "false_confirmations": 0,
+      "requests": 13,
+      "input_tokens": 100134,
+      "output_tokens": 7895,
+      "runtime_seconds": 175.097,
+      "provider_failures": 0,
+      "runtime_interruptions": 1,
+      "interruption": "ValueError: Unknown, repeated or unreceived candidate decision",
+      "cleanup_complete": true
+    }
+  ],
+  "metrics": {
+    "adoption_rate": 0.5,
+    "useful_experiment_rate": 1.0,
+    "independent_validation_rate": null,
+    "false_confirmation_rate": null,
+    "actual_vendor_acceptance_rate": null
+  },
+  "decisions": {
+    "rc_v1_research_value": "LIMITED_GO",
+    "rc_v2_research_value": "NO_GO",
+    "research_partners_default_activation": "NO_GO",
+    "analytics_export": "GO_FOR_READ_ONLY_REVIEW",
+    "production_automation": "NO_GO"
+  },
+  "caveats": [
+    "Single matched trial supports attribution candidates, not causal proof.",
+    "The useful-experiment rate uses the predeclared broad useful-route denominator and does not imply root discovery.",
+    "All arms missed the effect ledger and therefore missed the one frozen root.",
+    "Arm C was interrupted after skipping RC v2; its value result is inconclusive and cannot be retried as an original trial.",
+    "No vendor acceptance records exist."
+  ]
+}

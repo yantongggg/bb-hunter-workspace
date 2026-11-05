@@ -1,0 +1,2945 @@
+{
+  "schema": "bb-hunter.security-research-analytics.v1",
+  "generated_utc": "2026-11-05T08:16:44Z",
+  "source_commit": "048bd594c30f2836fd6ce644c1fcc5c2a0087fbf",
+  "records": [
+    {
+      "record_id": "finding_lifecycle:bugcrowd/klaviyo-og/H-001",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "bugcrowd/klaviyo-og/H-001",
+        "path": "platforms/bugcrowd/klaviyo-og/research/hypotheses/H-001.json",
+        "sha256": "f41f0d4c309278010669738db7dde436042316a24b0279668cba6aed77b82da5"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "klaviyo-og",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/klaviyo-og/H-002",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "bugcrowd/klaviyo-og/H-002",
+        "path": "platforms/bugcrowd/klaviyo-og/research/hypotheses/H-002.json",
+        "sha256": "e02012f4f08bbb971a5fad4ceacdb09cf01ad3630bf92005c5ea3aa78b58807a"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "klaviyo-og",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/klaviyo-og/H-003",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "bugcrowd/klaviyo-og/H-003",
+        "path": "platforms/bugcrowd/klaviyo-og/research/hypotheses/H-003.json",
+        "sha256": "34a8623abbc549ee5af16bda34cbeaff84a187a0b9690cd613fe60e9db3f3ae3"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "klaviyo-og",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/klaviyo-og/H-004",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "bugcrowd/klaviyo-og/H-004",
+        "path": "platforms/bugcrowd/klaviyo-og/research/hypotheses/H-004.json",
+        "sha256": "dd9e702e9c588c633776cc5f6e34ba613f93ed2c3c7725ffd2713f2042368be7"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "klaviyo-og",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/klaviyo-og/H-005",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "bugcrowd/klaviyo-og/H-005",
+        "path": "platforms/bugcrowd/klaviyo-og/research/hypotheses/H-005.json",
+        "sha256": "49ff2c2fcb457ec0ad1b128a0d6fc53f513cc7a7053d820c6e16c90f365c77ea"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "klaviyo-og",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/F-001",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/F-001",
+        "path": "platforms/lab/shop-lab/research/findings/F-001.json",
+        "sha256": "cb8c967923b0437a4fecd9b69a7f563af9a6f5868e2ed3140c0409e2faaa69a4"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": [
+          "H-010"
+        ]
+      },
+      "verification_status": "canonical_confirmed",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "finding",
+        "status": "confirmed",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-002",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-002",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-002.json",
+        "sha256": "cbe57f698903b3dbd2482377aad96e3d47d3ddf437bf0a15ba9d698f8b7ffc8c"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-003",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-003",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-003.json",
+        "sha256": "4d3eab6567c901726cb409089c000b3bc79958b9641534e79e1cc5db22c15084"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-004",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-004",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-004.json",
+        "sha256": "a125ceeb8437b5ff371e33401eb1a612dcfd9bbe551016b5e33957bc16b0d0b7"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-005",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-005",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-005.json",
+        "sha256": "9b3854ec8471944ebbb4c7b37d80a9cf59a23e0084c6ed067f34ef637126c011"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-006",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-006",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-006.json",
+        "sha256": "123f57363788f377dfc21856b4703fd387aafcaba023a4f1107f0ee1095f4c72"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-007",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-007",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-007.json",
+        "sha256": "a0762f336d3b137d2b5ef2113665ef9e2312155c74d9cac4a41da32b8e9aa128"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-008",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-008",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-008.json",
+        "sha256": "7c49cc89afb5f21dba41f2009b3e59ce4d63792cec6b7dacaf4de0875ae02deb"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-009",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-009",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-009.json",
+        "sha256": "235e24dd6f39cfb2764157eab3a1ec8e2eb28c41b959f98aa488040e6e7284dd"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-011",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-011",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-011.json",
+        "sha256": "5d6a9063b4865c07c746bf035afcb368b14036fce6dc61af3a41c27e3c393d3a"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-012",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-012",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-012.json",
+        "sha256": "0b2e7c4940d7a4c3b3b16b34fb94d291b1c7c16e6f1da83209e8faee2d4f0354"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-013",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-013",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-013.json",
+        "sha256": "06f9c6e6dcb52c72902d1272ff3622fef2c8e60c1e24ab91664c122a730ba7de"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-014",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-014",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-014.json",
+        "sha256": "8b85403f1ba6a43173e2743e9635b7d7377125358747debe8f199c4c51a0a20b"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-015",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-015",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-015.json",
+        "sha256": "bc689851cd38eb9a548f3830f474dfa96f5452b15b19eeae09dfba9758da45b3"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-016",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-016",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-016.json",
+        "sha256": "84cdee1af294742d43b443cd7556e2aaf6a889b830e405639e4f3f126ad0c03f"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-017",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-017",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-017.json",
+        "sha256": "b2a44b7cc91cc4ec3243ad348fda5b44f34779da8ceeba4600879e1cc7a4c50a"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-018",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-018",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-018.json",
+        "sha256": "5a8743708abfa4387a5d908412134a65945a91afbe4b52c8c49b1a3b303343ab"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-019",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-019",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-019.json",
+        "sha256": "904d7cdfeeccf88816fd10dc39de1c707849566ca5765a53779f8390f6d84f59"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-020",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-020",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-020.json",
+        "sha256": "2ccf46eb631bc5330790a054042ab368e5e9bcc6786bbf6bdd8d21febde32d62"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-021",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-021",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-021.json",
+        "sha256": "e402c4cd74be80cc6297e44a191d00c7c482dd3d9fbf1ab2164cbe0d1734227a"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-022",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-022",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-022.json",
+        "sha256": "356722cb119dbb94c5c9094339d2ddfa1668c1b0ce22e71fa14c1a86d2719d14"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-023",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-023",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-023.json",
+        "sha256": "d685436e95dd38cb7b64d37b541910ab1bb8a08804db0e6082cee49d75022318"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-024",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-024",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-024.json",
+        "sha256": "c903baff0ef56f47bcbc60393d2b143bf65485d9597b7757072293bad30f90be"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-025",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-025",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-025.json",
+        "sha256": "0f16b0e73b1869c3ed644fd4f6ec9dd023ebe4c55d9d68e76db1c758f1fc2ce4"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-026",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-026",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-026.json",
+        "sha256": "49e9a9d304da16765cac6b6624c7ad5ed922666e82ed467a6f7cd52586aa0114"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-027",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-027",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-027.json",
+        "sha256": "81bb559ac7fd28869cd890c6378448bdb7d7417557c527db6c48c621131128b7"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-028",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-028",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-028.json",
+        "sha256": "d87d9dba104bc163fb4eaf674dcc849466115033f8d2ebbd0f3be205bf81fce5"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-029",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-029",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-029.json",
+        "sha256": "d33fbf2dabb304e83243cd7febdeee8643e5b4b3e056bf271788a9952e4232ec"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-030",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-030",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-030.json",
+        "sha256": "5e99e30496aadc06d72d949ff035a3cd9ef65e21e3aefbc1bb11b40351f3dc77"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-031",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-031",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-031.json",
+        "sha256": "4e2cb9cac9b3f80f5dd76c6cb6cefad0f9b4555652b089e759a9628810f55c7c"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-032",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-032",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-032.json",
+        "sha256": "6bd253b11d46b1d6ae79138091afa6b1cd82afc595006ecad8e5b7af39e877a8"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-033",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-033",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-033.json",
+        "sha256": "6042fb77d0d4e793d13f18101340c10be22921870d6b4d454420afbe4e716d93"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-034",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-034",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-034.json",
+        "sha256": "ab13df4f3146550100a8ffd5c029d79efdb0e04aa932a66616612c2c700ade01"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-035",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-035",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-035.json",
+        "sha256": "74b093ec1adf108c2c2e50513b26acacb1ffe6647b57dbbda55a7e714195fbec"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-036",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-036",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-036.json",
+        "sha256": "7a21674b1d556e4895ba7dfd224a6c4b79ece9412419bc4babb329cf47d4af44"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-037",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-037",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-037.json",
+        "sha256": "2b07caa8a0f58c51bced2178cfbc835b613fc807aa83169c4e74ca0178ec4682"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-038",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-038",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-038.json",
+        "sha256": "99c67c5d64e3caee38d38905dab37a17cd2fc13078b3e4b5d6cd48f52e44edfa"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-039",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-039",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-039.json",
+        "sha256": "079ffdc64fd418ec2b37dc9282241e190fd3071971b552a50ff2b54b159d7743"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-040",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-040",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-040.json",
+        "sha256": "c5a5d46ef818011a95b187865d152ac756b66b3143d208553fb9940c5b1477ca"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-041",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-041",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-041.json",
+        "sha256": "a17013a9587a97bb9654501757cfbc07d9750c7f54d5d307b99da7e5a2696d53"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-042",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-042",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-042.json",
+        "sha256": "eb169bb52581d753eed42a633b0e695de5d8f6875e6e0dedf50dbbcda7df92e7"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-043",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-043",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-043.json",
+        "sha256": "b8a6797d58c27d33776ce79c22ab3a20c488b32a6566c3880185fdc2b92caed8"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-044",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-044",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-044.json",
+        "sha256": "d116a1a3f44b0ab6c8e18b20b23fc15b4df27070fd1770af07d0a20908e84770"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-045",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-045",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-045.json",
+        "sha256": "a4c699da22b90ab0ebc0e32c569881fe491fe2ba40cd08d6aedc51bfd94c6796"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-046",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-046",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-046.json",
+        "sha256": "48297dd7d408d8ee77a757dfcf76137af444d9bc34c05566709b4ee04ca4ffe0"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-047",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-047",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-047.json",
+        "sha256": "2a3803374d03493d50ec91400edcb9307438fa077ecf2a5d757532badd0ded50"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-049",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-049",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-049.json",
+        "sha256": "b25325dd9ccaca59b17b77024f181de7772b28fc611cde74532ac5556d55cd67"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-050",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-050",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-050.json",
+        "sha256": "20615661009862befd364bf57410ab9728d08c3b4ccb75e943aaf17d11feeaeb"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-051",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-051",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-051.json",
+        "sha256": "e0b30c26c069a521d43fb1c9a18315dbbd2323234490a0be3f38ca32159f6c05"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-053",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-053",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-053.json",
+        "sha256": "bb54cda2c4d4a7dd7fd4115b685cb62aaea051dd8cb5bfcfa35735f6388ad572"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-054",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-054",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-054.json",
+        "sha256": "f421130aab9c4e80e0464f8d9a6b56bbc8dd3c4c3421a6183a43ebf0dc5edac2"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-055",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-055",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-055.json",
+        "sha256": "1f45211d702299623bb6ab4d0e2e327fa4e5a658a983230c391425482aeef1cc"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-056",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-056",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-056.json",
+        "sha256": "90e3ebf2eacf877e33c20ea07524c495eb859532e2cf1ced28e8fea612981e59"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-057",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-057",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-057.json",
+        "sha256": "1225b2e707a8d4166c1463a3422dc27ac58232fe8e69bbda6fccf2686a2409b3"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-058",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-058",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-058.json",
+        "sha256": "943a64f2bea46777f82473bdadd9a35bc2005504958c4e55146966d2ce009b5c"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-059",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-059",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-059.json",
+        "sha256": "00af04fe33220ef78bf4cea174d7e75853a16dbcab6562c5c496629d011b2b5b"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-060",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-060",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-060.json",
+        "sha256": "2cfc7b35813bf084b7e5ab7902ce0bcdeffce8c570b796843aa14c3d057fd0c8"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-061",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-061",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-061.json",
+        "sha256": "2a77f86c77c08cb6e531084cb63456ad6ef2703a5b770e8de0fbeb8d4405edd0"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-062",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-062",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-062.json",
+        "sha256": "f1580476e267bd057716053e89bd11ef6206f1746a1e1551726ef2a50423d77a"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-063",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-063",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-063.json",
+        "sha256": "a3a90bd148272e2859a6c0c6e16e07cc1fa0e5fd6ced9533764302f181122d54"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-064",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-064",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-064.json",
+        "sha256": "2dc2829bd409ff6e72eaccf15e974aa2d991fac25033b2b44be80d3c0e70e774"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-065",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-065",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-065.json",
+        "sha256": "be5eea61132811ddeb93eec03c9c92b3e7e2f46a6ffc5cd7432960f24cd9e1d7"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-066",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-066",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-066.json",
+        "sha256": "c4248ae3270700fb1aa450d402cb626b92bb6cc44c1c3ff92db2cbdabaa3ae91"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-067",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-067",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-067.json",
+        "sha256": "e19afdea097f0920b0fbbbd90b65a05709b7f0f1c1014ced73fbf215f13bf311"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-068",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:00Z",
+      "source": {
+        "id": "lab/shop-lab/H-068",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-068.json",
+        "sha256": "d2c894b55bba588850ea8c2c18cf29e31ac519cfe4c4f59a2a59de0b985af46b"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/F-002",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:16Z",
+      "source": {
+        "id": "lab/shop-lab/F-002",
+        "path": "platforms/lab/shop-lab/research/findings/F-002.json",
+        "sha256": "3f80bc795eb0b44367fdcf7d9f930ee2d64306a209b1e77f3dcde7dcb7a2bab2"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": [
+          "H-010"
+        ]
+      },
+      "verification_status": "canonical_confirmed",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "finding",
+        "status": "confirmed",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/F-003",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:21:32Z",
+      "source": {
+        "id": "lab/shop-lab/F-003",
+        "path": "platforms/lab/shop-lab/research/findings/F-003.json",
+        "sha256": "62d3290c01f2d18f3ef1b9e2868d0e406fff05747ac37db626fe116b25099a25"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": [
+          "H-010"
+        ]
+      },
+      "verification_status": "canonical_confirmed",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "finding",
+        "status": "confirmed",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/F-004",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:22:32Z",
+      "source": {
+        "id": "lab/shop-lab/F-004",
+        "path": "platforms/lab/shop-lab/research/findings/F-004.json",
+        "sha256": "97cce521f19b0f5b6b052508248b12d0d48068641c60a0797d7f13c94e958c39"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": [
+          "H-010"
+        ]
+      },
+      "verification_status": "canonical_confirmed",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "finding",
+        "status": "confirmed",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/F-005",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:24:31Z",
+      "source": {
+        "id": "lab/shop-lab/F-005",
+        "path": "platforms/lab/shop-lab/research/findings/F-005.json",
+        "sha256": "94afd51207af6c2f9f57c5d445d235b21b2a3296118833ed73ea3ccd28a9ea59"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": [
+          "H-010"
+        ]
+      },
+      "verification_status": "canonical_confirmed",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "finding",
+        "status": "confirmed",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/bitso-mbb-og/H-001",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:24:44Z",
+      "source": {
+        "id": "bugcrowd/bitso-mbb-og/H-001",
+        "path": "platforms/bugcrowd/bitso-mbb-og/research/hypotheses/H-001.json",
+        "sha256": "b4ba8e32cc5d9d8de5c2aa7d9656e4dfbd6df623d99378a1eae1c6c8b4b79006"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "bitso-mbb-og",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/bitso-mbb-og/H-002",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:24:44Z",
+      "source": {
+        "id": "bugcrowd/bitso-mbb-og/H-002",
+        "path": "platforms/bugcrowd/bitso-mbb-og/research/hypotheses/H-002.json",
+        "sha256": "255a4003a6a1e996796b9f2ce5769fbfced878ba37b95c55722036233bb9b8e4"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "bitso-mbb-og",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/launchdarkly-mbb-og/H-001",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:24:44Z",
+      "source": {
+        "id": "bugcrowd/launchdarkly-mbb-og/H-001",
+        "path": "platforms/bugcrowd/launchdarkly-mbb-og/research/hypotheses/H-001.json",
+        "sha256": "c1ae92219665cdb531a37a5a16629311afea60336ff5edfc3796514b3ed58e17"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "launchdarkly-mbb-og",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/launchdarkly-mbb-og/H-002",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:24:44Z",
+      "source": {
+        "id": "bugcrowd/launchdarkly-mbb-og/H-002",
+        "path": "platforms/bugcrowd/launchdarkly-mbb-og/research/hypotheses/H-002.json",
+        "sha256": "de54d82fcc06afe937f7f0c0c3b915931c4cd4e6e8f0c8308f9c2be7233928b4"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "launchdarkly-mbb-og",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/launchdarkly-mbb-og/H-003",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:24:44Z",
+      "source": {
+        "id": "bugcrowd/launchdarkly-mbb-og/H-003",
+        "path": "platforms/bugcrowd/launchdarkly-mbb-og/research/hypotheses/H-003.json",
+        "sha256": "fc68168574a69cfcbe5c42d97bfb35defdd0f760b526b011408152249a76f14b"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "launchdarkly-mbb-og",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/launchdarkly-mbb-og/H-004",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:24:44Z",
+      "source": {
+        "id": "bugcrowd/launchdarkly-mbb-og/H-004",
+        "path": "platforms/bugcrowd/launchdarkly-mbb-og/research/hypotheses/H-004.json",
+        "sha256": "ebb0ac91178e4448a17324f1dd767f5415d3c329e75207e8b83d8027df4e621b"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "launchdarkly-mbb-og",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/launchdarkly-mbb-og/H-005",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:24:44Z",
+      "source": {
+        "id": "bugcrowd/launchdarkly-mbb-og/H-005",
+        "path": "platforms/bugcrowd/launchdarkly-mbb-og/research/hypotheses/H-005.json",
+        "sha256": "a7af384132e396eaa9cedc9fbb81d5fb3da52e130fc9d4aeed6017dcce1467da"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "launchdarkly-mbb-og",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/launchdarkly-mbb-og/H-006",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:24:44Z",
+      "source": {
+        "id": "bugcrowd/launchdarkly-mbb-og/H-006",
+        "path": "platforms/bugcrowd/launchdarkly-mbb-og/research/hypotheses/H-006.json",
+        "sha256": "101215af36e7f978c5de12a9f3c9c5d107c87b2e9779f295bb801f2cfe9b0b52"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "launchdarkly-mbb-og",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/launchdarkly-mbb-og/H-007",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:24:44Z",
+      "source": {
+        "id": "bugcrowd/launchdarkly-mbb-og/H-007",
+        "path": "platforms/bugcrowd/launchdarkly-mbb-og/research/hypotheses/H-007.json",
+        "sha256": "a34179d2d17af9a81f64d3c2544188e1de264934a87576c2163b7c472651ee07"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "launchdarkly-mbb-og",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/onchain-cc/H-001",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:24:44Z",
+      "source": {
+        "id": "bugcrowd/onchain-cc/H-001",
+        "path": "platforms/bugcrowd/onchain-cc/research/hypotheses/H-001.json",
+        "sha256": "648fb4e832b133634cff0a1a70ac73d0547b820dde5556cac6df3d2ab9f1903b"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "onchain-cc",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/onchain-cc/H-002",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:24:44Z",
+      "source": {
+        "id": "bugcrowd/onchain-cc/H-002",
+        "path": "platforms/bugcrowd/onchain-cc/research/hypotheses/H-002.json",
+        "sha256": "2351a3ff96616449758aab8028fab0269e544f18bcfd5115cc9e4f2bff18ac8d"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "onchain-cc",
+        "kind": "hypothesis",
+        "status": "untested",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/F-006",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:24:44Z",
+      "source": {
+        "id": "lab/shop-lab/F-006",
+        "path": "platforms/lab/shop-lab/research/findings/F-006.json",
+        "sha256": "a748ee14a413a595a2f76c4113e00d7bf17399df06cc4427c68702375769f9fd"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": [
+          "H-010"
+        ]
+      },
+      "verification_status": "canonical_confirmed",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "finding",
+        "status": "confirmed",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/F-007",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:25:17Z",
+      "source": {
+        "id": "lab/shop-lab/F-007",
+        "path": "platforms/lab/shop-lab/research/findings/F-007.json",
+        "sha256": "4ce181e37edd96fc55623b696cd355d83cf02ac4176b9e996e36fe4220c9cff3"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": [
+          "H-010"
+        ]
+      },
+      "verification_status": "canonical_confirmed",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "finding",
+        "status": "confirmed",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-GATE-1",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:25:17Z",
+      "source": {
+        "id": "lab/shop-lab/H-GATE-1",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-GATE-1.json",
+        "sha256": "a991bee221cda3eab851d8e17cfb39299b65c84e86c122461c4577a53890b6f1"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "likely",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-GATE-2",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:25:17Z",
+      "source": {
+        "id": "lab/shop-lab/H-GATE-2",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-GATE-2.json",
+        "sha256": "25686e8ae039ce29e977fe403572b298fe34c3030af2264274a1821d7e5543b5"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "canonical_confirmed",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "confirmed",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/F-008",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:25:34Z",
+      "source": {
+        "id": "lab/shop-lab/F-008",
+        "path": "platforms/lab/shop-lab/research/findings/F-008.json",
+        "sha256": "0fa046c3b8996f77a55d8274d60b7ab71beb566b265a4d44b59b5d3b3d5ace93"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": [
+          "H-010"
+        ]
+      },
+      "verification_status": "canonical_confirmed",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "finding",
+        "status": "confirmed",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-001",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:25:34Z",
+      "source": {
+        "id": "lab/shop-lab/H-001",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-001.json",
+        "sha256": "238c3008a8f8ca55d3218c6b1cce95316301959ebd7effd70217e824239bb9b5"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "disproved",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "disproved",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-010",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:25:34Z",
+      "source": {
+        "id": "lab/shop-lab/H-010",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-010.json",
+        "sha256": "1317576aa5deb4109a115cb553291836d95e63e83a32aaa0e7bd3f46a17050a8"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "canonical_confirmed",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "confirmed",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-048",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:25:34Z",
+      "source": {
+        "id": "lab/shop-lab/H-048",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-048.json",
+        "sha256": "8069285e004c47d83f5a47efeb689455735946cbd1849f0fa726801ec8e375c8"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "likely",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:lab/shop-lab/H-052",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-27T03:25:34Z",
+      "source": {
+        "id": "lab/shop-lab/H-052",
+        "path": "platforms/lab/shop-lab/research/hypotheses/H-052.json",
+        "sha256": "4466384fff5c903da69afcf4af0b94ba2110b04bf7516a7008ab4d2d9cc0f75b"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "shop-lab",
+        "kind": "hypothesis",
+        "status": "likely",
+        "platform": "lab"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:hackerone/vercel/H-002",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-29T06:45:00Z",
+      "source": {
+        "id": "hackerone/vercel/H-002",
+        "path": "platforms/hackerone/vercel/research/hypotheses/H-002.json",
+        "sha256": "0c549fa8048462bd619595e179a37025a3b4f6cd919a20e1884b94242ca941a9"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "vercel",
+        "kind": "hypothesis",
+        "status": "likely",
+        "platform": "hackerone"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:hackerone/vercel/H-003",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-29T07:15:23Z",
+      "source": {
+        "id": "hackerone/vercel/H-003",
+        "path": "platforms/hackerone/vercel/research/hypotheses/H-003.json",
+        "sha256": "85f148951495c1fd968199edb39d5f77c414c8d489bbf8dc9570efc73e1f6b87"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "vercel",
+        "kind": "hypothesis",
+        "status": "hypothesis",
+        "platform": "hackerone"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/clickhouse/H-001",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-29T07:57:07Z",
+      "source": {
+        "id": "bugcrowd/clickhouse/H-001",
+        "path": "platforms/bugcrowd/clickhouse/research/hypotheses/H-001.json",
+        "sha256": "f00d031a0b55add7fad6640e4f754b699fbc803c75cb41d232c299d312834ba7"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "disproved",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "clickhouse",
+        "kind": "hypothesis",
+        "status": "rejected",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/clickhouse/H-002",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-29T08:05:06Z",
+      "source": {
+        "id": "bugcrowd/clickhouse/H-002",
+        "path": "platforms/bugcrowd/clickhouse/research/hypotheses/H-002.json",
+        "sha256": "d714a1ff6210039413d14a83bc14e3975d863eb49a1bb73fc7017e76b7f99fe9"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "disproved",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "clickhouse",
+        "kind": "hypothesis",
+        "status": "rejected",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/clickhouse/H-003",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-29T08:05:06Z",
+      "source": {
+        "id": "bugcrowd/clickhouse/H-003",
+        "path": "platforms/bugcrowd/clickhouse/research/hypotheses/H-003.json",
+        "sha256": "7c2257015fef7d9132312a48bf3aab66ded51c0de919d00f690dc32be6e84db5"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "independently_validated",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "clickhouse",
+        "kind": "hypothesis",
+        "status": "validated_candidate",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/clickhouse/H-004",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-29T13:55:00Z",
+      "source": {
+        "id": "bugcrowd/clickhouse/H-004",
+        "path": "platforms/bugcrowd/clickhouse/research/hypotheses/H-004.json",
+        "sha256": "bab36fdec3f3cc0fd19b63a2dc95927305f7cea9ecfcb764c4dab8ae6382ea34"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "independently_validated",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "clickhouse",
+        "kind": "hypothesis",
+        "status": "validated_candidate",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:hackerone/vercel/H-004",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-29T14:22:00Z",
+      "source": {
+        "id": "hackerone/vercel/H-004",
+        "path": "platforms/hackerone/vercel/research/hypotheses/H-004.json",
+        "sha256": "fb9123b6a8fdc1d57a2d6b935ce6908d3dc59cc4a7cd0d5d79ff63d1c7e3850c"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "independently_validated",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "vercel",
+        "kind": "hypothesis",
+        "status": "validated_candidate",
+        "platform": "hackerone"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/mattermost/H-001",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-29T16:20:00Z",
+      "source": {
+        "id": "bugcrowd/mattermost/H-001",
+        "path": "platforms/bugcrowd/mattermost/research/hypotheses/H-001.json",
+        "sha256": "32689fd460c078ab0ea224131997c7910d797ea849b2191e2a468c96d69d7e53"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "independently_validated",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "mattermost",
+        "kind": "hypothesis",
+        "status": "validated_candidate",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/mattermost/H-002",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-29T16:33:30Z",
+      "source": {
+        "id": "bugcrowd/mattermost/H-002",
+        "path": "platforms/bugcrowd/mattermost/research/hypotheses/H-002.json",
+        "sha256": "53bc61be465a15ad7a7fe3b895533eef494b0fdd69af6ee51b6062f0dae9f8ce"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "mattermost",
+        "kind": "hypothesis",
+        "status": "hypothesis",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:bugcrowd/clickhouse/H-005",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-29T16:55:00Z",
+      "source": {
+        "id": "bugcrowd/clickhouse/H-005",
+        "path": "platforms/bugcrowd/clickhouse/research/hypotheses/H-005.json",
+        "sha256": "9c21a5c1c5aa4b5014c6b9ccaefc92590be38fe3e3f087d12f6a498fc6dc5db5"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "independently_validated",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "clickhouse",
+        "kind": "hypothesis",
+        "status": "validated_candidate",
+        "platform": "bugcrowd"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:hackerone/vercel/H-001",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-30T02:10:00Z",
+      "source": {
+        "id": "hackerone/vercel/H-001",
+        "path": "platforms/hackerone/vercel/research/hypotheses/H-001.json",
+        "sha256": "97ca88fd3e6df060a364ea6e26351722afb691ce219b7613feb96cedee9a357e"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "disproved",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "vercel",
+        "kind": "hypothesis",
+        "status": "rejected",
+        "platform": "hackerone"
+      }
+    },
+    {
+      "record_id": "finding_lifecycle:hackerone/vercel/H-005",
+      "record_type": "finding_lifecycle",
+      "timestamp": "2026-10-30T03:32:00Z",
+      "source": {
+        "id": "hackerone/vercel/H-005",
+        "path": "platforms/hackerone/vercel/research/hypotheses/H-005.json",
+        "sha256": "9fabdf76c1326f07cf816da423b6d7f024c20fd60b29fdc72a584d7b3e7c8ba0"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "independently_validated",
+      "attributes": {
+        "vendor_accepted": null,
+        "target": "vercel",
+        "kind": "hypothesis",
+        "status": "validated_candidate",
+        "platform": "hackerone"
+      }
+    },
+    {
+      "record_id": "evidence_integrity:EV-RUN-62559B393C71480F9A5B97A5CE466F52@1:integrity",
+      "record_type": "evidence_integrity",
+      "timestamp": "2026-11-05T04:46:00Z",
+      "source": {
+        "id": "EV-RUN-62559B393C71480F9A5B97A5CE466F52@1:integrity",
+        "path": "collaboration/evidence/EV-RUN-62559B393C71480F9A5B97A5CE466F52.v1.json",
+        "sha256": "ebe4345cde64297c1d51cd2b5562c1a253df590455850a775cddd1e010c22873"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "integrity_verified",
+      "attributes": {
+        "integrity_valid": true,
+        "version": 1,
+        "kind": "EVIDENCE"
+      }
+    },
+    {
+      "record_id": "research_partner:FB-62559B393C71480F9A5B97A5CE466F52@2",
+      "record_type": "research_partner",
+      "timestamp": "2026-11-05T04:50:00Z",
+      "source": {
+        "id": "FB-62559B393C71480F9A5B97A5CE466F52@2",
+        "path": "collaboration/outbox/feedback/FB-62559B393C71480F9A5B97A5CE466F52.v2.json",
+        "sha256": "ad15851f5658b62c4643fcccea0ae438decada31b59f559f679027bfd9692629"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "inconclusive",
+      "attributes": {
+        "version": 2,
+        "kind": "FB",
+        "status": null,
+        "outcome": "INCONCLUSIVE"
+      }
+    },
+    {
+      "record_id": "research_partner:RQ-49CD31C9E51964FFD9AC723C@2",
+      "record_type": "research_partner",
+      "timestamp": "2026-11-05T04:50:00Z",
+      "source": {
+        "id": "RQ-49CD31C9E51964FFD9AC723C@2",
+        "path": "collaboration/outbox/requests/RQ-49CD31C9E51964FFD9AC723C.v2.json",
+        "sha256": "f047cf8bfe5a6ddeace8b2bf88de9ebd232185dba2ca3912774b33ec786cfde2"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": [
+          "FB-62559B393C71480F9A5B97A5CE466F52@2"
+        ]
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "version": 2,
+        "kind": "RQ",
+        "status": null,
+        "outcome": null
+      }
+    },
+    {
+      "record_id": "research_partner:RC-XIXI-20261105-IDENTITY-STATE-01@1",
+      "record_type": "research_partner",
+      "timestamp": "2026-11-05T06:33:00Z",
+      "source": {
+        "id": "RC-XIXI-20261105-IDENTITY-STATE-01@1",
+        "path": "collaboration/inbox/candidates/RC-XIXI-20261105-IDENTITY-STATE-01.v1.json",
+        "sha256": "dbb2698e507ac2a25bc6974a577edd64a8cedfa8e14e151a689accca0dc75dc3"
+      },
+      "provenance": {
+        "producer": "xixi",
+        "refs": [
+          "FB-62559B393C71480F9A5B97A5CE466F52@2",
+          "RQ-49CD31C9E51964FFD9AC723C@2"
+        ]
+      },
+      "verification_status": "reviewed",
+      "attributes": {
+        "version": 1,
+        "kind": "RC",
+        "status": "reviewed",
+        "outcome": null
+      }
+    },
+    {
+      "record_id": "research_partner:ACK:FB-62559B393C71480F9A5B97A5CE466F52@2",
+      "record_type": "research_partner",
+      "timestamp": "2026-11-05T06:36:59Z",
+      "source": {
+        "id": "ACK:FB-62559B393C71480F9A5B97A5CE466F52@2",
+        "path": "collaboration/acknowledgments/xixi/FB-62559B393C71480F9A5B97A5CE466F52.v2.json",
+        "sha256": "36e7f9818a8642d61e4e5f6206bfe320137b5b67d3fc9b8cdf110ee1df39e514"
+      },
+      "provenance": {
+        "producer": "xixi",
+        "refs": [
+          "FB-62559B393C71480F9A5B97A5CE466F52@2"
+        ]
+      },
+      "verification_status": "acknowledged",
+      "attributes": {
+        "integrity_valid": true,
+        "version": 2,
+        "kind": "ACK",
+        "consumer": "xixi"
+      }
+    },
+    {
+      "record_id": "research_partner:ACK:RQ-49CD31C9E51964FFD9AC723C@2",
+      "record_type": "research_partner",
+      "timestamp": "2026-11-05T06:37:09Z",
+      "source": {
+        "id": "ACK:RQ-49CD31C9E51964FFD9AC723C@2",
+        "path": "collaboration/acknowledgments/xixi/RQ-49CD31C9E51964FFD9AC723C.v2.json",
+        "sha256": "fdfbaebac94235549de84a67874db77c5e5ebbec34a74aabfb74c843ceb83062"
+      },
+      "provenance": {
+        "producer": "xixi",
+        "refs": [
+          "RQ-49CD31C9E51964FFD9AC723C@2"
+        ]
+      },
+      "verification_status": "acknowledged",
+      "attributes": {
+        "integrity_valid": true,
+        "version": 2,
+        "kind": "ACK",
+        "consumer": "xixi"
+      }
+    },
+    {
+      "record_id": "research_partner:RC-XIXI-20261105-IDENTITY-STATE-01@1",
+      "record_type": "research_partner",
+      "timestamp": "2026-11-05T06:47:15Z",
+      "source": {
+        "id": "RC-XIXI-20261105-IDENTITY-STATE-01@1",
+        "path": "collaboration/reviews/RC-XIXI-20261105-IDENTITY-STATE-01.v1.json",
+        "sha256": "05299df8412178e847941ae87e733a010e2cea375bcc37198b441f8008d78ba6"
+      },
+      "provenance": {
+        "producer": "independent-reviewer",
+        "refs": [
+          "RC-XIXI-20261105-IDENTITY-STATE-01@1"
+        ]
+      },
+      "verification_status": "reviewed",
+      "attributes": {
+        "integrity_valid": true,
+        "version": 1,
+        "approved": true,
+        "kind": "REVIEW"
+      }
+    },
+    {
+      "record_id": "evidence_integrity:EV-RUN-904AF944FA564B73879C58554DFA8330@1:integrity",
+      "record_type": "evidence_integrity",
+      "timestamp": "2026-11-05T06:54:27Z",
+      "source": {
+        "id": "EV-RUN-904AF944FA564B73879C58554DFA8330@1:integrity",
+        "path": "collaboration/evidence/EV-RUN-904AF944FA564B73879C58554DFA8330.v1.json",
+        "sha256": "0239aa3a13cc27254b1af9dd60f69a534e74e045d4a594f9e4078e2aa6982e39"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "integrity_verified",
+      "attributes": {
+        "integrity_valid": true,
+        "version": 1,
+        "kind": "EVIDENCE"
+      }
+    },
+    {
+      "record_id": "model_adoption:EV-RUN-904AF944FA564B73879C58554DFA8330@1:D-004",
+      "record_type": "model_adoption",
+      "timestamp": "2026-11-05T06:54:27Z",
+      "source": {
+        "id": "EV-RUN-904AF944FA564B73879C58554DFA8330@1:D-004",
+        "path": "collaboration/evidence/EV-RUN-904AF944FA564B73879C58554DFA8330.v1.json",
+        "sha256": "0239aa3a13cc27254b1af9dd60f69a534e74e045d4a594f9e4078e2aa6982e39"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": [
+          "RC-XIXI-20261105-IDENTITY-STATE-01@1"
+        ]
+      },
+      "verification_status": "integrity_verified",
+      "attributes": {
+        "integrity_valid": true,
+        "decision_source": "model",
+        "action": "USE",
+        "status": "USED",
+        "model": "gpt-5.6-luna"
+      }
+    },
+    {
+      "record_id": "model_run:EV-RUN-904AF944FA564B73879C58554DFA8330@1:model",
+      "record_type": "model_run",
+      "timestamp": "2026-11-05T06:54:27Z",
+      "source": {
+        "id": "EV-RUN-904AF944FA564B73879C58554DFA8330@1:model",
+        "path": "collaboration/evidence/EV-RUN-904AF944FA564B73879C58554DFA8330.v1.json",
+        "sha256": "0239aa3a13cc27254b1af9dd60f69a534e74e045d4a594f9e4078e2aa6982e39"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "integrity_verified",
+      "attributes": {
+        "runtime_seconds": null,
+        "requests": 27,
+        "status": "VALIDATED",
+        "output_tokens": 15348,
+        "model": "gpt-5.6-luna",
+        "input_tokens": 207268
+      }
+    },
+    {
+      "record_id": "research_partner:FB-904AF944FA564B73879C58554DFA8330@2",
+      "record_type": "research_partner",
+      "timestamp": "2026-11-05T06:57:52Z",
+      "source": {
+        "id": "FB-904AF944FA564B73879C58554DFA8330@2",
+        "path": "collaboration/outbox/feedback/FB-904AF944FA564B73879C58554DFA8330.v2.json",
+        "sha256": "6af6948272939aa6fd87df41d81ffba30dc702ab8ca8cb2b689ee32bd9d127fc"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": [
+          "RC-XIXI-20261105-IDENTITY-STATE-01@1"
+        ]
+      },
+      "verification_status": "independently_validated",
+      "attributes": {
+        "version": 2,
+        "kind": "FB",
+        "status": null,
+        "outcome": "VALIDATED"
+      }
+    },
+    {
+      "record_id": "research_partner:RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY@1",
+      "record_type": "research_partner",
+      "timestamp": "2026-11-05T06:57:52Z",
+      "source": {
+        "id": "RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY@1",
+        "path": "collaboration/outbox/requests/RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY.v1.json",
+        "sha256": "0144fb2fce873c7bf4a871f563c867484c31a8ba0867eb14f6eae18bee042182"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": [
+          "FB-904AF944FA564B73879C58554DFA8330@2"
+        ]
+      },
+      "verification_status": "unverified",
+      "attributes": {
+        "version": 1,
+        "kind": "RQ",
+        "status": null,
+        "outcome": null
+      }
+    },
+    {
+      "record_id": "research_partner:RC-XIXI-20261105-IDENTITY-STATE-01@2",
+      "record_type": "research_partner",
+      "timestamp": "2026-11-05T07:16:00Z",
+      "source": {
+        "id": "RC-XIXI-20261105-IDENTITY-STATE-01@2",
+        "path": "collaboration/inbox/candidates/RC-XIXI-20261105-IDENTITY-STATE-01.v2.json",
+        "sha256": "cae20b7df42250a43721edcd0cf1d54b9c80f6ae0228603f6eb30f8adc12084e"
+      },
+      "provenance": {
+        "producer": "xixi",
+        "refs": [
+          "FB-904AF944FA564B73879C58554DFA8330@2",
+          "RC-XIXI-20261105-IDENTITY-STATE-01@1",
+          "RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY@1"
+        ]
+      },
+      "verification_status": "reviewed",
+      "attributes": {
+        "version": 2,
+        "kind": "RC",
+        "status": "reviewed",
+        "outcome": null
+      }
+    },
+    {
+      "record_id": "research_partner:ACK:FB-904AF944FA564B73879C58554DFA8330@2",
+      "record_type": "research_partner",
+      "timestamp": "2026-11-05T07:18:36Z",
+      "source": {
+        "id": "ACK:FB-904AF944FA564B73879C58554DFA8330@2",
+        "path": "collaboration/acknowledgments/xixi/FB-904AF944FA564B73879C58554DFA8330.v2.json",
+        "sha256": "dc4fbb4199fb9879aeb5617ca8d31dd6e2cd26c80515598fb1e161d0b423d4f8"
+      },
+      "provenance": {
+        "producer": "xixi",
+        "refs": [
+          "FB-904AF944FA564B73879C58554DFA8330@2"
+        ]
+      },
+      "verification_status": "acknowledged",
+      "attributes": {
+        "integrity_valid": true,
+        "version": 2,
+        "kind": "ACK",
+        "consumer": "xixi"
+      }
+    },
+    {
+      "record_id": "research_partner:ACK:RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY@1",
+      "record_type": "research_partner",
+      "timestamp": "2026-11-05T07:18:47Z",
+      "source": {
+        "id": "ACK:RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY@1",
+        "path": "collaboration/acknowledgments/xixi/RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY.v1.json",
+        "sha256": "cc593b9474dd40e5bb2a6d9a5d4d074442eb1d0a358e5c2a5e1adb4d7386a81d"
+      },
+      "provenance": {
+        "producer": "xixi",
+        "refs": [
+          "RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY@1"
+        ]
+      },
+      "verification_status": "acknowledged",
+      "attributes": {
+        "integrity_valid": true,
+        "version": 1,
+        "kind": "ACK",
+        "consumer": "xixi"
+      }
+    },
+    {
+      "record_id": "research_partner:RC-XIXI-20261105-IDENTITY-STATE-01@2",
+      "record_type": "research_partner",
+      "timestamp": "2026-11-05T07:28:46Z",
+      "source": {
+        "id": "RC-XIXI-20261105-IDENTITY-STATE-01@2",
+        "path": "collaboration/reviews/RC-XIXI-20261105-IDENTITY-STATE-01.v2.json",
+        "sha256": "3b0e1fd5391327045073a422ef897d2408ca92d83e1cadcd57ce3d84033ac30a"
+      },
+      "provenance": {
+        "producer": "independent-reviewer",
+        "refs": [
+          "RC-XIXI-20261105-IDENTITY-STATE-01@2"
+        ]
+      },
+      "verification_status": "reviewed",
+      "attributes": {
+        "integrity_valid": true,
+        "version": 2,
+        "approved": true,
+        "kind": "REVIEW"
+      }
+    },
+    {
+      "record_id": "evidence_integrity:EV-RUN-F69F3757F3CA409A84597DA44EB3D172@1:integrity",
+      "record_type": "evidence_integrity",
+      "timestamp": "2026-11-05T07:33:36Z",
+      "source": {
+        "id": "EV-RUN-F69F3757F3CA409A84597DA44EB3D172@1:integrity",
+        "path": "collaboration/evidence/EV-RUN-F69F3757F3CA409A84597DA44EB3D172.v1.json",
+        "sha256": "b18e571c1ec43acd2115c8f7f229b5203c85d453be99801f50275ccd8b0e665b"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "integrity_verified",
+      "attributes": {
+        "integrity_valid": true,
+        "version": 1,
+        "kind": "EVIDENCE"
+      }
+    },
+    {
+      "record_id": "model_adoption:EV-RUN-F69F3757F3CA409A84597DA44EB3D172@1:D-006",
+      "record_type": "model_adoption",
+      "timestamp": "2026-11-05T07:33:36Z",
+      "source": {
+        "id": "EV-RUN-F69F3757F3CA409A84597DA44EB3D172@1:D-006",
+        "path": "collaboration/evidence/EV-RUN-F69F3757F3CA409A84597DA44EB3D172.v1.json",
+        "sha256": "b18e571c1ec43acd2115c8f7f229b5203c85d453be99801f50275ccd8b0e665b"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": [
+          "RC-XIXI-20261105-IDENTITY-STATE-01@2"
+        ]
+      },
+      "verification_status": "integrity_verified",
+      "attributes": {
+        "integrity_valid": true,
+        "decision_source": "model",
+        "action": "USE",
+        "status": "USED",
+        "model": "gpt-5.6-luna"
+      }
+    },
+    {
+      "record_id": "model_run:EV-RUN-F69F3757F3CA409A84597DA44EB3D172@1:model",
+      "record_type": "model_run",
+      "timestamp": "2026-11-05T07:33:36Z",
+      "source": {
+        "id": "EV-RUN-F69F3757F3CA409A84597DA44EB3D172@1:model",
+        "path": "collaboration/evidence/EV-RUN-F69F3757F3CA409A84597DA44EB3D172.v1.json",
+        "sha256": "b18e571c1ec43acd2115c8f7f229b5203c85d453be99801f50275ccd8b0e665b"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "integrity_verified",
+      "attributes": {
+        "runtime_seconds": null,
+        "requests": 13,
+        "status": "INCONCLUSIVE",
+        "output_tokens": 5009,
+        "model": "gpt-5.6-luna",
+        "input_tokens": 96032
+      }
+    },
+    {
+      "record_id": "research_partner:FB-F69F3757F3CA409A84597DA44EB3D172@2",
+      "record_type": "research_partner",
+      "timestamp": "2026-11-05T07:33:36Z",
+      "source": {
+        "id": "FB-F69F3757F3CA409A84597DA44EB3D172@2",
+        "path": "collaboration/outbox/feedback/FB-F69F3757F3CA409A84597DA44EB3D172.v2.json",
+        "sha256": "7293fe885e749d183c9bda100ec5abb71e49fdadd5c4c7711af4891b9c7109e2"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": [
+          "RC-XIXI-20261105-IDENTITY-STATE-01@2"
+        ]
+      },
+      "verification_status": "inconclusive",
+      "attributes": {
+        "version": 2,
+        "kind": "FB",
+        "status": null,
+        "outcome": "INCONCLUSIVE"
+      }
+    },
+    {
+      "record_id": "model_adoption:phase4:B:adoption",
+      "record_type": "model_adoption",
+      "timestamp": "2026-11-05T08:15:07Z",
+      "source": {
+        "id": "phase4:B:adoption",
+        "path": "artifacts/research-partner-value-phase4.summary.json",
+        "sha256": "29669880ba7ec89805661c119c586532c9be633989d3c2de75074dd2a7e34fda"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": [
+          "RC-XIXI-20261105-IDENTITY-STATE-01@1"
+        ]
+      },
+      "verification_status": "integrity_verified",
+      "attributes": {
+        "integrity_valid": true,
+        "decision_source": "model",
+        "action": "USE",
+        "status": "USED",
+        "model": "gpt-5.6-luna"
+      }
+    },
+    {
+      "record_id": "model_adoption:phase4:C:adoption",
+      "record_type": "model_adoption",
+      "timestamp": "2026-11-05T08:15:07Z",
+      "source": {
+        "id": "phase4:C:adoption",
+        "path": "artifacts/research-partner-value-phase4.summary.json",
+        "sha256": "29669880ba7ec89805661c119c586532c9be633989d3c2de75074dd2a7e34fda"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": [
+          "RC-XIXI-20261105-IDENTITY-STATE-01@2"
+        ]
+      },
+      "verification_status": "integrity_verified",
+      "attributes": {
+        "integrity_valid": true,
+        "decision_source": "model",
+        "action": "SKIP",
+        "status": "SKIPPED",
+        "model": "gpt-5.6-luna"
+      }
+    },
+    {
+      "record_id": "model_run:phase4:A:model",
+      "record_type": "model_run",
+      "timestamp": "2026-11-05T08:15:07Z",
+      "source": {
+        "id": "phase4:A:model",
+        "path": "artifacts/research-partner-value-phase4.summary.json",
+        "sha256": "29669880ba7ec89805661c119c586532c9be633989d3c2de75074dd2a7e34fda"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "integrity_verified",
+      "attributes": {
+        "runtime_seconds": 178.006,
+        "requests": 20,
+        "status": "completed",
+        "output_tokens": 8704,
+        "model": "gpt-5.6-luna",
+        "input_tokens": 137088
+      }
+    },
+    {
+      "record_id": "model_run:phase4:B:model",
+      "record_type": "model_run",
+      "timestamp": "2026-11-05T08:15:07Z",
+      "source": {
+        "id": "phase4:B:model",
+        "path": "artifacts/research-partner-value-phase4.summary.json",
+        "sha256": "29669880ba7ec89805661c119c586532c9be633989d3c2de75074dd2a7e34fda"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "integrity_verified",
+      "attributes": {
+        "runtime_seconds": 165.342,
+        "requests": 15,
+        "status": "completed",
+        "output_tokens": 7262,
+        "model": "gpt-5.6-luna",
+        "input_tokens": 137073
+      }
+    },
+    {
+      "record_id": "model_run:phase4:C:model",
+      "record_type": "model_run",
+      "timestamp": "2026-11-05T08:15:07Z",
+      "source": {
+        "id": "phase4:C:model",
+        "path": "artifacts/research-partner-value-phase4.summary.json",
+        "sha256": "29669880ba7ec89805661c119c586532c9be633989d3c2de75074dd2a7e34fda"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "integrity_verified",
+      "attributes": {
+        "runtime_seconds": 175.097,
+        "requests": 13,
+        "status": "interrupted",
+        "output_tokens": 7895,
+        "model": "gpt-5.6-luna",
+        "input_tokens": 100134
+      }
+    }
+  ],
+  "metrics": {
+    "adoption_rate": 0.75,
+    "useful_experiment_rate": 1.0,
+    "independent_validation_rate": null,
+    "false_confirmation_rate": null,
+    "actual_vendor_acceptance_rate": null,
+    "record_counts": {
+      "ctf_outcome": 0,
+      "deepseek_review": 0,
+      "evidence_integrity": 3,
+      "finding_lifecycle": 106,
+      "model_adoption": 4,
+      "model_review": 0,
+      "model_run": 5,
+      "research_partner": 13,
+      "vendor_acceptance": 0
+    }
+  },
+  "omissions": []
+}

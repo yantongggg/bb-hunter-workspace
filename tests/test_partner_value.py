@@ -109,6 +109,9 @@ class AnalyticsExportTests(unittest.TestCase):
         self.assertTrue(rc)
         self.assertTrue(all(row["verification_status"] == "reviewed" for row in rc))
         self.assertFalse(any(row["verification_status"] == "vendor_accepted" for row in rc))
+        self.assertEqual(payload["metrics"]["adoption_rate"], 0.75)
+        self.assertEqual(payload["metrics"]["record_counts"]["ctf_outcome"], 0)
+        self.assertEqual(payload["metrics"]["record_counts"]["deepseek_review"], 0)
         acks = [row for row in payload["records"] if row["attributes"].get("kind") == "ACK"]
         self.assertEqual(len(acks), 4)
         self.assertTrue(all(row["attributes"]["integrity_valid"] for row in acks))

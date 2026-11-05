@@ -250,8 +250,37 @@ def build_export(root: Path) -> dict[str, Any]:
         ))
 
     benchmark_path = root / "artifacts/research-partner-value-phase4.summary.json"
-    benchmark_metrics = core.read_json(benchmark_path, {}).get("metrics") if benchmark_path.is_file() else {}
-    counts = Counter(row["record_type"] for row in records)
+    benchmark = core.read_json(benchmark_path, {}) if benchmark_path.is_file() else {}
+    benchmark_metrics = benchmark.get("metrics") or {}
+    benchmark_timestamp = _timestamp(benchmark.get("generated_utc"))
+    if benchmark_timestamp:
+        for arm in benchmark.get("arms") or []:
+            arm_name = str(arm.get("arm") or "")
+            records.append(_record(
+                root=root, path=benchmark_path, ident=f"phase4:{arm_name}:model",
+                record_type="model_run", timestamp=benchmark_timestamp, producer="bb-hunter",
+                refs=[], verification="integrity_verified",
+                model=(benchmark.get("provenance") or {}).get("model"),
+                requests=arm.get("requests"), input_tokens=arm.get("input_tokens"),
+                output_tokens=arm.get("output_tokens"), runtime_seconds=arm.get("runtime_seconds"),
+                status="interrupted" if arm.get("runtime_interruptions") else "completed",
+            ))
+            if arm.get("rc_version") is not None:
+                action = "USE" if arm.get("adopted") is True else "SKIP"
+                adoption_rows.append({"action": action})
+                records.append(_record(
+                    root=root, path=benchmark_path, ident=f"phase4:{arm_name}:adoption",
+                    record_type="model_adoption", timestamp=benchmark_timestamp,
+                    producer="bb-hunter", refs=[f"RC-XIXI-20261105-IDENTITY-STATE-01@{arm['rc_version']}"],
+                    verification="integrity_verified", model=(benchmark.get("provenance") or {}).get("model"),
+                    decision_source="model", action=action,
+                    status="USED" if action == "USE" else "SKIPPED", integrity_valid=True,
+                ))
+    record_types = ("ctf_outcome", "finding_lifecycle", "research_partner", "model_adoption",
+                    "model_review", "deepseek_review", "model_run", "evidence_integrity",
+                    "vendor_acceptance")
+    counts = Counter({name: 0 for name in record_types})
+    counts.update(row["record_type"] for row in records)
     vendor_rows = [row for row in records if row["record_type"] == "vendor_acceptance"]
     metrics = {
         "adoption_rate": (sum(row.get("action") == "USE" for row in adoption_rows) / len(adoption_rows)
