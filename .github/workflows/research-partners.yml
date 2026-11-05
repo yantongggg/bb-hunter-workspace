@@ -1,0 +1,62 @@
+name: Research Partners
+
+on:
+  pull_request:
+    paths:
+      - "collaboration/**"
+      - "tools/bbintel/collaboration.py"
+      - "tools/bbintel/partnership.py"
+      - "tools/bbintel/git_exchange.py"
+      - "tools/bbintel/exchange_policy.py"
+      - "tools/research_partners.py"
+      - "tools/validate_exchange_range.py"
+      - "tests/test_collaboration.py"
+      - "tests/test_git_exchange.py"
+      - "tests/test_exchange_policy.py"
+      - "requirements-collaboration.txt"
+  push:
+    branches:
+      - "feature/research-partners-*"
+      - "research-partnership-exchange"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-regression:
+    if: github.ref != 'refs/heads/research-partnership-exchange'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r requirements-collaboration.txt
+      - name: Full suite in an independent disposable clone
+        shell: bash
+        run: |
+          evaluation_root=$(mktemp -d)
+          git clone --no-hardlinks "$GITHUB_WORKSPACE" "$evaluation_root/repo"
+          cd "$evaluation_root/repo"
+          python -m compileall -q tools tests
+          python -m unittest discover -s tests -v
+
+  exchange-append-policy:
+    if: github.ref == 'refs/heads/research-partnership-exchange' && github.event.before != '0000000000000000000000000000000000000000'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r requirements-collaboration.txt
+      - name: Validate immutable role-bound exchange additions
+        run: >-
+          python tools/validate_exchange_range.py
+          --base "${{ github.event.before }}"
+          --head "${{ github.sha }}"
