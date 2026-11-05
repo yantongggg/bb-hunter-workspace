@@ -329,8 +329,10 @@ def _metrics(state: dict[str, Any], planner: Any, executor: ExperimentExecutor,
         "validation_requests": max(0, executor.request_count - len(experiments) - len(cleanup)),
         "http_requests_total": surface_requests + executor.request_count,
         "model_invocations": len(invocations),
-        "successful_model_responses": sum(row.get("status") == "ok" for row in invocations),
-        "failed_model_invocations": sum(row.get("status") != "ok" for row in invocations),
+        "successful_model_responses": sum(str(row.get("status") or "").startswith("ok")
+                                          for row in invocations),
+        "failed_model_invocations": sum(not str(row.get("status") or "").startswith("ok")
+                                        for row in invocations),
         "tokens": usage,
         "actual_http_experiments": len(experiments),
         "model_driven_experiments": model_experiments,
@@ -969,6 +971,9 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
         }
     state["planner_invocations"] = list(getattr(planner, "invocations", []))
     state["planner_routing"] = list(getattr(planner, "routing_events", []))
+    budget_snapshot = getattr(planner, "budget_snapshot", lambda: None)()
+    if budget_snapshot is not None:
+        state["model_budget"] = budget_snapshot
     memory.checkpoint(
         decisions=state["decisions"], leads=_research_leads(state, graph),
         chain_opportunities=_chain_opportunities(state, graph) if multi_step_research else [],
