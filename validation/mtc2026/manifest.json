@@ -2,15 +2,15 @@
   "schema": "bbintel.validation_manifest.v1",
   "repository": "https://github.com/yantongggg/bb-hunter-workspace.git",
   "candidate_commit": "e25d20eacaa7186b4d1794d748a429faae3f9b0c",
-  "frozen_utc": "2026-11-05T18:19:49Z",
+  "frozen_utc": "2026-11-05T18:21:41Z",
   "training_environment": "macOS arm64; Python 3.11; disposable git clones; authorised local fixtures only",
   "fixture_version": "retest-catalog-v1; base 37bf955; candidate e25d20e",
   "artifacts": [
     {
       "kind": "fixture",
       "path": "validation/mtc2026/retest-catalog.json",
-      "sha256": "188991768998cfd307d2976a14d7b3cf228093645dce4b6afb76a3b36891abf1",
-      "bytes": 852
+      "sha256": "6a4869ab63aa591c44c2e7dbd234d6c991fee415449a64854034a9010b159960",
+      "bytes": 851
     },
     {
       "kind": "evidence",
@@ -37,5 +37,5 @@
       "bytes": 1456
     }
   ],
-  "candidate_digest": "f140bfee0490be76df338adb27cb9ed18547ca46ae93ac3f9ec6473274251757"
+  "candidate_digest": "5883e70934a9ecbfa125e6cc98445b2b407240c6e5525a42daa30ef5c36a23ae"
 }

@@ -2,7 +2,7 @@
 
 Frozen candidate: `e25d20eacaa7186b4d1794d748a429faae3f9b0c`
 
-Candidate digest: `f140bfee0490be76df338adb27cb9ed18547ca46ae93ac3f9ec6473274251757`
+Candidate digest: `5883e70934a9ecbfa125e6cc98445b2b407240c6e5525a42daa30ef5c36a23ae`
 
 ## Gate results
 
