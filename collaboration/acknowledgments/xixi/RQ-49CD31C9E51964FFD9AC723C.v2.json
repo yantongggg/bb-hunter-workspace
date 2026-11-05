@@ -1,0 +1,9 @@
+{
+  "schema": "research-partners-ack.v1",
+  "kind": "ACK",
+  "consumer": "xixi",
+  "id": "RQ-49CD31C9E51964FFD9AC723C",
+  "version": 2,
+  "sha256": "d821ae8c4d65c5d0f8cd11955581038a9e1e83923921dbf3b58df41f70f212bb",
+  "consumed_utc": "2026-11-05T06:37:09Z"
+}
