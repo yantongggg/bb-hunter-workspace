@@ -5,6 +5,7 @@ pretend that planned tests were executed.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -83,9 +84,15 @@ def init_run(
         "test_cases": [],
         "executions": [],
         "defects": [],
+        "evidence_reviews": [],
         "nonfunctional_observations": [],
         "summary": None,
-        "resource_usage": {"model_calls": 0, "tool_calls": 0, "estimated_cost_usd": 0.0},
+        "resource_usage": {
+            "measurement_status": "UNAVAILABLE",
+            "model_calls": None,
+            "tool_calls": None,
+            "estimated_cost_usd": None,
+        },
         "events": [{"utc": utc_now(), "type": "RUN_INITIALIZED"}],
     }
     if not state["application"] or not state["environment"]:
@@ -208,10 +215,129 @@ def record_defect(run_id: str, defect: dict[str, Any], root: Path | None = None)
     if status == "REPRODUCED" and (reproductions < 2 or not evidence):
         raise CompetitionError("Reproduced defect requires two attempts and evidence")
     state = load_run(run_id, root)
+    if status == "REPRODUCED":
+        aligned = any(
+            review.get("claim_type") == "DEFECT"
+            and review.get("claim_id") == defect["id"]
+            and review.get("alignment") == "ALIGNED"
+            for review in state.get("evidence_reviews", [])
+        )
+        if not aligned:
+            raise CompetitionError("Reproduced defect requires an aligned primary-evidence review")
     if defect["id"] in {row.get("id") for row in state["defects"]}:
         raise CompetitionError("Duplicate defect ID")
     state["defects"].append({**defect, "status": status, "recorded_utc": utc_now()})
     state["events"].append({"utc": utc_now(), "type": "DEFECT_RECORDED", "defect_id": defect["id"]})
+    return _save(run_id, state, root)
+
+
+def record_evidence_review(run_id: str, review: dict[str, Any], root: Path | None = None) -> dict[str, Any]:
+    required = ("claim_type", "claim_id", "reviewer", "evidence_refs", "alignment", "disposition", "notes")
+    missing = [key for key in required if not review.get(key)]
+    if missing:
+        raise CompetitionError("Evidence review missing: " + ", ".join(missing))
+    if review["claim_type"] not in {"DEFECT", "EXECUTION"}:
+        raise CompetitionError("Invalid evidence-review claim type")
+    if review["alignment"] not in {"ALIGNED", "CONTRADICTED", "INCONCLUSIVE"}:
+        raise CompetitionError("Invalid evidence-review alignment")
+    if review.get("native_resolution_reviewed") is not True:
+        raise CompetitionError("Primary evidence must be reviewed at native resolution")
+    state = load_run(run_id, root)
+    if review["claim_type"] == "DEFECT" and review["claim_id"] not in {
+        row.get("id") for row in state["defects"]
+    }:
+        raise CompetitionError("Unknown defect claim")
+    if review["claim_type"] == "EXECUTION" and review["claim_id"] not in {
+        row.get("case_id") for row in state["executions"]
+    }:
+        raise CompetitionError("Unknown execution claim")
+    state.setdefault("evidence_reviews", []).append({**review, "recorded_utc": utc_now()})
+    state["events"].append({
+        "utc": utc_now(),
+        "type": "PRIMARY_EVIDENCE_REVIEWED",
+        "claim_type": review["claim_type"],
+        "claim_id": review["claim_id"],
+        "alignment": review["alignment"],
+    })
+    return _save(run_id, state, root)
+
+
+def reclassify_defect(run_id: str, change: dict[str, Any], root: Path | None = None) -> dict[str, Any]:
+    required = ("defect_id", "new_status", "reason", "reviewer", "evidence_refs")
+    missing = [key for key in required if not change.get(key)]
+    if missing:
+        raise CompetitionError("Defect reclassification missing: " + ", ".join(missing))
+    if change["new_status"] not in DEFECT_STATUSES:
+        raise CompetitionError("Invalid defect status")
+    state = load_run(run_id, root)
+    defect = next((row for row in state["defects"] if row.get("id") == change["defect_id"]), None)
+    if defect is None:
+        raise CompetitionError("Unknown defect ID")
+    old_status = defect["status"]
+    old_count = int(defect.get("reproduction_count") or 0)
+    old_evidence = list(defect.get("evidence_refs") or [])
+    new_count = int(change.get("reproduction_count", old_count) or 0)
+    reviews = [
+        row for row in state.get("evidence_reviews", [])
+        if row.get("claim_type") == "DEFECT" and row.get("claim_id") == defect["id"]
+    ]
+    if change["new_status"] == "REPRODUCED":
+        if new_count < 2:
+            raise CompetitionError("Reproduced defect requires two attempts and evidence")
+        if not any(row.get("alignment") == "ALIGNED" for row in reviews):
+            raise CompetitionError("Reproduced defect requires an aligned primary-evidence review")
+    if change["new_status"] == "REJECTED":
+        if not any(row.get("alignment") == "CONTRADICTED" for row in reviews):
+            raise CompetitionError("Rejected defect requires contradictory primary evidence")
+        new_count = 0
+    changed = utc_now()
+    defect.update({
+        "status": change["new_status"],
+        "reproduction_count": new_count,
+        "evidence_refs": list(change["evidence_refs"]),
+        "last_reclassified_utc": changed,
+    })
+    state["events"].append({
+        "utc": changed,
+        "type": "DEFECT_RECLASSIFIED",
+        "defect_id": defect["id"],
+        "from": old_status,
+        "to": change["new_status"],
+        "prior_reproduction_count": old_count,
+        "new_reproduction_count": new_count,
+        "prior_evidence_refs": old_evidence,
+        "reason": str(change["reason"])[:2000],
+        "reviewer": str(change["reviewer"])[:300],
+        "evidence_refs": list(change["evidence_refs"]),
+    })
+    linked_case_id = change.get("linked_case_id")
+    if linked_case_id:
+        linked_status = change.get("linked_execution_status")
+        linked_actual = str(change.get("linked_execution_actual") or "").strip()
+        if linked_status not in EXECUTION_STATUSES or not linked_actual:
+            raise CompetitionError("Linked execution reconciliation requires a valid status and actual result")
+        execution = next(
+            (row for row in reversed(state["executions"]) if row.get("case_id") == linked_case_id),
+            None,
+        )
+        if execution is None:
+            raise CompetitionError("Unknown linked execution case ID")
+        old_execution_status = execution["status"]
+        execution.update({
+            "status": linked_status,
+            "actual": linked_actual[:5000],
+            "reconciled_utc": changed,
+        })
+        state["events"].append({
+            "utc": changed,
+            "type": "EXECUTION_RECONCILED",
+            "case_id": linked_case_id,
+            "from": old_execution_status,
+            "to": linked_status,
+            "reason": str(change["reason"])[:2000],
+            "reviewer": str(change["reviewer"])[:300],
+            "evidence_refs": list(change["evidence_refs"]),
+        })
     return _save(run_id, state, root)
 
 
@@ -244,6 +370,73 @@ def record_summary(run_id: str, summary: dict[str, Any], root: Path | None = Non
     return _save(run_id, state, root)
 
 
+def finalize_run(
+    run_id: str,
+    manifest_ref: str,
+    *,
+    root: Path | None = None,
+    now: str | None = None,
+) -> dict[str, Any]:
+    state = load_run(run_id, root)
+    if state.get("status") != "RUNNING":
+        raise CompetitionError("Competition run is not running")
+    current = (now or utc_now())
+    if not phase(state, current)["discovery_frozen"]:
+        raise CompetitionError("Run can only be finalized during the submission-validation window")
+    if not state.get("summary"):
+        raise CompetitionError("Final summary is required before closing the run")
+    if scorecard(state)["complete_core_categories"] != 6:
+        raise CompetitionError("All six competition artifact categories must be ready before closing the run")
+    run_dir = _run_dir(run_id, root).resolve()
+    manifest_path = (run_dir / manifest_ref).resolve()
+    if manifest_path == run_dir or run_dir not in manifest_path.parents:
+        raise CompetitionError("Manifest reference must stay inside the run directory")
+    if not manifest_path.is_file():
+        raise CompetitionError("Manifest file is missing")
+    manifest = read_json(manifest_path)
+    if not isinstance(manifest, dict) or not manifest:
+        raise CompetitionError("Manifest must be a non-empty JSON object")
+    if manifest.get("run_id") != run_id:
+        raise CompetitionError("Manifest run_id does not match run")
+    entries = manifest.get("files")
+    if not isinstance(entries, list) or not entries:
+        raise CompetitionError("Manifest must contain at least one file entry")
+    seen: set[str] = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or not all(entry.get(key) is not None for key in ("path", "size", "sha256")):
+            raise CompetitionError("Manifest contains an invalid file entry")
+        relative = str(entry["path"])
+        if relative in seen:
+            raise CompetitionError("Manifest contains duplicate file paths")
+        seen.add(relative)
+        artifact = (run_dir / relative).resolve()
+        if artifact == run_dir or run_dir not in artifact.parents or not artifact.is_file():
+            raise CompetitionError(f"Manifest mismatch for {relative}")
+        body = artifact.read_bytes()
+        if len(body) != int(entry["size"]) or hashlib.sha256(body).hexdigest() != entry["sha256"]:
+            raise CompetitionError(f"Manifest mismatch for {relative}")
+    referenced: set[str] = set()
+    for collection in ("executions", "defects", "nonfunctional_observations", "evidence_reviews"):
+        for row in state.get(collection, []):
+            for reference in row.get("evidence_refs") or []:
+                value = str(reference)
+                if "://" not in value:
+                    referenced.add(str(Path(value)))
+    uncovered = sorted(referenced - seen)
+    if uncovered:
+        raise CompetitionError("Evidence references not covered by manifest: " + ", ".join(uncovered))
+    completed = _parse_time(current).isoformat().replace("+00:00", "Z")
+    state["status"] = "COMPLETE"
+    state["completed_utc"] = completed
+    state["manifest_ref"] = str(Path(manifest_ref))
+    state["events"].append({
+        "utc": completed,
+        "type": "RUN_COMPLETED",
+        "manifest_ref": str(Path(manifest_ref)),
+    })
+    return _save(run_id, state, root)
+
+
 def scorecard(state: dict[str, Any]) -> dict[str, Any]:
     executed = state["executions"]
     verified = [row for row in executed if row["verification_status"] == "VERIFIED"]
@@ -265,6 +458,13 @@ def scorecard(state: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def execution_outcomes(state: dict[str, Any]) -> dict[str, int]:
+    return {
+        status: sum(1 for row in state["executions"] if row.get("status") == status)
+        for status in EXECUTION_STATUSES
+    }
+
+
 def status(run_id: str, root: Path | None = None, now: str | None = None) -> dict[str, Any]:
     state = load_run(run_id, root)
     return {
@@ -272,6 +472,7 @@ def status(run_id: str, root: Path | None = None, now: str | None = None) -> dic
         "application": state["application"],
         "clock": phase(state, now),
         "scorecard": scorecard(state),
+        "execution_outcomes": execution_outcomes(state),
         "counts": {
             "conditions": len(state["test_conditions"]),
             "cases": len(state["test_cases"]),
@@ -292,7 +493,11 @@ def render_report(run_id: str, root: Path | None = None) -> str:
         "| Category | Status |", "| --- | --- |",
     ]
     lines.extend(f"| {key.replace('_', ' ').title()} | {value} |" for key, value in card["categories"].items())
-    lines.extend(["", "## Executions", ""])
+    outcomes = execution_outcomes(state)
+    lines.extend([
+        "", "## Executions", "",
+        " | ".join(f"{status}: {outcomes[status]}" for status in EXECUTION_STATUSES), "",
+    ])
     for row in state["executions"]:
         lines.append(f"- {row['case_id']}: {row['status']} / {row['verification_status']} — {row['actual']}")
     lines.extend(["", "## Defects", ""])

@@ -13,13 +13,16 @@ from bbintel.adversary import challenge, gate_confirmation, list_chains, pivot, 
 from bbintel.cases import write_draft_case
 from bbintel.core import PLATFORMS, require_platform, require_slug
 from bbintel.competition import (
+    finalize_run as competition_finalize,
     init_run as competition_init,
     record_defect as competition_record_defect,
     record_design as competition_record_design,
+    record_evidence_review as competition_record_evidence_review,
     record_execution as competition_record_execution,
     record_nonfunctional as competition_record_nonfunctional,
     record_plan as competition_record_plan,
     record_summary as competition_record_summary,
+    reclassify_defect as competition_reclassify_defect,
     render_report as competition_render_report,
     status as competition_status,
 )
@@ -267,10 +270,12 @@ def main() -> None:
     comp_init.add_argument("--application", required=True)
     comp_init.add_argument("--environment", required=True)
     comp_init.add_argument("--duration-minutes", type=int, default=180)
-    for name in ("plan", "design", "defect", "nonfunctional", "summary"):
+    comp_init.add_argument("--root", type=Path)
+    for name in ("plan", "design", "defect", "review-evidence", "reclassify", "nonfunctional", "summary"):
         command = competition_sub.add_parser(name)
         command.add_argument("--run", required=True)
         command.add_argument("--from-file", type=Path, required=True)
+        command.add_argument("--root", type=Path)
     comp_execute = competition_sub.add_parser("execute")
     comp_execute.add_argument("--run", required=True)
     comp_execute.add_argument("--case", required=True)
@@ -280,11 +285,18 @@ def main() -> None:
     comp_execute.add_argument("--evidence", action="append", default=[])
     comp_execute.add_argument("--verification", required=True,
                               choices=("VERIFIED", "UNVERIFIED"))
+    comp_execute.add_argument("--root", type=Path)
     comp_status = competition_sub.add_parser("status")
     comp_status.add_argument("--run", required=True)
+    comp_status.add_argument("--root", type=Path)
     comp_render = competition_sub.add_parser("render")
     comp_render.add_argument("--run", required=True)
     comp_render.add_argument("--output", type=Path)
+    comp_render.add_argument("--root", type=Path)
+    comp_finalize = competition_sub.add_parser("finalize")
+    comp_finalize.add_argument("--run", required=True)
+    comp_finalize.add_argument("--manifest", required=True)
+    comp_finalize.add_argument("--root", type=Path)
 
     args = parser.parse_args()
     try:
@@ -477,26 +489,31 @@ def _dispatch(args: argparse.Namespace) -> None:
     if args.cmd == "competition":
         if args.competition_cmd == "init":
             _json(competition_init(args.run, args.application, args.environment,
-                                   duration_minutes=args.duration_minutes))
-        elif args.competition_cmd in {"plan", "design", "defect", "nonfunctional", "summary"}:
+                                   duration_minutes=args.duration_minutes, root=args.root))
+        elif args.competition_cmd in {"plan", "design", "defect", "review-evidence", "reclassify", "nonfunctional", "summary"}:
             payload = json.loads(args.from_file.read_text(encoding="utf-8"))
             functions = {
                 "plan": competition_record_plan,
                 "design": competition_record_design,
                 "defect": competition_record_defect,
+                "review-evidence": competition_record_evidence_review,
+                "reclassify": competition_reclassify_defect,
                 "nonfunctional": competition_record_nonfunctional,
                 "summary": competition_record_summary,
             }
-            _json(functions[args.competition_cmd](args.run, payload))
+            _json(functions[args.competition_cmd](args.run, payload, args.root))
         elif args.competition_cmd == "execute":
             _json(competition_record_execution(
                 args.run, case_id=args.case, status=args.status, actual=args.actual,
                 evidence_refs=args.evidence, verification_status=args.verification,
+                root=args.root,
             ))
         elif args.competition_cmd == "status":
-            _json(competition_status(args.run))
+            _json(competition_status(args.run, args.root))
+        elif args.competition_cmd == "finalize":
+            _json(competition_finalize(args.run, args.manifest, root=args.root))
         else:
-            report = competition_render_report(args.run)
+            report = competition_render_report(args.run, args.root)
             if args.output:
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 args.output.write_text(report, encoding="utf-8")

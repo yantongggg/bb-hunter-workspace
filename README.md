@@ -127,7 +127,8 @@ unavailable reviewers block GO; no command merges or deploys the candidate.
 
 See [competition mode](docs/SOFTWARE_TESTING_COMPETITION_MODE.md),
 [multi-model validation](docs/MULTI_MODEL_VALIDATION.md), and the
-[MTC 2026 capability audit](docs/MTC2026_CAPABILITY_AUDIT.md).
+[MTC 2026 capability audit](docs/MTC2026_CAPABILITY_AUDIT.md) and
+[Software Testing Competition Mode](docs/SOFTWARE_TESTING_COMPETITION_MODE.md).
 
 ## Evidence and reporting boundary
 

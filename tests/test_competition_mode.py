@@ -1,3 +1,7 @@
+import hashlib
+import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -43,12 +47,76 @@ class CompetitionModeTests(unittest.TestCase):
             }],
         }
 
+    def complete_artifact_set(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
+        competition.record_design(self.run_id, self.design(), self.root)
+        competition.record_execution(
+            self.run_id, case_id="TC-001", status="FAIL", actual="Duplicate state persisted",
+            evidence_refs=["evidence/TC-001.json"], verification_status="VERIFIED", root=self.root,
+        )
+        competition.record_defect(self.run_id, {
+            "id": "BUG-001", "title": "Duplicate transition creates duplicate state",
+            "severity": "High", "preconditions": ["owned object"],
+            "steps": ["Submit twice"], "expected": "One transition",
+            "actual": "Two transitions", "impact": "State integrity failure",
+            "status": "CANDIDATE", "reproduction_count": 0,
+            "evidence_refs": ["evidence/TC-001.json"],
+        }, self.root)
+        competition.record_evidence_review(self.run_id, {
+            "claim_type": "DEFECT", "claim_id": "BUG-001", "reviewer": "reviewer-a",
+            "evidence_refs": ["evidence/TC-001.json"], "native_resolution_reviewed": True,
+            "alignment": "ALIGNED", "disposition": "SUPPORTS_CLAIM",
+            "notes": "Primary evidence shows the duplicate persisted state.",
+        }, self.root)
+        competition.reclassify_defect(self.run_id, {
+            "defect_id": "BUG-001", "new_status": "REPRODUCED",
+            "reason": "Two controlled attempts reproduced the state failure.",
+            "reviewer": "reviewer-a", "reproduction_count": 2,
+            "evidence_refs": ["evidence/TC-001.json"],
+        }, self.root)
+        competition.record_nonfunctional(self.run_id, {
+            "category": "ERROR_RECOVERY", "method": "Retry an owned transition",
+            "result": "Duplicate state persisted", "verified": True,
+            "evidence_refs": ["evidence/TC-001.json"],
+        }, self.root)
+        return competition.record_summary(self.run_id, {
+            "coverage": "Critical state transition",
+            "results": "One reproduced high-severity defect",
+            "residual_risks": "Other roles were not tested",
+            "release_recommendation": "NO-GO",
+            "confidence": "High for the tested transition",
+        }, self.root)
+
+    def write_manifest(self):
+        evidence = self.root / self.run_id / "evidence" / "TC-001.json"
+        evidence.parent.mkdir(parents=True, exist_ok=True)
+        evidence.write_text('{"outcome":"duplicate persisted"}\n', encoding="utf-8")
+        body = evidence.read_bytes()
+        manifest = self.root / self.run_id / "manifest.json"
+        manifest.write_text(json.dumps({
+            "schema": "test-manifest.v1",
+            "run_id": self.run_id,
+            "files": [{
+                "path": "evidence/TC-001.json",
+                "size": len(body),
+                "sha256": hashlib.sha256(body).hexdigest(),
+            }],
+        }) + "\n", encoding="utf-8")
+        return manifest, evidence
+
     def test_deadline_freezes_discovery_during_final_eight_minutes(self):
         state = competition.load_run(self.run_id, self.root)
         clock = competition.phase(state, "2026-11-14T04:53:00Z")
         self.assertEqual(clock["phase"], "SUBMISSION_VALIDATION")
         self.assertTrue(clock["discovery_frozen"])
         self.assertIn("do not start new exploration", clock["priority"])
+
+    def test_uninstrumented_resource_usage_is_explicitly_unavailable(self):
+        state = competition.load_run(self.run_id, self.root)
+        self.assertEqual(state["resource_usage"]["measurement_status"], "UNAVAILABLE")
+        self.assertIsNone(state["resource_usage"]["model_calls"])
+        self.assertIsNone(state["resource_usage"]["tool_calls"])
+        self.assertIsNone(state["resource_usage"]["estimated_cost_usd"])
 
     def test_plan_requires_complete_risk_based_fields(self):
         with self.assertRaisesRegex(competition.CompetitionError, "missing"):
@@ -81,38 +149,234 @@ class CompetitionModeTests(unittest.TestCase):
         with self.assertRaisesRegex(competition.CompetitionError, "two attempts"):
             competition.record_defect(self.run_id, defect, self.root)
 
-    def test_complete_artifact_set_has_six_ready_categories(self):
-        competition.record_plan(self.run_id, self.plan(), self.root)
-        competition.record_design(self.run_id, self.design(), self.root)
-        competition.record_execution(
-            self.run_id, case_id="TC-001", status="FAIL", actual="Duplicate state persisted",
-            evidence_refs=["evidence/TC-001.json"], verification_status="VERIFIED", root=self.root,
-        )
+    def test_primary_evidence_review_requires_native_resolution(self):
+        review = {
+            "claim_type": "DEFECT",
+            "claim_id": "BUG-001",
+            "reviewer": "human-tester",
+            "evidence_refs": ["screenshots/BUG-001.png"],
+            "native_resolution_reviewed": False,
+            "alignment": "ALIGNED",
+            "disposition": "SUPPORTS_CLAIM",
+            "notes": "The visible state matches the report.",
+        }
+        with self.assertRaisesRegex(competition.CompetitionError, "native resolution"):
+            competition.record_evidence_review(self.run_id, review, self.root)
+
+    def test_primary_evidence_review_cannot_target_unknown_claim(self):
+        review = {
+            "claim_type": "DEFECT", "claim_id": "BUG-999", "reviewer": "human-tester",
+            "evidence_refs": ["screenshots/BUG-999.png"], "native_resolution_reviewed": True,
+            "alignment": "ALIGNED", "disposition": "SUPPORTS_CLAIM",
+            "notes": "No corresponding defect exists.",
+        }
+        with self.assertRaisesRegex(competition.CompetitionError, "Unknown defect claim"):
+            competition.record_evidence_review(self.run_id, review, self.root)
+
+    def test_reproduced_status_requires_aligned_primary_evidence_review(self):
+        defect = {
+            "id": "BUG-001",
+            "title": "Duplicate transition creates duplicate state",
+            "severity": "High",
+            "preconditions": ["owned object"],
+            "steps": ["Submit twice"],
+            "expected": "One transition",
+            "actual": "Two transitions",
+            "impact": "State integrity failure",
+            "status": "REPRODUCED",
+            "reproduction_count": 2,
+            "evidence_refs": ["evidence/run-1.json", "evidence/run-2.json"],
+        }
+        with self.assertRaisesRegex(competition.CompetitionError, "aligned primary-evidence review"):
+            competition.record_defect(self.run_id, defect, self.root)
+
+    def test_audited_reclassification_preserves_prior_status_and_count(self):
         competition.record_defect(self.run_id, {
             "id": "BUG-001", "title": "Duplicate transition creates duplicate state",
             "severity": "High", "preconditions": ["owned object"],
             "steps": ["Submit twice"], "expected": "One transition",
             "actual": "Two transitions", "impact": "State integrity failure",
-            "status": "REPRODUCED", "reproduction_count": 2,
-            "evidence_refs": ["evidence/TC-001.json"],
+            "status": "CANDIDATE", "reproduction_count": 0,
+            "evidence_refs": ["evidence/observation.json"],
         }, self.root)
-        competition.record_nonfunctional(self.run_id, {
-            "category": "ERROR_RECOVERY", "method": "Retry an owned transition",
-            "result": "Duplicate state persisted", "verified": True,
-            "evidence_refs": ["evidence/TC-001.json"],
+        competition.record_evidence_review(self.run_id, {
+            "claim_type": "DEFECT", "claim_id": "BUG-001", "reviewer": "reviewer-a",
+            "evidence_refs": ["screenshots/BUG-001.png"],
+            "native_resolution_reviewed": True, "alignment": "ALIGNED",
+            "disposition": "SUPPORTS_CLAIM", "notes": "Visible duplicate state matches the claim.",
         }, self.root)
-        competition.record_summary(self.run_id, {
-            "coverage": "Critical state transition",
-            "results": "One reproduced high-severity defect",
-            "residual_risks": "Other roles were not tested",
-            "release_recommendation": "NO-GO",
-            "confidence": "High for the tested transition",
+        state = competition.reclassify_defect(self.run_id, {
+            "defect_id": "BUG-001", "new_status": "REPRODUCED",
+            "reason": "Two controlled attempts reproduced the invariant failure.",
+            "reviewer": "reviewer-a", "reproduction_count": 2,
+            "evidence_refs": ["evidence/run-1.json", "evidence/run-2.json"],
         }, self.root)
+        defect = state["defects"][0]
+        self.assertEqual((defect["status"], defect["reproduction_count"]), ("REPRODUCED", 2))
+        event = state["events"][-1]
+        self.assertEqual((event["from"], event["to"], event["prior_reproduction_count"]),
+                         ("CANDIDATE", "REPRODUCED", 0))
+        self.assertEqual(event["reviewer"], "reviewer-a")
+        self.assertEqual(event["prior_evidence_refs"], ["evidence/observation.json"])
+
+    def test_contradictory_review_rejects_defect_and_reconciles_linked_execution(self):
+        competition.record_design(self.run_id, self.design(), self.root)
+        competition.record_execution(
+            self.run_id, case_id="TC-001", status="FAIL", actual="No feedback observed",
+            evidence_refs=["screenshots/TC-001.png"], verification_status="VERIFIED", root=self.root,
+        )
+        competition.record_defect(self.run_id, {
+            "id": "BUG-001", "title": "Missing validation feedback", "severity": "Low",
+            "preconditions": ["invalid input"], "steps": ["Submit invalid input"],
+            "expected": "Visible validation", "actual": "No feedback observed",
+            "impact": "User confusion", "status": "CANDIDATE", "reproduction_count": 0,
+            "evidence_refs": ["screenshots/TC-001.png"],
+        }, self.root)
+        competition.record_evidence_review(self.run_id, {
+            "claim_type": "DEFECT", "claim_id": "BUG-001", "reviewer": "reviewer-b",
+            "evidence_refs": ["screenshots/TC-001.png"], "native_resolution_reviewed": True,
+            "alignment": "CONTRADICTED", "disposition": "REJECT_CLAIM",
+            "notes": "The screenshot visibly contains the expected validation message.",
+        }, self.root)
+        state = competition.reclassify_defect(self.run_id, {
+            "defect_id": "BUG-001", "new_status": "REJECTED",
+            "reason": "Primary screenshot contradicts the no-feedback claim.",
+            "reviewer": "reviewer-b", "evidence_refs": ["screenshots/TC-001.png"],
+            "linked_case_id": "TC-001", "linked_execution_status": "PASS",
+            "linked_execution_actual": "Expected validation was visible in the primary screenshot.",
+        }, self.root)
+        self.assertEqual(state["defects"][0]["status"], "REJECTED")
+        self.assertEqual(state["executions"][0]["status"], "PASS")
+        self.assertEqual(state["events"][-1]["type"], "EXECUTION_RECONCILED")
+        self.assertEqual(state["events"][-2]["type"], "DEFECT_RECLASSIFIED")
+
+    def test_complete_artifact_set_has_six_ready_categories(self):
+        self.complete_artifact_set()
         status = competition.status(self.run_id, self.root, "2026-11-14T04:50:00Z")
         self.assertEqual(status["scorecard"]["complete_core_categories"], 6)
         report = competition.render_report(self.run_id, self.root)
         self.assertIn("Release recommendation: **NO-GO**", report)
         self.assertIn("BUG-001", report)
+
+    def test_finalize_requires_freeze_window_and_records_audited_close(self):
+        self.complete_artifact_set()
+        self.write_manifest()
+        with self.assertRaisesRegex(competition.CompetitionError, "submission-validation window"):
+            competition.finalize_run(
+                self.run_id, "manifest.json", root=self.root, now="2026-11-14T04:50:00Z"
+            )
+        state = competition.finalize_run(
+            self.run_id, "manifest.json", root=self.root, now="2026-11-14T04:53:00Z"
+        )
+        self.assertEqual(state["status"], "COMPLETE")
+        self.assertEqual(state["completed_utc"], "2026-11-14T04:53:00Z")
+        self.assertEqual(state["events"][-1]["type"], "RUN_COMPLETED")
+        self.assertEqual(state["events"][-1]["manifest_ref"], "manifest.json")
+
+    def test_finalize_rejects_evidence_changed_after_manifest(self):
+        self.complete_artifact_set()
+        _, evidence = self.write_manifest()
+        evidence.write_text('{"outcome":"tampered"}\n', encoding="utf-8")
+        with self.assertRaisesRegex(competition.CompetitionError, "Manifest mismatch"):
+            competition.finalize_run(
+                self.run_id, "manifest.json", root=self.root, now="2026-11-14T04:53:00Z"
+            )
+
+    def test_finalize_rejects_evidence_reference_missing_from_manifest(self):
+        self.complete_artifact_set()
+        competition.record_nonfunctional(self.run_id, {
+            "category": "ACCESSIBILITY", "method": "Keyboard traversal",
+            "result": "Focus order observed", "verified": True,
+            "evidence_refs": ["evidence/accessibility.md"],
+        }, self.root)
+        self.write_manifest()
+        with self.assertRaisesRegex(competition.CompetitionError, "not covered by manifest"):
+            competition.finalize_run(
+                self.run_id, "manifest.json", root=self.root, now="2026-11-14T04:53:00Z"
+            )
+
+    def test_finalize_rejects_manifest_for_another_run(self):
+        self.complete_artifact_set()
+        manifest, _ = self.write_manifest()
+        payload = json.loads(manifest.read_text(encoding="utf-8"))
+        payload["run_id"] = "MTC-OTHER-001"
+        manifest.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+        with self.assertRaisesRegex(competition.CompetitionError, "does not match run"):
+            competition.finalize_run(
+                self.run_id, "manifest.json", root=self.root, now="2026-11-14T04:53:00Z"
+            )
+
+    def test_status_and_report_separate_every_execution_outcome(self):
+        cases = []
+        for number in range(1, 5):
+            cases.append({
+                "id": f"TC-{number:03d}", "preconditions": ["owned fixture"],
+                "steps": ["Execute bounded check"], "expected": "Recorded outcome",
+            })
+        competition.record_design(self.run_id, {
+            "test_conditions": [{"risk": "coverage", "technique": "use case"}],
+            "test_cases": cases,
+        }, self.root)
+        for number, outcome in enumerate(("PASS", "FAIL", "BLOCKED", "INCONCLUSIVE"), 1):
+            competition.record_execution(
+                self.run_id, case_id=f"TC-{number:03d}", status=outcome,
+                actual=f"Observed {outcome}", evidence_refs=[f"evidence/TC-{number:03d}.md"],
+                verification_status="VERIFIED", root=self.root,
+            )
+        status = competition.status(self.run_id, self.root)
+        self.assertEqual(status["execution_outcomes"], {
+            "PASS": 1, "FAIL": 1, "BLOCKED": 1, "INCONCLUSIVE": 1,
+        })
+        report = competition.render_report(self.run_id, self.root)
+        self.assertIn("PASS: 1 | FAIL: 1 | BLOCKED: 1 | INCONCLUSIVE: 1", report)
+
+    def test_cli_supports_external_competition_root(self):
+        external = self.root / "external-runs"
+        cli = Path(__file__).resolve().parents[1] / "tools" / "bbctl.py"
+        subprocess.run([
+            sys.executable, str(cli), "competition", "init", "--run", "MTC-CLI-001",
+            "--application", "fixture", "--environment", "isolated",
+            "--root", str(external),
+        ], check=True, capture_output=True, text=True)
+        result = subprocess.run([
+            sys.executable, str(cli), "competition", "status", "--run", "MTC-CLI-001",
+            "--root", str(external),
+        ], check=True, capture_output=True, text=True)
+        self.assertEqual(json.loads(result.stdout)["run_id"], "MTC-CLI-001")
+
+    def test_cli_records_review_and_audited_reclassification(self):
+        external = self.root / "cli-integrity-runs"
+        competition.init_run("MTC-CLI-002", "fixture", "isolated", root=external)
+        competition.record_defect("MTC-CLI-002", {
+            "id": "BUG-002", "title": "Candidate", "severity": "Low",
+            "preconditions": ["owned fixture"], "steps": ["Observe"],
+            "expected": "Expected state", "actual": "Candidate state",
+            "impact": "Unknown until reviewed", "status": "CANDIDATE",
+            "evidence_refs": ["screenshots/BUG-002.png"],
+        }, external)
+        review_file = self.root / "review.json"
+        review_file.write_text(json.dumps({
+            "claim_type": "DEFECT", "claim_id": "BUG-002", "reviewer": "reviewer-cli",
+            "evidence_refs": ["screenshots/BUG-002.png"], "native_resolution_reviewed": True,
+            "alignment": "CONTRADICTED", "disposition": "REJECT_CLAIM",
+            "notes": "Primary evidence contradicts the candidate.",
+        }), encoding="utf-8")
+        change_file = self.root / "change.json"
+        change_file.write_text(json.dumps({
+            "defect_id": "BUG-002", "new_status": "REJECTED",
+            "reason": "Primary evidence contradicts the candidate.",
+            "reviewer": "reviewer-cli", "evidence_refs": ["screenshots/BUG-002.png"],
+        }), encoding="utf-8")
+        cli = Path(__file__).resolve().parents[1] / "tools" / "bbctl.py"
+        subprocess.run([
+            sys.executable, str(cli), "competition", "review-evidence", "--run", "MTC-CLI-002",
+            "--from-file", str(review_file), "--root", str(external),
+        ], check=True, capture_output=True, text=True)
+        result = subprocess.run([
+            sys.executable, str(cli), "competition", "reclassify", "--run", "MTC-CLI-002",
+            "--from-file", str(change_file), "--root", str(external),
+        ], check=True, capture_output=True, text=True)
+        self.assertEqual(json.loads(result.stdout)["defects"][0]["status"], "REJECTED")
 
 
 if __name__ == "__main__":
