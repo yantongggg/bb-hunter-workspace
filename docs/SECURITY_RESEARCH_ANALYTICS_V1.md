@@ -49,3 +49,16 @@ benchmark rates come from the frozen Phase 4 summary when present.
 The exporter validates ACK hashes against their referenced FB/RQ and validates every final
 payload against the schema with date-time format checking. Unsupported, invalid or
 untimestamped sources are listed under `omissions` rather than silently converted.
+
+## Phase 5 compatibility
+
+The `bb-hunter.security-research-analytics.v1` envelope and legacy scalar metrics remain
+available. Phase 5 adds the versioned `bb-hunter.security-research-metrics.v1` operand
+contract. Loose v1 consumers may ignore it; strict schema consumers must update to the
+current v1 schema before accepting the additive extension.
+
+`record_id` now includes the immutable activity kind (`RC`, `REVIEW`, `FB`, `RQ`, or
+`ACK`). The underlying `source.id`, source path and content hash remain unchanged. This
+repairs RC/REVIEW collisions without rewriting provenance or dropping history, and the
+new identity is stable across repeated exports. Dashboard composite identity
+(`record_id + source.path`) remains supported until older v1 snapshots are retired.

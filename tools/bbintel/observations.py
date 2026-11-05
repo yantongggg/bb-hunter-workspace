@@ -14,7 +14,7 @@ _IDENTIFIER_NAME = re.compile(
     r"(?:^id$|(?:^|[_-])id$|uuid$|guid$|vin$|slug$|(?:^|[_-])ref(?:erence)?$|"
     r"number$|code$|username$|handle$|name$)", re.I,
 )
-_CAMEL_IDENTIFIER_NAME = re.compile(r"Id$")
+_CAMEL_IDENTIFIER_NAME = re.compile(r"(?:Id|Key|Nonce)$")
 _SECRET_NAME = re.compile(r"token|secret|password|cookie|authorization|session|api[_-]?key", re.I)
 _STATE_NAME = re.compile(r"state|status|phase|stage", re.I)
 

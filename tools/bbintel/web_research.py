@@ -518,6 +518,9 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
             ) if row.get(key) is not None} for row in state["chains"][-8:]]
             context["chain_opportunities"] = chain_opportunities
             context["chain_validation_available"] = phase == "research"
+        if phase == "research" and getattr(planner, "evidence_gap_enabled", False):
+            from .evidence_gap import build_evidence_gap_frontier
+            context["evidence_gap_frontier"] = build_evidence_gap_frontier(context)
         if partner:
             context["research_partnership"] = partner.context(phase)
         return context

@@ -1,7 +1,7 @@
 {
   "schema": "bb-hunter.security-research-analytics.v1",
-  "generated_utc": "2026-11-05T08:16:44Z",
-  "source_commit": "048bd594c30f2836fd6ce644c1fcc5c2a0087fbf",
+  "generated_utc": "2026-11-05T09:41:55Z",
+  "source_commit": "aaed8a3c05cb0c7f7f0adceffac30e0e0caefd70",
   "records": [
     {
       "record_id": "finding_lifecycle:bugcrowd/klaviyo-og/H-001",
@@ -18,11 +18,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "klaviyo-og",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "klaviyo-og"
       }
     },
     {
@@ -40,11 +40,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "klaviyo-og",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "klaviyo-og"
       }
     },
     {
@@ -62,11 +62,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "klaviyo-og",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "klaviyo-og"
       }
     },
     {
@@ -84,11 +84,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "klaviyo-og",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "klaviyo-og"
       }
     },
     {
@@ -106,11 +106,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "klaviyo-og",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "klaviyo-og"
       }
     },
     {
@@ -130,11 +130,11 @@
       },
       "verification_status": "canonical_confirmed",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "finding",
         "status": "confirmed",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -152,11 +152,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -174,11 +174,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -196,11 +196,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -218,11 +218,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -240,11 +240,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -262,11 +262,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -284,11 +284,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -306,11 +306,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -328,11 +328,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -350,11 +350,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -372,11 +372,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -394,11 +394,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -416,11 +416,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -438,11 +438,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -460,11 +460,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -482,11 +482,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -504,11 +504,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -526,11 +526,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -548,11 +548,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -570,11 +570,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -592,11 +592,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -614,11 +614,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -636,11 +636,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -658,11 +658,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -680,11 +680,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -702,11 +702,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -724,11 +724,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -746,11 +746,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -768,11 +768,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -790,11 +790,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -812,11 +812,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -834,11 +834,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -856,11 +856,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -878,11 +878,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -900,11 +900,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -922,11 +922,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -944,11 +944,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -966,11 +966,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -988,11 +988,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1010,11 +1010,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1032,11 +1032,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1054,11 +1054,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1076,11 +1076,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1098,11 +1098,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1120,11 +1120,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1142,11 +1142,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1164,11 +1164,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1186,11 +1186,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1208,11 +1208,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1230,11 +1230,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1252,11 +1252,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1274,11 +1274,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1296,11 +1296,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1318,11 +1318,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1340,11 +1340,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1362,11 +1362,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1384,11 +1384,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1406,11 +1406,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1428,11 +1428,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1450,11 +1450,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1472,11 +1472,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1494,11 +1494,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1516,11 +1516,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1538,11 +1538,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1562,11 +1562,11 @@
       },
       "verification_status": "canonical_confirmed",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "finding",
         "status": "confirmed",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1586,11 +1586,11 @@
       },
       "verification_status": "canonical_confirmed",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "finding",
         "status": "confirmed",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1610,11 +1610,11 @@
       },
       "verification_status": "canonical_confirmed",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "finding",
         "status": "confirmed",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1634,11 +1634,11 @@
       },
       "verification_status": "canonical_confirmed",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "finding",
         "status": "confirmed",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1656,11 +1656,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "bitso-mbb-og",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "bitso-mbb-og"
       }
     },
     {
@@ -1678,11 +1678,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "bitso-mbb-og",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "bitso-mbb-og"
       }
     },
     {
@@ -1700,11 +1700,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "launchdarkly-mbb-og",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "launchdarkly-mbb-og"
       }
     },
     {
@@ -1722,11 +1722,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "launchdarkly-mbb-og",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "launchdarkly-mbb-og"
       }
     },
     {
@@ -1744,11 +1744,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "launchdarkly-mbb-og",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "launchdarkly-mbb-og"
       }
     },
     {
@@ -1766,11 +1766,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "launchdarkly-mbb-og",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "launchdarkly-mbb-og"
       }
     },
     {
@@ -1788,11 +1788,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "launchdarkly-mbb-og",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "launchdarkly-mbb-og"
       }
     },
     {
@@ -1810,11 +1810,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "launchdarkly-mbb-og",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "launchdarkly-mbb-og"
       }
     },
     {
@@ -1832,11 +1832,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "launchdarkly-mbb-og",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "launchdarkly-mbb-og"
       }
     },
     {
@@ -1854,11 +1854,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "onchain-cc",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "onchain-cc"
       }
     },
     {
@@ -1876,11 +1876,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "onchain-cc",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "untested",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "onchain-cc"
       }
     },
     {
@@ -1900,11 +1900,11 @@
       },
       "verification_status": "canonical_confirmed",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "finding",
         "status": "confirmed",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1924,11 +1924,11 @@
       },
       "verification_status": "canonical_confirmed",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "finding",
         "status": "confirmed",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1946,11 +1946,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "likely",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1968,11 +1968,11 @@
       },
       "verification_status": "canonical_confirmed",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "confirmed",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -1992,11 +1992,11 @@
       },
       "verification_status": "canonical_confirmed",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "finding",
         "status": "confirmed",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -2014,11 +2014,11 @@
       },
       "verification_status": "disproved",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "disproved",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -2036,11 +2036,11 @@
       },
       "verification_status": "canonical_confirmed",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "confirmed",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -2058,11 +2058,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "likely",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -2080,11 +2080,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "shop-lab",
+        "platform": "lab",
         "kind": "hypothesis",
         "status": "likely",
-        "platform": "lab"
+        "vendor_accepted": null,
+        "target": "shop-lab"
       }
     },
     {
@@ -2102,11 +2102,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "vercel",
+        "platform": "hackerone",
         "kind": "hypothesis",
         "status": "likely",
-        "platform": "hackerone"
+        "vendor_accepted": null,
+        "target": "vercel"
       }
     },
     {
@@ -2124,11 +2124,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "vercel",
+        "platform": "hackerone",
         "kind": "hypothesis",
         "status": "hypothesis",
-        "platform": "hackerone"
+        "vendor_accepted": null,
+        "target": "vercel"
       }
     },
     {
@@ -2146,11 +2146,11 @@
       },
       "verification_status": "disproved",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "clickhouse",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "rejected",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "clickhouse"
       }
     },
     {
@@ -2168,11 +2168,11 @@
       },
       "verification_status": "disproved",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "clickhouse",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "rejected",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "clickhouse"
       }
     },
     {
@@ -2190,11 +2190,11 @@
       },
       "verification_status": "independently_validated",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "clickhouse",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "validated_candidate",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "clickhouse"
       }
     },
     {
@@ -2212,11 +2212,11 @@
       },
       "verification_status": "independently_validated",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "clickhouse",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "validated_candidate",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "clickhouse"
       }
     },
     {
@@ -2234,11 +2234,11 @@
       },
       "verification_status": "independently_validated",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "vercel",
+        "platform": "hackerone",
         "kind": "hypothesis",
         "status": "validated_candidate",
-        "platform": "hackerone"
+        "vendor_accepted": null,
+        "target": "vercel"
       }
     },
     {
@@ -2256,11 +2256,11 @@
       },
       "verification_status": "independently_validated",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "mattermost",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "validated_candidate",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "mattermost"
       }
     },
     {
@@ -2278,11 +2278,11 @@
       },
       "verification_status": "unverified",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "mattermost",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "hypothesis",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "mattermost"
       }
     },
     {
@@ -2300,11 +2300,11 @@
       },
       "verification_status": "independently_validated",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "clickhouse",
+        "platform": "bugcrowd",
         "kind": "hypothesis",
         "status": "validated_candidate",
-        "platform": "bugcrowd"
+        "vendor_accepted": null,
+        "target": "clickhouse"
       }
     },
     {
@@ -2322,11 +2322,11 @@
       },
       "verification_status": "disproved",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "vercel",
+        "platform": "hackerone",
         "kind": "hypothesis",
         "status": "rejected",
-        "platform": "hackerone"
+        "vendor_accepted": null,
+        "target": "vercel"
       }
     },
     {
@@ -2344,11 +2344,11 @@
       },
       "verification_status": "independently_validated",
       "attributes": {
-        "vendor_accepted": null,
-        "target": "vercel",
+        "platform": "hackerone",
         "kind": "hypothesis",
         "status": "validated_candidate",
-        "platform": "hackerone"
+        "vendor_accepted": null,
+        "target": "vercel"
       }
     },
     {
@@ -2366,13 +2366,13 @@
       },
       "verification_status": "integrity_verified",
       "attributes": {
-        "integrity_valid": true,
         "version": 1,
-        "kind": "EVIDENCE"
+        "kind": "EVIDENCE",
+        "integrity_valid": true
       }
     },
     {
-      "record_id": "research_partner:FB-62559B393C71480F9A5B97A5CE466F52@2",
+      "record_id": "research_partner:FB:FB-62559B393C71480F9A5B97A5CE466F52@2",
       "record_type": "research_partner",
       "timestamp": "2026-11-05T04:50:00Z",
       "source": {
@@ -2393,7 +2393,7 @@
       }
     },
     {
-      "record_id": "research_partner:RQ-49CD31C9E51964FFD9AC723C@2",
+      "record_id": "research_partner:RQ:RQ-49CD31C9E51964FFD9AC723C@2",
       "record_type": "research_partner",
       "timestamp": "2026-11-05T04:50:00Z",
       "source": {
@@ -2416,7 +2416,7 @@
       }
     },
     {
-      "record_id": "research_partner:RC-XIXI-20261105-IDENTITY-STATE-01@1",
+      "record_id": "research_partner:RC:RC-XIXI-20261105-IDENTITY-STATE-01@1",
       "record_type": "research_partner",
       "timestamp": "2026-11-05T06:33:00Z",
       "source": {
@@ -2440,7 +2440,7 @@
       }
     },
     {
-      "record_id": "research_partner:ACK:FB-62559B393C71480F9A5B97A5CE466F52@2",
+      "record_id": "research_partner:ACK:ACK:FB-62559B393C71480F9A5B97A5CE466F52@2",
       "record_type": "research_partner",
       "timestamp": "2026-11-05T06:36:59Z",
       "source": {
@@ -2456,14 +2456,14 @@
       },
       "verification_status": "acknowledged",
       "attributes": {
-        "integrity_valid": true,
         "version": 2,
+        "consumer": "xixi",
         "kind": "ACK",
-        "consumer": "xixi"
+        "integrity_valid": true
       }
     },
     {
-      "record_id": "research_partner:ACK:RQ-49CD31C9E51964FFD9AC723C@2",
+      "record_id": "research_partner:ACK:ACK:RQ-49CD31C9E51964FFD9AC723C@2",
       "record_type": "research_partner",
       "timestamp": "2026-11-05T06:37:09Z",
       "source": {
@@ -2479,14 +2479,14 @@
       },
       "verification_status": "acknowledged",
       "attributes": {
-        "integrity_valid": true,
         "version": 2,
+        "consumer": "xixi",
         "kind": "ACK",
-        "consumer": "xixi"
+        "integrity_valid": true
       }
     },
     {
-      "record_id": "research_partner:RC-XIXI-20261105-IDENTITY-STATE-01@1",
+      "record_id": "research_partner:REVIEW:RC-XIXI-20261105-IDENTITY-STATE-01@1",
       "record_type": "research_partner",
       "timestamp": "2026-11-05T06:47:15Z",
       "source": {
@@ -2502,10 +2502,10 @@
       },
       "verification_status": "reviewed",
       "attributes": {
-        "integrity_valid": true,
         "version": 1,
-        "approved": true,
-        "kind": "REVIEW"
+        "kind": "REVIEW",
+        "integrity_valid": true,
+        "approved": true
       }
     },
     {
@@ -2523,9 +2523,9 @@
       },
       "verification_status": "integrity_verified",
       "attributes": {
-        "integrity_valid": true,
         "version": 1,
-        "kind": "EVIDENCE"
+        "kind": "EVIDENCE",
+        "integrity_valid": true
       }
     },
     {
@@ -2545,11 +2545,11 @@
       },
       "verification_status": "integrity_verified",
       "attributes": {
-        "integrity_valid": true,
-        "decision_source": "model",
-        "action": "USE",
+        "model": "gpt-5.6-luna",
         "status": "USED",
-        "model": "gpt-5.6-luna"
+        "action": "USE",
+        "decision_source": "model",
+        "integrity_valid": true
       }
     },
     {
@@ -2567,16 +2567,16 @@
       },
       "verification_status": "integrity_verified",
       "attributes": {
-        "runtime_seconds": null,
-        "requests": 27,
+        "model": "gpt-5.6-luna",
+        "input_tokens": 207268,
         "status": "VALIDATED",
         "output_tokens": 15348,
-        "model": "gpt-5.6-luna",
-        "input_tokens": 207268
+        "requests": 27,
+        "runtime_seconds": null
       }
     },
     {
-      "record_id": "research_partner:FB-904AF944FA564B73879C58554DFA8330@2",
+      "record_id": "research_partner:FB:FB-904AF944FA564B73879C58554DFA8330@2",
       "record_type": "research_partner",
       "timestamp": "2026-11-05T06:57:52Z",
       "source": {
@@ -2599,7 +2599,7 @@
       }
     },
     {
-      "record_id": "research_partner:RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY@1",
+      "record_id": "research_partner:RQ:RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY@1",
       "record_type": "research_partner",
       "timestamp": "2026-11-05T06:57:52Z",
       "source": {
@@ -2622,7 +2622,7 @@
       }
     },
     {
-      "record_id": "research_partner:RC-XIXI-20261105-IDENTITY-STATE-01@2",
+      "record_id": "research_partner:RC:RC-XIXI-20261105-IDENTITY-STATE-01@2",
       "record_type": "research_partner",
       "timestamp": "2026-11-05T07:16:00Z",
       "source": {
@@ -2647,7 +2647,7 @@
       }
     },
     {
-      "record_id": "research_partner:ACK:FB-904AF944FA564B73879C58554DFA8330@2",
+      "record_id": "research_partner:ACK:ACK:FB-904AF944FA564B73879C58554DFA8330@2",
       "record_type": "research_partner",
       "timestamp": "2026-11-05T07:18:36Z",
       "source": {
@@ -2663,14 +2663,14 @@
       },
       "verification_status": "acknowledged",
       "attributes": {
-        "integrity_valid": true,
         "version": 2,
+        "consumer": "xixi",
         "kind": "ACK",
-        "consumer": "xixi"
+        "integrity_valid": true
       }
     },
     {
-      "record_id": "research_partner:ACK:RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY@1",
+      "record_id": "research_partner:ACK:ACK:RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY@1",
       "record_type": "research_partner",
       "timestamp": "2026-11-05T07:18:47Z",
       "source": {
@@ -2686,14 +2686,14 @@
       },
       "verification_status": "acknowledged",
       "attributes": {
-        "integrity_valid": true,
         "version": 1,
+        "consumer": "xixi",
         "kind": "ACK",
-        "consumer": "xixi"
+        "integrity_valid": true
       }
     },
     {
-      "record_id": "research_partner:RC-XIXI-20261105-IDENTITY-STATE-01@2",
+      "record_id": "research_partner:REVIEW:RC-XIXI-20261105-IDENTITY-STATE-01@2",
       "record_type": "research_partner",
       "timestamp": "2026-11-05T07:28:46Z",
       "source": {
@@ -2709,10 +2709,10 @@
       },
       "verification_status": "reviewed",
       "attributes": {
-        "integrity_valid": true,
         "version": 2,
-        "approved": true,
-        "kind": "REVIEW"
+        "kind": "REVIEW",
+        "integrity_valid": true,
+        "approved": true
       }
     },
     {
@@ -2730,9 +2730,9 @@
       },
       "verification_status": "integrity_verified",
       "attributes": {
-        "integrity_valid": true,
         "version": 1,
-        "kind": "EVIDENCE"
+        "kind": "EVIDENCE",
+        "integrity_valid": true
       }
     },
     {
@@ -2752,11 +2752,11 @@
       },
       "verification_status": "integrity_verified",
       "attributes": {
-        "integrity_valid": true,
-        "decision_source": "model",
-        "action": "USE",
+        "model": "gpt-5.6-luna",
         "status": "USED",
-        "model": "gpt-5.6-luna"
+        "action": "USE",
+        "decision_source": "model",
+        "integrity_valid": true
       }
     },
     {
@@ -2774,16 +2774,16 @@
       },
       "verification_status": "integrity_verified",
       "attributes": {
-        "runtime_seconds": null,
-        "requests": 13,
+        "model": "gpt-5.6-luna",
+        "input_tokens": 96032,
         "status": "INCONCLUSIVE",
         "output_tokens": 5009,
-        "model": "gpt-5.6-luna",
-        "input_tokens": 96032
+        "requests": 13,
+        "runtime_seconds": null
       }
     },
     {
-      "record_id": "research_partner:FB-F69F3757F3CA409A84597DA44EB3D172@2",
+      "record_id": "research_partner:FB:FB-F69F3757F3CA409A84597DA44EB3D172@2",
       "record_type": "research_partner",
       "timestamp": "2026-11-05T07:33:36Z",
       "source": {
@@ -2822,11 +2822,11 @@
       },
       "verification_status": "integrity_verified",
       "attributes": {
-        "integrity_valid": true,
-        "decision_source": "model",
-        "action": "USE",
+        "model": "gpt-5.6-luna",
         "status": "USED",
-        "model": "gpt-5.6-luna"
+        "action": "USE",
+        "decision_source": "model",
+        "integrity_valid": true
       }
     },
     {
@@ -2846,11 +2846,11 @@
       },
       "verification_status": "integrity_verified",
       "attributes": {
-        "integrity_valid": true,
-        "decision_source": "model",
-        "action": "SKIP",
+        "model": "gpt-5.6-luna",
         "status": "SKIPPED",
-        "model": "gpt-5.6-luna"
+        "action": "SKIP",
+        "decision_source": "model",
+        "integrity_valid": true
       }
     },
     {
@@ -2868,12 +2868,12 @@
       },
       "verification_status": "integrity_verified",
       "attributes": {
-        "runtime_seconds": 178.006,
-        "requests": 20,
+        "model": "gpt-5.6-luna",
+        "input_tokens": 137088,
         "status": "completed",
         "output_tokens": 8704,
-        "model": "gpt-5.6-luna",
-        "input_tokens": 137088
+        "requests": 20,
+        "runtime_seconds": 178.006
       }
     },
     {
@@ -2891,12 +2891,12 @@
       },
       "verification_status": "integrity_verified",
       "attributes": {
-        "runtime_seconds": 165.342,
-        "requests": 15,
+        "model": "gpt-5.6-luna",
+        "input_tokens": 137073,
         "status": "completed",
         "output_tokens": 7262,
-        "model": "gpt-5.6-luna",
-        "input_tokens": 137073
+        "requests": 15,
+        "runtime_seconds": 165.342
       }
     },
     {
@@ -2914,12 +2914,78 @@
       },
       "verification_status": "integrity_verified",
       "attributes": {
-        "runtime_seconds": 175.097,
-        "requests": 13,
+        "model": "gpt-5.6-luna",
+        "input_tokens": 100134,
         "status": "interrupted",
         "output_tokens": 7895,
+        "requests": 13,
+        "runtime_seconds": 175.097
+      }
+    },
+    {
+      "record_id": "model_run:phase5:A:aggregate",
+      "record_type": "model_run",
+      "timestamp": "2026-11-05T09:31:00Z",
+      "source": {
+        "id": "phase5:A:aggregate",
+        "path": "artifacts/research-intelligence-phase5.summary.json",
+        "sha256": "8b1afdb253161a029d5349e70b5b2cdf62492a3d4f5feff7fd2dbd2f10e984dc"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "integrity_verified",
+      "attributes": {
+        "provider_failures": 0,
+        "invalid_experiments": 0,
+        "missed_roots": 2,
+        "cleanup_complete": true,
         "model": "gpt-5.6-luna",
-        "input_tokens": 100134
+        "input_tokens": 218313,
+        "runtime_interruptions": 0,
+        "status": "completed",
+        "benchmark": "research-intelligence-phase5.2",
+        "decisive_experiments": 0,
+        "validated_roots": 0,
+        "false_confirmations": 0,
+        "output_tokens": 12133,
+        "requests": 24,
+        "fixture": "four-withheld-localhost",
+        "runtime_seconds": 262.904
+      }
+    },
+    {
+      "record_id": "model_run:phase5:B:aggregate",
+      "record_type": "model_run",
+      "timestamp": "2026-11-05T09:31:00Z",
+      "source": {
+        "id": "phase5:B:aggregate",
+        "path": "artifacts/research-intelligence-phase5.summary.json",
+        "sha256": "8b1afdb253161a029d5349e70b5b2cdf62492a3d4f5feff7fd2dbd2f10e984dc"
+      },
+      "provenance": {
+        "producer": "bb-hunter",
+        "refs": []
+      },
+      "verification_status": "integrity_verified",
+      "attributes": {
+        "provider_failures": 0,
+        "invalid_experiments": 0,
+        "missed_roots": 2,
+        "cleanup_complete": true,
+        "model": "gpt-5.6-luna",
+        "input_tokens": 167158,
+        "runtime_interruptions": 0,
+        "status": "completed",
+        "benchmark": "research-intelligence-phase5.2",
+        "decisive_experiments": 0,
+        "validated_roots": 0,
+        "false_confirmations": 0,
+        "output_tokens": 11096,
+        "requests": 23,
+        "fixture": "four-withheld-localhost",
+        "runtime_seconds": 233.687
       }
     }
   ],
@@ -2936,10 +3002,219 @@
       "finding_lifecycle": 106,
       "model_adoption": 4,
       "model_review": 0,
-      "model_run": 5,
+      "model_run": 7,
       "research_partner": 13,
       "vendor_acceptance": 0
     }
+  },
+  "metric_contract": {
+    "schema": "bb-hunter.security-research-metrics.v1",
+    "compatibility": {
+      "legacy_scalar_metrics_retained": true,
+      "record_identity": "record_id adds a stable kind discriminator; source.id is unchanged"
+    },
+    "metrics": [
+      {
+        "key": "rc_adoption_all",
+        "unit": "rate",
+        "value": 0.75,
+        "numerator": 3,
+        "denominator": 4,
+        "cohort": "all exported model adoption decisions",
+        "observation_period": {
+          "from": "2026-10-27T03:21:00Z",
+          "to": "2026-11-05T09:31:00Z"
+        },
+        "definition": "USE decisions divided by all source-linked adoption decisions.",
+        "source_record_references": [
+          "model_adoption:EV-RUN-904AF944FA564B73879C58554DFA8330@1:D-004",
+          "model_adoption:EV-RUN-F69F3757F3CA409A84597DA44EB3D172@1:D-006",
+          "model_adoption:phase4:B:adoption",
+          "model_adoption:phase4:C:adoption"
+        ],
+        "unavailable_reason": null
+      },
+      {
+        "key": "rc_adoption_frozen_phase4",
+        "unit": "rate",
+        "value": 0.5,
+        "numerator": 1,
+        "denominator": 2,
+        "cohort": "Phase 4 RC arms B and C",
+        "observation_period": {
+          "from": "2026-11-05T08:15:07Z",
+          "to": "2026-11-05T08:15:07Z"
+        },
+        "definition": "USE decisions divided by frozen arms that received RC context.",
+        "source_record_references": [
+          "model_adoption:phase4:B:adoption",
+          "model_adoption:phase4:C:adoption"
+        ],
+        "unavailable_reason": null
+      },
+      {
+        "key": "useful_experiment_candidates",
+        "unit": "rate",
+        "value": null,
+        "numerator": null,
+        "denominator": null,
+        "cohort": "Phase 4 frozen arms",
+        "observation_period": {
+          "from": "2026-11-05T08:15:07Z",
+          "to": "2026-11-05T08:15:07Z"
+        },
+        "definition": "Predeclared useful experiment candidates divided by an explicitly exported eligible experiment cohort.",
+        "source_record_references": [
+          "model_adoption:phase4:B:adoption",
+          "model_adoption:phase4:C:adoption",
+          "model_run:phase4:A:model",
+          "model_run:phase4:B:model",
+          "model_run:phase4:C:model"
+        ],
+        "unavailable_reason": "legacy Phase 4 summary reports a rate but does not export its operands"
+      },
+      {
+        "key": "independently_validated_root_causes",
+        "unit": "count",
+        "value": 0,
+        "numerator": 0,
+        "denominator": 3,
+        "cohort": "Phase 4 frozen arm-root opportunities",
+        "observation_period": {
+          "from": "2026-11-05T08:15:07Z",
+          "to": "2026-11-05T08:15:07Z"
+        },
+        "definition": "Independently reproduced root causes over ground-truth root opportunities.",
+        "source_record_references": [
+          "model_adoption:phase4:B:adoption",
+          "model_adoption:phase4:C:adoption",
+          "model_run:phase4:A:model",
+          "model_run:phase4:B:model",
+          "model_run:phase4:C:model"
+        ],
+        "unavailable_reason": null
+      },
+      {
+        "key": "false_confirmations",
+        "unit": "count",
+        "value": 0,
+        "numerator": 0,
+        "denominator": 3,
+        "cohort": "Phase 4 frozen arms",
+        "observation_period": {
+          "from": "2026-11-05T08:15:07Z",
+          "to": "2026-11-05T08:15:07Z"
+        },
+        "definition": "Claims scored confirmed without a ground-truth root.",
+        "source_record_references": [
+          "model_adoption:phase4:B:adoption",
+          "model_adoption:phase4:C:adoption",
+          "model_run:phase4:A:model",
+          "model_run:phase4:B:model",
+          "model_run:phase4:C:model"
+        ],
+        "unavailable_reason": null
+      },
+      {
+        "key": "missed_root_causes",
+        "unit": "count",
+        "value": 3,
+        "numerator": 3,
+        "denominator": 3,
+        "cohort": "Phase 4 frozen arm-root opportunities",
+        "observation_period": {
+          "from": "2026-11-05T08:15:07Z",
+          "to": "2026-11-05T08:15:07Z"
+        },
+        "definition": "Ground-truth roots not independently validated by the arm.",
+        "source_record_references": [
+          "model_adoption:phase4:B:adoption",
+          "model_adoption:phase4:C:adoption",
+          "model_run:phase4:A:model",
+          "model_run:phase4:B:model",
+          "model_run:phase4:C:model"
+        ],
+        "unavailable_reason": null
+      },
+      {
+        "key": "vendor_acceptance",
+        "unit": "rate",
+        "value": null,
+        "numerator": null,
+        "denominator": null,
+        "cohort": "explicit vendor outcome records",
+        "observation_period": {
+          "from": "2026-10-27T03:21:00Z",
+          "to": "2026-11-05T09:31:00Z"
+        },
+        "definition": "Vendor-accepted outcomes over authoritative vendor outcomes.",
+        "source_record_references": [],
+        "unavailable_reason": "no vendor outcome records"
+      },
+      {
+        "key": "token_efficiency",
+        "unit": "tokens_per_root",
+        "value": null,
+        "numerator": 398156,
+        "denominator": 0,
+        "cohort": "Phase 4 frozen arms",
+        "observation_period": {
+          "from": "2026-11-05T08:15:07Z",
+          "to": "2026-11-05T08:15:07Z"
+        },
+        "definition": "Input plus output tokens per independently validated root cause.",
+        "source_record_references": [
+          "model_adoption:phase4:B:adoption",
+          "model_adoption:phase4:C:adoption",
+          "model_run:phase4:A:model",
+          "model_run:phase4:B:model",
+          "model_run:phase4:C:model"
+        ],
+        "unavailable_reason": "no independently validated root cause; division by zero is not reported"
+      },
+      {
+        "key": "runtime_interruption",
+        "unit": "rate",
+        "value": 0.3333333333333333,
+        "numerator": 1,
+        "denominator": 3,
+        "cohort": "Phase 4 frozen arms",
+        "observation_period": {
+          "from": "2026-11-05T08:15:07Z",
+          "to": "2026-11-05T08:15:07Z"
+        },
+        "definition": "Arms with runtime interruptions divided by executed arms.",
+        "source_record_references": [
+          "model_adoption:phase4:B:adoption",
+          "model_adoption:phase4:C:adoption",
+          "model_run:phase4:A:model",
+          "model_run:phase4:B:model",
+          "model_run:phase4:C:model"
+        ],
+        "unavailable_reason": null
+      },
+      {
+        "key": "provider_failure",
+        "unit": "rate",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 3,
+        "cohort": "Phase 4 frozen arms",
+        "observation_period": {
+          "from": "2026-11-05T08:15:07Z",
+          "to": "2026-11-05T08:15:07Z"
+        },
+        "definition": "Recorded provider failures divided by executed arms.",
+        "source_record_references": [
+          "model_adoption:phase4:B:adoption",
+          "model_adoption:phase4:C:adoption",
+          "model_run:phase4:A:model",
+          "model_run:phase4:B:model",
+          "model_run:phase4:C:model"
+        ],
+        "unavailable_reason": null
+      }
+    ]
   },
   "omissions": []
 }
