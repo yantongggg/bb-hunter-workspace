@@ -7,6 +7,7 @@ from typing import Any
 from .core import PLATFORMS, ROOT, read_json, research_dir, utc_now
 from .hypothesis import list_hypotheses
 from .knowledge import stats as knowledge_stats
+from .multi_model_validation import validation_center
 from .scope import load_scope
 from .session import load_active
 
@@ -74,6 +75,7 @@ def overview() -> dict[str, Any]:
         "hypotheses": sum(t["hypotheses"] for t in targets),
         "confirmed_findings": sum(t["confirmed"] for t in targets),
         "knowledge": knowledge_stats(),
+        "validation_center": validation_center(),
         "items": targets,
         "note": "Counts come from files on disk. Empty research/ means that target has no structured hypotheses yet.",
     }
@@ -99,4 +101,19 @@ def render_text(data: dict[str, Any] | None = None) -> str:
             f"| {item['platform']} | {item['target']} | {item['cases']} | {item['runs']} | {item['hypotheses']} | {item['confirmed']} | {item['scope_status']} | {item['session_phase']} |"
         )
     lines.append("")
+    validation = data.get("validation_center") or {}
+    lines.extend([
+        "## Validation Center",
+        "",
+        f"Candidate: {validation.get('candidate_commit') or 'not frozen'}",
+        f"Manifest: {(validation.get('manifest_integrity') or {}).get('status', 'PENDING')}",
+        f"DeepSeek evaluation: {(validation.get('deepseek_evaluation') or {}).get('status', 'PENDING')}",
+        f"Claude review: {(validation.get('claude_review') or {}).get('status', 'PENDING')}",
+        f"Claude independent retest: {(validation.get('claude_retest') or {}).get('status', 'PENDING')}",
+        f"Regression: {(validation.get('regression_results') or {}).get('status', 'PENDING')}",
+        f"Final readiness: {validation.get('final_readiness_verdict', 'PENDING')}",
+        "",
+        "Reviewer recommendations are advisory and remain separate from verified test outcomes.",
+        "",
+    ])
     return "\n".join(lines)

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "MMV-UNIT",
+    "purpose": "Multi-model manifest, receipt, disagreement and false-execution gates",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.test_multi_model_validation",
+      "-v"
+    ],
+    "timeout_seconds": 180
+  },
+  {
+    "id": "EVIDENCE-INTEGRITY",
+    "purpose": "Existing evidence mutation and confirmation regressions",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.test_integrity_regressions",
+      "tests.test_verified_execution",
+      "-v"
+    ],
+    "timeout_seconds": 300
+  },
+  {
+    "id": "FULL-REGRESSION",
+    "purpose": "Complete BB Hunter regression suite in the disposable candidate clone",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "timeout_seconds": 1200
+  }
+]
+
