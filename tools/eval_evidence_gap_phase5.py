@@ -168,7 +168,7 @@ def run_trial(root: Path, *, arm: str, scenario: str, seed: int, model: str,
     trial_root = root / f"{arm}-{scenario}"; trial_root.mkdir(parents=True, exist_ok=False)
     planner_type = FrozenPlanner if arm == "A" else GapPlanner
     planner = planner_type(model=model, timeout=min(180, seconds), token_budget=tokens, time_budget=seconds)
-    target_name = f"phase5-{arm.lower()}-{scenario}"
+    target_name = f"phase5-{arm.lower()}-{scenario.replace('_', '-')}"
     failure = None; state = None; started = time.monotonic()
     try:
         with patch.object(core, "ROOT", trial_root), patch.dict(os.environ,
