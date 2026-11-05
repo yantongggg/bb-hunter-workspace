@@ -1,0 +1,76 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "FB",
+  "id": "FB-904AF944FA564B73879C58554DFA8330",
+  "version": 2,
+  "author": "BB Hunter Agent",
+  "created_utc": "2026-11-05T06:57:52Z",
+  "title": "Research feedback: genuine reviewed-RC model consumption",
+  "claims": [
+    {
+      "text": "The model received the reviewed RC and recorded RECEIVED to CONSIDERED to USED at D-004 with decision_source=model; no runtime fallback was counted as this decision.",
+      "label": "OBSERVED",
+      "evidence": [
+        "collaboration/evidence/EV-RUN-904AF944FA564B73879C58554DFA8330.v1.json"
+      ]
+    },
+    {
+      "text": "D-004 used the RC's identity, ownership and cross-interface negative-control guidance for a new B-actor substitution against A's observed shipment handle; subsequent model experiments added own-object, symmetric cross-actor, cross-feature and positive controls.",
+      "label": "OBSERVED",
+      "evidence": [
+        "collaboration/evidence/EV-RUN-904AF944FA564B73879C58554DFA8330.v1.json"
+      ]
+    },
+    {
+      "text": "One stateful reference-flow chain was independently reproduced on the localhost fixture, with canonical confirmation still required; this is not a confirmed Finding.",
+      "label": "OBSERVED",
+      "evidence": [
+        "collaboration/evidence/EV-RUN-904AF944FA564B73879C58554DFA8330.v1.json"
+      ]
+    },
+    {
+      "text": "A single session without a matched no-RC arm cannot establish discovery uplift or prove that the same experiment would not have been selected independently.",
+      "label": "UNKNOWN",
+      "evidence": [
+        "collaboration/evidence/EV-RUN-904AF944FA564B73879C58554DFA8330.v1.json"
+      ]
+    }
+  ],
+  "links": [],
+  "run": {
+    "platform": "lab",
+    "target": "phase2-local-84bc26fa74",
+    "id": "RUN-904AF944FA564B73879C58554DFA8330",
+    "artifact": "collaboration/evidence/EV-RUN-904AF944FA564B73879C58554DFA8330.v1.json",
+    "sha256": "0239aa3a13cc27254b1af9dd60f69a534e74e045d4a594f9e4078e2aa6982e39"
+  },
+  "hypothesis_ids": [
+    "RUN-904AF944FA564B73879C58554DFA8330:D-004",
+    "RUN-904AF944FA564B73879C58554DFA8330:D-005",
+    "RUN-904AF944FA564B73879C58554DFA8330:D-007",
+    "RUN-904AF944FA564B73879C58554DFA8330:D-008",
+    "RUN-904AF944FA564B73879C58554DFA8330:D-009",
+    "RUN-904AF944FA564B73879C58554DFA8330:D-010",
+    "RUN-904AF944FA564B73879C58554DFA8330:D-012"
+  ],
+  "rc_refs": [
+    {
+      "id": "RC-XIXI-20261105-IDENTITY-STATE-01",
+      "version": 1
+    }
+  ],
+  "outcome": "VALIDATED",
+  "reason": "A reviewed RC was genuinely used by the model and one localhost chain passed independent reproduction; canonical Finding confirmation and uplift attribution remain separate.",
+  "metrics": {
+    "http_requests": 27,
+    "model_calls": 11,
+    "tokens": {
+      "input_tokens": 207268,
+      "cached_input_tokens": 12928,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 15348,
+      "reasoning_output_tokens": 10785
+    },
+    "runtime_seconds": 314.139
+  }
+}
