@@ -29,6 +29,12 @@ the recorded Phase 3 fixture, the deterministic comparator found two validated
 root causes while the model run found none despite substantially higher token
 and runtime cost. See [review findings](docs/REVIEW_AND_OPEN_ISSUES_20261030.md).
 
+The default-off [Research Partners exchange](docs/RESEARCH_PARTNERS.md) can move
+reviewed public-research candidates and sanitized evidence-linked feedback through
+an isolated Git branch. It does not grant xixi execution or confirmation authority,
+and remains a production NO-GO until the genuine xixi acknowledgment cycle,
+GitHub permission review, and separate research-uplift evaluation pass.
+
 ## Repository layout
 
 ```text
