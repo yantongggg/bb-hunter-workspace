@@ -1,10 +1,10 @@
 {
   "schema": "bbintel.validation_manifest.v1",
   "repository": "https://github.com/yantongggg/bb-hunter-workspace.git",
-  "candidate_commit": "a7e19ec41c0b7ca9945627beecd4b2758e31f78a",
-  "frozen_utc": "2026-11-05T18:14:20Z",
+  "candidate_commit": "342e7c3babf94c9e145c07662439dea6502a1051",
+  "frozen_utc": "2026-11-05T18:17:15Z",
   "training_environment": "macOS arm64; Python 3.11; disposable git clones; authorised local fixtures only",
-  "fixture_version": "retest-catalog-v1; base 37bf955; candidate a7e19ec",
+  "fixture_version": "retest-catalog-v1; base 37bf955; candidate 342e7c3",
   "artifacts": [
     {
       "kind": "fixture",
@@ -15,7 +15,7 @@
     {
       "kind": "evidence",
       "path": "validation/mtc2026/codex/competition-results.json",
-      "sha256": "7b458fde357e22cecb46b3d7df215e365739272175df7ee2b67a107c9f522b35",
+      "sha256": "79b7345d94d9f76a6d1be8a637ecbe1c44451c29708e640b78edbfbb06aedb88",
       "bytes": 961
     },
     {
@@ -26,16 +26,16 @@
     },
     {
       "kind": "evidence",
-      "path": "validation/mtc2026/codex/logs/candidate-a7e19ec.log",
-      "sha256": "afb3ebc19eba386942f6ddc194515c095349bc506f2f667150a4d7b7df8c7767",
-      "bytes": 35655
+      "path": "validation/mtc2026/codex/logs/candidate-342e7c3.log",
+      "sha256": "819e9c9849f6bd5191de66e54dd891205ec7ddef3ac26804f1a6739a8a986ddf",
+      "bytes": 35836
     },
     {
       "kind": "evidence",
       "path": "validation/mtc2026/codex/test-results.json",
-      "sha256": "36a36e89bafe3c15a448d309ddcd3b7570c5936f83681b144bf04bf6890d3f08",
+      "sha256": "4b6b4e467ab6fba9f63bce2353d035ff521b2be3c7b5e1aaee7e0b2e5d58d1f9",
       "bytes": 1456
     }
   ],
-  "candidate_digest": "709fa7f33dd1358317ae199101745510d35faa038be5c74e789821384081307a"
+  "candidate_digest": "60c5504fa629415da702a848d1de6be6f10640f50b4fe0d212eebb71e50d365e"
 }
