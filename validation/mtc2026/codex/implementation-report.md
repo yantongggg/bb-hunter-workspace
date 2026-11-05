@@ -1,6 +1,6 @@
 # Codex implementation report
 
-Candidate implementation commit: `342e7c3babf94c9e145c07662439dea6502a1051`.
+Candidate implementation commit: `e25d20eacaa7186b4d1794d748a429faae3f9b0c`.
 
 ## Implemented
 
@@ -17,7 +17,7 @@ Candidate implementation commit: `342e7c3babf94c9e145c07662439dea6502a1051`.
 
 The remote-main baseline and candidate were each tested in a disposable clone
 using Python 3.11. Main passed 188 tests with 6 skipped. The candidate passed
-206 tests with 6 skipped. Raw logs and their hashes are recorded in
+207 tests with 6 skipped. Raw logs and their hashes are recorded in
 `test-results.json`.
 
 ## Independent-provider status
