@@ -36,7 +36,21 @@ hypotheses until observed on an authorised host.
 No DeepSeek evaluation receipt or Claude review receipt exists. Transport-level
 tests with deterministic fake responses validate integration behavior only.
 
+## Rehearsal-driven follow-up
+
+The literal 180-minute Mattermost rehearsal exposed a false-positive correction
+that required manual structured-record editing, a missing run-close command,
+ambiguous resource zeros and an omitted INCONCLUSIVE summary count. Candidate
+`0741b9282cc7916757749af2612c6049e757c224` converts those observations into
+primary-evidence review, audited reclassification, hash-bound finalization,
+external-root CLI support and explicit outcome/resource states.
+
+The candidate passed 23 focused tests and 222 full-suite tests with 6 skips in a
+disposable clone. See `rehearsal-improvements-test-results.json`. This is builder
+evidence only and does not change the independent-provider status above.
+
 ## Readiness
 
-NO-GO. Regression gates pass, but both independent reviewers and the required
-unfamiliar-application competition evidence remain unavailable.
+NO-GO. Regression gates and the unfamiliar-application 180-minute rehearsal are
+available, but both required independent reviewers remain unavailable. The
+rehearsal also left Safari and real assistive-technology coverage unresolved.
