@@ -56,9 +56,9 @@ class EvidenceGapTests(unittest.TestCase):
                             for row in rows))
 
     def test_feature_is_opt_in_and_does_not_change_evidence_gate(self):
-        self.assertFalse(getattr(CodexChainResearchPlanner(timeout=1),
+        self.assertFalse(getattr(CodexChainResearchPlanner,
                                  "evidence_gap_enabled", False))
-        self.assertTrue(CodexEvidenceGapResearchPlanner(timeout=1).evidence_gap_enabled)
+        self.assertTrue(CodexEvidenceGapResearchPlanner.evidence_gap_enabled)
 
     def test_surface_catalog_does_not_hide_unseen_version_or_service_routes(self):
         catalog = SurfaceCatalog()
