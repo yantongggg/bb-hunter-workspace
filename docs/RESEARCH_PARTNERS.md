@@ -15,6 +15,7 @@ The only active candidate inbox is:
 - `collaboration/outbox/requests/` — immutable, public-research-only RQ from BB Hunter.
 - `collaboration/reviews/` — independently authored, candidate-hash-bound reviews.
 - `collaboration/acknowledgments/xixi/` — immutable consumption receipts for FB/RQ.
+- `collaboration/evidence/` — sanitized localhost evidence summaries used by FB hashes.
 - `collaboration/schemas/` — versioned RC, FB, RQ, REVIEW and ACK contracts.
 
 `knowledge/candidates/` is legacy and read-only. It is never polled. The exchange
@@ -85,6 +86,7 @@ python3 tools/research_partners.py git-review --id RC-ID --version 1 --approve \
 python3 tools/research_partners.py git-sync
 
 # BB Hunter publishes FB/RQ only after local provenance verification.
+python3 tools/research_partners.py git-publish-evidence /path/to/sanitized-EVIDENCE.json
 python3 tools/research_partners.py git-publish --role bb-hunter \
   --evidence-root /absolute/bb-data-root /path/to/FB-or-RQ.json
 

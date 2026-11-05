@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:research-partners:EVIDENCE",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "research-partners-evidence.v1"},
+    "kind": {"const": "EVIDENCE"},
+    "id": {"type": "string", "pattern": "^EV-[A-Z0-9-]+$"},
+    "version": {"type": "integer", "minimum": 1},
+    "created_utc": {"type": "string", "minLength": 1, "maxLength": 100},
+    "source": {
+      "type": "object",
+      "properties": {
+        "environment": {"const": "localhost"},
+        "artifact_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      },
+      "required": ["environment", "artifact_sha256"],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "http_requests": {"type": "integer", "minimum": 0},
+        "model_calls": {"type": "integer", "minimum": 0},
+        "candidate_count": {"type": "integer", "minimum": 0},
+        "fixture_confirmed_count": {"type": "integer", "minimum": 0},
+        "partnership_outcome": {"enum": ["NEGATIVE", "INCONCLUSIVE", "BLOCKED", "DUPLICATE", "VALIDATED"]}
+      },
+      "required": ["http_requests", "model_calls", "candidate_count", "fixture_confirmed_count", "partnership_outcome"],
+      "additionalProperties": false
+    },
+    "privacy": {
+      "type": "object",
+      "properties": {
+        "sanitized": {"const": true},
+        "raw_bodies_included": {"const": false},
+        "credentials_included": {"const": false}
+      },
+      "required": ["sanitized", "raw_bodies_included", "credentials_included"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["schema", "kind", "id", "version", "created_utc", "source", "summary", "privacy"],
+  "additionalProperties": false
+}

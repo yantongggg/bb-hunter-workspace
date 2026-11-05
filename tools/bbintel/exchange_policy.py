@@ -9,7 +9,7 @@ import json
 import subprocess
 from pathlib import Path
 
-from .collaboration import digest, validate, validate_ack, validate_review
+from .collaboration import digest, validate, validate_ack, validate_evidence, validate_review
 from .git_exchange import reject_sensitive_content
 
 
@@ -19,7 +19,8 @@ class PolicyViolation(ValueError):
 
 ROLE_PATHS = {
     "xixi": ("collaboration/inbox/candidates/", "collaboration/acknowledgments/xixi/"),
-    "bb-hunter": ("collaboration/outbox/feedback/", "collaboration/outbox/requests/"),
+    "bb-hunter": ("collaboration/outbox/feedback/", "collaboration/outbox/requests/",
+                  "collaboration/evidence/"),
     "reviewer": ("collaboration/reviews/",),
 }
 
@@ -63,6 +64,10 @@ def _validate_path(repo: Path, commit: str, role: str, path: str) -> None:
             raise PolicyViolation("Outbox kind is stored in the wrong directory")
         if name != f"{row['id']}.v{row['version']}.json":
             raise PolicyViolation("Outbox path does not match record identity")
+    elif path.startswith("collaboration/evidence/"):
+        validate_evidence(row)
+        if name != f"{row['id']}.v{row['version']}.json":
+            raise PolicyViolation("Evidence path does not match record identity")
     elif path.startswith("collaboration/reviews/"):
         validate_review(row)
         candidate_path = f"collaboration/inbox/candidates/{row['id']}.v{row['version']}.json"
