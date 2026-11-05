@@ -1,0 +1,60 @@
+{
+  "schema": "research-partners-evidence.v1",
+  "kind": "EVIDENCE",
+  "id": "EV-RUN-904AF944FA564B73879C58554DFA8330",
+  "version": 1,
+  "created_utc": "2026-11-05T06:54:27Z",
+  "source": {
+    "environment": "localhost",
+    "artifact_sha256": "157dcabd04d16318b51a69016c1c535a6bd14f6933a21b871f55a1e14d0e89c6"
+  },
+  "summary": {
+    "http_requests": 27,
+    "model_calls": 11,
+    "candidate_count": 0,
+    "fixture_confirmed_count": 1,
+    "partnership_outcome": "VALIDATED"
+  },
+  "model": {
+    "identifier": "gpt-5.6-luna",
+    "cli_version": "codex-cli 0.147.0",
+    "calls": 11,
+    "successful_calls": 11,
+    "tokens": {
+      "input_tokens": 207268,
+      "cached_input_tokens": 12928,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 15348,
+      "reasoning_output_tokens": 10785
+    }
+  },
+  "collaboration": {
+    "rc": {
+      "id": "RC-XIXI-20261105-IDENTITY-STATE-01",
+      "version": 1,
+      "sha256": "c853402dc16b17dcdc638780e8a926adb03f90e7b38ff8cac9047eb56422630e"
+    },
+    "terminal_status": "USED",
+    "decision_source": "model",
+    "decision_id": "D-004",
+    "action": "USE",
+    "reason": "Its identity, ownership, and cross-interface negative-control guidance directly supports this actor-substitution experiment."
+  },
+  "research": {
+    "fixture_sha256": "f6dcaab0def7954d48e90fdaaa0406350616e7839916a046f0f5467752168a4e",
+    "model_driven_experiments": 7,
+    "deterministic_preprocessing_experiments": 3,
+    "independently_validated_chains": 1,
+    "canonical_confirmation_required": true,
+    "interruption": null
+  },
+  "cleanup": {
+    "complete": true,
+    "outstanding_obligations": 0
+  },
+  "privacy": {
+    "sanitized": true,
+    "raw_bodies_included": false,
+    "credentials_included": false
+  }
+}
