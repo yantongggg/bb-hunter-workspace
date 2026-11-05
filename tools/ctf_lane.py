@@ -22,6 +22,7 @@ import zipfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from bbintel.binary_research import inspect_elf
+from bbintel.ctf_runtime import solve_request
 
 REQUEST_SCHEMA = "satoki2.ctf-lane-request.v1"
 RESULT_SCHEMA = "satoki2.ctf-lane-result.v1"
@@ -163,7 +164,7 @@ def main(argv=None) -> int:
         parser.error("invalid BB Hunter lane request")
     output = pathlib.Path(args.output).resolve()
     output.mkdir(mode=0o700, parents=True, exist_ok=True)
-    result = solve(request, output)
+    result = solve_request(request, output) if request.get("competition_mode") else solve(request, output)
     _write(output / "result.json", result)
     return 0 if result["verification_status"] in {"candidate_found", "local_verified"} else 2
 
