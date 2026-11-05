@@ -1,0 +1,60 @@
+{
+  "schema": "research-partners-evidence.v1",
+  "kind": "EVIDENCE",
+  "id": "EV-RUN-F69F3757F3CA409A84597DA44EB3D172",
+  "version": 1,
+  "created_utc": "2026-11-05T07:33:36Z",
+  "source": {
+    "environment": "localhost",
+    "artifact_sha256": "07eec9b46f65c0448c5b9a09212f4257aecba6aaa3c7ea8ad44b3fb75ec8b8a7"
+  },
+  "summary": {
+    "http_requests": 13,
+    "model_calls": 5,
+    "candidate_count": 0,
+    "fixture_confirmed_count": 0,
+    "partnership_outcome": "INCONCLUSIVE"
+  },
+  "model": {
+    "identifier": "gpt-5.6-luna",
+    "cli_version": "codex-cli 0.147.0",
+    "calls": 5,
+    "successful_calls": 5,
+    "tokens": {
+      "input_tokens": 96032,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 5009,
+      "reasoning_output_tokens": 2994
+    }
+  },
+  "collaboration": {
+    "rc": {
+      "id": "RC-XIXI-20261105-IDENTITY-STATE-01",
+      "version": 2,
+      "sha256": "f8ac01490b7e526ddb930add56c380ff9fccc823a66b831a12f3c4a01dbcb85c"
+    },
+    "terminal_status": "USED",
+    "decision_source": "model",
+    "decision_id": "D-006",
+    "action": "USE",
+    "reason": "Its emphasis on separating observed workflow state from authorization and side-effect claims matches the uncertainty in this chain."
+  },
+  "research": {
+    "fixture_sha256": "aba5b23ad49f929635b7f566ef602bf7da7c4a63edac32112705428d22de1f6c",
+    "model_driven_experiments": 3,
+    "deterministic_preprocessing_experiments": 3,
+    "independently_validated_chains": 0,
+    "canonical_confirmation_required": true,
+    "interruption": null
+  },
+  "cleanup": {
+    "complete": true,
+    "outstanding_obligations": 0
+  },
+  "privacy": {
+    "sanitized": true,
+    "raw_bodies_included": false,
+    "credentials_included": false
+  }
+}
