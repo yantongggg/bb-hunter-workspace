@@ -112,6 +112,8 @@ of generalization.
 - The full Python 3.9 collection has one pre-existing collection error:
   `test_skill_harness.py` imports Python 3.11's `tomllib`. Repository CI is explicitly
   Python 3.11; this local result is not reported as a green full suite.
+- The repository's Python 3.11 disposable-clone workflow subsequently passed the full
+  229-test suite with seven environment-dependent skips at run `42004530262`.
 - Dashboard: 9 tests passed against the real 133-record export, typecheck passed and the
   production build passed.
 - Production bundle privacy scan found no local root, synthetic credential, flag prefix
