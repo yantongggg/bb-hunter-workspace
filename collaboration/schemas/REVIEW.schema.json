@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:research-partners:REVIEW",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "research-partners-review.v1"},
+    "kind": {"const": "REVIEW"},
+    "id": {"type": "string", "pattern": "^RC-[A-Z0-9-]+$"},
+    "version": {"type": "integer", "minimum": 1},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "approved": {"type": "boolean"},
+    "reviewer": {"type": "string", "minLength": 1, "maxLength": 200},
+    "reason": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "utc": {"type": "string", "minLength": 1, "maxLength": 100}
+  },
+  "required": ["schema", "kind", "id", "version", "sha256", "approved", "reviewer", "reason", "utc"],
+  "additionalProperties": false
+}

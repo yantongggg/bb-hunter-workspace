@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:research-partners:ACK",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "research-partners-ack.v1"},
+    "kind": {"const": "ACK"},
+    "consumer": {"const": "xixi"},
+    "id": {"type": "string", "pattern": "^(FB|RQ)-[A-Z0-9-]+$"},
+    "version": {"type": "integer", "minimum": 1},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "consumed_utc": {"type": "string", "minLength": 1, "maxLength": 100}
+  },
+  "required": ["schema", "kind", "consumer", "id", "version", "sha256", "consumed_utc"],
+  "additionalProperties": false
+}

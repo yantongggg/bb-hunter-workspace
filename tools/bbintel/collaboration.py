@@ -41,6 +41,30 @@ def validate(record: dict) -> dict:
     return record
 
 
+def validate_review(record: dict) -> dict:
+    try:
+        from jsonschema import Draft202012Validator
+    except ImportError as exc:
+        raise RuntimeError('Install requirements-collaboration.txt before using collaboration') from exc
+    schema = core.read_json(SCHEMAS / 'REVIEW.schema.json')
+    errors = sorted(Draft202012Validator(schema).iter_errors(record), key=lambda e: str(e.path))
+    if errors:
+        raise ValueError('; '.join(f'{list(e.path)}: {e.message}' for e in errors[:5]))
+    return record
+
+
+def validate_ack(record: dict) -> dict:
+    try:
+        from jsonschema import Draft202012Validator
+    except ImportError as exc:
+        raise RuntimeError('Install requirements-collaboration.txt before using collaboration') from exc
+    schema = core.read_json(SCHEMAS / 'ACK.schema.json')
+    errors = sorted(Draft202012Validator(schema).iter_errors(record), key=lambda e: str(e.path))
+    if errors:
+        raise ValueError('; '.join(f'{list(e.path)}: {e.message}' for e in errors[:5]))
+    return record
+
+
 class Exchange:
     def __init__(self, root: Path | None = None):
         self.root = Path(root or core.ROOT).resolve()
@@ -91,9 +115,13 @@ class Exchange:
         record = self.get(ident, version)
         if record['kind'] != 'RC':
             raise ValueError('Only RC needs candidate review')
-        row = {'id': ident, 'version': version, 'sha256': digest(record),
+        if reviewer.strip().casefold() == str(record.get('author', '')).strip().casefold():
+            raise ValueError('Candidate author cannot review their own candidate')
+        row = {'schema': 'research-partners-review.v1', 'kind': 'REVIEW',
+               'id': ident, 'version': version, 'sha256': digest(record),
                'approved': bool(approve), 'reviewer': reviewer, 'reason': reason,
                'utc': core.utc_now()}
+        validate_review(row)
         with self.locked():
             core.write_json(self.base / 'reviews' / f'{ident}.v{version}.json', row)
         return row
@@ -101,6 +129,8 @@ class Exchange:
     def approved(self, record: dict) -> bool:
         path = self.base / 'reviews' / f"{record['id']}.v{record['version']}.json"
         row = core.read_json(path, {})
+        if row:
+            validate_review(row)
         return row.get('approved') is True and row.get('sha256') == digest(record)
 
     def poll(self, platform: str, target: str, checkpoint: str) -> list[dict]:

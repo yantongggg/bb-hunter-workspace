@@ -59,6 +59,13 @@ class ExchangeTests(unittest.TestCase):
         e.path(updated).write_text(json.dumps({**updated, 'title': 'tampered'}))
         self.assertFalse(e.approved(e.get('RC-TEST', 2)))
 
+    def test_candidate_author_cannot_approve_own_candidate(self):
+        self.exchange.put(self.rc)
+        with self.assertRaisesRegex(ValueError, 'own candidate'):
+            self.exchange.review(
+                self.rc['id'], 1, reviewer=self.rc['author'], reason='self approval', approve=True
+            )
+
     def test_lossless_legacy_migration_never_consumes_old_inbox(self):
         old = Path(self.tmp.name) / 'knowledge/candidates/date/notes.md'
         old.parent.mkdir(parents=True)
@@ -91,6 +98,20 @@ class PartnershipTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 p.prepare_decision({'action': 'stop', 'hypothesis': 'A concrete hypothesis', 'reason': '', 'expected_invariant': '', 'negative_control': '', 'partnership': [{'id': 'RC-UNRECEIVED', 'version': 1,
                                    'action': 'USE', 'reason': 'bad'}]}, 'D-002')
+
+    def test_target_model_does_not_activate_hard_applicability_gate(self):
+        from unittest.mock import patch
+        from bbintel import core
+        from bbintel.partnership import Partnership
+        with tempfile.TemporaryDirectory() as tmp, patch.object(core, 'ROOT', Path(tmp)):
+            e = Exchange()
+            rc = candidate()
+            e.put(rc)
+            e.review(rc['id'], 1, reviewer='operator', reason='checked', approve=True)
+            core.write_json(core.research_dir('lab', 'test-lab') / 'model.json', {'objects': []})
+            context = Partnership('lab', 'test-lab').context('research_start')
+            self.assertEqual(context['candidates'][0]['ref'], ref(rc))
+            self.assertNotIn('applicability_shortlist', context)
 
 class FeedbackTests(unittest.TestCase):
     def test_blocked_feedback_integrity_gap_and_real_followup_contract(self):

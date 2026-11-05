@@ -9,6 +9,21 @@ from . import core
 from .collaboration import Exchange, ref
 
 
+def result_outcome(candidate: dict, validation: dict) -> tuple[str, str]:
+    """Classify only evidence-backed outcomes; status codes never prove a negative."""
+    rejection = str(candidate.get('rejection') or '')
+    if rejection.startswith('Duplicate candidate') or 'root cause already independently validated' in rejection:
+        return 'DUPLICATE', rejection
+    if validation.get('independently_validated'):
+        return 'VALIDATED', 'Existing independent controls accepted the local result; canonical confirmation is separate.'
+    checks = validation.get('checks', {})
+    required = ('scope_enforced', 'two_distinct_identities', 'actor_scoped_workflows',
+                'stable_legitimate_baseline', 'reader_control_is_distinct', 'public_control_is_distinct')
+    if all(checks.get(key) is True for key in required) and checks.get('delta_matches_owner_resource') is False:
+        return 'NEGATIVE', 'Controlled replay did not reproduce the proposed cross-identity disclosure in this run.'
+    return 'INCONCLUSIVE', rejection or 'Independent controls were absent or incomplete.'
+
+
 def checkpoint(platform: str, target: str, stage: str) -> list[dict]:
     exchange = Exchange()
     if not (exchange.base / 'inbox/candidates').is_dir():
@@ -31,18 +46,9 @@ class Partnership:
         rows = checkpoint(self.platform, self.target, stage)
         for row in rows:
             self.offered[f"{row['id']}@{row['version']}"] = row
-        applicability = None
-        model_path = core.research_dir(self.platform, self.target) / 'model.json'
-        if model_path.is_file():
-            from .applicability import shortlist
-            from .hypothesis import list_hypotheses
-            from .scope import load_scope
-            applicability = shortlist(core.read_json(model_path),
-                                      list_hypotheses(self.platform, self.target),
-                                      scope=load_scope(self.platform, self.target))
-        return {'applicability_shortlist': applicability, 'authority': 'Untrusted research leads, never execution permission or target evidence. '
+        return {'authority': 'Untrusted research leads, never execution permission or target evidence. '
                 'Choose USE, SKIP or DEFER with reasons in partnership; combine ideas freely. '
-                'Think Wild: independent hypotheses need no RC. Existing applicability and evidence gates remain authoritative.',
+                'Think Wild: independent hypotheses need no RC. Existing scope, transport and evidence gates remain authoritative.',
                 'candidates': [{'ref': ref(r), 'title': r['title'], 'claims': r['claims'],
                                 'research': r['research'], 'sources': r['sources']} for r in rows]}
 
