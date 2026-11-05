@@ -1,7 +1,7 @@
 {
   "schema": "bbintel.competition_acceptance.v1",
-  "candidate_commit": "a7e19ec41c0b7ca9945627beecd4b2758e31f78a",
-  "executed_utc": "2026-11-05T18:12:30Z",
+  "candidate_commit": "342e7c3babf94c9e145c07662439dea6502a1051",
+  "executed_utc": "2026-11-05T18:16:10Z",
   "status": "INCONCLUSIVE",
   "implemented": {
     "test_planning": "PASS",

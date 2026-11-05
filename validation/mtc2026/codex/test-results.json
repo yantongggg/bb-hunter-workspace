@@ -1,7 +1,7 @@
 {
   "schema": "bbintel.builder_test_results.v1",
-  "candidate_commit": "a7e19ec41c0b7ca9945627beecd4b2758e31f78a",
-  "executed_utc": "2026-11-05T18:12:30Z",
+  "candidate_commit": "342e7c3babf94c9e145c07662439dea6502a1051",
+  "executed_utc": "2026-11-05T18:16:10Z",
   "status": "PASS",
   "environment": {
     "host": "macOS arm64",
@@ -19,16 +19,16 @@
     "log_sha256": "d1a891b3a695bec7fe4cabd41a3e87640f1f91339d6d89e6db346e951eea417a"
   },
   "candidate": {
-    "commit": "a7e19ec41c0b7ca9945627beecd4b2758e31f78a",
+    "commit": "342e7c3babf94c9e145c07662439dea6502a1051",
     "command": "PYTHONPATH=tools python3.11 -m unittest discover -s tests -v",
-    "tests_run": 205,
+    "tests_run": 206,
     "skipped": 6,
     "duration_seconds": 34,
     "returncode": 0,
-    "log": "validation/mtc2026/codex/logs/candidate-a7e19ec.log",
-    "log_sha256": "afb3ebc19eba386942f6ddc194515c095349bc506f2f667150a4d7b7df8c7767"
+    "log": "validation/mtc2026/codex/logs/candidate-342e7c3.log",
+    "log_sha256": "819e9c9849f6bd5191de66e54dd891205ec7ddef3ac26804f1a6739a8a986ddf"
   },
-  "regression_assessment": "No failing regression was observed. The candidate adds 17 passing tests relative to the base suite.",
+  "regression_assessment": "No failing regression was observed. The candidate adds 18 passing tests relative to the base suite.",
   "limitations": [
     "Passing repository tests do not establish unfamiliar-application generalisation.",
     "Provider transport tests use deterministic fakes and do not prove real model availability."
