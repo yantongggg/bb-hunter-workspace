@@ -1,0 +1,41 @@
+{
+  "schema": "bbintel.validation_manifest.v1",
+  "repository": "https://github.com/yantongggg/bb-hunter-workspace.git",
+  "candidate_commit": "a7e19ec41c0b7ca9945627beecd4b2758e31f78a",
+  "frozen_utc": "2026-11-05T18:14:20Z",
+  "training_environment": "macOS arm64; Python 3.11; disposable git clones; authorised local fixtures only",
+  "fixture_version": "retest-catalog-v1; base 37bf955; candidate a7e19ec",
+  "artifacts": [
+    {
+      "kind": "fixture",
+      "path": "validation/mtc2026/retest-catalog.json",
+      "sha256": "188991768998cfd307d2976a14d7b3cf228093645dce4b6afb76a3b36891abf1",
+      "bytes": 852
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/competition-results.json",
+      "sha256": "7b458fde357e22cecb46b3d7df215e365739272175df7ee2b67a107c9f522b35",
+      "bytes": 961
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/logs/baseline-main-37bf955.log",
+      "sha256": "d1a891b3a695bec7fe4cabd41a3e87640f1f91339d6d89e6db346e951eea417a",
+      "bytes": 32814
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/logs/candidate-a7e19ec.log",
+      "sha256": "afb3ebc19eba386942f6ddc194515c095349bc506f2f667150a4d7b7df8c7767",
+      "bytes": 35655
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/test-results.json",
+      "sha256": "36a36e89bafe3c15a448d309ddcd3b7570c5936f83681b144bf04bf6890d3f08",
+      "bytes": 1456
+    }
+  ],
+  "candidate_digest": "709fa7f33dd1358317ae199101745510d35faa038be5c74e789821384081307a"
+}
