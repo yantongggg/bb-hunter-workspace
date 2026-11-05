@@ -1,16 +1,16 @@
 # Final validation report — NO-GO
 
-Frozen candidate: `95541d602c04f7221b597ed2d306368aca61686c`
+Frozen candidate: `0741b9282cc7916757749af2612c6049e757c224`
 
-Candidate digest: `8b6373b16b7c37a50f7f456749a9a13d260dd4214111d6735469f635a6d72c83`
+Candidate digest: `558fbeee20a38a4b35976b3ceff36b9095d534ab4ab93434acdff2d61f07fe9c`
 
 ## Gate results
 
 | Gate | Result | Evidence |
 | --- | --- | --- |
 | Manifest integrity | PASS | `validation/mtc2026/manifest.json` |
-| Existing regression suite | PASS | 208 tests passed, 6 skipped in a disposable clone; raw log hash recorded |
-| Competition acceptance | INCONCLUSIVE | crAPI and Juice Shop runs exercise the workflow, but the Juice Shop 180-minute structure was compressed |
+| Existing regression suite | PASS | 222 tests passed, 6 skipped in a disposable clone; raw log hash recorded |
+| Competition acceptance | PASS | Literal 180-minute Mattermost run completed with 18/18 verified executions, six artifact categories and an audited false-positive correction |
 | DeepSeek evaluation | BLOCKED | macOS Keychain credential unavailable; no evaluation receipt created |
 | Claude code review | BLOCKED | Real CLI invocation exceeded the 30-second bound |
 | Claude independent retest | PENDING | No valid Claude selection receipt; no replacement was manufactured |
@@ -19,11 +19,10 @@ Candidate digest: `8b6373b16b7c37a50f7f456749a9a13d260dd4214111d6735469f635a6d72
 
 ## Recommendation
 
-NO-GO. The implementation, mapper regression, bounded unfamiliar-application
-runs and repository regression gates are healthy, but that is not enough to
-claim independent validation or final competition readiness. Unlock and
-exercise the real DeepSeek credential, restore a responsive Claude CLI, rerun
-both reviewers against the same frozen candidate, and complete a literal
-non-compressed 180-minute rehearsal before reconsidering GO.
+NO-GO. Manifest, regression and competition gates pass, but that is not enough
+to claim independent validation or final readiness. Unlock and exercise the
+real DeepSeek credential, restore a responsive Claude CLI, and rerun both
+reviewers against this exact frozen candidate. Resolve any critical findings by
+evidence and complete Claude's isolated retest before reconsidering GO.
 
 No merge, release or deployment is authorized by this report.

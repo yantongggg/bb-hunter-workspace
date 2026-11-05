@@ -2,7 +2,7 @@
   "schema": "bbintel.validation_manifest.v1",
   "repository": "https://github.com/yantongggg/bb-hunter-workspace.git",
   "candidate_commit": "0741b9282cc7916757749af2612c6049e757c224",
-  "frozen_utc": "2026-11-05T22:29:55Z",
+  "frozen_utc": "2026-11-05T22:31:14Z",
   "training_environment": "macOS arm64; Python 3.11; disposable full clone; authorised local Mattermost fixture",
   "fixture_version": "retest-catalog-v2; Mattermost Team Edition 12.0.1; candidate 0741b92",
   "artifacts": [
@@ -11,6 +11,12 @@
       "path": "validation/mtc2026/retest-catalog.json",
       "sha256": "60aec8ce079d025ddbb8925047f4a426f8330669721962809899f7b793451d44",
       "bytes": 1187
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/competition-results.json",
+      "sha256": "d066d7560857b02b37301d8fd5c815172797c9c40fa28dea1ea73d16aabbc803",
+      "bytes": 2584
     },
     {
       "kind": "evidence",
@@ -26,10 +32,10 @@
     },
     {
       "kind": "evidence",
-      "path": "validation/mtc2026/codex/rehearsal-improvements-test-results.json",
-      "sha256": "5752e82e93f8ee0e7d6137921a7d72b0f237025ac9b96e4b9fc67d54dff15a48",
-      "bytes": 1874
+      "path": "validation/mtc2026/codex/test-results.json",
+      "sha256": "a21e224a2954522902b0a26bfc939cb7cc85f1b75d988ae2b050fe28529af895",
+      "bytes": 1872
     }
   ],
-  "candidate_digest": "62e9d468622b6b33d5464757e19ab4e48aed3d0d841c8f48556182f399354ffe"
+  "candidate_digest": "558fbeee20a38a4b35976b3ceff36b9095d534ab4ab93434acdff2d61f07fe9c"
 }
