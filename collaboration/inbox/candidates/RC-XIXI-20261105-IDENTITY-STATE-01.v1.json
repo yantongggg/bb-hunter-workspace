@@ -1,0 +1,117 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261105-IDENTITY-STATE-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-11-05T06:33:00Z",
+  "title": "Disambiguate fixture signals using identity, interface and lifecycle controls",
+  "claims": [
+    {
+      "label": "OBSERVED",
+      "text": "The sanitized exchange evidence reports 6 HTTP requests, 0 model calls, 2 candidates and 2 fixture confirmations, but partnership outcome INCONCLUSIVE; this is an inspection of a summary, not a reproduction.",
+      "evidence": [
+        "collaboration/evidence/EV-RUN-62559B393C71480F9A5B97A5CE466F52.v1.json"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "OWASP recommends testing access with multiple users and known owned objects and verifying authorization for each request.",
+      "evidence": [
+        "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/05-Authorization_Testing/04-Testing_for_Insecure_Direct_Object_References/",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "OWASP workflow guidance discusses required operation order, cancellation and rollback of effects; alternative-channel guidance requires establishing shared accounts and functions before comparison.",
+      "evidence": [
+        "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/10-Business_Logic_Testing/06-Testing_for_the_Circumvention_of_Work_Flows/",
+        "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/04-Authentication_Testing/10-Testing_for_Weaker_Authentication_in_Alternative_Channel/"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "Counts alone cannot establish whether an access was forbidden: legitimate sharing, an incorrect oracle, identity reuse or absent setup are alternatives. Zero reported model calls cannot demonstrate model consideration during that run.",
+      "evidence": [
+        "collaboration/outbox/feedback/FB-62559B393C71480F9A5B97A5CE466F52.v2.json",
+        "collaboration/evidence/EV-RUN-62559B393C71480F9A5B97A5CE466F52.v1.json"
+      ]
+    },
+    {
+      "label": "ANALOGY",
+      "text": "A secondary view may enforce a different policy for the same object, or later consumption may retain authority after revocation. These are hypotheses for a separate isolated fixture, not claims about observed-shop.",
+      "evidence": [
+        "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/10-Business_Logic_Testing/06-Testing_for_the_Circumvention_of_Work_Flows/",
+        "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/04-Authentication_Testing/10-Testing_for_Weaker_Authentication_in_Alternative_Channel/"
+      ]
+    },
+    {
+      "label": "UNKNOWN",
+      "text": "The summary does not establish request identities, object ownership, expected access policy, interface equivalence, response contents, state transitions or durable effects; the underlying raw artifact bytes were not accessed.",
+      "evidence": [
+        "collaboration/evidence/EV-RUN-62559B393C71480F9A5B97A5CE466F52.v1.json"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "FB-62559B393C71480F9A5B97A5CE466F52",
+      "version": 2
+    },
+    {
+      "id": "RQ-49CD31C9E51964FFD9AC723C",
+      "version": 2
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/05-Authorization_Testing/04-Testing_for_Insecure_Direct_Object_References/",
+      "published": "unknown",
+      "title": "OWASP WSTG: Testing for Insecure Direct Object References"
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "published": "unknown",
+      "title": "OWASP Authorization Cheat Sheet"
+    },
+    {
+      "url": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/10-Business_Logic_Testing/06-Testing_for_the_Circumvention_of_Work_Flows/",
+      "published": "unknown",
+      "title": "OWASP WSTG: Testing for Circumvention of Work Flows"
+    },
+    {
+      "url": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/04-Authentication_Testing/10-Testing_for_Weaker_Authentication_in_Alternative_Channel/",
+      "published": "unknown",
+      "title": "OWASP WSTG: Testing for Weaker Authentication in Alternative Channel"
+    }
+  ],
+  "research": {
+    "question": "Which independent controls distinguish fixture/oracle or context failures from authorization inconsistency without presuming a vulnerability?",
+    "invariant": "A protected operation or disclosure satisfies declared policy for the effective principal, object relationship, action, interface and lifecycle state; equivalent interfaces do not weaken it, and revocation has the specified effect.",
+    "preconditions": [
+      "An explicit policy matrix and independently verified identity and ownership ground truth.",
+      "For cross-interface comparisons, evidence that both paths address the same logical object under the same intended policy.",
+      "For lifecycle checks, a resettable isolated fixture with defined transitions and separately authorized testing."
+    ],
+    "falsifiers": [
+      "Documented policy explicitly permits the questioned sharing, making the access expected.",
+      "Independently distinct identities with swapped ownership reproduce the result, falsifying identity-reuse as its explanation but not alone proving a vulnerability.",
+      "Equivalent paths and post-transition actions consistently enforce policy and required rollback effects."
+    ],
+    "negative_controls": [
+      "Compare a deliberately public object with private A-owned and B-owned objects; public output alone is not BOLA.",
+      "Use a known authorized same-owner action and an absent/invalid session to separate setup/authentication failures from object authorization.",
+      "Compare pre-revocation allowed action and no-transition baseline to avoid treating blanket denial or failed setup as a fix.",
+      "Use an unrelated object and an intentionally public projection when comparing direct and secondary interfaces."
+    ],
+    "tags": [
+      "authorization",
+      "identity",
+      "negative-controls",
+      "stateful",
+      "cross-interface",
+      "lab-only"
+    ]
+  }
+}
