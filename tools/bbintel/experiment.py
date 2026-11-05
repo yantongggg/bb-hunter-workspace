@@ -54,6 +54,7 @@ class ExperimentExecutor:
         self.before_request = before_request
         self.after_request = after_request
         self.attempted: set[str] = set()
+        self.attempted_mutations: set[str] = set()
         self.request_count = 0
         self.state_epoch = 0
 
@@ -172,11 +173,17 @@ class ExperimentExecutor:
         request_key = hashlib.sha256(json.dumps(
             [method, actor, path, body, epoch], ensure_ascii=False, sort_keys=True, separators=(",", ":"),
         ).encode()).hexdigest()
+        mutation_key = hashlib.sha256(json.dumps(
+            [method, actor, path, body], ensure_ascii=False, sort_keys=True,
+            separators=(",", ":"),
+        ).encode()).hexdigest()
         if request_key in self.attempted and not replay:
             raise ValueError("Repeated experiment")
+        if method not in _READ_METHODS and mutation_key in self.attempted_mutations and not replay:
+            raise ValueError("Repeated state-changing experiment")
         return {"key": request_key, "endpoint": endpoint["id"], "method": method,
                 "actor": actor, "path": path, "body": body, "bindings": bindings,
-                "resource_refs": sorted(set(refs))}
+                "resource_refs": sorted(set(refs)), "mutation_key": mutation_key}
 
     def execute(self, intention: dict[str, Any], *, replay: bool = False,
                 legitimate_workflow: bool | None = None) -> dict[str, Any]:
@@ -201,6 +208,8 @@ class ExperimentExecutor:
             raise
         if not replay:
             self.attempted.add(request["key"])
+            if request["method"] not in _READ_METHODS:
+                self.attempted_mutations.add(request["mutation_key"])
         if legitimate_workflow is None:
             foreign = False
             for ref in request["resource_refs"]:
@@ -213,6 +222,7 @@ class ExperimentExecutor:
             actor=request["actor"], endpoint_id=request["endpoint"], method=request["method"],
             path=request["path"], status=response["status"], response_text=response["text"],
             request_key=request["key"], legitimate_workflow=bool(legitimate_workflow),
+            identifier_hints=self.catalog.binding_hints(),
         )
         self.catalog.mark_observed(request["endpoint"], request["method"], response["status"], request["actor"])
         result = {

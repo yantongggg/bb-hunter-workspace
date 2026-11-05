@@ -193,6 +193,24 @@ class SurfaceCatalog:
             )})
         return rows
 
+    def binding_hints(self) -> list[dict[str, str]]:
+        """Return safe, source-derived response names that may become bindings.
+
+        Route and query slots are executor allowlist material, not target answers.
+        Supplying them to the Observation Graph lets an opaque scalar become a
+        reusable reference only when first-party surface evidence shows where it
+        can be used. Body fields are deliberately excluded: a writable field is
+        not evidence that a response scalar identifies a resource.
+        """
+        hints: set[tuple[str, str]] = set()
+        for row in self.endpoints():
+            for name in row["path_slots"]:
+                hints.add((name, "path"))
+            for name in row["query_slots"]:
+                hints.add((name, "query"))
+        return [{"name": name, "location": location}
+                for name, location in sorted(hints)]
+
     def to_dict(self) -> dict[str, Any]:
         return {"schema": "bbintel.surface_catalog.v1", "endpoints": self.endpoints(),
                 "sources": self.source_summaries}

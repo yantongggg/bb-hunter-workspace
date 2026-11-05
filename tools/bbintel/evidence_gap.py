@@ -9,6 +9,13 @@ def _name(value: Any) -> str:
     return re.sub(r"[^a-z0-9]", "", str(value or "").casefold())
 
 
+def _resource_matches_slot(resource: dict[str, Any], slot: str) -> bool:
+    if _name(resource.get("field")) == _name(slot):
+        return True
+    return any(_name(hint.get("name")) == _name(slot)
+               for hint in resource.get("binding_hints") or [])
+
+
 def _attempted(context: dict[str, Any]) -> set[tuple[str, str, str, tuple[str, ...]]]:
     return {
         (str(row.get("endpoint") or ""), str(row.get("method") or "").upper(),
@@ -36,7 +43,7 @@ def build_evidence_gap_frontier(context: dict[str, Any], *, limit: int = 12) -> 
         if not endpoint_id or not safe_methods:
             continue
         compatible = [row for row in resources
-                      if not slots or any(_name(row.get("field")) == _name(slot) for slot in slots)]
+                      if not slots or any(_resource_matches_slot(row, slot) for slot in slots)]
         for resource in compatible or ([{}] if not slots else []):
             handle = str(resource.get("handle") or "")
             associated = [str(value) for value in resource.get("associated_actors") or []]
@@ -61,6 +68,12 @@ def build_evidence_gap_frontier(context: dict[str, Any], *, limit: int = 12) -> 
                             "alternate-actor comparison" if associated else None,
                             "previously unobserved surface" if not endpoint.get("observations") else None,
                         ) if item],
+                        "evidence_role": "candidate_observation_not_independent_proof",
+                        "proof_requirements": [
+                            "matched legitimate control",
+                            "independent reproduction",
+                            "authoritative state or non-status security effect",
+                        ],
                     })
     opportunities.sort(key=lambda row: (-row["score"], row["endpoint"], row["method"],
                                         row["actor"], row["resource_refs"]))
