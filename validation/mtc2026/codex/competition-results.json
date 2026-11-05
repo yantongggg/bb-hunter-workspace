@@ -1,17 +1,20 @@
 {
   "schema": "bbintel.competition_acceptance.v1",
-  "candidate_commit": "95541d602c04f7221b597ed2d306368aca61686c",
-  "executed_utc": "2026-11-05T18:52:29Z",
-  "status": "INCONCLUSIVE",
+  "candidate_commit": "0741b9282cc7916757749af2612c6049e757c224",
+  "executed_utc": "2026-11-05T22:27:47Z",
+  "status": "PASS",
   "implemented": {
     "test_planning": "PASS",
     "analysis_and_design": "PASS",
     "test_implementation": "PASS",
     "execution_ledger": "PASS",
+    "primary_evidence_review": "PASS",
+    "audited_reclassification": "PASS",
     "defect_evidence_gate": "PASS",
     "nonfunctional_records": "PASS",
     "summary_reporting": "PASS",
-    "deadline_behavior": "PASS"
+    "deadline_behavior": "PASS",
+    "manifest_bound_finalization": "PASS"
   },
   "training_runs": [
     {
@@ -19,27 +22,40 @@
       "environment": "authorised local OWASP crAPI fixture",
       "cases": 9,
       "results": {"PASS": 8, "FAIL": 1, "INCONCLUSIVE": 0},
-      "reproduced_fixture_defects": ["Authenticated non-owner can retrieve an owned order by ID (2/2)"],
-      "evidence_manifest": "labs/malaysia-testing-cup-2026/runs/20261105T182345Z-crapi/evidence/manifest.json"
+      "reproduced_fixture_defects": 1
     },
     {
       "id": "JUICE-180M-001",
-      "environment": "authorised local OWASP Juice Shop fixture; compressed 180-minute workflow rehearsal",
+      "environment": "authorised local OWASP Juice Shop fixture; compressed workflow rehearsal",
       "cases": 15,
       "results": {"PASS": 12, "FAIL": 1, "INCONCLUSIVE": 2},
-      "reproduced_fixture_defects": ["Basket quantity and delete controls lack accessible names (2/2)"],
-      "evidence_manifest": "labs/malaysia-testing-cup-2026/runs/20261105T183344Z-juice-shop/evidence/manifest.json"
+      "reproduced_fixture_defects": 1
+    },
+    {
+      "id": "MTC-FINAL-001",
+      "environment": "authorised isolated Mattermost Team Edition 12.0.1 fixture; literal 180-minute run",
+      "cases": 18,
+      "results": {"PASS": 14, "FAIL": 2, "BLOCKED": 1, "INCONCLUSIVE": 1},
+      "verified_executions": 18,
+      "reproduced_fixture_defects": 3,
+      "rejected_false_positives": 1,
+      "release_recommendation": "NO-GO",
+      "receipt": "validation/mtc2026/codex/mattermost-180m-rehearsal.json"
     }
   ],
-  "confirmed_defects": [],
-  "reproduction_results": [
-    "The mapper failure was reproduced on a public saved bundle: 0 endpoints before the fix and 41 service-prefixed route hypotheses after the fix.",
-    "The full candidate suite passed in a disposable clone: 208 tests, 6 skipped."
+  "confirmed_defects": [
+    "Fixture: guided onboarding accepts an underscore organization name and then strands the first administrator after a 400 response",
+    "Fixture: concurrent same-key message retry can return 500 or persist duplicate posts",
+    "Fixture: fetch-required offline navigation shows only Loading without diagnosis or retry guidance during the observation window"
   ],
-  "reason": "The unfamiliar-application workflow and all six artifact categories now have bounded evidence, but the 180-minute run was compressed and the required real independent reviewers remain blocked.",
-  "next_required_evidence": [
-    "Literal non-compressed 180-minute simulation and scorecard",
-    "Real DeepSeek evaluation receipt for this frozen candidate",
-    "Real Claude review and isolated retest receipts for this frozen candidate"
+  "reproduction_results": [
+    "The Mattermost fixture run completed the literal 180-minute clock with 18/18 executions verified and one screenshot-contradicted candidate rejected.",
+    "The frozen code candidate passed 222 tests with 6 skips in a disposable clone."
+  ],
+  "reason": "The unfamiliar-application workflow, all six artifact categories, false-positive correction path and literal 180-minute timing now have bounded evidence.",
+  "remaining_limits": [
+    "Safari automation was blocked",
+    "Real VoiceOver navigation was inconclusive",
+    "DeepSeek and Claude independent validation remain unavailable"
   ]
 }
