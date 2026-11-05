@@ -549,7 +549,7 @@ def validation_center(root: Path | None = None) -> dict[str, Any]:
         _read_optional(root / "codex" / "competition-results.json"), None, manifest,
         require_digest=False,
     )
-    final = _read_optional(root / "final" / "acceptance.json")
+    final = _bound_record(_read_optional(root / "final" / "acceptance.json"), None, manifest)
     deepseek_state = _bound_record(deepseek, deepseek_availability, manifest)
     claude_state = _bound_record(claude, claude_availability, manifest)
     retest_state = _bound_record(claude_retest, None, manifest)
@@ -569,8 +569,20 @@ def validation_center(root: Path | None = None) -> dict[str, Any]:
         "evaluation_disagreements": (final or {}).get("disagreements", []),
         "evidence_links": [row.get("path") for row in (manifest or {}).get("artifacts", [])],
         "resource_consumption": {
-            "deepseek": (deepseek or {}).get("usage", {}),
-            "claude": (claude or {}).get("usage", {}),
+            "deepseek": {
+                "status": deepseek_state.get("status", "PENDING"),
+                "model": deepseek_state.get("model", ""),
+                "usage": deepseek_state.get("usage", {}),
+                "latency_ms": deepseek_state.get("latency_ms"),
+                "estimated_cost_usd": deepseek_state.get("estimated_cost_usd"),
+            },
+            "claude": {
+                "status": claude_state.get("status", "PENDING"),
+                "model": claude_state.get("model", ""),
+                "usage": claude_state.get("usage", {}),
+                "latency_ms": claude_state.get("latency_ms"),
+                "estimated_cost_usd": claude_state.get("estimated_cost_usd"),
+            },
         },
         "final_readiness_verdict": (final or {}).get("verdict", "PENDING"),
     }
@@ -614,7 +626,10 @@ def acceptance(root: Path | None = None) -> dict[str, Any]:
     }
     unresolved_critical = [row for row in critical_findings if row["finding_sha256"] not in resolved]
     gates["complete_validation_receipts"] = receipt_gate
-    gates["critical_reviewer_findings"] = "PASS" if not unresolved_critical else "FAIL"
+    if receipt_gate != "PASS":
+        gates["critical_reviewer_findings"] = "PENDING"
+    else:
+        gates["critical_reviewer_findings"] = "PASS" if not unresolved_critical else "FAIL"
     disagreements = []
     if all(recommendations.values()) and len(set(recommendations.values())) > 1:
         disagreements.append({

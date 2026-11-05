@@ -189,6 +189,22 @@ class MultiModelValidationTests(unittest.TestCase):
             self.assertEqual(result["verdict"], "NO-GO")
             self.assertEqual(result["gates"]["deepseek"], "PENDING")
             self.assertEqual(result["gates"]["claude_retest"], "PENDING")
+            self.assertEqual(result["gates"]["critical_reviewer_findings"], "PENDING")
+
+    def test_resource_projection_includes_blocked_provider_cost_and_latency(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "validation"
+            (root / "deepseek").mkdir(parents=True)
+            (root / "deepseek" / "availability.json").write_text(json.dumps({
+                "status": "BLOCKED", "model": "deepseek-test",
+                "latency_ms": 12.5, "estimated_cost_usd": None,
+            }), encoding="utf-8")
+            with patch.object(mmv, "ROOT", Path(temp)):
+                center = mmv.validation_center(root)
+            resource = center["resource_consumption"]["deepseek"]
+            self.assertEqual(resource["status"], "BLOCKED")
+            self.assertEqual(resource["latency_ms"], 12.5)
+            self.assertIsNone(resource["estimated_cost_usd"])
 
     def test_disagreement_cannot_be_resolved_by_voting(self):
         with tempfile.TemporaryDirectory() as temp:
