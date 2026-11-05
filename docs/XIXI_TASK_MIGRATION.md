@@ -31,4 +31,3 @@ their IDs, schedules, timezones, delivery settings, and unrelated instructions.
 After an authorized task edit, read both saved tasks back and verify the exact branch,
 paths, schedule, timezone, enabled state and delivery settings. This repository does
 not claim that step has occurred.
-

@@ -59,4 +59,3 @@ class ExchangeCommitPolicyTests(unittest.TestCase):
         head = self.commit_as("xixi", "collaboration/reviews/RC-XIXI-TRANSPORT.v1.json", review)
         with self.assertRaises(PolicyViolation):
             validate_range(self.repo, self.base, head)
-

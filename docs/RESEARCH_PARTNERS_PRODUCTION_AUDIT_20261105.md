@@ -33,11 +33,24 @@ hypotheses.
 - No target execution or finding-confirmation authority in transport.
 - No agent framework or scheduler added.
 
-Focused tests on the development clone: 22 passed. A full disposable-clone result,
-real GitHub exchange evidence, localhost loop result and scientific evaluation verdict
-will be appended after those steps execute. The first focused test attempt without the
-declared `jsonschema` dependency failed as an environment setup issue and was preserved;
-the isolated venv then passed.
+Focused tests on the development clone: 22 passed. The disposable full suite under
+the CI-declared Python 3.11 runtime passed 210 tests with 6 environment skips and no
+failures. The preserved first full-suite attempt under the host's Python 3.9 ran 183
+tests and failed only because the existing `test_skill_harness` imports the Python
+3.11 standard-library module `tomllib`; this is classified as runtime mismatch, not a
+security result. The first focused test attempt without the declared `jsonschema`
+dependency was likewise preserved as environment setup evidence.
+
+The bounded localhost deterministic loop used 6 requests and no model calls. It
+reached 2 fixture-confirmed findings and produced a sanitized FB plus RQ. The FB is
+correctly `INCONCLUSIVE` at the partnership layer because that investigator's fixture
+confirmation is not the generalized loop's independent validation contract. Real
+GitHub delivery and scientific uplift remain separate steps.
+
+GitHub identity and repository privacy were verified before writing. The repository
+Rulesets API returned HTTP 403 because rulesets are unavailable for this private
+repository on the current plan. Application path policy is therefore not equivalent
+to GitHub-enforced least privilege; Production Activation remains NO-GO.
 
 ## Current verdicts
 
@@ -48,4 +61,3 @@ the isolated venv then passed.
 | xixi Autonomous Collaboration | NO-GO | no genuine xixi RC/ACK/follow-up in this run |
 | Production Activation | NO-GO | xixi cycle and GitHub permission enforcement incomplete |
 | Research Uplift | INCONCLUSIVE | no matched withheld comparison completed |
-

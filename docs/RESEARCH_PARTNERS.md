@@ -108,4 +108,3 @@ Keep integration opt-in until all are independently true:
 4. GitHub permission/ruleset enforcement is reviewed.
 5. A matched withheld evaluation demonstrates research benefit separately from
    transport correctness.
-
