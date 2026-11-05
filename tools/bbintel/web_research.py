@@ -375,7 +375,8 @@ def _metrics(state: dict[str, Any], planner: Any, executor: ExperimentExecutor,
 
 def run_web_research(platform: str, target: str, *, max_experiments: int, planner: Any,
                      validate: bool = True, surface_files: Iterable[Path] = (),
-                     collaboration: bool = True) -> dict[str, Any]:
+                     collaboration: bool = True,
+                     collaboration_feedback: bool = True) -> dict[str, Any]:
     """Run a fresh generalized research session; credentials never enter state."""
     if not 2 <= max_experiments <= 100:
         raise ValueError("Research budget must be 2 to 100 model-driven experiments")
@@ -991,7 +992,10 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
     for row in state["chain_validations"]:
         write_json(chain_validation_dir / (row["chain_id"] + ".json"), row)
     if partner:
-        feedback = partner.finish(state)
-        state["partnership_feedback"] = {"id": feedback["id"], "version": feedback["version"]}
+        feedback = partner.finish(state, emit_feedback=collaboration_feedback)
+        if feedback:
+            state["partnership_feedback"] = {"id": feedback["id"], "version": feedback["version"]}
+        else:
+            state["partnership_feedback"] = None
         write_json(_state_path(platform, target), state)
     return state

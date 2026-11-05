@@ -99,8 +99,13 @@ class Partnership:
                 self.requests.append({'question': decision['research_question'], 'hypothesis_id': receipt['hypothesis_id']})
             self.committed.add(ident)
 
-    def finish(self, state: dict) -> dict:
-        """Save a sanitized immutable run before writing feedback; never confirm findings."""
+    def finish(self, state: dict, *, emit_feedback: bool = True) -> dict | None:
+        """Save adoption evidence and optionally emit exchange feedback.
+
+        Matched evaluations may disable feedback so measuring RC value does not create
+        a synthetic collaboration loop. Adoption receipts and the sanitized run
+        snapshot are still persisted. Production behavior remains unchanged.
+        """
         self.commit_decisions(state.get("decisions", []))
         # Receipt does not prove consideration. Close unread/undecided leads honestly.
         for row in self.offered.values():
@@ -117,6 +122,8 @@ class Partnership:
         relative = Path('platforms') / self.platform / self.target / 'research/partnership_runs' / (self.run_id + '.json')
         snapshot = {**state, 'partnership_decisions': self.decisions}
         core.write_json(self.exchange.root / relative, snapshot)
+        if not emit_feedback:
+            return None
         checksum = hashlib.sha256((self.exchange.root / relative).read_bytes()).hexdigest()
         metrics = state.get('metrics', {})
         validations = state.get('validations', []) + state.get('chain_validations', [])

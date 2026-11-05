@@ -114,6 +114,33 @@ class PartnershipTests(unittest.TestCase):
             self.assertNotIn('applicability_shortlist', context)
 
 class FeedbackTests(unittest.TestCase):
+    def test_evaluation_mode_persists_adoption_without_creating_feedback_loop(self):
+        from unittest.mock import patch
+        from bbintel import core
+        from bbintel.partnership import Partnership
+        with tempfile.TemporaryDirectory() as tmp, patch.object(core, 'ROOT', Path(tmp)):
+            e = Exchange()
+            rc = candidate()
+            e.put(rc)
+            e.review(rc['id'], 1, reviewer='operator', reason='checked', approve=True)
+            partner = Partnership('lab', 'test-lab')
+            partner.context('research_start')
+            decision = {'action': 'stop', 'hypothesis': 'A concrete hypothesis', 'reason': '',
+                        'expected_invariant': '', 'negative_control': '',
+                        'partnership': [{'id': rc['id'], 'version': 1, 'action': 'USE',
+                                         'reason': 'used in matched evaluation'}]}
+            partner.prepare_decision(decision, 'D-001')
+            result = partner.finish({'decisions': [{
+                'id': 'D-001', 'action': 'stop', 'hypothesis': 'A concrete hypothesis',
+                'decision_source': 'model'}], 'metrics': {}}, emit_feedback=False)
+            self.assertIsNone(result)
+            self.assertEqual(e.records('FB'), [])
+            self.assertEqual(e.records('RQ'), [])
+            runs = list((Path(tmp) / 'platforms/lab/test-lab/research/partnership_runs').glob('*.json'))
+            self.assertEqual(len(runs), 1)
+            snapshot = json.loads(runs[0].read_text())
+            self.assertEqual(snapshot['partnership_decisions'][0]['action'], 'USE')
+
     def test_blocked_feedback_integrity_gap_and_real_followup_contract(self):
         from unittest.mock import patch
         from bbintel import core
