@@ -125,6 +125,52 @@ class GitExchangeTransportTests(unittest.TestCase):
             role=role,
         )
 
+    def test_enriched_model_adoption_evidence_is_schema_valid(self):
+        from bbintel.collaboration import validate_evidence
+
+        bundle = evidence_bundle(Path(self.tmp.name) / "enriched")
+        bundle["model"] = {
+            "identifier": "gpt-test",
+            "cli_version": "0.test",
+            "calls": 2,
+            "successful_calls": 2,
+            "tokens": {"input_tokens": 10, "output_tokens": 3},
+        }
+        bundle["collaboration"] = {
+            "rc": {"id": "RC-XIXI-TRANSPORT", "version": 1, "sha256": "b" * 64},
+            "terminal_status": "USED",
+            "decision_source": "model",
+            "decision_id": "D-004",
+            "action": "USE",
+            "reason": "The candidate supplied a discriminating identity control.",
+        }
+        bundle["research"] = {
+            "fixture_sha256": "c" * 64,
+            "model_driven_experiments": 1,
+            "deterministic_preprocessing_experiments": 1,
+            "independently_validated_chains": 1,
+            "canonical_confirmation_required": True,
+            "interruption": None,
+        }
+        bundle["cleanup"] = {"complete": True, "outstanding_obligations": 0}
+
+        self.assertIs(validate_evidence(bundle), bundle)
+
+    def test_enriched_evidence_rejects_inconsistent_adoption_status(self):
+        from bbintel.collaboration import validate_evidence
+
+        bundle = evidence_bundle(Path(self.tmp.name) / "inconsistent")
+        bundle["collaboration"] = {
+            "rc": {"id": "RC-XIXI-TRANSPORT", "version": 1, "sha256": "b" * 64},
+            "terminal_status": "USED",
+            "decision_source": "model",
+            "decision_id": "D-004",
+            "action": "DEFER",
+            "reason": "Contradictory adoption claim.",
+        }
+        with self.assertRaisesRegex(ValueError, "does not match action"):
+            validate_evidence(bundle)
+
     def test_xixi_can_publish_immutable_candidate_and_read_it_back(self):
         from bbintel.git_exchange import GitExchangeTransport, RoleViolation
 

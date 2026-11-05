@@ -74,6 +74,13 @@ def validate_evidence(record: dict) -> dict:
     errors = sorted(Draft202012Validator(schema).iter_errors(record), key=lambda e: str(e.path))
     if errors:
         raise ValueError('; '.join(f'{list(e.path)}: {e.message}' for e in errors[:5]))
+    collaboration = record.get('collaboration')
+    if collaboration:
+        expected_status = {'USE': 'USED', 'SKIP': 'SKIPPED', 'DEFER': 'CONSIDERED'}[
+            collaboration['action']
+        ]
+        if collaboration['terminal_status'] != expected_status:
+            raise ValueError('Collaboration terminal status does not match action')
     return record
 
 
