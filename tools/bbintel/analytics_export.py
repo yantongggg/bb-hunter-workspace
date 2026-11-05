@@ -43,6 +43,9 @@ def _record(*, root: Path, path: Path, ident: str, record_type: str, timestamp: 
         "platform", "target", "status", "kind", "version", "model", "decision_source",
         "action", "outcome", "consumer", "approved", "requests", "input_tokens",
         "output_tokens", "runtime_seconds", "integrity_valid", "vendor_accepted",
+        "validated_roots", "missed_roots", "false_confirmations", "decisive_experiments",
+        "invalid_experiments", "provider_failures", "runtime_interruptions",
+        "cleanup_complete", "benchmark", "fixture",
     }
     safe = {key: attributes.get(key) for key in allowed if key in attributes}
     identity = f"{identity_kind}:{ident}" if identity_kind else ident
@@ -282,6 +285,26 @@ def build_export(root: Path) -> dict[str, Any]:
                     decision_source="model", action=action,
                     status="USED" if action == "USE" else "SKIPPED", integrity_valid=True,
                 ))
+    phase5_path = root / "artifacts/research-intelligence-phase5.summary.json"
+    phase5 = core.read_json(phase5_path, {}) if phase5_path.is_file() else {}
+    phase5_timestamp = _timestamp(phase5.get("generated_utc"))
+    if phase5_timestamp:
+        for arm in phase5.get("arms") or []:
+            records.append(_record(
+                root=root, path=phase5_path, ident=f"phase5:{arm['arm']}:aggregate",
+                record_type="model_run", timestamp=phase5_timestamp, producer="bb-hunter",
+                refs=[], verification="integrity_verified", model=phase5.get("model"),
+                benchmark="research-intelligence-phase5.2", fixture="four-withheld-localhost",
+                requests=arm.get("requests"), input_tokens=arm.get("input_tokens"),
+                output_tokens=arm.get("output_tokens"), runtime_seconds=arm.get("runtime_seconds"),
+                status="completed", validated_roots=arm.get("validated_roots"),
+                missed_roots=arm.get("missed_roots"), false_confirmations=arm.get("false_confirmations"),
+                decisive_experiments=arm.get("decisive_experiments"),
+                invalid_experiments=arm.get("invalid_experiments"),
+                provider_failures=arm.get("provider_failures"),
+                runtime_interruptions=arm.get("runtime_interruptions"),
+                cleanup_complete=arm.get("cleanup_complete"),
+            ))
     record_types = ("ctf_outcome", "finding_lifecycle", "research_partner", "model_adoption",
                     "model_review", "deepseek_review", "model_run", "evidence_integrity",
                     "vendor_acceptance")

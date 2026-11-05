@@ -8,6 +8,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from bbintel.agent_runner import CodexChainResearchPlanner, CodexEvidenceGapResearchPlanner
 from bbintel.evidence_gap import build_evidence_gap_frontier
 from bbintel.surface import SurfaceCatalog
+from bbintel.observations import ObservationGraph
 
 
 def context(route="/v9/parcels/{parcelKey}", field="parcelKey"):
@@ -67,6 +68,16 @@ class EvidenceGapTests(unittest.TestCase):
                                          source='fixture', source_type='javascript'))
         self.assertIsNone(catalog.add('/assets/app.js', methods=['GET'],
                                       source='fixture', source_type='javascript'))
+
+    def test_observation_graph_retains_opaque_route_keys_but_not_secrets(self):
+        graph = ObservationGraph()
+        observation = graph.observe(actor='A', endpoint_id='ep-list', method='GET',
+            path='/service/cases', status=200,
+            response_text='{"caseNonce":"CASE-41","parcelKey":"PARCEL-8","apiKey":"never-store"}',
+            request_key='fixture')
+        self.assertEqual(len(observation['resource_handles']), 2)
+        self.assertEqual({row['field'] for row in graph.resources.values()},
+                         {'caseNonce', 'parcelKey'})
 
 
 if __name__ == "__main__":

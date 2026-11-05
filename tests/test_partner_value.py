@@ -112,6 +112,11 @@ class AnalyticsExportTests(unittest.TestCase):
         self.assertEqual(payload["metrics"]["adoption_rate"], 0.75)
         self.assertEqual(payload["metrics"]["record_counts"]["ctf_outcome"], 0)
         self.assertEqual(payload["metrics"]["record_counts"]["deepseek_review"], 0)
+        self.assertEqual(len(payload["records"]), len({row["record_id"] for row in payload["records"]}))
+        phase5 = [row for row in payload["records"]
+                  if row["attributes"].get("benchmark") == "research-intelligence-phase5.2"]
+        self.assertEqual(len(phase5), 2)
+        self.assertEqual({row["attributes"]["missed_roots"] for row in phase5}, {2})
         acks = [row for row in payload["records"] if row["attributes"].get("kind") == "ACK"]
         self.assertEqual(len(acks), 4)
         self.assertTrue(all(row["attributes"]["integrity_valid"] for row in acks))

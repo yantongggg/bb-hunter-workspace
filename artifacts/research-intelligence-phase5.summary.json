@@ -1,0 +1,55 @@
+{
+  "schema": "bbintel.research-intelligence-phase5.summary.v1",
+  "generated_utc": "2026-11-05T09:31:00Z",
+  "model": "gpt-5.6-luna",
+  "protocol_commit": "492a811",
+  "implementation_commit": "94671ac",
+  "raw_sha256": "e7b81df61b734ff2d82e7b444d4b5b989ae8c70991243542ede1d0ad75e19317",
+  "classification": {
+    "engineering_correctness": "GO_WITH_OBSERVABILITY_FIX",
+    "hypothesis_routing_improvement": "NO_GO",
+    "autonomous_discovery_improvement": "NO_GO"
+  },
+  "arms": [
+    {
+      "arm": "A",
+      "trials": 4,
+      "validated_roots": 0,
+      "ground_truth_roots": 2,
+      "missed_roots": 2,
+      "false_confirmations": 0,
+      "decisive_experiments": 0,
+      "invalid_experiments": 0,
+      "requests": 24,
+      "model_calls": 10,
+      "input_tokens": 218313,
+      "output_tokens": 12133,
+      "runtime_seconds": 262.904,
+      "provider_failures": 0,
+      "runtime_interruptions": 0,
+      "cleanup_complete": true
+    },
+    {
+      "arm": "B",
+      "trials": 4,
+      "validated_roots": 0,
+      "ground_truth_roots": 2,
+      "missed_roots": 2,
+      "false_confirmations": 0,
+      "decisive_experiments": 0,
+      "invalid_experiments": 0,
+      "requests": 23,
+      "model_calls": 10,
+      "input_tokens": 167158,
+      "output_tokens": 11096,
+      "runtime_seconds": 233.687,
+      "provider_failures": 0,
+      "runtime_interruptions": 0,
+      "cleanup_complete": true
+    }
+  ],
+  "preserved_failures": [
+    {"phase": "5.0", "sha256": "233957d511b7552e73a9ce71089643c2d9681a7d5d9d9b12386ae0a15ea069ac", "classification": "surface_catalog_pre_model_failure"},
+    {"phase": "5.1", "sha256": "267d9706b6086e7748d9628f73b7c3a35f3271ef764382a17f1b74818d5a3774", "classification": "credential_isolation_pre_persistence_failure"}
+  ]
+}

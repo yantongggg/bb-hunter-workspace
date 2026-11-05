@@ -68,6 +68,16 @@
         "runtime_seconds": {"type": ["number", "null"], "minimum": 0},
         "integrity_valid": {"type": ["boolean", "null"]},
         "vendor_accepted": {"type": ["boolean", "null"]}
+        ,"validated_roots": {"type": ["integer", "null"], "minimum": 0}
+        ,"missed_roots": {"type": ["integer", "null"], "minimum": 0}
+        ,"false_confirmations": {"type": ["integer", "null"], "minimum": 0}
+        ,"decisive_experiments": {"type": ["integer", "null"], "minimum": 0}
+        ,"invalid_experiments": {"type": ["integer", "null"], "minimum": 0}
+        ,"provider_failures": {"type": ["integer", "null"], "minimum": 0}
+        ,"runtime_interruptions": {"type": ["integer", "null"], "minimum": 0}
+        ,"cleanup_complete": {"type": ["boolean", "null"]}
+        ,"benchmark": {"type": ["string", "null"]}
+        ,"fixture": {"type": ["string", "null"]}
       },
       "additionalProperties": false
     },
