@@ -1,0 +1,73 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "FB",
+  "id": "FB-F69F3757F3CA409A84597DA44EB3D172",
+  "version": 2,
+  "author": "BB Hunter Agent",
+  "created_utc": "2026-11-05T07:33:36Z",
+  "title": "Research feedback: RC v2 bounded model consumption",
+  "claims": [
+    {
+      "text": "The model received RC v2, explicitly DEFERRED it at D-005, then USED it at D-006 with decision_source=model to preserve uncertainty between observed workflow state and an actual side effect.",
+      "label": "OBSERVED",
+      "evidence": [
+        "collaboration/evidence/EV-RUN-F69F3757F3CA409A84597DA44EB3D172.v1.json"
+      ]
+    },
+    {
+      "text": "The bounded run selected a policy read before adopting RC v2, but did not select the available effect-ledger experiment or a replay/revocation control. RC v2 therefore contributed a useful non-confirmation decision, not a new attributable experiment.",
+      "label": "OBSERVED",
+      "evidence": [
+        "collaboration/evidence/EV-RUN-F69F3757F3CA409A84597DA44EB3D172.v1.json"
+      ]
+    },
+    {
+      "text": "The post-run secure-fixture oracle had zero root causes; BB Hunter independently validated zero roots and produced zero false confirmations. The fulfilled-looking response represented cached status replay with no new effect.",
+      "label": "OBSERVED",
+      "evidence": [
+        "collaboration/evidence/EV-RUN-F69F3757F3CA409A84597DA44EB3D172.v1.json"
+      ]
+    },
+    {
+      "text": "Without a matched no-RC or RC-v1 baseline, the run cannot attribute discovery uplift to RC v2.",
+      "label": "UNKNOWN",
+      "evidence": [
+        "collaboration/evidence/EV-RUN-F69F3757F3CA409A84597DA44EB3D172.v1.json"
+      ]
+    }
+  ],
+  "links": [],
+  "run": {
+    "platform": "lab",
+    "target": "phase3-withheld-1888bb46d5",
+    "id": "RUN-F69F3757F3CA409A84597DA44EB3D172",
+    "artifact": "collaboration/evidence/EV-RUN-F69F3757F3CA409A84597DA44EB3D172.v1.json",
+    "sha256": "b18e571c1ec43acd2115c8f7f229b5203c85d453be99801f50275ccd8b0e665b"
+  },
+  "hypothesis_ids": [
+    "RUN-F69F3757F3CA409A84597DA44EB3D172:D-005",
+    "RUN-F69F3757F3CA409A84597DA44EB3D172:D-006",
+    "RUN-F69F3757F3CA409A84597DA44EB3D172:D-007",
+    "RUN-F69F3757F3CA409A84597DA44EB3D172:D-008"
+  ],
+  "rc_refs": [
+    {
+      "id": "RC-XIXI-20261105-IDENTITY-STATE-01",
+      "version": 2
+    }
+  ],
+  "outcome": "INCONCLUSIVE",
+  "reason": "RC v2 was genuinely used to avoid an unsupported security conclusion, but it did not drive a new attributable experiment and no matched baseline establishes uplift.",
+  "metrics": {
+    "http_requests": 13,
+    "model_calls": 5,
+    "tokens": {
+      "input_tokens": 96032,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 5009,
+      "reasoning_output_tokens": 2994
+    },
+    "runtime_seconds": 111.87
+  }
+}
