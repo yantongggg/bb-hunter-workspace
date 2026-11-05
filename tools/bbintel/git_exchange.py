@@ -314,6 +314,48 @@ class GitExchangeTransport:
             raise DeliveryFailure("read_back_mismatch", "Remote review path identity mismatch")
         return row
 
+    @classmethod
+    def _import_remote_record(cls, checkout: Path, exchange, row: dict,
+                              active: set | None = None,
+                              done: set | None = None) -> None:
+        """Import an immutable record and the evidence needed to verify its provenance."""
+        active = set() if active is None else active
+        done = set() if done is None else done
+        key = (row["id"], row["version"])
+        if key in done:
+            return
+        if key in active:
+            raise EvidenceIntegrityError("Cyclic remote collaboration provenance")
+        active.add(key)
+        validate(row)
+        reject_sensitive_content(row)
+        if row["kind"] == "FB":
+            cls._verify_remote_feedback(checkout, row)
+            relative = Path(row["run"]["artifact"])
+            source = (checkout / relative).resolve()
+            destination = (exchange.root / relative).resolve()
+            evidence_root = (exchange.base / "evidence").resolve()
+            if not destination.is_relative_to(evidence_root):
+                raise EvidenceIntegrityError("Feedback evidence destination escapes local exchange")
+            payload = source.read_bytes()
+            if destination.exists() and hashlib.sha256(destination.read_bytes()).hexdigest() != hashlib.sha256(payload).hexdigest():
+                raise EvidenceIntegrityError("Local evidence ID + version collision")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if not destination.exists():
+                destination.write_bytes(payload)
+        for link in row.get("links", []) + row.get("rc_refs", []):
+            kind = link["id"].split("-", 1)[0]
+            path = checkout / "collaboration" / KINDS[kind] / (
+                f"{link['id']}.v{link['version']}.json"
+            )
+            if not path.is_file() or path.is_symlink():
+                raise EvidenceIntegrityError("Linked remote record is unavailable")
+            linked = validate(json.loads(path.read_text()))
+            cls._import_remote_record(checkout, exchange, linked, active, done)
+        exchange.put(row)
+        active.remove(key)
+        done.add(key)
+
     def sync_candidates(self, exchange) -> dict:
         """Import only approved, hash-bound RCs into BB Hunter's local exchange."""
         if self.role != "bb-hunter":
@@ -366,7 +408,22 @@ class GitExchangeTransport:
                     rejected.append({"id": record["id"], "version": record["version"],
                                      "classification": classification})
                     continue
-                exchange.put(record)
+                try:
+                    self._verify_remote_provenance(checkout, record)
+                    imported = set()
+                    for link in record.get("links", []) + record.get("rc_refs", []):
+                        kind = link["id"].split("-", 1)[0]
+                        path = checkout / "collaboration" / KINDS[kind] / (
+                            f"{link['id']}.v{link['version']}.json"
+                        )
+                        linked = validate(json.loads(path.read_text()))
+                        self._import_remote_record(checkout, exchange, linked, done=imported)
+                    exchange.put(record)
+                except (EvidenceIntegrityError, ValueError, json.JSONDecodeError) as exc:
+                    rejected.append({"id": record["id"], "version": record["version"],
+                                     "classification": "provenance_invalid",
+                                     "reason": type(exc).__name__})
+                    continue
                 with exchange.locked():
                     core.write_json(
                         exchange.base / "reviews" / f"{record['id']}.v{record['version']}.json",

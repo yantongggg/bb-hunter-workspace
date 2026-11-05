@@ -258,6 +258,50 @@ class GitExchangeTransportTests(unittest.TestCase):
         self.assertTrue(exchange.approved(local))
         self.assertEqual(exchange.poll("lab", "transport-lab", "start"), [record])
 
+    def test_sync_imports_verified_candidate_provenance_for_future_feedback(self):
+        from bbintel.collaboration import Exchange
+        from bbintel.partnership import verify_provenance
+
+        source_root = Path(self.tmp.name) / "bb-source"
+        source = Exchange(source_root)
+        bundle = evidence_bundle(source_root)
+        prior_feedback = feedback(source_root)
+        source.put(prior_feedback)
+        publisher = self.transport("bb-hunter")
+        publisher.publish_evidence(bundle)
+        publisher.publish_record(prior_feedback, evidence_exchange=source)
+
+        record = candidate()
+        record["links"] = [{"id": prior_feedback["id"], "version": 1}]
+        self.transport().publish_record(record)
+        self.transport("reviewer").publish_review(
+            record["id"], 1, approve=True, reviewer="independent-reviewer", reason="checked"
+        )
+
+        local = Exchange(Path(self.tmp.name) / "bb-local-with-provenance")
+        synced = self.transport("bb-hunter").sync_candidates(local)
+        self.assertEqual(synced["accepted"], [{"id": record["id"], "version": 1}])
+        self.assertEqual(
+            verify_provenance(local, local.get(record["id"], 1)),
+            {(prior_feedback["id"], 1), (record["id"], 1)},
+        )
+
+    def test_sync_rejects_reviewed_candidate_with_missing_provenance(self):
+        from bbintel.collaboration import Exchange
+
+        record = candidate()
+        record["links"] = [{"id": "FB-MISSING-PROVENANCE", "version": 1}]
+        self.transport().publish_record(record)
+        self.transport("reviewer").publish_review(
+            record["id"], 1, approve=True, reviewer="independent-reviewer", reason="checked"
+        )
+
+        result = self.transport("bb-hunter").sync_candidates(
+            Exchange(Path(self.tmp.name) / "bb-local-missing-provenance")
+        )
+        self.assertEqual(result["accepted"], [])
+        self.assertEqual(result["rejected"][0]["classification"], "provenance_invalid")
+
     def test_sync_rejects_candidate_changed_after_review(self):
         from bbintel.collaboration import Exchange
 
