@@ -25,6 +25,18 @@
     "timeout_seconds": 300
   },
   {
+    "id": "SURFACE-MINIFIED-ROUTES",
+    "purpose": "Minified service-prefix plus route-constant extraction regression",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.test_libbb.IngestTests.test_minified_route_constants_are_joined_with_service_prefixes",
+      "-v"
+    ],
+    "timeout_seconds": 60
+  },
+  {
     "id": "FULL-REGRESSION",
     "purpose": "Complete BB Hunter regression suite in the disposable candidate clone",
     "argv": [

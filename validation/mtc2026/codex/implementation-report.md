@@ -1,6 +1,6 @@
 # Codex implementation report
 
-Candidate implementation commit: `e25d20eacaa7186b4d1794d748a429faae3f9b0c`.
+Candidate implementation commit: `95541d602c04f7221b597ed2d306368aca61686c`.
 
 ## Implemented
 
@@ -12,13 +12,19 @@ Candidate implementation commit: `e25d20eacaa7186b4d1794d748a429faae3f9b0c`.
 - Deterministic disagreement and acceptance gates; no merge or deployment action.
 - Canonical Validation Center in `bbctl status`.
 - Deadline-aware Software Testing Competition Mode with all six core artifact categories.
+- Minified JavaScript service-prefix and route-constant resolution, validated on
+  the saved public crAPI bundle that originally produced zero endpoints.
 
 ## Actual tests
 
 The remote-main baseline and candidate were each tested in a disposable clone
-using Python 3.11. Main passed 188 tests with 6 skipped. The candidate passed
-207 tests with 6 skipped. Raw logs and their hashes are recorded in
+using Python 3.11. Main passed 188 tests with 6 skipped. The current candidate
+passed 208 tests with 6 skipped. Raw logs and their hashes are recorded in
 `test-results.json`.
+
+The corrected mapper extracted 41 service-prefixed route hypotheses from the
+same public bundle where the prior implementation extracted zero. These remain
+hypotheses until observed on an authorised host.
 
 ## Independent-provider status
 

@@ -1,7 +1,7 @@
 {
   "schema": "bbintel.competition_acceptance.v1",
-  "candidate_commit": "e25d20eacaa7186b4d1794d748a429faae3f9b0c",
-  "executed_utc": "2026-11-05T18:19:10Z",
+  "candidate_commit": "95541d602c04f7221b597ed2d306368aca61686c",
+  "executed_utc": "2026-11-05T18:52:29Z",
   "status": "INCONCLUSIVE",
   "implemented": {
     "test_planning": "PASS",
@@ -13,13 +13,33 @@
     "summary_reporting": "PASS",
     "deadline_behavior": "PASS"
   },
+  "training_runs": [
+    {
+      "id": "CRAPI-90M-001",
+      "environment": "authorised local OWASP crAPI fixture",
+      "cases": 9,
+      "results": {"PASS": 8, "FAIL": 1, "INCONCLUSIVE": 0},
+      "reproduced_fixture_defects": ["Authenticated non-owner can retrieve an owned order by ID (2/2)"],
+      "evidence_manifest": "labs/malaysia-testing-cup-2026/runs/20261105T182345Z-crapi/evidence/manifest.json"
+    },
+    {
+      "id": "JUICE-180M-001",
+      "environment": "authorised local OWASP Juice Shop fixture; compressed 180-minute workflow rehearsal",
+      "cases": 15,
+      "results": {"PASS": 12, "FAIL": 1, "INCONCLUSIVE": 2},
+      "reproduced_fixture_defects": ["Basket quantity and delete controls lack accessible names (2/2)"],
+      "evidence_manifest": "labs/malaysia-testing-cup-2026/runs/20261105T183344Z-juice-shop/evidence/manifest.json"
+    }
+  ],
   "confirmed_defects": [],
-  "reproduction_results": [],
-  "reason": "The competition workflow is covered by integration tests, but no unfamiliar application run or 180-minute simulation has yet produced independent execution evidence.",
+  "reproduction_results": [
+    "The mapper failure was reproduced on a public saved bundle: 0 endpoints before the fix and 41 service-prefixed route hypotheses after the fix.",
+    "The full candidate suite passed in a disposable clone: 208 tests, 6 skipped."
+  ],
+  "reason": "The unfamiliar-application workflow and all six artifact categories now have bounded evidence, but the 180-minute run was compressed and the required real independent reviewers remain blocked.",
   "next_required_evidence": [
-    "Bounded crAPI diagnostic with two newly created owned identities",
-    "Blind OrangeHRM competition-mode run",
-    "Cross-application generalisation run",
-    "Full 180-minute simulation and scorecard"
+    "Literal non-compressed 180-minute simulation and scorecard",
+    "Real DeepSeek evaluation receipt for this frozen candidate",
+    "Real Claude review and isolated retest receipts for this frozen candidate"
   ]
 }
