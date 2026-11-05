@@ -398,7 +398,7 @@ class CodexResearchPlanner(CodexPlanner):
         return _normalize_research_decision(self._invoke(prompt, research_decision_schema(), effort))
 
 
-class CodexChainResearchPlanner(CodexPlanner):
+class _CodexChainResearchPlannerBase(CodexPlanner):
     """Codex planner for dependency-aware stateful research in an isolated lab."""
 
     decision_source = "hybrid"
@@ -407,7 +407,6 @@ class CodexChainResearchPlanner(CodexPlanner):
         super().__init__(timeout=timeout, model=model)
         self.routing_events: list[dict[str, Any]] = []
         self.last_decision_source = "model"
-
     @staticmethod
     def _empty_chain() -> dict[str, Any]:
         return {"decision_ids": [], "dependencies": [], "invariant_kind": "authorization",
@@ -441,6 +440,10 @@ class CodexChainResearchPlanner(CodexPlanner):
             "steps_remaining": context.get("steps_remaining"),
         })
         return decision
+
+
+class CodexChainResearchPlanner(_CodexChainResearchPlannerBase):
+    """Codex planner for dependency-aware stateful research in an isolated lab."""
 
     def decide(self, context: dict) -> dict:
         routine = self._routine_decision(context)
@@ -508,3 +511,9 @@ class CodexChainResearchPlanner(CodexPlanner):
             "duplicate_experiment_suppressed": duplicate,
         })
         return decision
+
+
+class CodexEvidenceGapResearchPlanner(CodexChainResearchPlanner):
+    """Opt-in Phase 5 planner; execution and validation boundaries remain unchanged."""
+
+    evidence_gap_enabled = True

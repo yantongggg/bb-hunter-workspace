@@ -12,6 +12,7 @@
       "items": {"$ref": "#/$defs/record"}
     },
     "metrics": {"$ref": "#/$defs/metrics"},
+    "metric_contract": {"$ref": "#/$defs/metric_contract"},
     "omissions": {
       "type": "array",
       "items": {
@@ -25,7 +26,7 @@
       }
     }
   },
-  "required": ["schema", "generated_utc", "source_commit", "records", "metrics", "omissions"],
+  "required": ["schema", "generated_utc", "source_commit", "records", "metrics", "metric_contract", "omissions"],
   "additionalProperties": false,
   "$defs": {
     "source": {
@@ -95,6 +96,54 @@
         "record_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}
       },
       "required": ["adoption_rate", "useful_experiment_rate", "independent_validation_rate", "false_confirmation_rate", "actual_vendor_acceptance_rate", "record_counts"],
+      "additionalProperties": false
+    },
+    "metric_contract": {
+      "type": "object",
+      "properties": {
+        "schema": {"const": "bb-hunter.security-research-metrics.v1"},
+        "compatibility": {
+          "type": "object",
+          "properties": {
+            "legacy_scalar_metrics_retained": {"const": true},
+            "record_identity": {"type": "string", "minLength": 1}
+          },
+          "required": ["legacy_scalar_metrics_retained", "record_identity"],
+          "additionalProperties": false
+        },
+        "metrics": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/metric_evidence"}
+        }
+      },
+      "required": ["schema", "compatibility", "metrics"],
+      "additionalProperties": false
+    },
+    "metric_evidence": {
+      "type": "object",
+      "properties": {
+        "key": {"type": "string", "minLength": 1},
+        "unit": {"enum": ["rate", "count", "tokens_per_root"]},
+        "value": {"type": ["number", "null"]},
+        "numerator": {"type": ["integer", "null"], "minimum": 0},
+        "denominator": {"type": ["integer", "null"], "minimum": 0},
+        "cohort": {"type": "string", "minLength": 1},
+        "observation_period": {
+          "type": "object",
+          "properties": {
+            "from": {"type": ["string", "null"], "format": "date-time"},
+            "to": {"type": ["string", "null"], "format": "date-time"}
+          },
+          "required": ["from", "to"],
+          "additionalProperties": false
+        },
+        "definition": {"type": "string", "minLength": 1},
+        "source_record_references": {
+          "type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true
+        },
+        "unavailable_reason": {"type": ["string", "null"]}
+      },
+      "required": ["key", "unit", "value", "numerator", "denominator", "cohort", "observation_period", "definition", "source_record_references", "unavailable_reason"],
       "additionalProperties": false
     }
   }

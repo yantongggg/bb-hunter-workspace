@@ -14,6 +14,7 @@ from .collaboration import digest, validate, validate_ack, validate_evidence, va
 
 
 SCHEMA_NAME = "bb-hunter.security-research-analytics.v1"
+METRICS_SCHEMA_NAME = "bb-hunter.security-research-metrics.v1"
 
 
 def _sha(path: Path) -> str:
@@ -36,15 +37,17 @@ def _source(root: Path, path: Path, ident: str) -> dict:
 
 
 def _record(*, root: Path, path: Path, ident: str, record_type: str, timestamp: str,
-            producer: str, refs: list[str], verification: str, **attributes: Any) -> dict:
+            producer: str, refs: list[str], verification: str,
+            identity_kind: str | None = None, **attributes: Any) -> dict:
     allowed = {
         "platform", "target", "status", "kind", "version", "model", "decision_source",
         "action", "outcome", "consumer", "approved", "requests", "input_tokens",
         "output_tokens", "runtime_seconds", "integrity_valid", "vendor_accepted",
     }
     safe = {key: attributes.get(key) for key in allowed if key in attributes}
+    identity = f"{identity_kind}:{ident}" if identity_kind else ident
     return {
-        "record_id": f"{record_type}:{ident}", "record_type": record_type,
+        "record_id": f"{record_type}:{identity}", "record_type": record_type,
         "timestamp": timestamp, "source": _source(root, path, ident),
         "provenance": {"producer": producer, "refs": sorted(set(refs))},
         "verification_status": verification, "attributes": safe,
@@ -146,6 +149,7 @@ def build_export(root: Path) -> dict[str, Any]:
             records.append(_record(
                 root=root, path=path, ident=f"{row['id']}@{row['version']}",
                 record_type="research_partner", timestamp=timestamp,
+                identity_kind=kind,
                 producer="xixi" if kind == "RC" else "bb-hunter",
                 refs=[f"{ref['id']}@{ref['version']}" for ref in row.get("links", []) + row.get("rc_refs", [])],
                 verification=verification, kind=kind, version=row["version"],
@@ -165,6 +169,7 @@ def build_export(root: Path) -> dict[str, Any]:
         records.append(_record(
             root=root, path=path, ident=f"{row['id']}@{row['version']}",
             record_type="research_partner", timestamp=timestamp,
+            identity_kind="REVIEW",
             producer="independent-reviewer", refs=[f"{row['id']}@{row['version']}"],
             verification="reviewed" if row["approved"] else "unverified",
             kind="REVIEW", version=row["version"], approved=row["approved"],
@@ -187,6 +192,7 @@ def build_export(root: Path) -> dict[str, Any]:
         records.append(_record(
             root=root, path=path, ident=f"ACK:{row['id']}@{row['version']}",
             record_type="research_partner", timestamp=timestamp, producer="xixi",
+            identity_kind="ACK",
             refs=[f"{row['id']}@{row['version']}"],
             verification="acknowledged" if bound else "unverified", kind="ACK",
             version=row["version"], consumer=row["consumer"], integrity_valid=bound,
@@ -294,14 +300,88 @@ def build_export(root: Path) -> dict[str, Any]:
         ),
         "record_counts": dict(sorted(counts.items())),
     }
+    metrics_contract = _metric_contract(records, benchmark, metrics)
     result = {
         "schema": SCHEMA_NAME, "generated_utc": core.utc_now(),
         "source_commit": _git_commit(root),
         "records": sorted(records, key=lambda row: (row["timestamp"], row["record_id"])),
-        "metrics": metrics, "omissions": omissions,
+        "metrics": metrics, "metric_contract": metrics_contract, "omissions": omissions,
     }
     validate_export(result, root / "contracts/security-research-analytics.v1.schema.json")
     return result
+
+
+def _metric_contract(records: list[dict], benchmark: dict, legacy: dict) -> dict:
+    """Source-bound operands while retaining v1 scalar metrics for compatibility."""
+    adoptions = [row for row in records if row["record_type"] == "model_adoption"]
+    frozen = [row for row in adoptions
+              if row["source"]["path"] == "artifacts/research-partner-value-phase4.summary.json"]
+    arms = list(benchmark.get("arms") or [])
+    benchmark_records = [row["record_id"] for row in records
+                         if row["source"]["path"] == "artifacts/research-partner-value-phase4.summary.json"]
+    timestamps = sorted(row["timestamp"] for row in records)
+    period = {"from": timestamps[0] if timestamps else None,
+              "to": timestamps[-1] if timestamps else None}
+    benchmark_time = _timestamp(benchmark.get("generated_utc"))
+
+    def metric(key: str, *, value: float | int | None, numerator: int | None,
+               denominator: int | None, cohort: str, definition: str,
+               refs: list[str], unavailable: str | None = None,
+               unit: str = "rate",
+               observation_period: dict | None = None) -> dict:
+        return {"key": key, "unit": unit, "value": value, "numerator": numerator,
+                "denominator": denominator, "cohort": cohort,
+                "observation_period": observation_period or period,
+                "definition": definition, "source_record_references": sorted(set(refs)),
+                "unavailable_reason": unavailable}
+
+    benchmark_period = {"from": benchmark_time, "to": benchmark_time}
+    root_total = len(arms)
+    validated = sum(int(row.get("independently_validated_roots") or 0) for row in arms)
+    missed = sum(int(row.get("missed_roots") or 0) for row in arms)
+    false = sum(int(row.get("false_confirmations") or 0) for row in arms)
+    interruptions = sum(int(row.get("runtime_interruptions") or 0) for row in arms)
+    provider_failures = sum(int(row.get("provider_failures") or 0) for row in arms)
+    total_tokens = sum(int(row.get("input_tokens") or 0) + int(row.get("output_tokens") or 0)
+                       for row in arms)
+    return {
+        "schema": METRICS_SCHEMA_NAME,
+        "compatibility": {
+            "legacy_scalar_metrics_retained": True,
+            "record_identity": "record_id adds a stable kind discriminator; source.id is unchanged",
+        },
+        "metrics": [
+            metric("rc_adoption_all", value=legacy["adoption_rate"],
+                   numerator=sum(row["attributes"].get("action") == "USE" for row in adoptions),
+                   denominator=len(adoptions), cohort="all exported model adoption decisions",
+                   definition="USE decisions divided by all source-linked adoption decisions.",
+                   refs=[row["record_id"] for row in adoptions]),
+            metric("rc_adoption_frozen_phase4", value=(sum(row["attributes"].get("action") == "USE" for row in frozen) / len(frozen) if frozen else None),
+                   numerator=sum(row["attributes"].get("action") == "USE" for row in frozen),
+                   denominator=len(frozen), cohort="Phase 4 RC arms B and C",
+                   definition="USE decisions divided by frozen arms that received RC context.",
+                   refs=[row["record_id"] for row in frozen], observation_period=benchmark_period),
+            metric("useful_experiment_candidates", value=None, numerator=None, denominator=None,
+                   cohort="Phase 4 frozen arms", definition="Predeclared useful experiment candidates divided by an explicitly exported eligible experiment cohort.",
+                   refs=benchmark_records, unavailable="legacy Phase 4 summary reports a rate but does not export its operands", observation_period=benchmark_period),
+            metric("independently_validated_root_causes", value=validated, numerator=validated, denominator=root_total,
+                   cohort="Phase 4 frozen arm-root opportunities", definition="Independently reproduced root causes over ground-truth root opportunities.",
+                   refs=benchmark_records, unit="count", observation_period=benchmark_period),
+            metric("false_confirmations", value=false, numerator=false, denominator=root_total,
+                   cohort="Phase 4 frozen arms", definition="Claims scored confirmed without a ground-truth root.", refs=benchmark_records, unit="count", observation_period=benchmark_period),
+            metric("missed_root_causes", value=missed, numerator=missed, denominator=root_total,
+                   cohort="Phase 4 frozen arm-root opportunities", definition="Ground-truth roots not independently validated by the arm.", refs=benchmark_records, unit="count", observation_period=benchmark_period),
+            metric("vendor_acceptance", value=None, numerator=None, denominator=None,
+                   cohort="explicit vendor outcome records", definition="Vendor-accepted outcomes over authoritative vendor outcomes.", refs=[], unavailable="no vendor outcome records"),
+            metric("token_efficiency", value=None, numerator=total_tokens, denominator=validated,
+                   cohort="Phase 4 frozen arms", definition="Input plus output tokens per independently validated root cause.", refs=benchmark_records,
+                   unavailable="no independently validated root cause; division by zero is not reported", unit="tokens_per_root", observation_period=benchmark_period),
+            metric("runtime_interruption", value=(interruptions / len(arms) if arms else None), numerator=interruptions, denominator=len(arms),
+                   cohort="Phase 4 frozen arms", definition="Arms with runtime interruptions divided by executed arms.", refs=benchmark_records, observation_period=benchmark_period),
+            metric("provider_failure", value=(provider_failures / len(arms) if arms else None), numerator=provider_failures, denominator=len(arms),
+                   cohort="Phase 4 frozen arms", definition="Recorded provider failures divided by executed arms.", refs=benchmark_records, observation_period=benchmark_period),
+        ],
+    }
 
 
 def _git_commit(root: Path) -> str | None:
@@ -319,6 +399,9 @@ def validate_export(payload: dict, schema_path: Path) -> None:
                     key=lambda error: str(error.path))
     if errors:
         raise ValueError("; ".join(f"{list(error.path)}: {error.message}" for error in errors[:10]))
+    record_ids = [row["record_id"] for row in payload["records"]]
+    if len(record_ids) != len(set(record_ids)):
+        raise ValueError("Analytics record_id values must be globally unique")
 
 
 def write_export(root: Path, output: Path) -> dict:

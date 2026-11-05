@@ -125,6 +125,29 @@ class AnalyticsExportTests(unittest.TestCase):
             self.assertIn("producer", row["provenance"])
             self.assertTrue(row["verification_status"])
 
+    def test_rc_and_review_keep_source_identity_but_have_unique_record_identity(self):
+        payload = build_export(ROOT)
+        ids = [row["record_id"] for row in payload["records"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        rows = [row for row in payload["records"]
+                if row["source"]["id"] == "RC-XIXI-20261105-IDENTITY-STATE-01@1"]
+        self.assertEqual({row["attributes"].get("kind") for row in rows}, {"RC", "REVIEW"})
+        self.assertEqual(len({row["record_id"] for row in rows}), 2)
+        self.assertEqual(len({row["source"]["id"] for row in rows}), 1)
+
+    def test_metric_contract_has_source_bound_operands_and_explicit_unknowns(self):
+        payload = build_export(ROOT)
+        metrics = {row["key"]: row for row in payload["metric_contract"]["metrics"]}
+        self.assertEqual((metrics["rc_adoption_all"]["numerator"],
+                          metrics["rc_adoption_all"]["denominator"]), (3, 4))
+        self.assertEqual((metrics["rc_adoption_frozen_phase4"]["numerator"],
+                          metrics["rc_adoption_frozen_phase4"]["denominator"]), (1, 2))
+        self.assertEqual((metrics["missed_root_causes"]["numerator"],
+                          metrics["missed_root_causes"]["denominator"]), (3, 3))
+        self.assertIsNone(metrics["useful_experiment_candidates"]["value"])
+        self.assertTrue(metrics["useful_experiment_candidates"]["unavailable_reason"])
+        self.assertIsNone(metrics["vendor_acceptance"]["value"])
+
 
 if __name__ == "__main__":
     unittest.main()
