@@ -55,10 +55,27 @@ def candidate() -> dict:
     }
 
 
-def feedback(root: Path) -> dict:
-    artifact = root / "platforms/lab/transport-lab/research/partnership_runs/RUN-TEST.json"
+def evidence_bundle(root: Path) -> dict:
+    bundle = {
+        "schema": "research-partners-evidence.v1",
+        "kind": "EVIDENCE",
+        "id": "EV-TRANSPORT-TEST",
+        "version": 1,
+        "created_utc": "2026-11-05T00:00:00Z",
+        "source": {"environment": "localhost", "artifact_sha256": "a" * 64},
+        "summary": {"http_requests": 1, "model_calls": 0, "candidate_count": 0,
+                    "fixture_confirmed_count": 0, "partnership_outcome": "INCONCLUSIVE"},
+        "privacy": {"sanitized": True, "raw_bodies_included": False,
+                    "credentials_included": False},
+    }
+    artifact = root / "collaboration/evidence/EV-TRANSPORT-TEST.v1.json"
     artifact.parent.mkdir(parents=True, exist_ok=True)
-    artifact.write_text('{"sanitized": true}\n')
+    artifact.write_text(json.dumps(bundle, indent=2) + "\n")
+    return bundle
+
+
+def feedback(root: Path) -> dict:
+    artifact = root / "collaboration/evidence/EV-TRANSPORT-TEST.v1.json"
     return {
         "schema": "research-partners.v1",
         "kind": "FB",
@@ -227,6 +244,7 @@ class GitExchangeTransportTests(unittest.TestCase):
 
         local_root = Path(self.tmp.name) / "bb-evidence"
         exchange = Exchange(local_root)
+        bundle = evidence_bundle(local_root)
         record = feedback(local_root)
         exchange.put(record)
         publisher = self.transport("bb-hunter")
@@ -236,8 +254,13 @@ class GitExchangeTransportTests(unittest.TestCase):
         self.assertTrue(receipt["read_back_verified"])
 
         xixi = self.transport("xixi")
+        blocked = xixi.fetch_outbox()
+        self.assertEqual(blocked["records"], [])
+        self.assertEqual(blocked["rejected"][0]["classification"], "evidence_unavailable")
+        evidence_receipt = publisher.publish_evidence(bundle)
+        self.assertTrue(evidence_receipt["read_back_verified"])
         outbox = xixi.fetch_outbox()
-        self.assertEqual([row["id"] for row in outbox], [record["id"]])
+        self.assertEqual([row["id"] for row in outbox["records"]], [record["id"]])
         ack = xixi.acknowledge(record["id"], 1)
         self.assertTrue(ack["read_back_verified"])
         self.assertEqual(xixi.acknowledge(record["id"], 1)["status"], "already_delivered")

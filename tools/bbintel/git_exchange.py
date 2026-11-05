@@ -6,13 +6,15 @@ never accepts, stores, or logs tokens and never writes to ``main``.
 from __future__ import annotations
 
 import json
+import hashlib
 import re
 import subprocess
 import tempfile
 from pathlib import Path
 
 from . import core
-from .collaboration import KINDS, digest, validate, validate_ack, validate_review
+from .collaboration import (KINDS, digest, validate, validate_ack,
+                            validate_evidence, validate_review)
 
 
 class GitExchangeError(RuntimeError):
@@ -62,6 +64,10 @@ def reject_sensitive_content(value: object) -> None:
     serialized = json.dumps(value, sort_keys=True, ensure_ascii=False)
     if any(pattern.search(serialized) for pattern in _SENSITIVE_PATTERNS):
         raise SensitiveContent("Collaboration record contains credential-like material")
+
+
+def _json_bytes(value: object) -> bytes:
+    return (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode()
 
 
 def _git(*args: str, cwd: Path | None = None) -> str:
@@ -188,6 +194,40 @@ class GitExchangeTransport:
             "record": {"id": record["id"], "version": record["version"]},
             "read_back_verified": True,
         }
+
+    def publish_evidence(self, bundle: dict) -> dict:
+        if self.role != "bb-hunter":
+            raise RoleViolation("Only BB Hunter may publish sanitized evidence bundles")
+        validate_evidence(bundle)
+        reject_sensitive_content(bundle)
+        path = Path("collaboration/evidence") / f"{bundle['id']}.v{bundle['version']}.json"
+        payload = _json_bytes(bundle)
+        expected = hashlib.sha256(payload).hexdigest()
+        with tempfile.TemporaryDirectory(prefix="bb-rp-evidence-") as tmp:
+            checkout = Path(tmp) / "repo"
+            self._clone(checkout)
+            destination = checkout / path
+            if destination.exists():
+                if hashlib.sha256(destination.read_bytes()).hexdigest() != expected:
+                    raise DeliveryConflict("Evidence ID + version exists with different content")
+                status = "already_delivered"
+            else:
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(payload)
+                _git("add", path.as_posix(), cwd=checkout)
+                _git("commit", "-m", f"exchange: publish {bundle['id']} v{bundle['version']}", cwd=checkout)
+                self._push_with_retry(checkout)
+                status = "delivered"
+            _git("fetch", "--quiet", "origin", self.branch, cwd=checkout)
+            raw = _git("show", f"origin/{self.branch}:{path.as_posix()}", cwd=checkout)
+            read_back = validate_evidence(json.loads(raw))
+            if hashlib.sha256(_json_bytes(read_back)).hexdigest() != expected:
+                raise DeliveryFailure("read_back_mismatch", "Remote evidence differs after push")
+            commit = _git("rev-parse", f"origin/{self.branch}", cwd=checkout)
+        return {"status": status, "branch": self.branch, "commit": commit,
+                "path": path.as_posix(), "sha256": expected,
+                "evidence": {"id": bundle["id"], "version": bundle["version"]},
+                "read_back_verified": True}
 
     def read_record(self, ident: str, version: int) -> dict:
         kind = ident.split("-", 1)[0]
@@ -337,10 +377,11 @@ class GitExchangeTransport:
         return {"accepted": accepted, "rejected": rejected, "branch": self.branch,
                 "commit": commit}
 
-    def fetch_outbox(self) -> list[dict]:
+    def fetch_outbox(self) -> dict:
         if self.role != "xixi":
             raise RoleViolation("Only xixi may consume the collaboration outbox")
         rows = []
+        rejected = []
         with tempfile.TemporaryDirectory(prefix="bb-rp-outbox-") as tmp:
             checkout = Path(tmp) / "repo"
             self._clone(checkout)
@@ -353,8 +394,50 @@ class GitExchangeTransport:
                     reject_sensitive_content(row)
                     if row["kind"] != kind or path.resolve() != (checkout / self.record_path(row)).resolve():
                         raise DeliveryFailure("invalid_outbox", "Outbox record uses a non-canonical path")
+                    try:
+                        self._verify_remote_provenance(checkout, row)
+                    except EvidenceIntegrityError:
+                        rejected.append({"id": row["id"], "version": row["version"],
+                                         "classification": "evidence_unavailable"})
+                        continue
                     rows.append(row)
-        return sorted(rows, key=lambda row: (row["kind"], row["id"], row["version"]))
+            commit = _git("rev-parse", "HEAD", cwd=checkout)
+        return {"records": sorted(rows, key=lambda row: (row["kind"], row["id"], row["version"])),
+                "rejected": rejected, "branch": self.branch, "commit": commit}
+
+    @staticmethod
+    def _verify_remote_feedback(checkout: Path, row: dict) -> None:
+        relative = Path(row["run"]["artifact"])
+        artifact = (checkout / relative).resolve()
+        evidence_root = (checkout / "collaboration/evidence").resolve()
+        if (not artifact.is_file() or artifact.is_symlink() or
+                not artifact.is_relative_to(evidence_root)):
+            raise EvidenceIntegrityError("Feedback evidence is unavailable on the exchange branch")
+        bundle = validate_evidence(json.loads(artifact.read_text()))
+        reject_sensitive_content(bundle)
+        if hashlib.sha256(artifact.read_bytes()).hexdigest() != row["run"]["sha256"]:
+            raise EvidenceIntegrityError("Feedback evidence hash differs on the exchange branch")
+
+    @classmethod
+    def _verify_remote_provenance(cls, checkout: Path, row: dict,
+                                  active: set | None = None) -> None:
+        active = set() if active is None else active
+        key = (row["id"], row["version"])
+        if key in active:
+            raise EvidenceIntegrityError("Cyclic remote collaboration provenance")
+        active.add(key)
+        if row["kind"] == "FB":
+            cls._verify_remote_feedback(checkout, row)
+        for link in row.get("links", []) + row.get("rc_refs", []):
+            kind = link["id"].split("-", 1)[0]
+            if kind not in KINDS:
+                raise EvidenceIntegrityError("Unknown linked record kind")
+            path = checkout / "collaboration" / KINDS[kind] / f"{link['id']}.v{link['version']}.json"
+            if not path.is_file() or path.is_symlink():
+                raise EvidenceIntegrityError("Linked remote record is unavailable")
+            linked = validate(json.loads(path.read_text()))
+            cls._verify_remote_provenance(checkout, linked, active)
+        active.remove(key)
 
     def acknowledge(self, ident: str, version: int) -> dict:
         if self.role != "xixi":
@@ -374,6 +457,7 @@ class GitExchangeTransport:
             if record["id"] != ident or record["version"] != version:
                 raise DeliveryFailure("outbox_mismatch", "Outbox record path identity mismatch")
             reject_sensitive_content(record)
+            self._verify_remote_provenance(checkout, record)
             expected = digest(record)
             destination = checkout / ack_path
             if destination.exists():

@@ -65,6 +65,18 @@ def validate_ack(record: dict) -> dict:
     return record
 
 
+def validate_evidence(record: dict) -> dict:
+    try:
+        from jsonschema import Draft202012Validator
+    except ImportError as exc:
+        raise RuntimeError('Install requirements-collaboration.txt before using collaboration') from exc
+    schema = core.read_json(SCHEMAS / 'EVIDENCE.schema.json')
+    errors = sorted(Draft202012Validator(schema).iter_errors(record), key=lambda e: str(e.path))
+    if errors:
+        raise ValueError('; '.join(f'{list(e.path)}: {e.message}' for e in errors[:5]))
+    return record
+
+
 class Exchange:
     def __init__(self, root: Path | None = None):
         self.root = Path(root or core.ROOT).resolve()

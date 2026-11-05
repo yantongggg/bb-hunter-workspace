@@ -53,6 +53,9 @@ def main():
     publish.add_argument('--role', required=True, choices=('xixi', 'bb-hunter'))
     publish.add_argument('--evidence-root', type=Path)
     add_git_location(publish)
+    publish_evidence = sub.add_parser('git-publish-evidence')
+    publish_evidence.add_argument('file', type=Path)
+    add_git_location(publish_evidence)
     remote_review = sub.add_parser('git-review')
     for field in ('id', 'version', 'reviewer', 'reason'):
         remote_review.add_argument('--' + field, required=True,
@@ -75,11 +78,15 @@ def main():
         role = {'git-review': 'reviewer', 'git-sync': 'bb-hunter',
                 'git-outbox': 'xixi', 'git-ack': 'xixi'}.get(args.action,
                 getattr(args, 'role', ''))
+        if args.action == 'git-publish-evidence':
+            role = 'bb-hunter'
         transport = GitExchangeTransport(remote=remote, branch=args.branch, role=role)
         if args.action == 'git-publish':
             record = validate(core.read_json(args.file))
             evidence = Exchange(args.evidence_root.resolve()) if args.evidence_root else None
             result = transport.publish_record(record, evidence_exchange=evidence)
+        elif args.action == 'git-publish-evidence':
+            result = transport.publish_evidence(core.read_json(args.file))
         elif args.action == 'git-review':
             result = transport.publish_review(args.id, args.version, approve=args.approve,
                                               reviewer=args.reviewer, reason=args.reason)
