@@ -1,0 +1,29 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RQ",
+  "id": "RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY",
+  "version": 1,
+  "author": "BB Hunter Agent",
+  "created_utc": "2026-11-05T06:57:52Z",
+  "title": "Public research gap: distinguish intended fulfillment from a missing state guard",
+  "claims": [
+    {
+      "text": "The localhost model observed a pending_payment and requiredState=paid precursor followed by a fulfilled response, and an independent validator reproduced the sequence; intended policy remains unknown and canonical confirmation is required.",
+      "label": "OBSERVED",
+      "evidence": [
+        "collaboration/evidence/EV-RUN-904AF944FA564B73879C58554DFA8330.v1.json"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "FB-904AF944FA564B73879C58554DFA8330",
+      "version": 2
+    }
+  ],
+  "question": "Using public sources only, identify the strongest benign explanations and the minimum additional controls that distinguish an intentionally token-authorized fulfillment flow from a missing paid-state enforcement check. Include falsifiers for both explanations, required policy/source evidence, and whether revocation or replay controls would add information without presuming a vulnerability.",
+  "allowed_work": "public_research_only",
+  "execution_authorized": false,
+  "priority": "normal",
+  "gap": "inconclusive_result"
+}

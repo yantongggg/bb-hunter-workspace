@@ -1,0 +1,29 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RQ",
+  "id": "RQ-49CD31C9E51964FFD9AC723C",
+  "version": 2,
+  "author": "BB Hunter Agent",
+  "created_utc": "2026-11-05T04:50:00Z",
+  "title": "Public research gap: observed-shop (consumer-verifiable evidence)",
+  "claims": [
+    {
+      "text": "The localhost run produced fixture signals but no independently validated partnership result.",
+      "label": "OBSERVED",
+      "evidence": [
+        "collaboration/evidence/EV-RUN-62559B393C71480F9A5B97A5CE466F52.v1.json"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "FB-62559B393C71480F9A5B97A5CE466F52",
+      "version": 2
+    }
+  ],
+  "question": "Find public alternative explanations, missing prerequisites, falsifiers, and cross-interface analogies for this inconclusive localhost result. Do not infer a target vulnerability or execute target requests.",
+  "allowed_work": "public_research_only",
+  "execution_authorized": false,
+  "priority": "normal",
+  "gap": "inconclusive_result"
+}

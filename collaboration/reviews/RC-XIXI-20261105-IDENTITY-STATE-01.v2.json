@@ -1,0 +1,11 @@
+{
+  "schema": "research-partners-review.v1",
+  "kind": "REVIEW",
+  "id": "RC-XIXI-20261105-IDENTITY-STATE-01",
+  "version": 2,
+  "sha256": "f8ac01490b7e526ddb930add56c380ff9fccc823a66b831a12f3c4a01dbcb85c",
+  "approved": true,
+  "reviewer": "bb-hunter-independent-reviewer",
+  "reason": "PASS: primary Stripe, RFC 7662/7009, and AWS documentation supports the provider-specific claims; RC explicitly keeps fixture policy, technology, causal state, effect count, and root cause UNKNOWN, and supplies discriminating falsifiers plus negative controls.",
+  "utc": "2026-11-05T07:28:46Z"
+}
