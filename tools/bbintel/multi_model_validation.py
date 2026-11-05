@@ -491,13 +491,16 @@ def _bound_record(
     record: dict[str, Any] | None,
     availability: dict[str, Any] | None,
     manifest: dict[str, Any] | None,
+    *,
+    require_digest: bool = True,
 ) -> dict[str, Any]:
     if record is None:
         return availability or {"status": "PENDING"}
     if not manifest:
         return {**record, "status": "FAIL", "invalidated_reason": "manifest missing"}
-    if (record.get("candidate_commit") != manifest.get("candidate_commit") or
-            record.get("candidate_digest") != manifest.get("candidate_digest")):
+    if record.get("candidate_commit") != manifest.get("candidate_commit"):
+        return {**record, "status": "FAIL", "invalidated_reason": "candidate changed"}
+    if require_digest and record.get("candidate_digest") != manifest.get("candidate_digest"):
         return {**record, "status": "FAIL", "invalidated_reason": "candidate changed"}
     return record
 
@@ -526,8 +529,13 @@ def validation_center(root: Path | None = None) -> dict[str, Any]:
     claude = _read_optional(root / "claude" / "code-review.json")
     claude_retest = _read_optional(root / "claude" / "retest-results.json")
     claude_availability = _read_optional(root / "claude" / "availability.json")
-    regression = _bound_record(_read_optional(root / "codex" / "test-results.json"), None, manifest)
-    competition = _bound_record(_read_optional(root / "codex" / "competition-results.json"), None, manifest)
+    regression = _bound_record(
+        _read_optional(root / "codex" / "test-results.json"), None, manifest, require_digest=False
+    )
+    competition = _bound_record(
+        _read_optional(root / "codex" / "competition-results.json"), None, manifest,
+        require_digest=False,
+    )
     final = _read_optional(root / "final" / "acceptance.json")
     deepseek_state = _bound_record(deepseek, deepseek_availability, manifest)
     claude_state = _bound_record(claude, claude_availability, manifest)

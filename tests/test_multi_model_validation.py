@@ -216,6 +216,12 @@ class MultiModelValidationTests(unittest.TestCase):
         self.assertEqual(result["status"], "FAIL")
         self.assertEqual(result["invalidated_reason"], "candidate changed")
 
+    def test_execution_record_binds_commit_without_circular_manifest_digest(self):
+        manifest = {"candidate_commit": "same", "candidate_digest": "digest"}
+        execution = {"status": "PASS", "candidate_commit": "same"}
+        result = mmv._bound_record(execution, None, manifest, require_digest=False)
+        self.assertEqual(result["status"], "PASS")
+
 
 if __name__ == "__main__":
     unittest.main()
