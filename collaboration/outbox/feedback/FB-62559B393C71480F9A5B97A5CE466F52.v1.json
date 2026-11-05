@@ -1,0 +1,36 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "FB",
+  "id": "FB-62559B393C71480F9A5B97A5CE466F52",
+  "version": 1,
+  "author": "BB Hunter Agent",
+  "created_utc": "2026-11-05T04:45:28Z",
+  "title": "Research feedback: observed-shop",
+  "links": [],
+  "claims": [
+    {
+      "text": "No independently validated result; status codes or skipped experiments are not proof.",
+      "label": "OBSERVED",
+      "evidence": [
+        "platforms/lab/observed-shop/research/partnership_runs/RUN-62559B393C71480F9A5B97A5CE466F52.json"
+      ]
+    }
+  ],
+  "run": {
+    "platform": "lab",
+    "target": "observed-shop",
+    "id": "RUN-62559B393C71480F9A5B97A5CE466F52",
+    "artifact": "platforms/lab/observed-shop/research/partnership_runs/RUN-62559B393C71480F9A5B97A5CE466F52.json",
+    "sha256": "b0bb64a9c534dfb9a109216a324f93070c5074efc1ff6b6fa35a2dea3320e247"
+  },
+  "hypothesis_ids": [],
+  "rc_refs": [],
+  "outcome": "INCONCLUSIVE",
+  "reason": "No independently validated result; status codes or skipped experiments are not proof.",
+  "metrics": {
+    "http_requests": 6,
+    "model_calls": 0,
+    "tokens": {},
+    "runtime_seconds": null
+  }
+}
