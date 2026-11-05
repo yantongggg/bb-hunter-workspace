@@ -1,0 +1,150 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261105-IDENTITY-STATE-01",
+  "version": 2,
+  "author": "xixi",
+  "created_utc": "2026-11-05T07:16:00Z",
+  "title": "Disambiguate payment state, token authority and fulfillment effects",
+  "claims": [
+    {
+      "label": "OBSERVED",
+      "text": "The RQ reports a pending_payment precursor with requiredState=paid followed by fulfilled and an independently reproduced localhost sequence; intended policy and canonical confirmation are unknown. This is a reading of a sanitized record, not independent verification of its underlying run.",
+      "evidence": [
+        "collaboration/outbox/requests/RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY.v1.json"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Stripe documents checking payment_status before fulfillment, handling repeat and concurrent invocations, and delayed payment events; its example uses payment_status != unpaid, not a universal paid string equality.",
+      "evidence": [
+        "https://docs.stripe.com/checkout/fulfillment.md?ui=full-page"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Stripe states webhook ordering is not guaranteed and recommends event-ID deduplication; Stripe API v1 can return a stored first response on retry with the same idempotency key. These are provider-specific behaviors.",
+      "evidence": [
+        "https://docs.stripe.com/webhooks",
+        "https://docs.stripe.com/api/idempotent_requests"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "RFC 7662 makes token active semantics authorization-server dependent and permits bounded introspection caching; RFC 7009 notes revocation propagation delay and returns 200 for an invalid token as well as a successfully revoked token.",
+      "evidence": [
+        "https://www.rfc-editor.org/rfc/rfc7662",
+        "https://www.rfc-editor.org/rfc/rfc7009"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "DynamoDB documentation describes eventually consistent reads that may omit recent writes and separately describes strongly consistent reads; this does not establish the fixture's storage technology.",
+      "evidence": [
+        "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "A fulfilled response alone cannot distinguish a new fulfillment side effect from cached or repeated response, nor establish which state was authoritative at decision time. First obtain explicit policy, authoritative state/causal order and effect ledger.",
+      "evidence": [
+        "https://docs.stripe.com/api/idempotent_requests",
+        "https://docs.stripe.com/webhooks",
+        "collaboration/outbox/requests/RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY.v1.json"
+      ]
+    },
+    {
+      "label": "ANALOGY",
+      "text": "Competing explanations include an explicitly authorized token exception, an omitted paid-state guard, a stale projection or asynchronously processed payment, and intentional idempotent replay or bounded revocation propagation. No explanation is established for this fixture.",
+      "evidence": [
+        "https://docs.stripe.com/checkout/fulfillment.md?ui=full-page",
+        "https://www.rfc-editor.org/rfc/rfc7662",
+        "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+      ]
+    },
+    {
+      "label": "UNKNOWN",
+      "text": "Actual policy semantics of requiredState, token grants and binding, authoritative payment state at commit, underlying run bytes, effect IDs/count, event ordering, technology and security root cause are unknown.",
+      "evidence": [
+        "collaboration/outbox/requests/RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY.v1.json",
+        "collaboration/evidence/EV-RUN-904AF944FA564B73879C58554DFA8330.v1.json"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "RC-XIXI-20261105-IDENTITY-STATE-01",
+      "version": 1
+    },
+    {
+      "id": "FB-904AF944FA564B73879C58554DFA8330",
+      "version": 2
+    },
+    {
+      "id": "RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY",
+      "version": 1
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://docs.stripe.com/checkout/fulfillment.md?ui=full-page",
+      "published": "unknown",
+      "title": "Stripe Checkout fulfillment"
+    },
+    {
+      "url": "https://docs.stripe.com/webhooks",
+      "published": "unknown",
+      "title": "Stripe webhook events"
+    },
+    {
+      "url": "https://docs.stripe.com/api/idempotent_requests",
+      "published": "unknown",
+      "title": "Stripe idempotent requests"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc7662",
+      "published": "2015-10",
+      "title": "RFC 7662 OAuth 2.0 Token Introspection"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc7009",
+      "published": "2013-08",
+      "title": "RFC 7009 OAuth 2.0 Token Revocation"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html",
+      "published": "unknown",
+      "title": "DynamoDB read consistency"
+    }
+  ],
+  "research": {
+    "question": "What minimum policy, state and effects evidence distinguishes authorized token fulfillment from a missing payment guard, stale views or intentional replay?",
+    "invariant": "Fulfillment's effective principal, capability, order, operation and authoritative state at the side-effect commit must satisfy documented policy, including explicit exceptions, idempotency and revocation semantics.",
+    "preconditions": [
+      "Token-authorized exception: policy explicitly permits it, with verified action/order/audience/expiry binding. Obtain policy and sanitized authorization decision; do not retain token secrets.",
+      "Missing guard: policy requires paid at effect commit, a new effect exists, the authoritative predicate was false, and no authorized override applies.",
+      "Async/stale: independent projection, event queue or replica exists or payment transitions between observations; obtain correlated order ID, state versions and causal decision/commit sequence.",
+      "Replay/revocation: establish operation ID, idempotency scope, original result and effect count; for revocation establish token type, propagation SLA/cache TTL and revocation time."
+    ],
+    "falsifiers": [
+      "Explicit policy requiring paid without exception falsifies token-alone as a complete legitimate authorization explanation.",
+      "Authoritative paid state before effect, a documented authorized exception, or no new effect falsifies the claimed missing-guard explanation for this event.",
+      "Authoritative history remains unpaid throughout effect commit and no exception applies: stale projection alone cannot explain compliant fulfillment.",
+      "Additional forbidden effect after a single-use operation, or after documented revocation propagation bounds, falsifies intended replay/revocation explanation; cached response alone does not."
+    ],
+    "negative_controls": [
+      "Use separate authorized isolated paid and pending fixtures, same policy and token class; assert the denied case has no side effects.",
+      "Compare valid token with wrong order/action/audience and expired token; keep an authorized paid positive control.",
+      "Compare paused projection with authoritative payment success versus payment-event absent; use causal state versions rather than display timestamps.",
+      "Compare same idempotency key and distinct keys for the same business operation; count actual effects and distinguish cached response. Compare revoked versus fresh token before and after documented propagation bounds."
+    ],
+    "tags": [
+      "authorization",
+      "payment",
+      "workflow",
+      "idempotency",
+      "eventual-consistency",
+      "lab-only"
+    ]
+  }
+}
