@@ -7,6 +7,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from bbintel.agent_runner import CodexChainResearchPlanner, CodexEvidenceGapResearchPlanner
 from bbintel.evidence_gap import build_evidence_gap_frontier
+from bbintel.surface import SurfaceCatalog
 
 
 def context(route="/v9/parcels/{parcelKey}", field="parcelKey"):
@@ -57,6 +58,15 @@ class EvidenceGapTests(unittest.TestCase):
         self.assertFalse(getattr(CodexChainResearchPlanner(timeout=1),
                                  "evidence_gap_enabled", False))
         self.assertTrue(CodexEvidenceGapResearchPlanner(timeout=1).evidence_gap_enabled)
+
+    def test_surface_catalog_does_not_hide_unseen_version_or_service_routes(self):
+        catalog = SurfaceCatalog()
+        self.assertIsNotNone(catalog.add('/v8/parcels/{parcelKey}', methods=['GET'],
+                                         source='fixture', source_type='javascript'))
+        self.assertIsNotNone(catalog.add('/service/cases/{caseNonce}', methods=['GET'],
+                                         source='fixture', source_type='javascript'))
+        self.assertIsNone(catalog.add('/assets/app.js', methods=['GET'],
+                                      source='fixture', source_type='javascript'))
 
 
 if __name__ == "__main__":

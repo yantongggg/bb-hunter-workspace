@@ -38,10 +38,16 @@ _QUERY_NAME = re.compile(r'''[?&]([A-Za-z][A-Za-z0-9_]{0,63})=''')
 
 def _interesting(path: str) -> bool:
     lower = path.lower()
-    return any(part in lower for part in (
+    if any(part in lower for part in (
         "/api", "/v1", "/v2", "/v3", "/graphql", "/admin", "/internal",
         "/export", "/webhook", "/oauth", "/auth", "/rest", "/rpc",
-    ))
+    )):
+        return True
+    # Versioned and service-style APIs must not disappear merely because their
+    # vocabulary was absent from the original shortlist. Static assets remain
+    # excluded; paths still pass same-origin and normalization checks elsewhere.
+    return bool(re.search(r"(?:^|/)v[0-9]+(?:/|$)", lower) or
+                re.search(r"(?:^|/)(?:service|gateway|backend)(?:/|$)", lower))
 
 
 def _clean_name(name: str) -> str | None:
