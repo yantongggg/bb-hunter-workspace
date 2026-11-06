@@ -130,6 +130,9 @@ fresh state before promotion.
   error create a chain of apparent product failures.
 - Capture the screenshot, response or state snapshot while the claimed state is
   still visible. Recheck every evidence path before report finalization.
+- For asynchronous logs or UI, mark the exact assertion boundary (message,
+  timestamp or state). Do not treat a later prompt or refresh as a different
+  result unless the tested invariant actually changed.
 - For a state-changing negative test, record before-state, apply one delta,
   record after-state, restore the owned fixture when possible, and verify the
   restoration. A confirmation message alone is not proof of persisted impact.
