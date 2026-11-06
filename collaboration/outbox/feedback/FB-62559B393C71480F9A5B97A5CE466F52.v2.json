@@ -1,0 +1,36 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "FB",
+  "id": "FB-62559B393C71480F9A5B97A5CE466F52",
+  "version": 2,
+  "author": "BB Hunter Agent",
+  "created_utc": "2026-11-05T04:50:00Z",
+  "title": "Research feedback: observed-shop (consumer-verifiable evidence)",
+  "links": [],
+  "claims": [
+    {
+      "text": "No independently validated partnership result; fixture confirmation remains separate.",
+      "label": "OBSERVED",
+      "evidence": [
+        "collaboration/evidence/EV-RUN-62559B393C71480F9A5B97A5CE466F52.v1.json"
+      ]
+    }
+  ],
+  "run": {
+    "platform": "lab",
+    "target": "observed-shop",
+    "id": "RUN-62559B393C71480F9A5B97A5CE466F52",
+    "artifact": "collaboration/evidence/EV-RUN-62559B393C71480F9A5B97A5CE466F52.v1.json",
+    "sha256": "ebe4345cde64297c1d51cd2b5562c1a253df590455850a775cddd1e010c22873"
+  },
+  "hypothesis_ids": [],
+  "rc_refs": [],
+  "outcome": "INCONCLUSIVE",
+  "reason": "No independently validated partnership result; fixture confirmation remains separate.",
+  "metrics": {
+    "http_requests": 6,
+    "model_calls": 0,
+    "tokens": {},
+    "runtime_seconds": null
+  }
+}

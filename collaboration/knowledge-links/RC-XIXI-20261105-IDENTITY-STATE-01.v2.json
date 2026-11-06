@@ -1,0 +1,15 @@
+{
+  "candidate": {
+    "id": "RC-XIXI-20261105-IDENTITY-STATE-01",
+    "version": 2
+  },
+  "layer1_source_ids": [
+    "SRC-RC-6CFD8159295598CAA1186FC2",
+    "SRC-RC-43794D50912B3ED968671D42",
+    "SRC-RC-037177A4A0A86B13C77B5206",
+    "SRC-RC-8B0A8D60BCB34220B9A21CC3",
+    "SRC-RC-FB809888A902120BFFAB1C75",
+    "SRC-RC-2DEC8AE41C887075AFD86F24"
+  ],
+  "promotion": "Existing Knowledge Curator validation and review pipeline only"
+}

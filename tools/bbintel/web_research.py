@@ -374,7 +374,9 @@ def _metrics(state: dict[str, Any], planner: Any, executor: ExperimentExecutor,
 
 
 def run_web_research(platform: str, target: str, *, max_experiments: int, planner: Any,
-                     validate: bool = True, surface_files: Iterable[Path] = ()) -> dict[str, Any]:
+                     validate: bool = True, surface_files: Iterable[Path] = (),
+                     collaboration: bool = True,
+                     collaboration_feedback: bool = True) -> dict[str, Any]:
     """Run a fresh generalized research session; credentials never enter state."""
     if not 2 <= max_experiments <= 100:
         raise ValueError("Research budget must be 2 to 100 model-driven experiments")
@@ -447,6 +449,11 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
         },
     }
 
+    from .partnership import Partnership
+    partner = Partnership(platform, target) if collaboration else None
+    if partner:
+        partner.context("research_start")
+
     def context_for(phase: str, remaining: int) -> dict[str, Any]:
         objectives = {
             "workflow_bootstrap": (
@@ -511,14 +518,23 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
             ) if row.get(key) is not None} for row in state["chains"][-8:]]
             context["chain_opportunities"] = chain_opportunities
             context["chain_validation_available"] = phase == "research"
+        if partner:
+            context["research_partnership"] = partner.context(phase)
         return context
 
     def safe_decide(phase: str, remaining: int) -> dict[str, Any]:
+        if partner:
+            partner.commit_decisions(state["decisions"])
         context = context_for(phase, remaining)
         serialized_context = json.dumps(context, ensure_ascii=False)
         if auth.contains_secret(serialized_context):
             raise RuntimeError("Credential material reached planner context")
-        return planner.decide(context)
+        decision = planner.decide(context)
+        if partner:
+            if auth.contains_secret(json.dumps(decision, ensure_ascii=False)):
+                raise RuntimeError("Credential material reached planner decision")
+            partner.prepare_decision(decision, f"D-{len(state['decisions']) + 1:03d}")
+        return decision
 
     def close_journal_cleanup(cleanup_record: dict[str, Any]) -> None:
         if not journal or cleanup_record.get("outcome") != "compensation_observed":
@@ -975,4 +991,11 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
     chain_validation_dir = research_dir(platform, target) / "independent_chain_validations"
     for row in state["chain_validations"]:
         write_json(chain_validation_dir / (row["chain_id"] + ".json"), row)
+    if partner:
+        feedback = partner.finish(state, emit_feedback=collaboration_feedback)
+        if feedback:
+            state["partnership_feedback"] = {"id": feedback["id"], "version": feedback["version"]}
+        else:
+            state["partnership_feedback"] = None
+        write_json(_state_path(platform, target), state)
     return state

@@ -1,0 +1,15 @@
+{
+  "id": "SRC-RC-43794D50912B3ED968671D42",
+  "title": "Stripe webhook events",
+  "url": "https://docs.stripe.com/webhooks",
+  "published": "unknown",
+  "verification_status": "unverified",
+  "pipeline_status": "source_recorded",
+  "collaboration_ref": {
+    "id": "RC-XIXI-20261105-IDENTITY-STATE-01",
+    "version": 2
+  },
+  "schema": "bbintel.source.v1",
+  "layer": 1,
+  "recorded_utc": "2026-11-05T07:34:30Z"
+}

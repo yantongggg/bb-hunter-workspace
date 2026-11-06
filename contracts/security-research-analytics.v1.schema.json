@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bb-hunter:security-research-analytics:v1",
+  "title": "Security Research Command Center read-only analytics export",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "bb-hunter.security-research-analytics.v1"},
+    "generated_utc": {"type": "string", "format": "date-time"},
+    "source_commit": {"type": ["string", "null"], "pattern": "^[a-f0-9]{40}$"},
+    "records": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/record"}
+    },
+    "metrics": {"$ref": "#/$defs/metrics"},
+    "omissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_id": {"type": "string", "minLength": 1},
+          "reason": {"enum": ["missing_timestamp", "invalid_record", "sensitive_record", "unsupported_schema"]}
+        },
+        "required": ["source_id", "reason"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schema", "generated_utc", "source_commit", "records", "metrics", "omissions"],
+  "additionalProperties": false,
+  "$defs": {
+    "source": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "pattern": "^(ctf|platforms|collaboration|artifacts)/"},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      },
+      "required": ["id", "path", "sha256"],
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "producer": {"enum": ["bb-hunter", "xixi", "independent-reviewer", "deepseek", "fixture-oracle", "unknown"]},
+        "refs": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+      },
+      "required": ["producer", "refs"],
+      "additionalProperties": false
+    },
+    "attributes": {
+      "type": "object",
+      "properties": {
+        "platform": {"type": ["string", "null"]},
+        "target": {"type": ["string", "null"]},
+        "status": {"type": ["string", "null"]},
+        "kind": {"type": ["string", "null"]},
+        "version": {"type": ["integer", "null"], "minimum": 1},
+        "model": {"type": ["string", "null"]},
+        "decision_source": {"type": ["string", "null"]},
+        "action": {"type": ["string", "null"]},
+        "outcome": {"type": ["string", "null"]},
+        "consumer": {"type": ["string", "null"]},
+        "approved": {"type": ["boolean", "null"]},
+        "requests": {"type": ["integer", "null"], "minimum": 0},
+        "input_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "output_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "runtime_seconds": {"type": ["number", "null"], "minimum": 0},
+        "integrity_valid": {"type": ["boolean", "null"]},
+        "vendor_accepted": {"type": ["boolean", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "record": {
+      "type": "object",
+      "properties": {
+        "record_id": {"type": "string", "minLength": 1},
+        "record_type": {"enum": ["ctf_outcome", "finding_lifecycle", "research_partner", "model_adoption", "model_review", "deepseek_review", "model_run", "evidence_integrity", "vendor_acceptance"]},
+        "timestamp": {"type": "string", "format": "date-time"},
+        "source": {"$ref": "#/$defs/source"},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "verification_status": {"enum": ["unverified", "reviewed", "acknowledged", "advisory", "inconclusive", "disproved", "independently_validated", "canonical_confirmed", "vendor_accepted", "integrity_verified"]},
+        "attributes": {"$ref": "#/$defs/attributes"}
+      },
+      "required": ["record_id", "record_type", "timestamp", "source", "provenance", "verification_status", "attributes"],
+      "additionalProperties": false
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "adoption_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "useful_experiment_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "independent_validation_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "false_confirmation_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "actual_vendor_acceptance_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "record_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}
+      },
+      "required": ["adoption_rate", "useful_experiment_rate", "independent_validation_rate", "false_confirmation_rate", "actual_vendor_acceptance_rate", "record_counts"],
+      "additionalProperties": false
+    }
+  }
+}

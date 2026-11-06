@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:research-partners:EVIDENCE",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "research-partners-evidence.v1"},
+    "kind": {"const": "EVIDENCE"},
+    "id": {"type": "string", "pattern": "^EV-[A-Z0-9-]+$"},
+    "version": {"type": "integer", "minimum": 1},
+    "created_utc": {"type": "string", "minLength": 1, "maxLength": 100},
+    "source": {
+      "type": "object",
+      "properties": {
+        "environment": {"const": "localhost"},
+        "artifact_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      },
+      "required": ["environment", "artifact_sha256"],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "http_requests": {"type": "integer", "minimum": 0},
+        "model_calls": {"type": "integer", "minimum": 0},
+        "candidate_count": {"type": "integer", "minimum": 0},
+        "fixture_confirmed_count": {"type": "integer", "minimum": 0},
+        "partnership_outcome": {"enum": ["NEGATIVE", "INCONCLUSIVE", "BLOCKED", "DUPLICATE", "VALIDATED"]}
+      },
+      "required": ["http_requests", "model_calls", "candidate_count", "fixture_confirmed_count", "partnership_outcome"],
+      "additionalProperties": false
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "identifier": {"type": "string", "minLength": 1, "maxLength": 200},
+        "cli_version": {"type": "string", "minLength": 1, "maxLength": 100},
+        "calls": {"type": "integer", "minimum": 0},
+        "successful_calls": {"type": "integer", "minimum": 0},
+        "tokens": {
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        }
+      },
+      "required": ["identifier", "cli_version", "calls", "successful_calls", "tokens"],
+      "additionalProperties": false
+    },
+    "collaboration": {
+      "type": "object",
+      "properties": {
+        "rc": {
+          "type": "object",
+          "properties": {
+            "id": {"type": "string", "pattern": "^RC-[A-Z0-9-]+$"},
+            "version": {"type": "integer", "minimum": 1},
+            "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+          },
+          "required": ["id", "version", "sha256"],
+          "additionalProperties": false
+        },
+        "terminal_status": {"enum": ["RECEIVED", "CONSIDERED", "USED", "SKIPPED"]},
+        "decision_source": {"enum": ["model", "deterministic_preprocessing", "scripted", "unknown"]},
+        "decision_id": {"type": "string", "minLength": 1, "maxLength": 200},
+        "action": {"enum": ["USE", "SKIP", "DEFER"]},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 1000}
+      },
+      "required": ["rc", "terminal_status", "decision_source", "decision_id", "action", "reason"],
+      "additionalProperties": false
+    },
+    "research": {
+      "type": "object",
+      "properties": {
+        "fixture_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "model_driven_experiments": {"type": "integer", "minimum": 0},
+        "deterministic_preprocessing_experiments": {"type": "integer", "minimum": 0},
+        "independently_validated_chains": {"type": "integer", "minimum": 0},
+        "canonical_confirmation_required": {"type": "boolean"},
+        "interruption": {"type": ["string", "null"], "maxLength": 1000}
+      },
+      "required": ["fixture_sha256", "model_driven_experiments",
+                   "deterministic_preprocessing_experiments", "independently_validated_chains",
+                   "canonical_confirmation_required", "interruption"],
+      "additionalProperties": false
+    },
+    "cleanup": {
+      "type": "object",
+      "properties": {
+        "complete": {"type": "boolean"},
+        "outstanding_obligations": {"type": "integer", "minimum": 0}
+      },
+      "required": ["complete", "outstanding_obligations"],
+      "additionalProperties": false
+    },
+    "privacy": {
+      "type": "object",
+      "properties": {
+        "sanitized": {"const": true},
+        "raw_bodies_included": {"const": false},
+        "credentials_included": {"const": false}
+      },
+      "required": ["sanitized", "raw_bodies_included", "credentials_included"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["schema", "kind", "id", "version", "created_utc", "source", "summary", "privacy"],
+  "additionalProperties": false
+}

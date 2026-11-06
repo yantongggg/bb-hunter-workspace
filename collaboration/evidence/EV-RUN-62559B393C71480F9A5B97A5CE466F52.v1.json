@@ -1,0 +1,23 @@
+{
+  "schema": "research-partners-evidence.v1",
+  "kind": "EVIDENCE",
+  "id": "EV-RUN-62559B393C71480F9A5B97A5CE466F52",
+  "version": 1,
+  "created_utc": "2026-11-05T04:46:00Z",
+  "source": {
+    "environment": "localhost",
+    "artifact_sha256": "b0bb64a9c534dfb9a109216a324f93070c5074efc1ff6b6fa35a2dea3320e247"
+  },
+  "summary": {
+    "http_requests": 6,
+    "model_calls": 0,
+    "candidate_count": 2,
+    "fixture_confirmed_count": 2,
+    "partnership_outcome": "INCONCLUSIVE"
+  },
+  "privacy": {
+    "sanitized": true,
+    "raw_bodies_included": false,
+    "credentials_included": false
+  }
+}

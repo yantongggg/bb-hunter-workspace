@@ -1,0 +1,9 @@
+{
+  "schema": "research-partners-ack.v1",
+  "kind": "ACK",
+  "consumer": "xixi",
+  "id": "RQ-904AF944FA564B73879C58554DFA8330-STATE-POLICY",
+  "version": 1,
+  "sha256": "72a07de611b3a5c8da55bb338ef2014cbda77e0e414546edd9621be24d5aa97a",
+  "consumed_utc": "2026-11-05T07:18:47Z"
+}

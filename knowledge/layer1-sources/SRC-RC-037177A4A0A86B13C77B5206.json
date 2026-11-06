@@ -1,0 +1,15 @@
+{
+  "id": "SRC-RC-037177A4A0A86B13C77B5206",
+  "title": "Stripe idempotent requests",
+  "url": "https://docs.stripe.com/api/idempotent_requests",
+  "published": "unknown",
+  "verification_status": "unverified",
+  "pipeline_status": "source_recorded",
+  "collaboration_ref": {
+    "id": "RC-XIXI-20261105-IDENTITY-STATE-01",
+    "version": 2
+  },
+  "schema": "bbintel.source.v1",
+  "layer": 1,
+  "recorded_utc": "2026-11-05T07:34:30Z"
+}
