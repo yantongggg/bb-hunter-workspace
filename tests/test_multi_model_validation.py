@@ -441,7 +441,8 @@ class MultiModelValidationTests(unittest.TestCase):
             }
             result = resolve_with(disposition)
             self.assertEqual(result["gates"]["critical_reviewer_findings"], "PASS")
-            self.assertEqual(result["verdict"], "GO")
+            self.assertEqual(result["gates"]["enforceable_reviewer_identity"], "BLOCKED")
+            self.assertEqual(result["verdict"], "NO-GO")
 
     def test_structured_critical_finding_cannot_be_dropped_to_go(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -486,6 +487,49 @@ class MultiModelValidationTests(unittest.TestCase):
             self.assertEqual(result["verdict"], "NO-GO")
             self.assertEqual(len(result["unresolved_critical_findings"]), 1)
             self.assertIn("Forged acceptance", result["unresolved_critical_findings"][0]["finding"])
+            for malformed in ([], None, 7):
+                (root / "deepseek" / "evaluation.json").write_text(json.dumps({
+                    **receipt, "reviewer": "deepseek",
+                    "assessment": {"critical_findings": [malformed]},
+                }), encoding="utf-8")
+                with patch.object(mmv, "ROOT", repo):
+                    result = mmv.acceptance(root)
+                self.assertEqual(result["gates"]["critical_reviewer_findings"], "FAIL")
+                self.assertEqual(result["verdict"], "NO-GO")
+                self.assertEqual(len(result["unresolved_critical_findings"]), 1)
+            (root / "deepseek" / "evaluation.json").write_text(json.dumps({
+                **receipt, "reviewer": "deepseek",
+                "assessment": {"critical_findings": None},
+            }), encoding="utf-8")
+            with patch.object(mmv, "ROOT", repo):
+                result = mmv.acceptance(root)
+            self.assertEqual(result["gates"]["critical_reviewer_findings"], "FAIL")
+            self.assertEqual(result["verdict"], "NO-GO")
+
+    def test_retest_catalog_must_be_frozen_and_unchanged(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo, fixture, evidence = self.make_repo(Path(temp))
+            catalog = repo / "validation" / "mtc2026" / "retest-catalog.json"
+            catalog.parent.mkdir(parents=True)
+            catalog.write_text(json.dumps([{
+                "id": "UNIT", "purpose": "fixture", "argv": ["python3.11", "-V"]
+            }]), encoding="utf-8")
+            self.git(repo, "add", ".")
+            self.git(repo, "commit", "-qm", "freeze retest catalog fixture")
+            root = repo / "validation" / "candidate"
+            mmv.freeze_candidate(
+                repo, fixtures=[fixture, catalog], evidence=[evidence],
+                training_environment="isolated", fixture_version="v1", output=root / "manifest.json",
+            )
+            with patch.object(mmv, "ROOT", repo):
+                result = mmv.acceptance(root)
+            self.assertEqual(result["gates"]["retest_catalog_binding"], "PASS")
+
+            catalog.write_text("[]\n", encoding="utf-8")
+            with patch.object(mmv, "ROOT", repo):
+                result = mmv.acceptance(root)
+            self.assertEqual(result["gates"]["manifest_integrity"], "FAIL")
+            self.assertEqual(result["gates"]["retest_catalog_binding"], "FAIL")
 
     def test_candidate_binding_rejects_code_changes_after_freeze(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -745,6 +745,8 @@ def _acceptance_report(result: dict[str, Any], center: dict[str, Any]) -> str:
         ("Candidate binding", result["gates"]["candidate_binding"],
          (center.get("candidate_binding") or {}).get("reason")
          or "HEAD is the frozen candidate or adds only docs/validation records"),
+        ("Retest catalog binding", result["gates"]["retest_catalog_binding"],
+         "The exact catalog path and hash must be present in the frozen manifest"),
         ("Existing regression suite", result["gates"]["regression"], regression_evidence),
         ("Competition acceptance", result["gates"]["competition"], competition_evidence),
         ("DeepSeek evaluation", result["gates"]["deepseek"],
@@ -757,6 +759,8 @@ def _acceptance_report(result: dict[str, Any], center: dict[str, Any]) -> str:
          "Both candidate/digest-bound reviewer receipts are required"),
         ("Critical reviewer findings", result["gates"]["critical_reviewer_findings"],
          f"Unresolved critical findings: {len(result.get('unresolved_critical_findings') or [])}"),
+        ("Enforceable reviewer identity", result["gates"]["enforceable_reviewer_identity"],
+         "Local JSON and Git metadata are self-declared; exact-SHA external approval is required"),
     )
     lines = [
         f"# Final validation report — {result['verdict']}",
@@ -848,17 +852,33 @@ def _resolution_valid(row: Any, center: dict[str, Any], repo: Path | None = None
 def _critical_finding_text(value: Any) -> str | None:
     if isinstance(value, str):
         return value.strip() or None
-    if isinstance(value, (dict, list)) and value:
+    try:
         return _stable(value)
-    return None
+    except (TypeError, ValueError):
+        return "MALFORMED_CRITICAL_FINDING:" + type(value).__name__
 
 
 def acceptance(root: Path | None = None) -> dict[str, Any]:
     root = root or VALIDATION_ROOT
     center = validation_center(root)
+    manifest = _read_optional(root / "manifest.json") or {}
+    catalog_relative = "validation/mtc2026/retest-catalog.json"
+    catalog_rows = [
+        row for row in (manifest.get("artifacts") or [])
+        if isinstance(row, dict) and row.get("path") == catalog_relative
+    ]
+    catalog_path = ROOT / catalog_relative
+    catalog_bound = bool(
+        center["manifest_integrity"].get("status") == "PASS"
+        and len(catalog_rows) == 1
+        and catalog_path.is_file()
+        and not catalog_path.is_symlink()
+        and _file_hash(catalog_path) == catalog_rows[0].get("sha256")
+    )
     gates = {
         "manifest_integrity": center["manifest_integrity"].get("status", "PENDING"),
         "candidate_binding": center["candidate_binding"].get("status", "PENDING"),
+        "retest_catalog_binding": "PASS" if catalog_bound else "FAIL",
         "regression": center["regression_results"].get("status", "PENDING"),
         "competition": center["execution_status"],
         "deepseek": center["deepseek_evaluation"].get("status", "PENDING"),
@@ -877,7 +897,14 @@ def acceptance(root: Path | None = None) -> dict[str, Any]:
     for reviewer, record in (("deepseek", center["deepseek_evaluation"]),
                              ("claude", center["claude_review"])):
         assessment = record.get("assessment") if isinstance(record, dict) else None
-        for finding in (assessment or {}).get("critical_findings", []):
+        if not isinstance(assessment, dict):
+            findings: list[Any] = [{"malformed_assessment": assessment}]
+        else:
+            raw_findings = assessment.get("critical_findings", [])
+            findings = raw_findings if isinstance(raw_findings, list) else [
+                {"malformed_critical_findings": raw_findings}
+            ]
+        for finding in findings:
             finding_text = _critical_finding_text(finding)
             if finding_text:
                 critical_findings.append({
@@ -897,6 +924,9 @@ def acceptance(root: Path | None = None) -> dict[str, Any]:
         gates["critical_reviewer_findings"] = "PENDING"
     else:
         gates["critical_reviewer_findings"] = "PASS" if not unresolved_critical else "FAIL"
+    # Repository files and Git author metadata cannot prove that a distinct reviewer produced them.
+    # Keep automatic GO fail-closed until an enforceable external identity boundary exists.
+    gates["enforceable_reviewer_identity"] = "BLOCKED"
     disagreements = []
     if all(recommendations.values()) and len(set(recommendations.values())) > 1:
         disagreements.append({
