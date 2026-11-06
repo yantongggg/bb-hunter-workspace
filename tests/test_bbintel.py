@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -12,7 +15,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import libbb
 from bbintel import adversary, evaluate, knowledge, reasoning
-from bbintel.core import CONFIRMATION_REQUIREMENTS
+from bbintel.core import CONFIRMATION_REQUIREMENTS, use_workspace, workspace_root
 from bbintel.evaluate import run_benchmark
 from bbintel.hypothesis import expand_from_model
 from bbintel.import_existing import import_target
@@ -21,6 +24,44 @@ from bbintel.knowledge import retrieve
 from bbintel.lab import LabServer, handle, reset_state
 from bbintel.scope import host_verdict, record_scope
 from bbintel.session import advance, start_session
+
+
+_ISOLATED_DIRECTORY = None
+_WORKSPACE_SCOPE = None
+_STATUS_BEFORE = None
+
+
+def _git_status() -> str:
+    return subprocess.run(
+        ["git", "status", "--porcelain=v1"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+
+
+def setUpModule():
+    global _ISOLATED_DIRECTORY, _WORKSPACE_SCOPE, _STATUS_BEFORE
+    _STATUS_BEFORE = _git_status()
+    _ISOLATED_DIRECTORY = tempfile.TemporaryDirectory()
+    isolated = Path(_ISOLATED_DIRECTORY.name)
+    shutil.copytree(ROOT / "platforms" / "lab" / "shop-lab", isolated / "platforms" / "lab" / "shop-lab")
+    shutil.copytree(ROOT / "platforms" / "bugcrowd" / "klaviyo-og", isolated / "platforms" / "bugcrowd" / "klaviyo-og")
+    shutil.copytree(ROOT / "knowledge", isolated / "knowledge")
+    _WORKSPACE_SCOPE = use_workspace(isolated)
+    _WORKSPACE_SCOPE.__enter__()
+
+
+def tearDownModule():
+    try:
+        if _WORKSPACE_SCOPE is not None:
+            _WORKSPACE_SCOPE.__exit__(None, None, None)
+        if _ISOLATED_DIRECTORY is not None:
+            _ISOLATED_DIRECTORY.cleanup()
+    finally:
+        if _git_status() != _STATUS_BEFORE:
+            raise AssertionError("test_bbintel.py modified the source checkout")
 
 
 class LabModeTests(unittest.TestCase):
@@ -189,7 +230,7 @@ class ScopeAndSessionTests(unittest.TestCase):
 
     def test_session_advances_from_program_selection(self):
         evaluate.seed_lab_target()
-        active = ROOT / "platforms" / "lab" / "shop-lab" / "research" / "sessions" / "active.json"
+        active = workspace_root() / "platforms" / "lab" / "shop-lab" / "research" / "sessions" / "active.json"
         if active.is_file():
             active.unlink()
         session = start_session("lab", "shop-lab")
@@ -200,7 +241,7 @@ class ScopeAndSessionTests(unittest.TestCase):
 
 class ImportDoesNotTouchHistoryTests(unittest.TestCase):
     def test_klaviyo_import_leaves_readme(self):
-        readme = ROOT / "platforms" / "bugcrowd" / "klaviyo-og" / "README.md"
+        readme = workspace_root() / "platforms" / "bugcrowd" / "klaviyo-og" / "README.md"
         before = readme.read_text(encoding="utf-8")
         result = import_target("bugcrowd", "klaviyo-og")
         after = readme.read_text(encoding="utf-8")
@@ -209,7 +250,7 @@ class ImportDoesNotTouchHistoryTests(unittest.TestCase):
         from bbintel.hypothesis import list_hypotheses
 
         self.assertGreater(len(list_hypotheses("bugcrowd", "klaviyo-og")), 0)
-        self.assertTrue((ROOT / "platforms" / "bugcrowd" / "klaviyo-og" / "research" / "model.json").is_file())
+        self.assertTrue((workspace_root() / "platforms" / "bugcrowd" / "klaviyo-og" / "research" / "model.json").is_file())
 
 
 class BenchmarkTests(unittest.TestCase):

@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from .core import PLATFORMS, ROOT, read_json, research_dir, utc_now
+from .core import PLATFORMS, read_json, research_dir, utc_now, workspace_root
 from .hypothesis import list_hypotheses
 from .knowledge import stats as knowledge_stats
 from .scope import load_scope
@@ -13,7 +13,7 @@ from .session import load_active
 
 def iter_targets() -> list[dict[str, str]]:
     rows = []
-    root = ROOT / "platforms"
+    root = workspace_root() / "platforms"
     if not root.is_dir():
         return rows
     for platform in PLATFORMS:
@@ -27,7 +27,7 @@ def iter_targets() -> list[dict[str, str]]:
 
 
 def target_metrics(platform: str, target: str) -> dict[str, Any]:
-    directory = ROOT / "platforms" / platform / target
+    directory = workspace_root() / "platforms" / platform / target
     config = read_json(directory / "target.json", default={})
     cases = list((directory / "cases").glob("*.json")) if (directory / "cases").is_dir() else []
     runs_dir = directory / "runs"
