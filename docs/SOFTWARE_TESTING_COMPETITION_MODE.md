@@ -62,3 +62,7 @@ resource use is `UNAVAILABLE` with null values, never a misleading numeric zero.
 
 Its scorecard reports readiness of the six core categories. It is not an
 official score and does not award points based on artifact existence alone.
+Execution and bug-reporting readiness does not require inventing a defect: a
+run with verified executions and no failed case can pass that readiness gate.
+If any case is recorded as `FAIL`, however, the gate remains `INCONCLUSIVE`
+until at least one evidence-reviewed defect is `REPRODUCED`.

@@ -489,12 +489,14 @@ def finalize_run(
 def scorecard(state: dict[str, Any]) -> dict[str, Any]:
     executed = state["executions"]
     verified = [row for row in executed if row["verification_status"] == "VERIFIED"]
+    failures = [row for row in executed if row.get("status") == "FAIL"]
     reproduced = [row for row in state["defects"] if row.get("status") == "REPRODUCED"]
+    execution_reporting_ready = bool(verified and (not failures or reproduced))
     categories = {
         "test_plan": "PASS" if state["plan"] else "PENDING",
         "analysis_and_design": "PASS" if state["test_conditions"] else "PENDING",
         "test_implementation": "PASS" if state["test_cases"] else "PENDING",
-        "execution_and_bug_reporting": "PASS" if verified and reproduced else "INCONCLUSIVE",
+        "execution_and_bug_reporting": "PASS" if execution_reporting_ready else "INCONCLUSIVE",
         "summary_report": "PASS" if state["summary"] else "PENDING",
         "nonfunctional_testing": "PASS" if state["nonfunctional_observations"] else "PENDING",
     }

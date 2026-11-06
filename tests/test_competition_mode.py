@@ -321,6 +321,53 @@ class CompetitionModeTests(unittest.TestCase):
         self.assertIn("Release recommendation: **NO-GO**", report)
         self.assertIn("BUG-001", report)
 
+    def test_verified_clean_run_can_complete_without_manufacturing_a_defect(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
+        competition.record_design(self.run_id, self.design(), self.root)
+        competition.record_execution(
+            self.run_id, case_id="TC-001", status="PASS", actual="Invariant held",
+            evidence_refs=["evidence/TC-001.json"], verification_status="VERIFIED",
+            root=self.root,
+        )
+        competition.record_nonfunctional(self.run_id, {
+            "category": "RELIABILITY", "method": "Repeat the owned transition",
+            "result": "Invariant held", "verified": True,
+            "evidence_refs": ["evidence/TC-001.json"],
+        }, self.root)
+        competition.record_summary(self.run_id, {
+            "coverage": "Critical owned transition",
+            "results": "The verified case passed and no defect was observed",
+            "residual_risks": "Other transitions were not tested",
+            "release_recommendation": "CONDITIONAL-GO",
+            "confidence": "Moderate for the tested transition",
+        }, self.root)
+        self.write_manifest()
+
+        status = competition.status(self.run_id, self.root, "2026-11-14T04:53:00Z")
+        self.assertEqual(
+            status["scorecard"]["categories"]["execution_and_bug_reporting"], "PASS"
+        )
+        self.assertEqual(status["scorecard"]["complete_core_categories"], 6)
+        state = competition.finalize_run(
+            self.run_id, "manifest.json", root=self.root, now="2026-11-14T04:53:00Z"
+        )
+        self.assertEqual(state["status"], "COMPLETE")
+
+    def test_verified_failure_without_reproduced_defect_stays_inconclusive(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
+        competition.record_design(self.run_id, self.design(), self.root)
+        competition.record_execution(
+            self.run_id, case_id="TC-001", status="FAIL", actual="Invariant failed",
+            evidence_refs=["evidence/TC-001.json"], verification_status="VERIFIED",
+            root=self.root,
+        )
+
+        status = competition.status(self.run_id, self.root, "2026-11-14T04:50:00Z")
+        self.assertEqual(
+            status["scorecard"]["categories"]["execution_and_bug_reporting"],
+            "INCONCLUSIVE",
+        )
+
     def test_finalize_requires_freeze_window_and_records_audited_close(self):
         self.complete_artifact_set()
         self.write_manifest()
