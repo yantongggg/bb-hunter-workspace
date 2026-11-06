@@ -1,15 +1,16 @@
 {
   "schema": "bbintel.competition_packet_validation.v1",
-  "validated_utc": "2026-11-06T00:17:30Z",
+  "validated_utc": "2026-11-06T01:48:35Z",
   "status": "PASS",
   "scope": "Structural completeness, placeholder hygiene and consistency with previously verified rehearsal outcomes; not an official judge score",
   "template": {
     "path": "docs/MTC2026_ENGLISH_SUBMISSION_PACKET.md",
-    "sha256": "ab8d55e35790f4e7b63b5b173f366ae8165c9d17618b2cc3bc0fc0aa96258658",
+    "sha256": "8b7d86370f2438f5c164e815fda8d690e04d63e65bfa0039f48a7343421eee82",
     "required_sections": {
       "risk_based_test_plan": "PASS",
       "analysis_and_design": "PASS",
       "test_implementation": "PASS",
+      "live_coordination_board": "PASS",
       "execution_ledger": "PASS",
       "defect_report": "PASS",
       "nonfunctional_observation": "PASS",
@@ -45,6 +46,7 @@
   ],
   "limitations": [
     "This validates packet structure and evidence consistency, not human judging quality or an official score",
+    "The control-board contract passed a simulated-role tabletop replay, not a real two-person handoff",
     "The template still requires product-specific oracles and observed data during the competition",
     "The worked accessibility report did not include a real screen-reader execution"
   ]

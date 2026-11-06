@@ -84,6 +84,21 @@ The first `execute` automatically freezes their hashes. A `PENDING` or
 Swap or peer-review critical findings. For a solo run, alternate 25-minute
 exploration blocks with 5-minute evidence/report blocks.
 
+Use one live control board as the coordination source of truth. Give every
+item exactly one owner, one next action and one due minute, and limit each
+tester to one active item. Sync at least every 25 minutes and immediately when
+an item changes owner. A handoff is incomplete unless it states the observed
+result, oracle, evidence reference and exact next check; narration alone is not
+a handoff.
+
+The teammate who originated a defect candidate cannot be its only peer
+reviewer. Before `REPORT READY`, a different registered teammate must inspect
+the primary evidence and either repeat the critical check or document why the
+available independent control is sufficient. AI can edit or challenge the
+report but cannot satisfy this human peer-review field. Keep a candidate
+pending rather than inventing independence. The copy-ready board and handoff
+record are in `MTC2026_ENGLISH_SUBMISSION_PACKET.md`.
+
 ## Fast risk model
 
 Prioritize by impact × likelihood × observability:
@@ -131,6 +146,7 @@ A report is ready only when it has:
 - business/user impact;
 - justified severity and priority;
 - evidence that shows the claimed state;
+- a distinct teammate's peer-review outcome and checked evidence;
 - workaround or residual state when relevant.
 
 Reject or reclassify the report if evidence contradicts the prose. Do not use

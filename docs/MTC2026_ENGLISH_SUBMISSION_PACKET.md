@@ -78,7 +78,29 @@ an observable failure and a reproducible oracle.
 **Evidence:** `<screenshot/log/response/hash reference>`  
 **Persisted state:** `<fresh readback, unchanged, N/A, or not verified>`
 
-## 4. Execution ledger
+## 4. Live coordination board
+
+Keep one row per work item and exactly one owner. Default work-in-progress
+limit: one `ACTIVE`, `RETEST` or `REPORTING` item per person. Update the board
+at each 25-minute sync and whenever ownership changes.
+
+| Item | Owner | State | Claim stage | Last evidence | Next action | Due minute | Peer reviewer / status | Submission |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `<TC/BUG-ID>` | `<tester>` | `<QUEUED / ACTIVE / HANDOFF / RETEST / REPORTING / CLOSED>` | `<NONE / CANDIDATE / REPRODUCED / REJECTED>` | `<ref or none>` | `<one exact action>` | `<0–180>` | `<different teammate; PENDING / IN_PROGRESS / COMPLETE>` | `<NOT_READY / READY / SUBMITTED / REJECTED>` |
+
+**Handoff record**
+
+- From / to: `<registered tester A>` → `<registered tester B>`
+- Observed: `<direct result, not an interpretation>`
+- Oracle: `<why this differs from expected behavior>`
+- Evidence and residual state: `<references; cleanup/restoration status>`
+- Exact next check: `<fresh-state reproduction, control or report action>`
+
+`READY` requires a reproduced claim, checked evidence and peer review by a
+different registered teammate. AI assistance and a simulated role do not count
+as the second reviewer.
+
+## 5. Execution ledger
 
 | Case | Risk | Result | Verification | Actual result | Evidence | Follow-up |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -86,7 +108,7 @@ an observable failure and a reproducible oracle.
 
 Totals: `PASS <n> | FAIL <n> | BLOCKED <n> | INCONCLUSIVE <n> | UNTESTED <n>`
 
-## 5. Defect report
+## 6. Defect report
 
 Do not create this section when no defect was observed.
 
@@ -128,11 +150,12 @@ Do not create this section when no defect was observed.
 - Attempt 2: `<result/evidence>`
 - Negative or adjacent control: `<result/evidence>`
 - Persisted state: `<fresh readback>`
+- Peer review: `<different teammate; evidence checked; outcome>`
 
 **Evidence:** `<references that visibly support the prose>`  
 **Workaround/residual state:** `<if known>`
 
-## 6. Non-functional observation
+## 7. Non-functional observation
 
 **ID/category:** `NFR-<NNN> — <ACCESSIBILITY / USABILITY / RESPONSIVE / COMPATIBILITY / ERROR_RECOVERY / RELIABILITY / SECURITY / PERFORMANCE>`  
 **Method:** `<exact test method and environment>`  
@@ -146,7 +169,7 @@ Three timings without an SLA are observations, not automatically performance
 defects. Automated accessibility output remains a candidate until DOM and
 accessibility-tree evidence support it.
 
-## 7. AI-use log
+## 8. AI-use log
 
 | Time | AI contribution | Input boundary | Human validation | Accepted output | Rejected/changed output |
 | --- | --- | --- | --- | --- | --- |
@@ -156,7 +179,7 @@ AI use is process evidence, not execution evidence. Never say that AI executed,
 reproduced or observed a test unless an independently preserved tool artifact
 proves it.
 
-## 8. Final test summary
+## 9. Final test summary
 
 **Scope and approach**
 
@@ -194,11 +217,13 @@ proves it.
 **Confidence:** `<High/Moderate/Low, explicitly limited to evidence>`  
 **Rationale:** `<one short stakeholder-facing paragraph>`
 
-## 9. T−8 submission audit
+## 10. T−8 submission audit
 
 - [ ] The plan and design predate the first execution.
 - [ ] Every case has exactly one honest outcome; untested is not PASS.
 - [ ] Every FAIL has a disposition: reproduced defect, rejected claim, duplicate or explicit unresolved risk.
+- [ ] The live board has one owner and next action per open item; no tester exceeds the active WIP limit.
+- [ ] Every report-ready defect has a distinct teammate's peer review and checked-evidence reference.
 - [ ] Every defect title states the failing outcome, not an opinion.
 - [ ] Expected and actual results are observably different.
 - [ ] Severity and priority have a concrete rationale.
