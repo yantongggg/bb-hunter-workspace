@@ -1,18 +1,18 @@
 # Final validation report — NO-GO
 
-Frozen candidate: `1d8776a0a9bbab21408bc4c30ec59096aa5d7cde`
+Frozen candidate: `e2e2f910c95d29cab4a5f76aa97e518374578a02`
 
-Candidate digest: `98acf11cf2583a48528c444d3fb19ea2fbdcf63ca8a2b0c67aec93e7134fe586`
+Candidate digest: `d1f64ce01e0d7be692a0a1599f3cb4a8c8520f2808748a618c86cd4b6a7192af`
 
-Evaluated UTC: `2026-11-06T00:42:36Z`
+Evaluated UTC: `2026-11-06T00:47:43Z`
 
 ## Gate results
 
 | Gate | Result | Current evidence |
 | --- | --- | --- |
 | Manifest integrity | PASS | validation/mtc2026/manifest.json |
-| Existing regression suite | PASS | 229 tests, 6 skipped; candidate-bound raw log recorded |
-| Competition acceptance | PASS | No failing regression was observed. The candidate permits a verified clean competition run to complete without manufacturing a defect, while a FAIL without a reproduced defect remains INCONCLUSIVE. |
+| Existing regression suite | PASS | 230 tests, 6 skipped; candidate-bound raw log recorded |
+| Competition acceptance | PASS | Competition execution status: PASS; The Mattermost fixture run completed the literal 180-minute clock with 18/18 executions verified and one screenshot-contradicted candidate rejected. |
 | DeepSeek evaluation | BLOCKED | ValidationError: DeepSeek credential is unavailable from macOS Keychain |
 | Claude code review | BLOCKED | TimeoutExpired: provider command exceeded 60 seconds |
 | Claude independent retest | PENDING | Recorded tests: 0 |
