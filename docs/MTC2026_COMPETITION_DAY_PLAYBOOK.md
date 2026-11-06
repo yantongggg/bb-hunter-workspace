@@ -100,6 +100,25 @@ invalid-token, adjacent-endpoint and persisted-state controls. For a UI
 candidate, inspect primary evidence at native resolution and reproduce in a
 fresh state before promotion.
 
+## Stateful execution discipline
+
+- Establish one benign happy-path fixture with a conservative valid data
+  partition before interpreting validation errors. A length, character-set or
+  format mistake in the test data can mimic a product failure.
+- Wait for the business state that proves readiness (for example, a populated
+  account row or visible result panel), not merely DOM load or the presence of
+  an empty table/container.
+- If a prerequisite fails, mark dependent cases `BLOCKED`; do not let one setup
+  error create a chain of apparent product failures.
+- Capture the screenshot, response or state snapshot while the claimed state is
+  still visible. Recheck every evidence path before report finalization.
+- For a state-changing negative test, record before-state, apply one delta,
+  record after-state, restore the owned fixture when possible, and verify the
+  restoration. A confirmation message alone is not proof of persisted impact.
+- Reproduce retained defects with a fresh identity or fixture and an independent
+  path. Correct asynchronous waits before promoting a missing-message or
+  validation candidate.
+
 ## Defect report gate
 
 A report is ready only when it has:
