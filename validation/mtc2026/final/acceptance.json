@@ -1,6 +1,6 @@
 {
   "schema": "bbintel.validation_acceptance.v1",
-  "evaluated_utc": "2026-11-06T00:13:39Z",
+  "evaluated_utc": "2026-11-06T00:42:36Z",
   "candidate_commit": "1d8776a0a9bbab21408bc4c30ec59096aa5d7cde",
   "candidate_digest": "98acf11cf2583a48528c444d3fb19ea2fbdcf63ca8a2b0c67aec93e7134fe586",
   "gates": {

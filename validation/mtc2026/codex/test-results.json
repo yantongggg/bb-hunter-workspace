@@ -1,7 +1,7 @@
 {
   "schema": "bbintel.builder_test_results.v1",
-  "candidate_commit": "1d8776a0a9bbab21408bc4c30ec59096aa5d7cde",
-  "executed_utc": "2026-11-06T00:10:18Z",
+  "candidate_commit": "e2e2f910c95d29cab4a5f76aa97e518374578a02",
+  "executed_utc": "2026-11-06T00:43:46Z",
   "status": "PASS",
   "environment": {
     "host": "macOS arm64",
@@ -19,22 +19,22 @@
     "log_sha256": "d1a891b3a695bec7fe4cabd41a3e87640f1f91339d6d89e6db346e951eea417a"
   },
   "candidate": {
-    "commit": "1d8776a0a9bbab21408bc4c30ec59096aa5d7cde",
+    "commit": "e2e2f910c95d29cab4a5f76aa97e518374578a02",
     "command": "PYTHONPATH=tools python3.11 -m unittest discover -s tests -v",
-    "tests_run": 229,
+    "tests_run": 230,
     "skipped": 6,
-    "duration_seconds": 33.753,
+    "duration_seconds": 33.921,
     "returncode": 0,
-    "log": "validation/mtc2026/codex/logs/clean-run-1d8776a-isolated.log",
-    "log_sha256": "2eaa3c6b17c201ba9a5529edd78e6a9bd5628fa0c0763d988bfa69436b94eb47"
+    "log": "validation/mtc2026/codex/logs/acceptance-report-e2e2f91-isolated.log",
+    "log_sha256": "14f4942cea2b19e052d3aaeea28f4e5f1001c79a2a7461126a44febcb1fcebc6"
   },
   "focused": {
     "command": "PYTHONPATH=tools python3 -m unittest tests.test_competition_mode tests.test_multi_model_validation",
-    "tests_run": 38,
+    "tests_run": 39,
     "skipped": 0,
     "returncode": 0
   },
-  "regression_assessment": "No failing regression was observed. The candidate permits a verified clean competition run to complete without manufacturing a defect, while a FAIL without a reproduced defect remains INCONCLUSIVE.",
+  "regression_assessment": "No failing regression was observed. Acceptance JSON and Markdown are regenerated from the same current Validation Center evidence, replacing stale candidate, test-count and provider-status prose on every acceptance run.",
   "limitations": [
     "Passing repository tests does not establish autonomous finding quality",
     "No real DeepSeek or Claude independent evaluation receipt exists for this candidate; both gates are BLOCKED",

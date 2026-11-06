@@ -18,6 +18,8 @@
   are available. A fresh TodoMVC rehearsal verified planning-first event order
   and hash freezing in practice, but its intentionally short clock did not reach
   the deadline-based finalization window.
-- Chrome was exercised; Safari, Firefox and a real screen reader remain untested.
+- Chromium, Firefox and WebKit were exercised in a bounded two-pass compatibility
+  workflow. Installed Safari and a real screen reader remain untested; WebKit is
+  not claimed as Safari proof.
 - The saved crAPI mapper control validates route extraction, not endpoint
   reachability, authorization, or vulnerability.

@@ -1,28 +1,32 @@
 # Final validation report — NO-GO
 
-Frozen candidate: `0741b9282cc7916757749af2612c6049e757c224`
+Frozen candidate: `1d8776a0a9bbab21408bc4c30ec59096aa5d7cde`
 
-Candidate digest: `5bf54f851264452705da283a86b191e2fd4c658b59b162153792475417ace760`
+Candidate digest: `98acf11cf2583a48528c444d3fb19ea2fbdcf63ca8a2b0c67aec93e7134fe586`
+
+Evaluated UTC: `2026-11-06T00:42:36Z`
 
 ## Gate results
 
-| Gate | Result | Evidence |
+| Gate | Result | Current evidence |
 | --- | --- | --- |
-| Manifest integrity | PASS | `validation/mtc2026/manifest.json` |
-| Existing regression suite | PASS | 222 tests passed, 6 skipped in a disposable clone; raw log hash recorded |
-| Competition acceptance | PASS | Literal 180-minute Mattermost run plus a 30-minute hardened-CLI shop drill completed with manifest-bound finalization and audited false-positive correction |
-| DeepSeek evaluation | BLOCKED | macOS Keychain credential unavailable; no evaluation receipt created |
-| Claude code review | BLOCKED | Real CLI invocation exceeded the 30-second bound |
-| Claude independent retest | PENDING | No valid Claude selection receipt; no replacement was manufactured |
-| Complete validation receipts | FAIL | Both required reviewer receipts are absent |
-| Critical reviewer findings | PENDING | Cannot assess before successful independent reviews |
+| Manifest integrity | PASS | validation/mtc2026/manifest.json |
+| Existing regression suite | PASS | 229 tests, 6 skipped; candidate-bound raw log recorded |
+| Competition acceptance | PASS | No failing regression was observed. The candidate permits a verified clean competition run to complete without manufacturing a defect, while a FAIL without a reproduced defect remains INCONCLUSIVE. |
+| DeepSeek evaluation | BLOCKED | ValidationError: DeepSeek credential is unavailable from macOS Keychain |
+| Claude code review | BLOCKED | TimeoutExpired: provider command exceeded 60 seconds |
+| Claude independent retest | PENDING | Recorded tests: 0 |
+| Complete validation receipts | FAIL | Both candidate/digest-bound reviewer receipts are required |
+| Critical reviewer findings | PENDING | Unresolved critical findings: 0 |
 
-## Recommendation
+## Reviewer recommendations
 
-NO-GO. Manifest, regression and competition gates pass, but that is not enough
-to claim independent validation or final readiness. Unlock and exercise the
-real DeepSeek credential, restore a responsive Claude CLI, and rerun both
-reviewers against this exact frozen candidate. Resolve any critical findings by
-evidence and complete Claude's isolated retest before reconsidering GO.
+- DeepSeek: `UNAVAILABLE`
+- Claude: `UNAVAILABLE`
 
-No merge, release or deployment is authorized by this report.
+## Final recommendation
+
+**NO-GO** — One or more required gates or reviewer recommendations are incomplete or non-passing
+
+This report is generated from the same current validation records as
+`acceptance.json`. A GO recommendation does not authorize merge, release or deployment.

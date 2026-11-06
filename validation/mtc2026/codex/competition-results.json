@@ -1,7 +1,7 @@
 {
   "schema": "bbintel.competition_acceptance.v1",
-  "candidate_commit": "1d8776a0a9bbab21408bc4c30ec59096aa5d7cde",
-  "executed_utc": "2026-11-06T00:10:18Z",
+  "candidate_commit": "e2e2f910c95d29cab4a5f76aa97e518374578a02",
+  "executed_utc": "2026-11-06T00:43:46Z",
   "status": "PASS",
   "implemented": {
     "test_planning": "PASS",
@@ -50,7 +50,7 @@
   ],
   "reproduction_results": [
     "The Mattermost fixture run completed the literal 180-minute clock with 18/18 executions verified and one screenshot-contradicted candidate rejected.",
-    "The frozen code candidate passed 229 tests with 6 skips in a disposable clone.",
+    "The frozen code candidate passed 230 tests with 6 skips in a disposable clone.",
     "A fresh planning-first TodoMVC rehearsal recorded plan and design before execution, froze both hashes at the first execution, passed 4/4 verified cases, and reported 6/6 readiness without manufacturing a defect."
   ],
   "reason": "The unfamiliar-application workflow, all six artifact categories, false-positive correction path and literal 180-minute timing now have bounded evidence.",

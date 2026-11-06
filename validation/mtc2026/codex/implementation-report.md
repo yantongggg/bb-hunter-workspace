@@ -1,6 +1,6 @@
 # Codex implementation report
 
-Candidate implementation commit: `1d8776a0a9bbab21408bc4c30ec59096aa5d7cde`.
+Candidate implementation commit: `e2e2f910c95d29cab4a5f76aa97e518374578a02`.
 
 ## Implemented
 
@@ -19,7 +19,7 @@ Candidate implementation commit: `1d8776a0a9bbab21408bc4c30ec59096aa5d7cde`.
 
 The remote-main baseline and candidate were each tested in a disposable clone
 using Python 3.11. Main passed 188 tests with 6 skipped. The current candidate
-passed 229 tests with 6 skipped. Raw logs and their hashes are recorded in
+passed 230 tests with 6 skipped. Raw logs and their hashes are recorded in
 `test-results.json`.
 
 The corrected mapper extracted 41 service-prefixed route hypotheses from the
@@ -78,6 +78,17 @@ Candidate `1d8776a0a9bbab21408bc4c30ec59096aa5d7cde` allows a verified run with 
 `INCONCLUSIVE` whenever any failed case lacks a reproduced defect. The unchanged
 TodoMVC run then reported 6/6 readiness. The candidate passed 38 focused tests
 and 229 full-suite tests with 6 skips in a disposable Python 3.11.15 clone.
+
+## Acceptance-report integrity follow-up
+
+The evidence audit found that `acceptance.json` had been regenerated for the
+current candidate while the checked-in Markdown report still named an older
+candidate, test count and Claude timeout. Candidate
+`e2e2f910c95d29cab4a5f76aa97e518374578a02` makes `acceptance()` regenerate both
+artifacts from the same Validation Center projection. A new integration test
+starts with a deliberately stale report and verifies current commit, digest,
+test count and provider reasons replace it. The candidate passed 39 focused
+tests and 230 full-suite tests with 6 skips in a disposable clone.
 
 ## Readiness
 
