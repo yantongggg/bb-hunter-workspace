@@ -1,8 +1,8 @@
 {
   "schema": "bbintel.validation_acceptance.v1",
-  "evaluated_utc": "2026-11-06T00:04:09Z",
-  "candidate_commit": "d524b7f670ede07ebfaf0e58c2663c7780dad4e6",
-  "candidate_digest": "ad38a08c8a7ab18b4af22e9f16f2e3cd29c3ce9de4dae0a3e27fc74221f9041b",
+  "evaluated_utc": "2026-11-06T00:13:39Z",
+  "candidate_commit": "1d8776a0a9bbab21408bc4c30ec59096aa5d7cde",
+  "candidate_digest": "98acf11cf2583a48528c444d3fb19ea2fbdcf63ca8a2b0c67aec93e7134fe586",
   "gates": {
     "manifest_integrity": "PASS",
     "regression": "PASS",

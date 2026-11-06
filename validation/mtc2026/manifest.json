@@ -1,10 +1,10 @@
 {
   "schema": "bbintel.validation_manifest.v1",
   "repository": "https://github.com/yantongggg/bb-hunter-workspace.git",
-  "candidate_commit": "d524b7f670ede07ebfaf0e58c2663c7780dad4e6",
-  "frozen_utc": "2026-11-06T00:04:09Z",
-  "training_environment": "macOS arm64; Python 3.11.15; disposable full clone; authorised local Mattermost, shop, crAPI and Nextcloud fixtures",
-  "fixture_version": "retest-catalog-v2; Mattermost 12.0.1; shop-lab integrity drill; planning-freeze candidate d524b7f",
+  "candidate_commit": "1d8776a0a9bbab21408bc4c30ec59096aa5d7cde",
+  "frozen_utc": "2026-11-06T00:12:24Z",
+  "training_environment": "macOS arm64; Python 3.11.15; disposable full clone; authorised local Mattermost, shop, crAPI, Nextcloud and TodoMVC fixtures",
+  "fixture_version": "retest-catalog-v2; Mattermost 12.0.1; planning-first TodoMVC; clean-run completion candidate 1d8776a",
   "artifacts": [
     {
       "kind": "fixture",
@@ -15,8 +15,14 @@
     {
       "kind": "evidence",
       "path": "validation/mtc2026/codex/competition-results.json",
-      "sha256": "fdb83f8093153d86249211fd3d1c2bef2a12c473662e565278e62ae7ac4f5641",
-      "bytes": 2584
+      "sha256": "3293de6934fa68edb1b7d2400ee12e18f9c80690328e8d264e669c2ac645d465",
+      "bytes": 2803
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/logs/clean-run-1d8776a-isolated.log",
+      "sha256": "2eaa3c6b17c201ba9a5529edd78e6a9bd5628fa0c0763d988bfa69436b94eb47",
+      "bytes": 39865
     },
     {
       "kind": "evidence",
@@ -51,9 +57,15 @@
     {
       "kind": "evidence",
       "path": "validation/mtc2026/codex/test-results.json",
-      "sha256": "139e92ec50b3c2a0784d285c39d1b8559f850f891f6e0fe07a2153d03dff537d",
-      "bytes": 1859
+      "sha256": "3370a1d2f5166a5c708a0921bcad247ae810cb263244417f1fc55d40c1340a3f",
+      "bytes": 1886
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/todomvc-planning-first-rehearsal.json",
+      "sha256": "9347f6c19226fb63249227fb53eb4ef5422cfd6e67c4642c27538696d1ca984d",
+      "bytes": 2551
     }
   ],
-  "candidate_digest": "ad38a08c8a7ab18b4af22e9f16f2e3cd29c3ce9de4dae0a3e27fc74221f9041b"
+  "candidate_digest": "98acf11cf2583a48528c444d3fb19ea2fbdcf63ca8a2b0c67aec93e7134fe586"
 }
