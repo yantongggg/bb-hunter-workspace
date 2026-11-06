@@ -1,5 +1,9 @@
 # BB Hunter Workspace
 
+An opt-in independent CTF lane for a dual-solver private workspace is
+documented in [`docs/DUAL_CTF_LANE.md`](docs/DUAL_CTF_LANE.md). It does not
+change the default research engine or the planning-only SATOKI2 bridge.
+
 BB Hunter is a private, evidence-first workspace for authorised Web and API bug
 bounty research. It combines target and scope records, controlled A/B cases,
 bounded model planning, deterministic comparators, resumable research state,

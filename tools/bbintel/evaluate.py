@@ -5,7 +5,7 @@ import json
 from typing import Any
 
 from .adversary import challenge, gate_confirmation, pivot, propose_chains, set_chain_status
-from .core import ROOT, ensure_research_layout, research_dir, utc_now, write_json
+from .core import ensure_research_layout, research_dir, utc_now, workspace_root, write_json
 from .evidence import add_evidence
 from .hypothesis import expand_from_model, list_hypotheses, persist_new, save_hypothesis
 from .ingest import record_failed_experiment
@@ -23,7 +23,7 @@ LAB_TARGET = "shop-lab"
 
 
 def seed_lab_target() -> None:
-    directory = ROOT / "platforms" / LAB_PLATFORM / LAB_TARGET
+    directory = workspace_root() / "platforms" / LAB_PLATFORM / LAB_TARGET
     directory.mkdir(parents=True, exist_ok=True)
     for name in ("cases", "runs", "reports", "evidence"):
         (directory / name).mkdir(exist_ok=True)

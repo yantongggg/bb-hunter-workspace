@@ -118,13 +118,11 @@ class IntegrityRegressions(unittest.TestCase):
             set_chain_status("lab", "audit-fixture", "C-001", "reproduced", "claimed impact")
 
     def test_missing_lab_case_cannot_be_marked_reproduced(self):
-        with patch.object(knowledge, "KNOWLEDGE", self.root / "knowledge"), \
-             patch.dict(knowledge.LAYER_DIRS, {i: self.root / "knowledge" / f"layer{i}" for i in range(1, 5)}):
-            src = ingest_source("audit", "https://example.invalid/post", ident="SRC-AUDIT")
-            classify_source(src["id"], "technique", ["generic"])
-            extract_technique_stub(src["id"], {"id": "TECH-AUDIT", "title": "audit"})
-            with self.assertRaises((ValueError, FileNotFoundError)):
-                mark_reproduced(src["id"], "nonexistent-lab-case")
+        src = ingest_source("audit", "https://example.invalid/post", ident="SRC-AUDIT")
+        classify_source(src["id"], "technique", ["generic"])
+        extract_technique_stub(src["id"], {"id": "TECH-AUDIT", "title": "audit"})
+        with self.assertRaises((ValueError, FileNotFoundError)):
+            mark_reproduced(src["id"], "nonexistent-lab-case")
 
     def test_lab_api_rejects_public_bind(self):
         with self.assertRaises(ValueError):
@@ -210,13 +208,11 @@ class IntegrityRegressions(unittest.TestCase):
             opener.assert_not_called()
 
     def test_knowledge_verified_label_needs_finding_artifacts(self):
-        with patch.object(knowledge, "KNOWLEDGE", self.root / "knowledge"), \
-             patch.dict(knowledge.LAYER_DIRS, {i: self.root / "knowledge" / f"layer{i}" for i in range(1, 5)}):
-            with self.assertRaises(ValueError):
-                knowledge.save_verified({"id": "VER-FAKE", "platform": "lab", "target": "audit-fixture",
-                                         "verification_status": "lab-validated", "artifact_links": []})
-            with self.assertRaises(ValueError):
-                knowledge.save_technique({"id": "TECH-FAKE", "verification_status": "lab-validated"})
+        with self.assertRaises(ValueError):
+            knowledge.save_verified({"id": "VER-FAKE", "platform": "lab", "target": "audit-fixture",
+                                     "verification_status": "lab-validated", "artifact_links": []})
+        with self.assertRaises(ValueError):
+            knowledge.save_technique({"id": "TECH-FAKE", "verification_status": "lab-validated"})
 
     def test_evidence_id_cannot_escape_research_directory(self):
         with self.assertRaises(ValueError):

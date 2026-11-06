@@ -6,7 +6,10 @@ import json
 import os
 import time
 import re
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:  # macOS system Python 3.9
+    import tomli as tomllib
 from pathlib import Path
 from typing import Any
 

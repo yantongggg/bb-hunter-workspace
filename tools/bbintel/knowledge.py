@@ -5,13 +5,13 @@ from pathlib import Path
 from typing import Any
 
 from . import SCHEMA_SOURCE, SCHEMA_TECHNIQUE, SCHEMA_VERIFIED
-from .core import KNOWLEDGE, KNOWLEDGE_STATUSES, overlap_score, read_json, require_record_id, utc_now, write_json
+from .core import KNOWLEDGE_STATUSES, knowledge_dir, overlap_score, read_json, require_record_id, utc_now, write_json
 
-LAYER_DIRS = {
-    1: KNOWLEDGE / "layer1-sources",
-    2: KNOWLEDGE / "layer2-verified",
-    3: KNOWLEDGE / "layer3-techniques",
-    4: KNOWLEDGE / "layer4-skills",
+LAYER_NAMES = {
+    1: "layer1-sources",
+    2: "layer2-verified",
+    3: "layer3-techniques",
+    4: "layer4-skills",
 }
 
 PIPELINE = (
@@ -26,9 +26,9 @@ PIPELINE = (
 
 
 def layer_dir(layer: int) -> Path:
-    if layer not in LAYER_DIRS:
+    if layer not in LAYER_NAMES:
         raise ValueError("layer must be 1..4")
-    path = LAYER_DIRS[layer]
+    path = knowledge_dir() / LAYER_NAMES[layer]
     path.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -69,7 +69,7 @@ def techniques() -> list[dict[str, Any]]:
 
 
 def failed_records() -> list[dict[str, Any]]:
-    path = KNOWLEDGE / "failed"
+    path = knowledge_dir() / "failed"
     path.mkdir(parents=True, exist_ok=True)
     return _load_dir(path)
 
@@ -203,7 +203,7 @@ def save_failed(record: dict[str, Any]) -> Path:
     record.setdefault("recorded_utc", utc_now())
     ident = record.get("id") or "FAIL-UNKNOWN"
     require_record_id(ident, "FAIL")
-    path = KNOWLEDGE / "failed"
+    path = knowledge_dir() / "failed"
     path.mkdir(parents=True, exist_ok=True)
     dest = path / (ident + ".json")
     write_json(dest, record)

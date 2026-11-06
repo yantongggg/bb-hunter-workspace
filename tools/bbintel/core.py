@@ -6,6 +6,8 @@ import json
 import os
 import re
 import tempfile
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -13,6 +15,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = ROOT / "tools"
 KNOWLEDGE = ROOT / "knowledge"
+_WORKSPACE_ROOT: ContextVar[Path | None] = ContextVar("bbintel_workspace_root", default=None)
 PLATFORMS = ("bugcrowd", "yeswehack", "hackerone", "lab")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{1,62}")
 RECORD_ID = re.compile(r"[A-Z][A-Z0-9-]{1,79}")
@@ -70,6 +73,27 @@ CONFIRMATION_REQUIREMENTS = (
 )
 
 
+def workspace_root() -> Path:
+    """Return the active state root for this execution context."""
+    return _WORKSPACE_ROOT.get() or ROOT
+
+
+def knowledge_dir() -> Path:
+    """Return the knowledge directory for the active workspace."""
+    return workspace_root() / "knowledge"
+
+
+@contextmanager
+def use_workspace(root: Path):
+    """Redirect mutable workspace state for one bounded execution context."""
+    resolved = Path(root).resolve()
+    token = _WORKSPACE_ROOT.set(resolved)
+    try:
+        yield resolved
+    finally:
+        _WORKSPACE_ROOT.reset(token)
+
+
 def utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
@@ -93,7 +117,7 @@ def require_platform(platform: str) -> str:
 
 
 def target_dir(platform: str, target: str) -> Path:
-    return ROOT / "platforms" / require_platform(platform) / require_slug(target, "target")
+    return workspace_root() / "platforms" / require_platform(platform) / require_slug(target, "target")
 
 
 def research_dir(platform: str, target: str) -> Path:
