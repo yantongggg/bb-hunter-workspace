@@ -22,6 +22,10 @@ Scope enforcement remains active throughout the event, including target boundari
 
 Use the repository's Competition Mode commands when they are present, but missing optional reviewer providers must not stop ordinary case execution. Critical evidence-integrity failures still block claiming or submitting a verified defect.
 
+## Competition defect versus Finding
+
+A competition defect is not a bug-bounty Finding. During the event, judge it against the competition's reproduction and submission rules. If the same evidence is later promoted into BB Hunter's bug-bounty lifecycle, it becomes a candidate and must pass `$false-positive-validator` plus `bbctl finding confirm` before it can be called a confirmed Finding or sent through `$bb-proof-reporter`. That later global gate does not retroactively block competition scoring; it blocks upgrading a contest result into a bug-bounty claim without independent evidence.
+
 ## Mode boundary
 
 - CTF asks for a flag: use `$ctf-solver` and return the verified flag immediately.

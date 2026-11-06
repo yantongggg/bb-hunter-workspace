@@ -24,6 +24,10 @@ Without asking the user to do bookkeeping, automatically persist the minimum liv
 
 The live solve is not blocked on creating README, a polished solver, or a writeup. Automatic state capture exists only to prevent lost work and repeated attempts.
 
+## Cleanup
+
+Cleanup is agent behavior, not a capability claim about the optional lane adapter. Keep private state only while the live event or an expected resume requires it. After delivery, event end, or an explicit stop, move only sanitized reusable commands into the post-event record, then remove the private flag, secret-bearing raw output, transient files and the ignored command log. When a resume is expected, keep them local with restrictive permissions and report cleanup as pending.
+
 ## Post-competition
 
 After the flag is delivered and the event is over, or when the user explicitly asks, finish the reusable record: save dependencies, a rerun command and timestamped summary; `writeup.md is required after the event`. Preserve only failures that teach a reusable pattern. Curate KB lessons here, never on the live flag path.

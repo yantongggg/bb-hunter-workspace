@@ -272,6 +272,13 @@ class SkillContentTests(unittest.TestCase):
         self.assertIn("$ctf-solver", text)
         self.assertIn("$testing-cup", text)
 
+    def test_execution_mode_section_follows_existing_repository_rules(self):
+        text = AGENT_GUIDE.read_text(encoding="utf-8")
+        self.assertGreater(
+            text.index("## Execution-mode routing"),
+            text.index("Run the full test/evaluation suite"),
+        )
+
     def test_ctf_live_competition_is_flag_first(self):
         text = CTF_SOLVER.read_text(encoding="utf-8")
         self.assertIn("Flag-First", text)
@@ -295,6 +302,16 @@ class SkillContentTests(unittest.TestCase):
         patterns = GITIGNORE.read_text(encoding="utf-8")
         self.assertIn("ctf/**/private/", patterns)
 
+    def test_live_commands_log_is_ignored_by_git(self):
+        result = subprocess.run(
+            [
+                "git", "-C", str(ROOT), "check-ignore", "--quiet",
+                "ctf/example/challenge/runs/20261106T000000Z/commands.log",
+            ],
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0)
+
     def test_ctf_fast_path_keeps_scope_enforcement(self):
         text = CTF_SOLVER.read_text(encoding="utf-8")
         self.assertIn("Scope enforcement remains active", text)
@@ -305,6 +322,25 @@ class SkillContentTests(unittest.TestCase):
         self.assertIn("automatically", text)
         self.assertIn("After the event", text)
         self.assertIn("writeup.md", text)
+
+    def test_ctf_persistence_is_agent_behavior_with_cleanup(self):
+        readme = CTF_README.read_text(encoding="utf-8")
+        skill = CTF_SOLVER.read_text(encoding="utf-8")
+        self.assertIn("The agent, not `tools/ctf_lane.py`", readme)
+        self.assertIn("## Cleanup", readme)
+        self.assertIn("delete the private flag", readme)
+        self.assertIn("delete `commands.log`", readme)
+        self.assertIn("Cleanup is agent behavior", skill)
+        self.assertIn("private flag", skill)
+
+    def test_ctf_live_behavior_follows_preserved_lane_adapter_rules(self):
+        text = CTF_README.read_text(encoding="utf-8")
+        self.assertIn("python3 tools/ctf_lane.py --request /private/request.json --output /private/bb-run", text)
+        self.assertIn("satoki2.ctf-lane-*.v1", text)
+        self.assertGreater(
+            text.index("## Live competition behavior"),
+            text.index("Record statuses as untested"),
+        )
 
     def test_testing_cup_is_score_first_not_research_first(self):
         text = TESTING_CUP.read_text(encoding="utf-8")
@@ -319,6 +355,13 @@ class SkillContentTests(unittest.TestCase):
         self.assertIn("DeepSeek", text)
         self.assertIn("Research Partners", text)
         self.assertIn("Scope enforcement remains active", text)
+
+    def test_testing_cup_defect_does_not_bypass_global_finding_gate(self):
+        text = TESTING_CUP.read_text(encoding="utf-8")
+        self.assertIn("A competition defect is not a bug-bounty Finding", text)
+        self.assertIn("$false-positive-validator", text)
+        self.assertIn("bbctl finding confirm", text)
+        self.assertIn("does not retroactively block competition scoring", text)
 
     def test_bb_hunter_legal_hunt_trigger(self):
         text = BB_HUNTER.read_text(encoding="utf-8")
