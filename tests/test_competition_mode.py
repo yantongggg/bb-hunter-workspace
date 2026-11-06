@@ -293,7 +293,7 @@ class CompetitionModeTests(unittest.TestCase):
             "preconditions": ["invalid input"], "steps": ["Submit invalid input"],
             "expected": "Visible validation", "actual": "No feedback observed",
             "impact": "User confusion", "status": "CANDIDATE", "reproduction_count": 0,
-            "evidence_refs": ["screenshots/TC-001.png"],
+            "evidence_refs": ["screenshots/TC-001.png"], "case_ids": ["TC-001"],
         }, self.root)
         competition.record_evidence_review(self.run_id, {
             "claim_type": "DEFECT", "claim_id": "BUG-001", "reviewer": "reviewer-b",
@@ -584,6 +584,56 @@ class CompetitionModeTests(unittest.TestCase):
         state = competition.load_run(self.run_id, self.root)
         self.assertEqual(state["executions"][0]["status"], "FAIL")
         self.assertEqual(state["defects"][0]["status"], "CANDIDATE", "a refused change must not mutate the defect")
+
+    def test_defect_without_case_ids_cannot_reconcile_an_execution(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
+        competition.record_design(self.run_id, self.design(), self.root)
+        competition.record_execution(
+            self.run_id, case_id="TC-001", status="FAIL", actual="Invariant failed",
+            evidence_refs=["evidence/TC-001.json"], verification_status="VERIFIED", root=self.root,
+        )
+        competition.record_defect(self.run_id, {
+            "id": "BUG-001", "title": "Unrelated observation", "severity": "Low",
+            "preconditions": ["p"], "steps": ["s"], "expected": "e", "actual": "a",
+            "impact": "i", "evidence_refs": ["evidence/unrelated.json"],
+        }, self.root)
+        competition.record_evidence_review(self.run_id, {
+            "claim_type": "DEFECT", "claim_id": "BUG-001", "reviewer": "reviewer-a",
+            "evidence_refs": ["evidence/unrelated.json"], "native_resolution_reviewed": True,
+            "alignment": "CONTRADICTED", "disposition": "REJECT_CLAIM", "notes": "Not a defect.",
+        }, self.root)
+        with self.assertRaisesRegex(competition.CompetitionError, "not one of the defect's test cases"):
+            competition.reclassify_defect(self.run_id, {
+                "defect_id": "BUG-001", "new_status": "REJECTED", "reason": "Contradicted",
+                "reviewer": "reviewer-a", "evidence_refs": ["evidence/unrelated.json"],
+                "linked_case_id": "TC-001", "linked_execution_status": "PASS",
+                "linked_execution_actual": "Rewritten without a case binding",
+            }, self.root)
+        state = competition.load_run(self.run_id, self.root)
+        self.assertEqual(state["executions"][0]["status"], "FAIL")
+
+    def test_non_failure_execution_cannot_be_rewritten_to_verified_pass(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
+        competition.record_design(self.run_id, self.design(), self.root)
+        competition.record_execution(
+            self.run_id, case_id="TC-001", status="INCONCLUSIVE", actual="Effect was not observable",
+            evidence_refs=["evidence/TC-001.json"], verification_status="VERIFIED", root=self.root,
+        )
+        competition.record_defect(self.run_id, {
+            "id": "BUG-001", "title": "Uncertain behavior", "severity": "Low",
+            "preconditions": ["p"], "steps": ["s"], "expected": "e", "actual": "unknown",
+            "impact": "i", "evidence_refs": ["evidence/TC-001.json"], "case_ids": ["TC-001"],
+        }, self.root)
+        with self.assertRaisesRegex(competition.CompetitionError, "new verified execution"):
+            competition.reclassify_defect(self.run_id, {
+                "defect_id": "BUG-001", "new_status": "CANDIDATE", "reason": "Treat as passing",
+                "reviewer": "author", "evidence_refs": ["evidence/TC-001.json"],
+                "linked_case_id": "TC-001", "linked_execution_status": "PASS",
+                "linked_execution_actual": "Rewritten without re-execution",
+            }, self.root)
+        state = competition.load_run(self.run_id, self.root)
+        self.assertEqual(state["executions"][0]["status"], "INCONCLUSIVE")
+        self.assertEqual(state["executions"][0]["verification_status"], "VERIFIED")
 
     def test_reconciliation_is_visible_in_the_rendered_report(self):
         self.test_contradictory_review_rejects_defect_and_reconciles_linked_execution()

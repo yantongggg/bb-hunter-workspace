@@ -530,7 +530,12 @@ def claude_review_and_retest(
         # Retests never inherit provider keys, tokens or the operator's HOME.
         retest_home = Path(tempfile.mkdtemp(prefix="bb-retest-home-"))
         retest_env = {name: os.environ[name] for name in ("PATH", "LANG", "LC_ALL", "LC_CTYPE", "TMPDIR") if name in os.environ}
-        retest_env.update({"HOME": str(retest_home), "PYTHONDONTWRITEBYTECODE": "1", "GIT_TERMINAL_PROMPT": "0"})
+        retest_env.update({
+            "HOME": str(retest_home),
+            "PYTHONPATH": str(clone_root / "tools"),
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "GIT_TERMINAL_PROMPT": "0",
+        })
         for test_id in dict.fromkeys(selected):
             row = known[test_id]
             test_started = time.monotonic()
@@ -796,12 +801,30 @@ def _resolution_valid(row: Any, center: dict[str, Any], repo: Path | None = None
     repo = (repo or ROOT).resolve()
     if not isinstance(row, dict) or row.get("status") != "PASS":
         return False
+    if row.get("resolution_type") != "REVIEWER_DISPOSITION":
+        return False
+    reviewer = row.get("reviewer")
+    receipt = {
+        "claude": center.get("claude_review"),
+        "deepseek": center.get("deepseek_evaluation"),
+    }.get(reviewer)
+    if not isinstance(receipt, dict) or not _receipt_valid(receipt, str(reviewer)):
+        return False
+    resolved = (receipt.get("assessment") or {}).get("resolved_findings") or []
+    if not any(
+        isinstance(item, dict)
+        and item.get("finding_sha256") == row.get("finding_sha256")
+        and item.get("disposition") == "RESOLVED"
+        for item in resolved
+    ):
+        return False
     if not center.get("candidate_commit") or row.get("candidate_commit") != center.get("candidate_commit") \
             or row.get("candidate_digest") != center.get("candidate_digest"):
         return False
     evidence = row.get("evidence")
     if not isinstance(evidence, list) or not evidence:
         return False
+    receipt_matched = False
     for item in evidence:
         if not isinstance(item, dict) or not item.get("path") or not item.get("sha256"):
             return False
@@ -815,7 +838,19 @@ def _resolution_valid(row: Any, center: dict[str, Any], repo: Path | None = None
             return False
         if not path.is_file() or _file_hash(path) != item["sha256"]:
             return False
-    return True
+        try:
+            receipt_matched = receipt_matched or read_json(path) == receipt
+        except (json.JSONDecodeError, OSError):
+            pass
+    return receipt_matched
+
+
+def _critical_finding_text(value: Any) -> str | None:
+    if isinstance(value, str):
+        return value.strip() or None
+    if isinstance(value, (dict, list)) and value:
+        return _stable(value)
+    return None
 
 
 def acceptance(root: Path | None = None) -> dict[str, Any]:
@@ -843,11 +878,12 @@ def acceptance(root: Path | None = None) -> dict[str, Any]:
                              ("claude", center["claude_review"])):
         assessment = record.get("assessment") if isinstance(record, dict) else None
         for finding in (assessment or {}).get("critical_findings", []):
-            if isinstance(finding, str) and finding.strip():
+            finding_text = _critical_finding_text(finding)
+            if finding_text:
                 critical_findings.append({
                     "reviewer": reviewer,
-                    "finding": finding.strip(),
-                    "finding_sha256": _digest({"reviewer": reviewer, "finding": finding.strip()}),
+                    "finding": finding_text,
+                    "finding_sha256": _digest({"reviewer": reviewer, "finding": finding_text}),
                 })
     resolutions = _read_optional(root / "final" / "resolutions.json") or {}
     resolved = {

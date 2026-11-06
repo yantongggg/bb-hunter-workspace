@@ -369,8 +369,13 @@ def reclassify_defect(run_id: str, change: dict[str, Any], root: Path | None = N
         )
         if execution is None:
             raise CompetitionError("Unknown linked execution case ID")
-        if defect.get("case_ids") and linked_case_id not in defect["case_ids"]:
+        if linked_case_id not in (defect.get("case_ids") or []):
             raise CompetitionError("Linked execution is not one of the defect's test cases")
+        if execution["status"] != "FAIL":
+            raise CompetitionError(
+                "BLOCKED, INCONCLUSIVE, and PASS outcomes require a new verified execution; "
+                "defect reclassification cannot rewrite them"
+            )
         if execution["status"] == "FAIL" and linked_status != "FAIL" and change["new_status"] != "REJECTED":
             raise CompetitionError(
                 "A FAIL execution can only be reconciled away from FAIL by rejecting its defect "

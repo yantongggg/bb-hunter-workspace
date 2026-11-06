@@ -138,6 +138,11 @@ class MultiModelValidationTests(unittest.TestCase):
     def test_claude_selects_and_host_executes_in_isolated_clone(self):
         with tempfile.TemporaryDirectory() as temp:
             repo, fixture, evidence = self.make_repo(Path(temp))
+            package = repo / "tools" / "bbintel"
+            package.mkdir(parents=True)
+            (package / "__init__.py").write_text("VALUE = 'isolated'\n", encoding="utf-8")
+            self.git(repo, "add", ".")
+            self.git(repo, "commit", "-qm", "isolated import fixture")
             manifest_path = repo / "manifest.json"
             manifest = mmv.freeze_candidate(
                 repo, fixtures=[fixture], evidence=[evidence],
@@ -148,7 +153,7 @@ class MultiModelValidationTests(unittest.TestCase):
             catalog_path.write_text(json.dumps([{
                 "id": "TEST-1",
                 "purpose": "isolated smoke check",
-                "argv": ["python3", "-c", "print('ok')"],
+                "argv": ["python3.11", "-c", "import bbintel; assert bbintel.VALUE == 'isolated'"],
                 "timeout_seconds": 10,
             }]), encoding="utf-8")
             output = repo / "validation" / "claude"
@@ -369,7 +374,7 @@ class MultiModelValidationTests(unittest.TestCase):
     def test_critical_finding_needs_candidate_bound_hashed_evidence_to_resolve(self):
         with tempfile.TemporaryDirectory() as temp:
             repo, fixture, evidence = self.make_repo(Path(temp))
-            root = Path(temp) / "validation"
+            root = repo / "validation"
             manifest = mmv.freeze_candidate(repo, fixtures=[fixture], evidence=[evidence], training_environment="isolated",
                                             fixture_version="v1", output=root / "manifest.json")
             bound = {"candidate_commit": manifest["candidate_commit"], "candidate_digest": manifest["candidate_digest"]}
@@ -395,6 +400,7 @@ class MultiModelValidationTests(unittest.TestCase):
                     return mmv.acceptance(root)
 
             good = {"finding_sha256": sha, "status": "PASS", **bound,
+                    "resolution_type": "REVIEWER_DISPOSITION", "reviewer": "claude",
                     "evidence": [{"path": "fixture.json", "sha256": mmv._file_hash(proof)}]}
             for label, row in (
                 ("legacy free-text refs", {"finding_sha256": sha, "status": "PASS", "evidence_refs": ["does/not/exist.json"]}),
@@ -407,7 +413,79 @@ class MultiModelValidationTests(unittest.TestCase):
                 self.assertEqual(result["gates"]["critical_reviewer_findings"], "FAIL", label)
                 self.assertEqual(result["verdict"], "NO-GO", label)
             result = resolve_with(good)
+            self.assertEqual(result["gates"]["critical_reviewer_findings"], "FAIL")
+            self.assertEqual(result["verdict"], "NO-GO")
+
+            resolving_receipt = {
+                **receipt,
+                "reviewer": "claude",
+                "assessment": {"critical_findings": [], "resolved_findings": [{
+                    "finding_sha256": sha,
+                    "disposition": "RESOLVED",
+                }]},
+            }
+            (root / "claude" / "code-review.json").write_text(
+                json.dumps(resolving_receipt), encoding="utf-8"
+            )
+            result = resolve_with(good)
+            self.assertEqual(result["gates"]["critical_reviewer_findings"], "FAIL")
+            self.assertEqual(result["verdict"], "NO-GO")
+
+            receipt_path = root / "claude" / "code-review.json"
+            disposition = {
+                **good,
+                "evidence": [{
+                    "path": receipt_path.relative_to(repo).as_posix(),
+                    "sha256": mmv._file_hash(receipt_path),
+                }],
+            }
+            result = resolve_with(disposition)
             self.assertEqual(result["gates"]["critical_reviewer_findings"], "PASS")
+            self.assertEqual(result["verdict"], "GO")
+
+    def test_structured_critical_finding_cannot_be_dropped_to_go(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo, fixture, evidence = self.make_repo(Path(temp))
+            root = repo / "validation"
+            manifest = mmv.freeze_candidate(
+                repo, fixtures=[fixture], evidence=[evidence], training_environment="isolated",
+                fixture_version="v1", output=root / "manifest.json",
+            )
+            bound = {
+                "candidate_commit": manifest["candidate_commit"],
+                "candidate_digest": manifest["candidate_digest"],
+            }
+            receipt = {
+                "schema": mmv.RECEIPT_SCHEMA, "status": "PASS", "recommendation": "GO",
+                "model": "m", "evaluated_utc": "2026-11-06T00:00:00Z", **bound,
+            }
+            structured = {
+                "severity": "critical",
+                "title": "Forged acceptance",
+                "details": ["unresolved", {"path": "acceptance"}],
+            }
+            for reviewer, findings in (("deepseek", [structured]), ("claude", [])):
+                target = root / reviewer
+                target.mkdir(parents=True, exist_ok=True)
+                name = "evaluation.json" if reviewer == "deepseek" else "code-review.json"
+                (target / name).write_text(json.dumps({
+                    **receipt, "reviewer": reviewer,
+                    "assessment": {"critical_findings": findings},
+                }), encoding="utf-8")
+            (root / "claude" / "retest-results.json").write_text(
+                json.dumps({"status": "PASS", **bound}), encoding="utf-8"
+            )
+            (root / "codex").mkdir()
+            for name in ("test-results.json", "competition-results.json"):
+                (root / "codex" / name).write_text(
+                    json.dumps({"status": "PASS", **bound}), encoding="utf-8"
+                )
+            with patch.object(mmv, "ROOT", repo):
+                result = mmv.acceptance(root)
+            self.assertEqual(result["gates"]["critical_reviewer_findings"], "FAIL")
+            self.assertEqual(result["verdict"], "NO-GO")
+            self.assertEqual(len(result["unresolved_critical_findings"]), 1)
+            self.assertIn("Forged acceptance", result["unresolved_critical_findings"][0]["finding"])
 
     def test_candidate_binding_rejects_code_changes_after_freeze(self):
         with tempfile.TemporaryDirectory() as temp:
