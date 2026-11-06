@@ -11,7 +11,6 @@ import hashlib
 import json
 import os
 import pathlib
-import shutil
 import socket
 import ssl
 import subprocess
@@ -250,6 +249,13 @@ def _structure(artifact: pathlib.Path) -> dict:
     return result
 
 
+STATIC_PARSERS = {
+    "file": ["file", "/challenge/target"],
+    "strings": ["strings", "-a", "-n", "4", "/challenge/target"],
+    "metadata": ["exiftool", "-G", "-s", "/challenge/target"],
+}
+
+
 class FixedTools:
     """Small read-only/static and isolated dynamic specialist tool layer."""
 
@@ -276,14 +282,6 @@ class FixedTools:
     def call(self, name: str, value: str) -> dict:
         if name not in self.allowed():
             return {"failure": "tool_not_allowed"}
-        if name == "file":
-            return _bounded(["file", str(self.artifact)])
-        if name == "strings":
-            return _bounded(["strings", "-a", "-n", "4", str(self.artifact)])
-        if name == "metadata":
-            if not shutil.which("exiftool"):
-                return {"failure": "tool_unavailable"}
-            return _bounded(["exiftool", "-G", "-s", str(self.artifact)])
         if name == "hex_preview":
             data = self.artifact.read_bytes()[:4096]
             return {"offset": 0, "bytes": len(data), "hex": data.hex(), "sha256": _sha(data)}
@@ -301,6 +299,12 @@ class FixedTools:
                 "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
                 "--pids-limit", "64", "--memory", "256m", "--cpus", "1",
                 "--user", "65534:65534", "--mount", mount, self.image]
+        if name in STATIC_PARSERS:
+            # Untrusted attachments are parsed only inside the sandbox, never on the host.
+            result = _bounded(base + STATIC_PARSERS[name], timeout=15)
+            if result.get("exit_code") in {125, 126, 127}:  # image not built / tool missing
+                return {"failure": "tool_unavailable"}
+            return result
         if name == "elf_triage":
             return _bounded(base + ["sh", "-lc", "file /challenge/target; readelf -hW /challenge/target; nm -n /challenge/target 2>&1; strings -a -n 4 /challenge/target"], timeout=15)
         if name == "disassemble":

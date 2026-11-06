@@ -8,8 +8,18 @@ import socketserver
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 
 from tools.bbintel.ctf_runtime import FixedTools, ProgressJournal, solve_request
+
+
+def sandboxed_parser_output(argv, **_kwargs):
+    """Stand-in for the containerised file/strings parsers; these tests exercise flow only."""
+    return {"exit_code": 0, "output": "fixture parser output", "output_sha256": "0" * 64,
+            "truncated": False}
+
+
+hermetic_parsers = patch("tools.bbintel.ctf_runtime._bounded", side_effect=sandboxed_parser_output)
 
 
 class _Provider:
@@ -84,7 +94,8 @@ class CTFRuntimeTests(unittest.TestCase):
             self.assertEqual(observed["records"][0]["keyword"], "transport")
             self.assertEqual(observed["records"][0]["text"], "ABCDEF")
 
-    def test_fast_stops_repeated_inspection_instead_of_replanning(self):
+    @hermetic_parsers
+    def test_fast_stops_repeated_inspection_instead_of_replanning(self, _parsers):
         class RepeatingProvider:
             model_identifier = "fake-repeat"
 
@@ -346,7 +357,8 @@ class CTFRuntimeTests(unittest.TestCase):
             self.assertEqual(received, [path.resolve() for path in attachments])
             self.assertIn("Attachment 3", provider.prompt)
 
-    def test_fast_batches_bounded_inspection_before_the_next_model_call(self):
+    @hermetic_parsers
+    def test_fast_batches_bounded_inspection_before_the_next_model_call(self, _parsers):
         class BatchProvider:
             model_identifier = "fake-batch-contract"
 
@@ -431,7 +443,8 @@ class CTFRuntimeTests(unittest.TestCase):
             self.assertNotIn("replan", events)
             self.assertIn("execute a solver as soon as it is ready", provider.prompt)
 
-    def test_model_tool_script_execution_records_candidate_without_self_verifying(self):
+    @hermetic_parsers
+    def test_model_tool_script_execution_records_candidate_without_self_verifying(self, _parsers):
         with tempfile.TemporaryDirectory() as folder:
             root = pathlib.Path(folder)
             source = root / "artifact.bin"
