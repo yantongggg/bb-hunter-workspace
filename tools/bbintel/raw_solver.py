@@ -204,7 +204,11 @@ class CodexRawSolver:
             return self.server_command, dict(self.server_env or os.environ)
         existing = CodexPlanner(timeout=int(self.timeout), model=self.model)
         env = existing._child_environment()
-        mcp = subprocess.run([existing.executable, "mcp", "list"], env=env,
+        executable = getattr(existing, "executable", None) or shutil.which(
+            "codex", path=env.get("PATH"))
+        if not executable:
+            raise RuntimeError("Codex CLI is unavailable in the isolated child environment")
+        mcp = subprocess.run([executable, "mcp", "list"], env=env,
                              text=True, capture_output=True, timeout=10, check=False)
         if mcp.returncode != 0:
             raise RuntimeError("cannot enumerate MCP configuration; refusing to start RAW Solver")
@@ -216,7 +220,7 @@ class CodexRawSolver:
             if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
                 raise RuntimeError("unsafe MCP server name; refusing to start RAW Solver")
             names.append(name)
-        cmd = [existing.executable, "app-server", "--listen", "stdio://", "--strict-config",
+        cmd = [executable, "app-server", "--listen", "stdio://", "--strict-config",
                "--disable", "apps", "--disable", "plugins", "--disable", "multi_agent",
                "--disable", "shell_tool", "--disable", "browser_use",
                "--disable", "computer_use", "--disable", "in_app_browser",

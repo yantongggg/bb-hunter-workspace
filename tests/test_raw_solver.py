@@ -202,6 +202,25 @@ class RawSolverTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "refusing"):
                     solver._codex_process()
 
+    def test_current_planner_without_executable_attribute_uses_isolated_path(self):
+        with tempfile.TemporaryDirectory(prefix="bb-raw-planner-compat-") as tmp:
+            root = Path(tmp)
+            challenge = root / "challenge"
+            challenge.mkdir()
+            solver = CodexRawSolver(challenge, statement="x", run_dir=root / "run")
+            planner = MagicMock(spec=["_child_environment"])
+            planner._child_environment.return_value = {"PATH": "/isolated/bin"}
+            listed = subprocess.CompletedProcess(
+                ["/isolated/bin/codex", "mcp", "list"], 0, "Name Command Status\n", "")
+            with patch("bbintel.raw_solver.CodexPlanner", return_value=planner), \
+                    patch("bbintel.raw_solver.shutil.which",
+                          return_value="/isolated/bin/codex") as locate, \
+                    patch("bbintel.raw_solver.subprocess.run", return_value=listed):
+                command, environment = solver._codex_process()
+            locate.assert_called_once_with("codex", path="/isolated/bin")
+            self.assertEqual(command[0], "/isolated/bin/codex")
+            self.assertEqual(environment, {"PATH": "/isolated/bin"})
+
 
 if __name__ == "__main__":
     unittest.main()
