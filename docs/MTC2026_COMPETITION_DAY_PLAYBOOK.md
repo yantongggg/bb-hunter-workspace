@@ -128,6 +128,11 @@ fresh state before promotion.
   an empty table/container.
 - If a prerequisite fails, mark dependent cases `BLOCKED`; do not let one setup
   error create a chain of apparent product failures.
+- Treat an exact expected status as part of the oracle only when the requirement
+  actually promises that status. If a control returns an unexpected result,
+  inspect whether it proves a stronger failure before classifying the case; a
+  non-200, byte-distinct nonexistent-object response may distinguish the target
+  even when its error handling is separately poor.
 - Capture the screenshot, response or state snapshot while the claimed state is
   still visible. Recheck every evidence path before report finalization.
 - For asynchronous logs or UI, mark the exact assertion boundary (message,
@@ -139,6 +144,9 @@ fresh state before promotion.
 - Reproduce retained defects with a fresh identity or fixture and an independent
   path. Correct asynchronous waits before promoting a missing-message or
   validation candidate.
+- Never blindly replay a timed-out state-changing request. First inspect the
+  authoritative state; if completion remains ambiguous, preserve the blocked
+  receipt and retry with a fresh owned fixture.
 
 ## Defect report gate
 
