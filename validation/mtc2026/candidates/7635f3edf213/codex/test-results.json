@@ -1,0 +1,54 @@
+{
+  "schema": "bbintel.builder_test_results.v1",
+  "candidate_commit": "7635f3edf213ee70b17e1fa988265c60e765f7fd",
+  "candidate_digest": "4a210b089bec9f78b812ca2ad8ce43daf13910c8930f1a9504960bd5a1896e14",
+  "executed_utc": "2026-11-06T06:51:21Z",
+  "status": "PASS",
+  "environment": {
+    "host": "macOS arm64",
+    "python": "3.11.15",
+    "isolation": "disposable full clone outside canonical worktrees"
+  },
+  "candidate": {
+    "commit": "7635f3edf213ee70b17e1fa988265c60e765f7fd",
+    "command": "PYTHONPATH=tools python3.11 -m unittest discover -s tests -v",
+    "tests_run": 262,
+    "skipped": 6,
+    "failures": 0,
+    "errors": 0,
+    "returncode": 0,
+    "log_sha256": "bc843df95b5f513789a40739359a7536f1cab0ecf48986492596ae4e1458a324"
+  },
+  "focused": {
+    "command": "PYTHONPATH=tools python3.11 -m unittest tests.test_competition_mode tests.test_multi_model_validation tests.test_competition_security -v",
+    "tests_run": 75,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "returncode": 0,
+    "log_sha256": "ecf9f4f578474438f67e6ec6fbb3d59c956985607db91edff293d5c38c027bce"
+  },
+  "red_green": {
+    "old_pr19_with_current_adversarial_tests": {
+      "tests_run": 57,
+      "failures": 14,
+      "errors": 4,
+      "log_sha256": "299fd726183c0d5bc9da6ab3b9cba0240e1ed23ad502ee080449b036c5f4f1bc"
+    },
+    "pr21_exact_head_before_main_integration": {
+      "tests_run": 57,
+      "failures": 0,
+      "errors": 0,
+      "log_sha256": "6004d09468d53e84802363d6db4c3192c7d558d0eac1581066d19d75e1ccb23c"
+    }
+  },
+  "isolation_checks": {
+    "git_status_diff_bytes": 0,
+    "research_state_diff_bytes": 0
+  },
+  "limitations": [
+    "Passing repository tests does not constitute an independent reviewer approval",
+    "Raw logs remain in the private validation workspace and are represented here by SHA-256 digests",
+    "DeepSeek and Claude exact-candidate review receipts remain blocked"
+  ]
+}

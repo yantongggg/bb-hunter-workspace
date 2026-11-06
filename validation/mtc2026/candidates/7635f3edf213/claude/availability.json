@@ -1,0 +1,11 @@
+{
+  "schema": "bbintel.reviewer_availability.v1",
+  "provider": "claude",
+  "model": "claude-opus-4-1",
+  "checked_utc": "2026-11-06T06:55:18Z",
+  "status": "BLOCKED",
+  "reason": "TimeoutExpired: provider command exceeded 120 seconds",
+  "failure_class": "BLOCKED",
+  "latency_ms": 120005.2,
+  "estimated_cost_usd": null
+}
