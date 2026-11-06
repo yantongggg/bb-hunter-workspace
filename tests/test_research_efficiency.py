@@ -16,6 +16,12 @@ from bbintel.research_memory import ResearchMemory, experiment_fingerprint
 from bbintel.web_research import _stop_requires_handoff
 
 
+def isolated_planner() -> CodexChainResearchPlanner:
+    """Construct a planner without depending on the developer host's PATH."""
+    with patch("bbintel.agent_runner.shutil.which", return_value="/test/bin/codex"):
+        return CodexChainResearchPlanner(timeout=5, model="test-model")
+
+
 def context(*, attempted=(), resources=(), opportunities=(), steps=8):
     return {
         "phase": "research", "research_profile": "isolated_lab",
@@ -38,6 +44,11 @@ def context(*, attempted=(), resources=(), opportunities=(), steps=8):
 
 
 class ResearchEfficiencyTests(unittest.TestCase):
+    def test_planner_still_fails_closed_when_codex_cli_is_unavailable(self):
+        with patch("bbintel.agent_runner.shutil.which", return_value=None):
+            with self.assertRaisesRegex(RuntimeError, "Codex CLI is not installed"):
+                CodexChainResearchPlanner(timeout=5, model="test-model")
+
     def test_every_nested_model_prose_field_is_schema_bounded(self):
         schema = chain_research_decision_schema()["properties"]
         self.assertEqual(schema["hypothesis"]["minLength"], 8)
@@ -94,7 +105,7 @@ class ResearchEfficiencyTests(unittest.TestCase):
         self.assertNotEqual(experiment_fingerprint(first), experiment_fingerprint(changed))
 
     def test_routine_recon_is_selected_without_a_model_invocation(self):
-        planner = CodexChainResearchPlanner(timeout=5, model="test-model")
+        planner = isolated_planner()
         with patch.object(planner, "_invoke", side_effect=AssertionError("model should not run")):
             decision = planner.decide(context())
         self.assertEqual(decision["action"], "experiment")
@@ -124,7 +135,7 @@ class ResearchEfficiencyTests(unittest.TestCase):
                       "claim": "", "root_cause": "", "uncertainty": "",
                       "final_resource_ref": "", "owner_actor": "", "reader_actor": ""},
         }
-        planner = CodexChainResearchPlanner(timeout=5, model="test-model")
+        planner = isolated_planner()
         model_context = context(attempted=attempted, resources=[resource])
         model_context["recent_decisions"] = [{"negative_evidence": False}]
         with patch.object(planner, "_invoke", return_value=answer) as invoke:
@@ -158,7 +169,7 @@ class ResearchEfficiencyTests(unittest.TestCase):
                       "claim": "", "root_cause": "", "uncertainty": "",
                       "final_resource_ref": "", "owner_actor": "", "reader_actor": ""},
         }
-        planner = CodexChainResearchPlanner(timeout=5, model="test-model")
+        planner = isolated_planner()
         with patch.object(planner, "_invoke", return_value=answer):
             decision = planner.decide(context(attempted=attempted, resources=[resource]))
         self.assertEqual(decision["action"], "stop")

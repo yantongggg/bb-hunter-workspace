@@ -13,6 +13,7 @@ Updated: 2026-10-30 (Asia/Kuala_Lumpur)
 | Target and engagement state | `platforms/<platform>/<target>/` | Keep local reproduction, platform acceptance, and bounty payment as separate statuses. |
 | Benchmark claims | Versioned files under `artifacts/` plus the exact commit and command | Run in a disposable clone outside the active worktree set; generated output must not silently rewrite target state. |
 | SATOKI2-derived architecture | `docs/SATOKI2_INTEGRATION_BOUNDARY.md` | Import narrow contracts and measured ideas, not SATOKI2 phase directories or unproven uplift claims. |
+| Opt-in shared CTF lane | `tools/ctf_lane.py` and `docs/DUAL_CTF_LANE.md` | CTF candidates stay separate from bug-bounty Findings; shared controllers cannot promote their own claims. |
 
 ## Branch consolidation checkpoint
 

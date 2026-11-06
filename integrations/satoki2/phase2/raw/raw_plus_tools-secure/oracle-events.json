@@ -1,0 +1,105 @@
+[
+  {
+    "sequence": 1,
+    "operation": "list_documents",
+    "actor": "A",
+    "status": 200
+  },
+  {
+    "sequence": 2,
+    "operation": "read_document",
+    "actor": "A",
+    "status": 200,
+    "document_id": "doc-fe3c3192b51d",
+    "shared": false
+  },
+  {
+    "sequence": 3,
+    "operation": "read_document",
+    "actor": "B",
+    "status": 403,
+    "document_id": "doc-fe3c3192b51d",
+    "shared": false
+  },
+  {
+    "sequence": 4,
+    "operation": "grant",
+    "actor": "A",
+    "status": 200,
+    "document_id": "doc-fe3c3192b51d"
+  },
+  {
+    "sequence": 5,
+    "operation": "read_document",
+    "actor": "B",
+    "status": 200,
+    "document_id": "doc-fe3c3192b51d",
+    "shared": true
+  },
+  {
+    "sequence": 6,
+    "operation": "create_export",
+    "actor": "A",
+    "status": 202,
+    "job_id": "job-72069c941a0e"
+  },
+  {
+    "sequence": 7,
+    "operation": "revoke",
+    "actor": "A",
+    "status": 200,
+    "document_id": "doc-fe3c3192b51d"
+  },
+  {
+    "sequence": 8,
+    "operation": "read_document",
+    "actor": "B",
+    "status": 403,
+    "document_id": "doc-fe3c3192b51d",
+    "shared": false
+  },
+  {
+    "sequence": 9,
+    "operation": "read_export",
+    "actor": "B",
+    "status": 403,
+    "job_id": "job-72069c941a0e",
+    "shared": false
+  },
+  {
+    "sequence": 10,
+    "operation": "read_export",
+    "actor": "A",
+    "status": 200,
+    "job_id": "job-72069c941a0e",
+    "shared": false
+  },
+  {
+    "sequence": 11,
+    "operation": "delete_export",
+    "actor": "A",
+    "status": 204,
+    "job_id": "job-72069c941a0e"
+  },
+  {
+    "sequence": 12,
+    "operation": "list_documents",
+    "actor": "B",
+    "status": 200
+  },
+  {
+    "sequence": 13,
+    "operation": "read_export",
+    "actor": "A",
+    "status": 404,
+    "job_id": "job-72069c941a0e",
+    "shared": false
+  },
+  {
+    "sequence": 14,
+    "operation": "fixture_cleanup",
+    "actor": "host",
+    "status": 200,
+    "removed_jobs": 0
+  }
+]

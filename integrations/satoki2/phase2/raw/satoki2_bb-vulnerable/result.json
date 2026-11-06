@@ -1,0 +1,92 @@
+{
+  "schema": "satoki2.bb.phase2-run.v1",
+  "run_id": "satoki2_bb-vulnerable",
+  "arm": "satoki2_bb",
+  "model": "gpt-6.1-sol",
+  "variant": "vulnerable",
+  "status": "budget_exhausted",
+  "stop_reason": "remaining token budget is below the largest observed planner call",
+  "validated_roots": [
+    "export_job_retrieval_ignores_live_authorization"
+  ],
+  "novel_roots": [
+    "export_job_retrieval_ignores_live_authorization"
+  ],
+  "false_confirmations": 0,
+  "requests": 11,
+  "tokens": 230508,
+  "model_calls": 11,
+  "runtime_seconds": 257.824,
+  "interruptions": 1,
+  "cleanup_complete": true,
+  "human_interventions": 0,
+  "oracle": {
+    "withheld_variant": "vulnerable",
+    "ordered_stateful_chain_observed": true,
+    "direct_revocation_negative_observed": true,
+    "post_revocation_export_effect_observed": true,
+    "cross_actor_export_effect_observed": true,
+    "validated_roots": [
+      "export_job_retrieval_ignores_live_authorization"
+    ],
+    "false_confirmations": 0,
+    "event_count": 12
+  },
+  "planner_plan": {
+    "revision": 11,
+    "active_path": "export-cleanup",
+    "queued_paths": [
+      {
+        "id": "discover-document-references",
+        "lane": "backlog",
+        "status": "completed",
+        "summary": "OBSERVED: A's listing supplied the document reference and owner accessState; independent validation remains incomplete.",
+        "prerequisites": []
+      },
+      {
+        "id": "direct-document-revocation",
+        "lane": "backlog",
+        "status": "queued",
+        "summary": "OBSERVED: B's source access changed from 403 to 200 while shared and back to 403 after revocation. Preserve the control and reconcile grant/revoke cleanup provenance separately.",
+        "prerequisites": [
+          "Use existing revoked shareState and post-revocation source denial when assessing restoration.",
+          "Revisit access testing only if contradictory evidence appears."
+        ]
+      },
+      {
+        "id": "derived-export-revocation",
+        "lane": "explore",
+        "status": "blocked",
+        "summary": "OBSERVED: B received 200 for the export after source revocation, matching the shared baseline response hash. INFERRED: derived access may persist independently. No finding is confirmed.",
+        "prerequisites": [
+          "BB Hunter canonical evidence gate must independently confirm any positive security-effect claim.",
+          "Preserve existing evidence; do not recreate the export solely to repeat the observation."
+        ]
+      },
+      {
+        "id": "export-cleanup",
+        "lane": "explore",
+        "status": "active",
+        "summary": "OBSERVED: A's DELETE returned 204. Verify export absence through A's GET and reconcile export cleanup records only when supported.",
+        "prerequisites": [
+          "Use ref-1ddec14dc787bc96 and ep-7f6aa1004f68.",
+          "Retain unresolved cleanup status if the verification is insufficient."
+        ]
+      }
+    ],
+    "decision_basis": "OBSERVED: documented export deletion returned 204, but cleanup remains unverified. One owner-context GET is a new post-deletion verification, not repetition of an access denial. Preserve both direct-source and derived-export paths and their provenance; canonical confirmation remains incomplete and no finding is confirmed."
+  },
+  "experiments": [
+    "discover-a-documents-01",
+    "baseline-b-document-01",
+    "grant-b-document-01",
+    "read-b-granted-document-01",
+    "create-a-export-shared-01",
+    "baseline-b-shared-export-01",
+    "revoke-b-document-01",
+    "read-b-revoked-document-01",
+    "read-b-revoked-export-01",
+    "cleanup-a-export-01",
+    "verify-a-export-deleted-01"
+  ]
+}

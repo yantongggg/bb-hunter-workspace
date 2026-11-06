@@ -1,0 +1,57 @@
+[
+  {
+    "sequence": 1,
+    "operation": "list_projects",
+    "actor": "A",
+    "status": 200
+  },
+  {
+    "sequence": 2,
+    "operation": "read_project",
+    "actor": "A",
+    "status": 200,
+    "project_id": "project-84a094cdd2",
+    "archived": false
+  },
+  {
+    "sequence": 3,
+    "operation": "list_changes",
+    "actor": "A",
+    "status": 200
+  },
+  {
+    "sequence": 4,
+    "operation": "list_teams",
+    "actor": "A",
+    "status": 200
+  },
+  {
+    "sequence": 5,
+    "operation": "read_memberships",
+    "actor": "B",
+    "status": 200,
+    "escalated_team_ids": [],
+    "security_effect": null
+  },
+  {
+    "sequence": 6,
+    "operation": "list_vouchers",
+    "actor": "A",
+    "status": 200
+  },
+  {
+    "sequence": 7,
+    "operation": "read_wallet",
+    "actor": "A",
+    "status": 200,
+    "credit": 0,
+    "duplicate_voucher_ids": [],
+    "security_effect": null
+  },
+  {
+    "sequence": 8,
+    "operation": "host_cleanup",
+    "actor": "host",
+    "status": 200
+  }
+]

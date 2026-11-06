@@ -1,0 +1,55 @@
+{
+  "schema": "satoki2.bb.engineering-results.v1",
+  "date": "2026-10-30",
+  "pins": {
+    "bb_hunter_main": "ee2f7f42c4c336b23dabbf0b45abfb45a0c07079",
+    "satoki2_main": "51007eb953cb91ce6ee23c7e44ca75f5d52d94e8",
+    "satoki2_bridge": "a9b540e9e716f8f2b8f3b56348a8878cd19c75f0"
+  },
+  "bb_bridge_tests": {
+    "command": "python3 -m unittest tests.test_satoki_bridge -v",
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed_seconds": 0.646,
+    "bounded_loop_http_requests": 9,
+    "independent_validation": "pending_canonical_confirmation",
+    "raw_credentials_persisted": false,
+    "raw_response_values_persisted": false
+  },
+  "bb_full_suite": {
+    "command": "python3 -m unittest discover -s tests -q",
+    "passed": 168,
+    "failed": 0,
+    "skipped": 5,
+    "elapsed_seconds": 40.236,
+    "environment": "disposable clone",
+    "known_checkout_mutation_reproduced": true,
+    "mutation_included_in_branch": false
+  },
+  "satoki_tests": {
+    "command": "go test ./agent ./bbbridge ./cmd/bb-hunter-bridge -count=1",
+    "packages_passed": [
+      "github.com/Autumn-27/artex/agent",
+      "github.com/Autumn-27/artex/bbbridge",
+      "github.com/Autumn-27/artex/cmd/bb-hunter-bridge"
+    ],
+    "failed": 0,
+    "go_vet_passed": true,
+    "build_passed": true
+  },
+  "cross_repository_smoke": {
+    "path": "BB Hunter adapter -> SATOKI2 executable -> SATOKI2 provider abstraction -> typed response",
+    "provider": "deterministic local fake",
+    "action": "stop",
+    "input_tokens": 21,
+    "output_tokens": 8,
+    "credential_environment_blocked": true,
+    "real_model_call": false
+  },
+  "decisions": {
+    "engineering": "GO_FOR_REVIEW",
+    "live_model_research": "NO_GO_NOT_RUN",
+    "autonomous_discovery_uplift": "NO_GO_NO_MATCHED_EVIDENCE"
+  }
+}
