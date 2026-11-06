@@ -35,17 +35,33 @@ not Software Testing Competition Mode, so its runtime is not reused here.
 ## Trust boundaries
 
 - A reviewer recommendation is advisory and cannot set a verified test outcome.
-- DeepSeek receives only a sanitized frozen manifest. It cannot execute tests.
+- DeepSeek receives the frozen candidate's own code diff (from the merge base
+  with `main`) plus the sanitized manifest as provenance. Private engagement
+  data, the builder's `validation/` records, logs, archives and binaries are
+  excluded — not even their paths are sent — and secret-like values are
+  redacted. A truncated packet can never yield GO (the recommendation is
+  downgraded to INCONCLUSIVE), and an empty one is BLOCKED. It cannot execute
+  tests.
 - Claude independently reviews and selects tests from a builder-defined bounded
   catalog. Selected commands are executed by a host runner inside a disposable
-  clone checked out at the candidate commit. Raw stdout/stderr is hashed and
-  retained separately from Claude's prose.
-- Claude's clone is checked for modifications before tests begin. The canonical
-  candidate is never writable by either reviewer.
-- Files named as oracle, ground truth, hidden answer or challenge solution are
-  rejected from the solver-facing frozen manifest.
-- Disagreements remain unresolved until a hash-linked evidence resolution is
-  recorded. Majority voting is prohibited.
+  clone checked out at the candidate commit, with a scrubbed environment (no
+  provider keys or tokens, throwaway HOME). Raw stdout/stderr is hashed and
+  retained separately from Claude's prose. Claude can only select from the
+  catalog; it cannot add tests.
+- Claude's clone is checked for modifications before and after the retests. A
+  retest run that rewrites the candidate tree records the modified paths and is
+  INCONCLUSIVE, never PASS. The canonical candidate is never writable by either
+  reviewer.
+- Remote URLs are recorded without credentials, symlinked artifacts are refused,
+  and any secret-like key or value in a reviewer projection is rejected.
+- Files named as oracle(s), ground truth(s), hidden answer(s), answer key(s),
+  expected answers, answers, solution(s) or challenge solution(s) are rejected
+  from the solver-facing frozen manifest.
+- A critical reviewer finding is resolved only by a `final/resolutions.json` row
+  with `status: PASS`, bound to the current `candidate_commit` and
+  `candidate_digest`, whose `evidence` entries (`{path, sha256}`) exist inside
+  the repository and match their hashes. Free-text `evidence_refs` no longer
+  count. Disagreements remain unresolved; majority voting is prohibited.
 
 ## Status model
 
@@ -62,13 +78,17 @@ completed, not that the candidate is accepted.
 The deterministic acceptance function requires all of the following:
 
 1. frozen-manifest integrity passes;
-2. BB Hunter regression evidence passes;
-3. competition-mode acceptance evidence passes;
-4. DeepSeek and Claude receipts are complete and bound to the candidate;
-5. Claude's independently selected retests pass in the isolated clone;
-6. both reviewers recommend GO;
-7. critical reviewer findings have evidence-linked resolutions; and
-8. no reviewer disagreement remains.
+2. candidate binding passes: HEAD is the frozen candidate, or every commit after
+   it changes only `docs/` or `validation/` (otherwise the verdict would describe
+   code other than what is merged);
+3. BB Hunter regression evidence passes;
+4. competition-mode acceptance evidence passes;
+5. DeepSeek and Claude receipts are complete and bound to the candidate;
+6. Claude's independently selected retests pass in the isolated clone and leave
+   it unmodified;
+7. both reviewers recommend GO;
+8. critical reviewer findings have candidate-bound, hash-verified resolutions; and
+9. no reviewer disagreement remains.
 
 A model outage, locked credential, timeout, missing receipt, stale receipt or
 failed test therefore produces NO-GO. No merge or deployment action exists in

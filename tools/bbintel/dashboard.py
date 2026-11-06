@@ -107,6 +107,7 @@ def render_text(data: dict[str, Any] | None = None) -> str:
         "",
         f"Candidate: {validation.get('candidate_commit') or 'not frozen'}",
         f"Manifest: {(validation.get('manifest_integrity') or {}).get('status', 'PENDING')}",
+        f"Candidate binding: {(validation.get('candidate_binding') or {}).get('status', 'PENDING')}",
         f"DeepSeek evaluation: {(validation.get('deepseek_evaluation') or {}).get('status', 'PENDING')}",
         f"Claude review: {(validation.get('claude_review') or {}).get('status', 'PENDING')}",
         f"Claude independent retest: {(validation.get('claude_retest') or {}).get('status', 'PENDING')}",

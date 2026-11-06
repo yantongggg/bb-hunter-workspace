@@ -290,6 +290,201 @@ class MultiModelValidationTests(unittest.TestCase):
         result = mmv._bound_record(execution, None, manifest, require_digest=False)
         self.assertEqual(result["status"], "PASS")
 
+    # ── Review-integrity regressions ─────────────────────────────────────────
+
+    def git(self, repo: Path, *args: str) -> str:
+        return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True).stdout.strip()
+
+    def make_feature_repo(self, root: Path) -> tuple[Path, Path, Path]:
+        repo, fixture, evidence = self.make_repo(root)
+        self.git(repo, "branch", "-M", "main")
+        self.git(repo, "checkout", "-qb", "feature")
+        (repo / "tools").mkdir()
+        (repo / "tools" / "gate.py").write_text(
+            "def gate(evidence):\n    return bool(evidence)  # REVIEWED-CODE-MARKER\n"
+            "TOKEN = 'ghp_" + "A" * 30 + "'\n", encoding="utf-8")
+        for private in ("platforms/acme/notes.md", "validation/mtc/codex/implementation-report.md", "logs/run.log"):
+            (repo / private).parent.mkdir(parents=True, exist_ok=True)
+            (repo / private).write_text("PRIVATE-OR-AUTHOR-CONTENT\n", encoding="utf-8")
+        self.git(repo, "add", ".")
+        self.git(repo, "commit", "-qm", "feature")
+        return repo, fixture, evidence
+
+    @staticmethod
+    def deepseek_response(recommendation: str, sink: list):
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+            def read(self, _limit):
+                return json.dumps({"id": "r", "model": "deepseek-fixture", "usage": {}, "choices": [{"message": {
+                    "content": json.dumps({"status": "PASS", "recommendation": recommendation, "summary": "s",
+                                           "critical_findings": []})}}]}).encode()
+
+        def urlopen(request, timeout):
+            sink.append((json.loads(request.data), timeout))
+            return Response()
+        return urlopen
+
+    def test_deepseek_reviews_candidate_diff_without_private_paths_or_secrets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo, fixture, evidence = self.make_feature_repo(Path(temp))
+            manifest_path = Path(temp) / "manifest.json"
+            mmv.freeze_candidate(repo, fixtures=[fixture], evidence=[evidence], training_environment="isolated",
+                                 fixture_version="v1", output=manifest_path)
+            sent: list = []
+            with patch.object(mmv, "ROOT", repo), \
+                    patch.object(mmv, "_keychain_deepseek_key", return_value="fixture-key"), \
+                    patch.object(mmv.urllib.request, "urlopen", side_effect=self.deepseek_response("GO", sent)):
+                receipt = mmv.deepseek_evaluate(manifest_path, output_dir=Path(temp) / "out")
+            body, timeout = sent[0]
+            prompt = body["messages"][1]["content"]
+            self.assertIn("REVIEWED-CODE-MARKER", prompt)
+            self.assertIn("tools/gate.py", prompt)
+            for leaked in ("PRIVATE-OR-AUTHOR-CONTENT", "platforms/acme", "implementation-report", "run.log", "ghp_AAAA"):
+                self.assertNotIn(leaked, prompt)
+            self.assertGreaterEqual(body["max_tokens"], 32000)
+            self.assertGreaterEqual(timeout, 600)
+            self.assertEqual(receipt["recommendation"], "GO")
+            self.assertEqual(receipt["review_packet"]["included_files"], 1)
+            self.assertFalse(receipt["review_packet"]["truncated"])
+
+    def test_truncated_review_packet_cannot_yield_go(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo, fixture, evidence = self.make_feature_repo(Path(temp))
+            manifest_path = Path(temp) / "manifest.json"
+            mmv.freeze_candidate(repo, fixtures=[fixture], evidence=[evidence], training_environment="isolated",
+                                 fixture_version="v1", output=manifest_path)
+            with patch.object(mmv, "ROOT", repo), patch.object(mmv, "REVIEW_PACKET_MAX_CHARS", 120), \
+                    patch.object(mmv, "_keychain_deepseek_key", return_value="fixture-key"), \
+                    patch.object(mmv.urllib.request, "urlopen", side_effect=self.deepseek_response("GO", [])):
+                receipt = mmv.deepseek_evaluate(manifest_path, output_dir=Path(temp) / "out")
+            self.assertTrue(receipt["review_packet"]["truncated"])
+            self.assertEqual(receipt["recommendation"], "INCONCLUSIVE")
+            self.assertEqual(receipt["recommendation_downgraded"], "review packet was truncated")
+
+    def test_critical_finding_needs_candidate_bound_hashed_evidence_to_resolve(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo, fixture, evidence = self.make_repo(Path(temp))
+            root = Path(temp) / "validation"
+            manifest = mmv.freeze_candidate(repo, fixtures=[fixture], evidence=[evidence], training_environment="isolated",
+                                            fixture_version="v1", output=root / "manifest.json")
+            bound = {"candidate_commit": manifest["candidate_commit"], "candidate_digest": manifest["candidate_digest"]}
+            receipt = {"schema": mmv.RECEIPT_SCHEMA, "status": "PASS", "recommendation": "GO", "model": "m",
+                       "evaluated_utc": "2026-11-06T00:00:00Z", **bound}
+            finding = "Unsafe default"
+            for reviewer, payload in (("deepseek", {**receipt, "reviewer": "deepseek", "assessment": {"critical_findings": [finding]}}),
+                                      ("claude", {**receipt, "reviewer": "claude", "assessment": {"critical_findings": []}})):
+                (root / reviewer).mkdir(parents=True, exist_ok=True)
+                name = "evaluation.json" if reviewer == "deepseek" else "code-review.json"
+                (root / reviewer / name).write_text(json.dumps(payload), encoding="utf-8")
+            (root / "claude" / "retest-results.json").write_text(json.dumps({"status": "PASS", **bound}), encoding="utf-8")
+            (root / "codex").mkdir()
+            for name in ("test-results.json", "competition-results.json"):
+                (root / "codex" / name).write_text(json.dumps({"status": "PASS", **bound}), encoding="utf-8")
+            sha = mmv._digest({"reviewer": "deepseek", "finding": finding})
+            proof = repo / "fixture.json"
+
+            def resolve_with(row):
+                (root / "final").mkdir(exist_ok=True)
+                (root / "final" / "resolutions.json").write_text(json.dumps({"resolutions": [row]}), encoding="utf-8")
+                with patch.object(mmv, "ROOT", repo):
+                    return mmv.acceptance(root)
+
+            good = {"finding_sha256": sha, "status": "PASS", **bound,
+                    "evidence": [{"path": "fixture.json", "sha256": mmv._file_hash(proof)}]}
+            for label, row in (
+                ("legacy free-text refs", {"finding_sha256": sha, "status": "PASS", "evidence_refs": ["does/not/exist.json"]}),
+                ("missing file", {**good, "evidence": [{"path": "does/not/exist.json", "sha256": "0" * 64}]}),
+                ("hash mismatch", {**good, "evidence": [{"path": "fixture.json", "sha256": "0" * 64}]}),
+                ("other candidate", {**good, "candidate_commit": "0" * 40}),
+                ("escapes repo", {**good, "evidence": [{"path": "../outside.json", "sha256": "0" * 64}]}),
+            ):
+                result = resolve_with(row)
+                self.assertEqual(result["gates"]["critical_reviewer_findings"], "FAIL", label)
+                self.assertEqual(result["verdict"], "NO-GO", label)
+            result = resolve_with(good)
+            self.assertEqual(result["gates"]["critical_reviewer_findings"], "PASS")
+
+    def test_candidate_binding_rejects_code_changes_after_freeze(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo, fixture, evidence = self.make_repo(Path(temp))
+            manifest = mmv.freeze_candidate(repo, fixtures=[fixture], evidence=[evidence], training_environment="isolated",
+                                            fixture_version="v1", output=Path(temp) / "manifest.json")
+            self.assertEqual(mmv.candidate_binding(manifest, repo)["status"], "PASS")
+            (repo / "docs").mkdir()
+            (repo / "docs" / "notes.md").write_text("later notes\n", encoding="utf-8")
+            self.git(repo, "add", "."); self.git(repo, "commit", "-qm", "docs only")
+            self.assertEqual(mmv.candidate_binding(manifest, repo)["status"], "PASS")
+            (repo / "tool.py").write_text("print('changed after freeze')\n", encoding="utf-8")
+            self.git(repo, "add", "."); self.git(repo, "commit", "-qm", "code after freeze")
+            binding = mmv.candidate_binding(manifest, repo)
+            self.assertEqual(binding["status"], "FAIL")
+            self.assertEqual(binding["code_changes_after_candidate"], ["tool.py"])
+
+    def test_retest_runner_scrubs_environment_and_flags_tree_mutation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo, fixture, evidence = self.make_repo(Path(temp))
+            manifest_path = Path(temp) / "manifest.json"
+            mmv.freeze_candidate(repo, fixtures=[fixture], evidence=[evidence], training_environment="isolated",
+                                 fixture_version="v1", output=manifest_path)
+            catalog_path = Path(temp) / "catalog.json"
+            catalog_path.write_text(json.dumps([
+                {"id": "ENV-CHECK", "purpose": "secrets are not inherited", "timeout_seconds": 10,
+                 "argv": ["python3", "-c", "import os,sys; sys.exit(1 if os.environ.get('DEEPSEEK_API_KEY') else 0)"]},
+                {"id": "MUTATES", "purpose": "rewrites tracked state", "timeout_seconds": 10,
+                 "argv": ["python3", "-c", "open('fixture.json','a').write('x')"]},
+            ]), encoding="utf-8")
+            real_run = subprocess.run
+
+            def fake_run(argv, *args, **kwargs):
+                if argv and argv[0] == "claude":
+                    return subprocess.CompletedProcess(argv, 0, json.dumps({"result": json.dumps({
+                        "recommendation": "GO", "summary": "s", "critical_findings": [], "regression_risks": [],
+                        "selected_test_ids": ["ENV-CHECK", "MUTATES"], "selection_rationale": "r"})}), "")
+                return real_run(argv, *args, **kwargs)
+
+            with patch.object(mmv, "ROOT", repo), patch.object(mmv.subprocess, "run", side_effect=fake_run), \
+                    patch.dict("os.environ", {"DEEPSEEK_API_KEY": "sk-should-not-leak-0000000000"}):
+                result = mmv.claude_review_and_retest(manifest_path, catalog_path, output_dir=repo / "validation" / "claude",
+                                                      model="claude-fixture")
+            tests = {row["test_id"]: row["status"] for row in result["retest"]["tests"]}
+            self.assertEqual(tests, {"ENV-CHECK": "PASS", "MUTATES": "PASS"})
+            self.assertFalse(result["retest"]["tree_clean_after"])
+            self.assertEqual(result["retest"]["modified_paths"], ["fixture.json"])
+            self.assertEqual(result["retest"]["status"], "INCONCLUSIVE")
+
+    def test_remote_credentials_never_enter_the_manifest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo, fixture, evidence = self.make_repo(Path(temp))
+            self.git(repo, "remote", "set-url", "origin", "https://x-access-token:ghp_" + "B" * 30 + "@github.com/example/private.git")
+            manifest = mmv.freeze_candidate(repo, fixtures=[fixture], evidence=[evidence], training_environment="isolated",
+                                            fixture_version="v1", output=Path(temp) / "manifest.json")
+            self.assertEqual(manifest["repository"], "https://github.com/example/private.git")
+            mmv._assert_sanitized({"manifest": manifest})
+            with self.assertRaisesRegex(mmv.ValidationError, "Secret-like value"):
+                mmv._assert_sanitized({"note": "token ghp_" + "C" * 30})
+
+    def test_symlinked_artifact_is_rejected_even_inside_the_repository(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo, fixture, evidence = self.make_repo(Path(temp))
+            link = repo / "linked-evidence.json"
+            link.symlink_to(evidence)
+            self.git(repo, "add", "."); self.git(repo, "commit", "-qm", "link")
+            with self.assertRaisesRegex(mmv.ValidationError, "non-symlink"):
+                mmv.freeze_candidate(repo, fixtures=[fixture], evidence=[link], training_environment="isolated",
+                                     fixture_version="v1", output=Path(temp) / "manifest.json")
+
+    def test_hidden_ground_truth_plurals_and_answer_files_are_rejected(self):
+        for name in ("fixtures/oracles/case1.json", "fixtures/answers.json", "fixtures/expected_answers.json",
+                     "fixtures/answer-key.json", "fixtures/solutions/ch1.py", "fixtures/ground_truths.json"):
+            self.assertTrue(mmv.HIDDEN_GROUND_TRUTH.search(name), name)
+        for name in ("fixtures/feature-flags.json", "fixtures/checkout.json", "evidence/run-1.json"):
+            self.assertFalse(mmv.HIDDEN_GROUND_TRUTH.search(name), name)
+
 
 if __name__ == "__main__":
     unittest.main()

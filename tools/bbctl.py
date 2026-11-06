@@ -255,7 +255,7 @@ def main() -> None:
     deepseek = validation_sub.add_parser("deepseek", help="Run real DeepSeek evaluation")
     deepseek.add_argument("--manifest", type=Path, default=VALIDATION_ROOT / "manifest.json")
     deepseek.add_argument("--model", default="deepseek-v4-pro")
-    deepseek.add_argument("--timeout", type=int, default=90)
+    deepseek.add_argument("--timeout", type=int, default=600)
     claude = validation_sub.add_parser("claude", help="Run real Claude review and isolated retest")
     claude.add_argument("--manifest", type=Path, default=VALIDATION_ROOT / "manifest.json")
     claude.add_argument("--catalog", type=Path, default=VALIDATION_ROOT / "retest-catalog.json")

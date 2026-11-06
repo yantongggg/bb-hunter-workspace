@@ -60,7 +60,7 @@ class CompetitionModeTests(unittest.TestCase):
             "steps": ["Submit twice"], "expected": "One transition",
             "actual": "Two transitions", "impact": "State integrity failure",
             "status": "CANDIDATE", "reproduction_count": 0,
-            "evidence_refs": ["evidence/TC-001.json"],
+            "evidence_refs": ["evidence/TC-001.json"], "case_ids": ["TC-001"],
         }, self.root)
         competition.record_evidence_review(self.run_id, {
             "claim_type": "DEFECT", "claim_id": "BUG-001", "reviewer": "reviewer-a",
@@ -453,6 +453,147 @@ class CompetitionModeTests(unittest.TestCase):
         })
         report = competition.render_report(self.run_id, self.root)
         self.assertIn("PASS: 1 | FAIL: 1 | BLOCKED: 1 | INCONCLUSIVE: 1", report)
+
+    def many_cases(self, count):
+        return {
+            "test_conditions": [{"risk": "coverage", "technique": "use case"}],
+            "test_cases": [{
+                "id": f"TC-{number:03d}", "preconditions": ["owned fixture"],
+                "steps": ["Execute bounded check"], "expected": "Recorded outcome",
+            } for number in range(1, count + 1)],
+        }
+
+    def test_unexecuted_designed_cases_block_readiness_and_finalize(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
+        competition.record_design(self.run_id, self.many_cases(20), self.root)
+        competition.record_execution(
+            self.run_id, case_id="TC-001", status="PASS", actual="ok",
+            evidence_refs=["evidence/TC-001.json"], verification_status="VERIFIED", root=self.root,
+        )
+        competition.record_nonfunctional(self.run_id, {
+            "category": "RELIABILITY", "method": "Repeat", "result": "Held", "verified": True,
+            "evidence_refs": ["evidence/TC-001.json"],
+        }, self.root)
+        competition.record_summary(self.run_id, {
+            "coverage": "1 case", "results": "1 PASS", "residual_risks": "19 cases unexecuted",
+            "release_recommendation": "NO-GO", "confidence": "Low",
+        }, self.root)
+        card = competition.status(self.run_id, self.root)["scorecard"]
+        self.assertEqual(card["categories"]["execution_and_bug_reporting"], "INCONCLUSIVE")
+        self.assertEqual(card["coverage"], {"designed_cases": 20, "dispositioned_cases": 1})
+        self.assertIn("19 of 20 designed cases", card["blockers"][0])
+        self.write_manifest()
+        with self.assertRaisesRegex(competition.CompetitionError, "19 of 20 designed cases"):
+            competition.finalize_run(self.run_id, "manifest.json", root=self.root, now="2026-11-14T04:53:00Z")
+
+    def test_blocked_and_inconclusive_cases_count_as_dispositioned_but_unverified_pass_does_not(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
+        competition.record_design(self.run_id, self.many_cases(3), self.root)
+        for case_id, status, verification in (("TC-001", "PASS", "VERIFIED"), ("TC-002", "BLOCKED", "UNVERIFIED"),
+                                              ("TC-003", "PASS", "UNVERIFIED")):
+            competition.record_execution(
+                self.run_id, case_id=case_id, status=status, actual=f"Observed {status}",
+                evidence_refs=[f"evidence/{case_id}.json"] if verification == "VERIFIED" else [],
+                verification_status=verification, root=self.root,
+            )
+        card = competition.status(self.run_id, self.root)["scorecard"]
+        self.assertEqual(card["coverage"]["dispositioned_cases"], 2)
+        self.assertIn("TC-003", card["blockers"][0])
+
+    def test_unverified_nonfunctional_note_is_not_ready(self):
+        competition.record_nonfunctional(self.run_id, {
+            "category": "USABILITY", "method": "glance", "result": "fine",
+        }, self.root)
+        card = competition.status(self.run_id, self.root)["scorecard"]
+        self.assertEqual(card["categories"]["nonfunctional_testing"], "INCONCLUSIVE")
+
+    def test_go_summary_conflicting_with_outcomes_is_not_ready(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
+        competition.record_design(self.run_id, self.many_cases(2), self.root)
+        competition.record_execution(
+            self.run_id, case_id="TC-001", status="BLOCKED", actual="Account unavailable",
+            evidence_refs=[], verification_status="UNVERIFIED", root=self.root,
+        )
+        competition.record_summary(self.run_id, {
+            "coverage": "x", "results": "x", "residual_risks": "x",
+            "release_recommendation": "GO", "confidence": "x",
+        }, self.root)
+        card = competition.status(self.run_id, self.root)["scorecard"]
+        self.assertEqual(card["categories"]["summary_report"], "INCONCLUSIVE")
+        self.assertTrue(any(b.startswith("Summary recommends GO despite") for b in card["blockers"]))
+
+    def test_unrelated_reproduced_defect_does_not_cover_a_failure(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
+        competition.record_design(self.run_id, self.many_cases(2), self.root)
+        for case_id in ("TC-001", "TC-002"):
+            competition.record_execution(
+                self.run_id, case_id=case_id, status="FAIL", actual="Invariant failed",
+                evidence_refs=[f"evidence/{case_id}.json"], verification_status="VERIFIED", root=self.root,
+            )
+        competition.record_defect(self.run_id, {
+            "id": "BUG-001", "title": "TC-001 failure", "severity": "High", "preconditions": ["p"],
+            "steps": ["s"], "expected": "e", "actual": "a", "impact": "i",
+            "evidence_refs": ["evidence/TC-001.json"], "case_ids": ["TC-001"],
+        }, self.root)
+        competition.record_evidence_review(self.run_id, {
+            "claim_type": "DEFECT", "claim_id": "BUG-001", "reviewer": "reviewer-a",
+            "evidence_refs": ["evidence/TC-001.json"], "native_resolution_reviewed": True,
+            "alignment": "ALIGNED", "disposition": "SUPPORTS_CLAIM", "notes": "Matches.",
+        }, self.root)
+        competition.reclassify_defect(self.run_id, {
+            "defect_id": "BUG-001", "new_status": "REPRODUCED", "reason": "Two attempts",
+            "reviewer": "reviewer-a", "reproduction_count": 2, "evidence_refs": ["evidence/TC-001.json"],
+        }, self.root)
+        card = competition.status(self.run_id, self.root)["scorecard"]
+        self.assertEqual(card["categories"]["execution_and_bug_reporting"], "INCONCLUSIVE")
+        self.assertIn("TC-002", " ".join(card["blockers"]))
+        self.assertNotIn("TC-001", " ".join(card["blockers"]))
+
+    def test_fail_cannot_be_reconciled_to_pass_without_rejecting_its_defect(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
+        competition.record_design(self.run_id, self.design(), self.root)
+        competition.record_execution(
+            self.run_id, case_id="TC-001", status="FAIL", actual="HTTP 500 on checkout",
+            evidence_refs=["evidence/TC-001.json"], verification_status="VERIFIED", root=self.root,
+        )
+        competition.record_defect(self.run_id, {
+            "id": "BUG-001", "title": "500 on checkout", "severity": "Critical", "preconditions": ["p"],
+            "steps": ["s"], "expected": "200", "actual": "500", "impact": "No orders",
+            "evidence_refs": ["evidence/TC-001.json"], "case_ids": ["TC-001"],
+        }, self.root)
+        for new_status in ("DUPLICATE", "CANDIDATE"):
+            with self.assertRaisesRegex(competition.CompetitionError, "only be reconciled away from FAIL"):
+                competition.reclassify_defect(self.run_id, {
+                    "defect_id": "BUG-001", "new_status": new_status, "reason": "probably known",
+                    "reviewer": "anyone", "evidence_refs": ["none"], "linked_case_id": "TC-001",
+                    "linked_execution_status": "PASS", "linked_execution_actual": "fine now",
+                }, self.root)
+        state = competition.load_run(self.run_id, self.root)
+        self.assertEqual(state["executions"][0]["status"], "FAIL")
+        self.assertEqual(state["defects"][0]["status"], "CANDIDATE", "a refused change must not mutate the defect")
+
+    def test_reconciliation_is_visible_in_the_rendered_report(self):
+        self.test_contradictory_review_rejects_defect_and_reconciles_linked_execution()
+        report = competition.render_report(self.run_id, self.root)
+        self.assertIn("reconciled from FAIL by reviewer-b", report)
+
+    def test_verified_execution_requires_local_evidence(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
+        competition.record_design(self.run_id, self.design(), self.root)
+        with self.assertRaisesRegex(competition.CompetitionError, "local evidence file"):
+            competition.record_execution(
+                self.run_id, case_id="TC-001", status="PASS", actual="ok",
+                evidence_refs=["https://example.test/screenshot.png"], verification_status="VERIFIED", root=self.root,
+            )
+
+    def test_defect_case_ids_must_reference_designed_cases(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
+        competition.record_design(self.run_id, self.design(), self.root)
+        with self.assertRaisesRegex(competition.CompetitionError, "unknown test cases: TC-999"):
+            competition.record_defect(self.run_id, {
+                "id": "BUG-001", "title": "t", "severity": "Low", "preconditions": ["p"], "steps": ["s"],
+                "expected": "e", "actual": "a", "impact": "i", "case_ids": ["TC-999"],
+            }, self.root)
 
     def test_cli_supports_external_competition_root(self):
         external = self.root / "external-runs"

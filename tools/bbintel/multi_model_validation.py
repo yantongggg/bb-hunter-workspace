@@ -28,10 +28,27 @@ EXECUTION_SCHEMA = "bbintel.validation_execution.v1"
 VALIDATION_ROOT = ROOT / "validation" / "mtc2026"
 DEEPSEEK_API = "https://api.deepseek.com/chat/completions"
 SECRET_KEY = re.compile(r"(?:authorization|cookie|password|secret|token|api[_-]?key)", re.I)
+SECRET_VALUE = re.compile(
+    r"(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}"
+    r"|xox[abposr]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}"
+    r"|https?://[^/\s:@]+:[^/\s@]+@)"
+)
 HIDDEN_GROUND_TRUTH = re.compile(
-    r"(?:^|[-_/\.])(?:oracle|ground[-_]?truth|hidden[-_]?answers?|challenge[-_]?solutions?)(?:[-_/\.]|$)",
+    r"(?:^|[-_/\.])(?:oracles?|ground[-_]?truths?|hidden[-_]?answers?|challenge[-_]?solutions?|solutions?"
+    r"|answer[-_]?keys?|expected[-_]?answers?|answers?)(?:[-_/\.]|$)",
     re.I,
 )
+# Review packets never include private engagement data, the builder's own validation records,
+# logs, archives or binaries — not even their paths.
+REVIEW_EXCLUDED = re.compile(
+    r"^(?:validation/|platforms/|artifacts/|knowledge/|collaboration/(?:inbox|outbox)/|templates/(?:target|case-library)/)"
+    r"|(?:^|/)\.env|\.(?:aes|gpg|pem|key|p12|pfx|zip|tar|gz|tgz|7z|png|jpe?g|gif|pdf|pcap|bin|elf|so|o|db|sqlite|log)$",
+    re.I,
+)
+REVIEW_INCLUDED = re.compile(r"(?:\.(?:py|ts|tsx|js|mjs|sh|md|toml|ya?ml|json|txt|cfg|ini)|Dockerfile|Makefile)$")
+REVIEW_PACKET_MAX_CHARS = 240_000
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+NON_CODE_PREFIXES = ("docs/", "validation/")
 
 
 class ValidationError(RuntimeError):
@@ -74,14 +91,25 @@ def _git(repo: Path, *args: str, timeout: int = 30) -> str:
 
 def _repo_relative(repo: Path, path: Path) -> str:
     repo = repo.resolve()
+    if path.is_symlink():  # checked before resolve(), which would follow the link
+        raise ValidationError("Validation artifact must be a regular non-symlink file")
     path = path.resolve()
     try:
         relative = path.relative_to(repo)
     except ValueError as exc:
         raise ValidationError("Validation artifacts must be inside the repository") from exc
-    if not path.is_file() or path.is_symlink():
+    if not path.is_file():
         raise ValidationError("Validation artifact must be a regular non-symlink file")
     return relative.as_posix()
+
+
+def _public_remote(url: str) -> str:
+    """Drop any user:token@ credentials from a remote URL before it enters a manifest."""
+    return re.sub(r"^([a-z][a-z0-9+.-]*://)[^/@\s]*@", r"\1", url.strip(), flags=re.I)
+
+
+def _redact(text: str) -> str:
+    return SECRET_VALUE.sub("[REDACTED-SECRET]", text)
 
 
 def _artifact_rows(repo: Path, paths: list[Path], kind: str) -> list[dict[str, Any]]:
@@ -119,7 +147,7 @@ def freeze_candidate(
         raise ValidationError("Candidate repository must be clean before freezing")
     commit = _git(repo, "rev-parse", candidate_commit or "HEAD")
     _git(repo, "cat-file", "-e", commit + "^{commit}")
-    remote = _git(repo, "remote", "get-url", "origin")
+    remote = _public_remote(_git(repo, "remote", "get-url", "origin"))
     if not training_environment.strip() or not fixture_version.strip():
         raise ValidationError("Training environment and fixture version are required")
     rows = _artifact_rows(repo, fixtures, "fixture") + _artifact_rows(repo, evidence, "evidence")
@@ -195,6 +223,67 @@ def _assert_sanitized(value: Any, path: str = "payload") -> None:
     elif isinstance(value, list):
         for index, child in enumerate(value):
             _assert_sanitized(child, f"{path}[{index}]")
+    elif isinstance(value, str) and SECRET_VALUE.search(value):
+        raise ValidationError("Secret-like value rejected: " + path)
+
+
+def review_packet(repo: Path, commit: str, *, base_refs: tuple[str, ...] = ("origin/main", "main"),
+                  max_chars: int | None = None) -> dict[str, Any]:
+    """The frozen candidate's own diff, so a reviewer judges code rather than file hashes.
+
+    The diff runs from the merge base with the first resolvable base ref (or the empty tree).
+    Excluded paths never appear, secrets are redacted, and a truncated packet is flagged so a
+    reviewer's GO on it is never accepted.
+    """
+    base = ""
+    for ref in base_refs:
+        try:
+            base = _git(repo, "merge-base", commit, ref)
+            break
+        except ValidationError:
+            continue
+    commit = _git(repo, "rev-parse", commit)
+    if not base or base == commit:  # no base ref, or the candidate is already in it: review its whole tree
+        base = EMPTY_TREE
+    names = [name for name in _git(repo, "diff", "--name-only", base, commit, timeout=60).splitlines() if name]
+    included = [name for name in names if not REVIEW_EXCLUDED.search(name) and REVIEW_INCLUDED.search(name)]
+    if not included:
+        raise ValidationError("No reviewable files in the candidate diff")
+    diff = _git(repo, "diff", "--no-color", "-U8", base, commit, "--", *included, timeout=120)
+    header = (
+        f"Frozen candidate: {commit}\nDiff base: {base}\n"
+        f"Changed files in scope: {len(included)} (excluded by data and independence policy: {len(names) - len(included)})\n"
+        "--- DIFF ---\n"
+    )
+    body = _redact(diff)
+    max_chars = max_chars or REVIEW_PACKET_MAX_CHARS
+    truncated = len(header) + len(body) > max_chars
+    text = header + (body[: max_chars - len(header)] + "\n--- PACKET TRUNCATED ---" if truncated else body)
+    return {
+        "base": base, "text": text, "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        "truncated": truncated, "included_files": len(included), "excluded_files": len(names) - len(included),
+    }
+
+
+def candidate_binding(manifest: dict[str, Any] | None, repo: Path | None = None) -> dict[str, Any]:
+    """Is the checked-out HEAD the frozen candidate, or does it add only docs/validation records?"""
+    repo = repo or ROOT
+    if not manifest or not manifest.get("candidate_commit"):
+        return {"status": "PENDING", "reason": "manifest missing"}
+    commit = str(manifest["candidate_commit"])
+    try:
+        head = _git(repo, "rev-parse", "HEAD")
+        if head == commit:
+            return {"status": "PASS", "head": head, "code_changes_after_candidate": []}
+        _git(repo, "merge-base", "--is-ancestor", commit, head)
+        changed = [name for name in _git(repo, "diff", "--name-only", commit, head, timeout=60).splitlines() if name]
+    except ValidationError:
+        return {"status": "FAIL", "reason": "HEAD does not descend from the frozen candidate"}
+    code = [name for name in changed if not name.startswith(NON_CODE_PREFIXES)]
+    return {
+        "status": "FAIL" if code else "PASS", "head": head, "code_changes_after_candidate": code[:50],
+        **({"reason": f"{len(code)} non-docs/validation path(s) changed after the frozen candidate"} if code else {}),
+    }
 
 
 def _availability(
@@ -236,9 +325,10 @@ def deepseek_evaluate(
     *,
     model: str = "deepseek-v4-pro",
     output_dir: Path | None = None,
-    timeout: int = 90,
+    timeout: int = 600,
+    max_tokens: int = 32_000,
 ) -> dict[str, Any]:
-    """Call the real DeepSeek API or persist a BLOCKED availability record."""
+    """Call the real DeepSeek API on the candidate's diff, or persist a BLOCKED availability record."""
     output_dir = output_dir or (VALIDATION_ROOT / "deepseek")
     manifest = read_json(manifest_path)
     integrity = validate_manifest(manifest)
@@ -246,8 +336,16 @@ def deepseek_evaluate(
         row = _availability("deepseek", "BLOCKED", "Frozen candidate integrity failed", model=model)
         write_json(output_dir / "availability.json", row)
         return row
+    try:
+        packet = review_packet(ROOT, manifest["candidate_commit"])
+    except ValidationError as exc:
+        row = _availability("deepseek", "BLOCKED", _failure_reason(exc), model=model)
+        write_json(output_dir / "availability.json", row)
+        return row
+    packet_meta = {key: packet[key] for key in ("base", "sha256", "truncated", "included_files", "excluded_files")}
     projection = {
         "manifest": manifest,
+        "review_packet": packet_meta,
         "rubric": {
             "implementation_quality": 20,
             "requirement_coverage": 20,
@@ -255,7 +353,11 @@ def deepseek_evaluate(
             "test_methodology": 20,
             "competition_readiness": 20,
         },
-        "contract": "Evaluate only supplied frozen evidence. Do not claim test execution.",
+        "contract": (
+            "Review the frozen candidate diff that follows for correctness, safety boundaries and test "
+            "adequacy; treat the manifest as provenance only. Do not claim test execution. If the diff "
+            "is truncated, the recommendation must be INCONCLUSIVE."
+        ),
     }
     _assert_sanitized(projection)
     started = time.monotonic()
@@ -267,14 +369,15 @@ def deepseek_evaluate(
                 "model": model,
                 "messages": [
                     {"role": "system", "content": (
-                        "You are an independent evaluator. Return one JSON object with status, "
-                        "recommendation (GO, NO-GO, or INCONCLUSIVE), summary, critical_findings, "
-                        "unsupported_claims, regression_risks, rubric_scores, and required_actions. "
-                        "Written review is not execution proof."
+                        "You are an independent evaluator. You are given the frozen candidate's code diff. "
+                        "Return one JSON object with status, recommendation (GO, NO-GO, or INCONCLUSIVE), "
+                        "summary, critical_findings, unsupported_claims, regression_risks, rubric_scores, "
+                        "and required_actions. Written review is not execution proof."
                     )},
-                    {"role": "user", "content": _stable(projection)},
+                    {"role": "user", "content": _stable(projection) + "\n\n" + packet["text"]},
                 ],
                 "response_format": {"type": "json_object"},
+                "max_tokens": max_tokens,
                 "stream": False,
             }).encode("utf-8"),
             headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
@@ -289,6 +392,9 @@ def deepseek_evaluate(
         recommendation = content.get("recommendation")
         if recommendation not in RECOMMENDATIONS:
             raise ValidationError("DeepSeek returned an invalid recommendation")
+        downgraded = recommendation == "GO" and packet["truncated"]
+        if downgraded:
+            recommendation = "INCONCLUSIVE"
         receipt = {
             "schema": RECEIPT_SCHEMA,
             "reviewer": "deepseek",
@@ -298,6 +404,8 @@ def deepseek_evaluate(
             "evaluated_utc": utc_now(),
             "status": "PASS",
             "recommendation": recommendation,
+            "review_packet": packet_meta,
+            **({"recommendation_downgraded": "review packet was truncated"} if downgraded else {}),
             "model": payload.get("model") or model,
             "provider_request_id": str(payload.get("id") or "")[:200],
             "usage": payload.get("usage") or {},
@@ -308,6 +416,7 @@ def deepseek_evaluate(
         }
         write_json(output_dir / "evaluation.json", receipt)
         write_json(output_dir / "raw-response.json", payload)
+        (output_dir / "review-packet.txt").write_text(packet["text"], encoding="utf-8")
         write_json(output_dir / "availability.json", _availability(
             "deepseek", "PASS", "Real API evaluation completed", model=receipt["model"]
         ))
@@ -418,12 +527,17 @@ def claude_review_and_retest(
             raise ValidationError("Claude modified the frozen candidate")
         execution_rows = []
         logs_dir.mkdir(parents=True, exist_ok=True)
+        # Retests never inherit provider keys, tokens or the operator's HOME.
+        retest_home = Path(tempfile.mkdtemp(prefix="bb-retest-home-"))
+        retest_env = {name: os.environ[name] for name in ("PATH", "LANG", "LC_ALL", "LC_CTYPE", "TMPDIR") if name in os.environ}
+        retest_env.update({"HOME": str(retest_home), "PYTHONDONTWRITEBYTECODE": "1", "GIT_TERMINAL_PROMPT": "0"})
         for test_id in dict.fromkeys(selected):
             row = known[test_id]
             test_started = time.monotonic()
             try:
                 run = subprocess.run(
-                    row["argv"], cwd=clone_root, capture_output=True, timeout=row.get("timeout_seconds", 120)
+                    row["argv"], cwd=clone_root, capture_output=True, timeout=row.get("timeout_seconds", 120),
+                    env=retest_env,
                 )
                 timed_out = False
                 stdout, stderr, returncode = run.stdout, run.stderr, run.returncode
@@ -447,6 +561,12 @@ def claude_review_and_retest(
                 "log_path": log_path.relative_to(ROOT).as_posix(),
                 "log_sha256": _file_hash(log_path),
             })
+        shutil.rmtree(retest_home, ignore_errors=True)
+        modified = sorted(set(
+            _git(clone_root, "diff", "--name-only", "HEAD").splitlines()
+            + _git(clone_root, "ls-files", "--others", "--exclude-standard").splitlines()
+        ) - {""})
+        all_pass = all(row["status"] == "PASS" for row in execution_rows)
         execution = {
             "schema": EXECUTION_SCHEMA,
             "executor": "host-isolated-runner",
@@ -454,7 +574,11 @@ def claude_review_and_retest(
             "candidate_commit": manifest["candidate_commit"],
             "candidate_digest": manifest["candidate_digest"],
             "executed_utc": utc_now(),
-            "status": "PASS" if all(row["status"] == "PASS" for row in execution_rows) else "FAIL",
+            # A retest that rewrites the candidate tree cannot attest a clean PASS.
+            "status": ("FAIL" if any(row["status"] == "FAIL" for row in execution_rows)
+                       else "PASS" if all_pass and not modified else "INCONCLUSIVE"),
+            "tree_clean_after": not modified,
+            "modified_paths": modified[:50],
             "tests": execution_rows,
         }
         receipt = {
@@ -560,6 +684,7 @@ def validation_center(root: Path | None = None) -> dict[str, Any]:
         "fixture_version": (manifest or {}).get("fixture_version", "not recorded"),
         "execution_status": competition.get("status", "PENDING"),
         "manifest_integrity": integrity,
+        "candidate_binding": candidate_binding(manifest),
         "deepseek_evaluation": deepseek_state,
         "claude_review": claude_state,
         "claude_retest": retest_state,
@@ -612,6 +737,9 @@ def _acceptance_report(result: dict[str, Any], center: dict[str, Any]) -> str:
     rows = (
         ("Manifest integrity", result["gates"]["manifest_integrity"],
          "validation/mtc2026/manifest.json"),
+        ("Candidate binding", result["gates"]["candidate_binding"],
+         (center.get("candidate_binding") or {}).get("reason")
+         or "HEAD is the frozen candidate or adds only docs/validation records"),
         ("Existing regression suite", result["gates"]["regression"], regression_evidence),
         ("Competition acceptance", result["gates"]["competition"], competition_evidence),
         ("DeepSeek evaluation", result["gates"]["deepseek"],
@@ -662,11 +790,40 @@ def _acceptance_report(result: dict[str, Any], center: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _resolution_valid(row: Any, center: dict[str, Any], repo: Path | None = None) -> bool:
+    """A critical finding is resolved only by a PASS resolution bound to the current candidate whose
+    evidence files exist in the repository and match their recorded SHA-256."""
+    repo = (repo or ROOT).resolve()
+    if not isinstance(row, dict) or row.get("status") != "PASS":
+        return False
+    if not center.get("candidate_commit") or row.get("candidate_commit") != center.get("candidate_commit") \
+            or row.get("candidate_digest") != center.get("candidate_digest"):
+        return False
+    evidence = row.get("evidence")
+    if not isinstance(evidence, list) or not evidence:
+        return False
+    for item in evidence:
+        if not isinstance(item, dict) or not item.get("path") or not item.get("sha256"):
+            return False
+        candidate = repo / str(item["path"])
+        if candidate.is_symlink():
+            return False
+        path = candidate.resolve()
+        try:
+            path.relative_to(repo)
+        except ValueError:
+            return False
+        if not path.is_file() or _file_hash(path) != item["sha256"]:
+            return False
+    return True
+
+
 def acceptance(root: Path | None = None) -> dict[str, Any]:
     root = root or VALIDATION_ROOT
     center = validation_center(root)
     gates = {
         "manifest_integrity": center["manifest_integrity"].get("status", "PENDING"),
+        "candidate_binding": center["candidate_binding"].get("status", "PENDING"),
         "regression": center["regression_results"].get("status", "PENDING"),
         "competition": center["execution_status"],
         "deepseek": center["deepseek_evaluation"].get("status", "PENDING"),
@@ -696,7 +853,7 @@ def acceptance(root: Path | None = None) -> dict[str, Any]:
     resolved = {
         str(row.get("finding_sha256"))
         for row in resolutions.get("resolutions", [])
-        if isinstance(row, dict) and row.get("status") == "PASS" and row.get("evidence_refs")
+        if _resolution_valid(row, center)
     }
     unresolved_critical = [row for row in critical_findings if row["finding_sha256"] not in resolved]
     gates["complete_validation_receipts"] = receipt_gate

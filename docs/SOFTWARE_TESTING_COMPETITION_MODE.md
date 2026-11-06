@@ -36,7 +36,15 @@ evidence before a defect may be marked REPRODUCED. A defect is first recorded as
 `CANDIDATE`; primary evidence is then reviewed at native resolution. Only an
 `ALIGNED` review permits `REPRODUCED`, while `REJECTED` requires a
 `CONTRADICTED` review. Reclassification preserves the old status and reproduction
-count in an immutable event and can reconcile a linked execution explicitly.
+count in an immutable event and can reconcile a linked execution explicitly. A
+`FAIL` execution can only be reconciled away from `FAIL` by rejecting its defect
+on contradictory primary evidence; `DUPLICATE` or `CANDIDATE` reclassification
+cannot rewrite it. Every reconciliation is shown in the rendered report with its
+prior status, reviewer and reason.
+
+A `VERIFIED` execution needs at least one local evidence file (which `finalize`
+hashes); a URL alone cannot verify an outcome. Defects name the test cases they
+explain in `case_ids`, which must be designed cases.
 Unexecuted tests remain unverified. The final eight normalized minutes freeze new
 discovery and direct the operator to validate submissions.
 
@@ -61,8 +69,18 @@ inconclusive; blocked and untested are reported independently. Uninstrumented
 resource use is `UNAVAILABLE` with null values, never a misleading numeric zero.
 
 Its scorecard reports readiness of the six core categories. It is not an
-official score and does not award points based on artifact existence alone.
-Execution and bug-reporting readiness does not require inventing a defect: a
-run with verified executions and no failed case can pass that readiness gate.
-If any case is recorded as `FAIL`, however, the gate remains `INCONCLUSIVE`
-until at least one evidence-reviewed defect is `REPRODUCED`.
+official score. Plan, analysis/design and implementation readiness only confirm
+the artifact was recorded; the other three require evidence:
+
+- **Execution and bug reporting** needs every designed case dispositioned — a
+  `VERIFIED` PASS/FAIL, or an explicit `BLOCKED`/`INCONCLUSIVE` outcome — and
+  every case whose latest outcome is `FAIL` named in the `case_ids` of a
+  `REPRODUCED` defect. An unrelated reproduced defect does not cover a failure.
+  A clean verified run passes without inventing a defect.
+- **Non-functional testing** needs at least one verified observation with
+  evidence; unverified notes leave it `INCONCLUSIVE`.
+- **Summary report** is `INCONCLUSIVE` while it recommends `GO` despite open,
+  failing, blocked or inconclusive cases or reproduced defects.
+
+`status`, the rendered report and a refused `finalize` list each unmet condition
+as a readiness blocker, with case coverage (dispositioned vs designed).
