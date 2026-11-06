@@ -23,9 +23,11 @@ python3 tools/ctf_lane.py --request /private/request.json --output /private/bb-r
 
 The request and result use the versioned `satoki2.ctf-lane-*.v1` contracts.
 The adapter keeps candidate bytes in the private output directory and emits no
-bug-bounty Finding. It currently provides deterministic artifact triage and a
-verified nested archive/encoding path; broader model-driven solving remains the
-existing `$ctf-solver` workflow and must not be counted as implemented runtime
-automation merely because the skill exists.
+bug-bounty Finding. Without `competition_mode` it provides deterministic artifact triage and a
+verified nested archive/encoding path. With `"competition_mode": true` it runs the
+opt-in model-backed runtime (`tools/bbintel/ctf_runtime.py`): generated solvers
+execute only in a networkless, read-only, unprivileged container built from
+`tools/runtime/Dockerfile` (never pulled), and any flag is a candidate until
+independently verified. Nothing is submitted automatically.
 
 Record statuses as untested, in progress, blocked, candidate flag, or verified flag. Do not commit secrets or undisclosed private competition flags. Use $scopeweaver-operator when a challenge benefits from ScopeWeaver's independent lab scanning engine.
