@@ -500,6 +500,19 @@ class CompetitionModeTests(unittest.TestCase):
         self.assertEqual(card["coverage"]["dispositioned_cases"], 2)
         self.assertIn("TC-003", card["blockers"][0])
 
+    def test_run_where_every_case_is_blocked_is_not_execution_ready(self):
+        competition.record_plan(self.run_id, self.plan(), self.root)
+        competition.record_design(self.run_id, self.many_cases(2), self.root)
+        for case_id in ("TC-001", "TC-002"):
+            competition.record_execution(
+                self.run_id, case_id=case_id, status="BLOCKED", actual="Fixture unavailable",
+                evidence_refs=[f"evidence/{case_id}.json"], verification_status="VERIFIED", root=self.root,
+            )
+        card = competition.status(self.run_id, self.root)["scorecard"]
+        self.assertEqual(card["coverage"]["dispositioned_cases"], 2)
+        self.assertEqual(card["categories"]["execution_and_bug_reporting"], "INCONCLUSIVE")
+        self.assertIn("No verified PASS or FAIL execution", card["blockers"])
+
     def test_unverified_nonfunctional_note_is_not_ready(self):
         competition.record_nonfunctional(self.run_id, {
             "category": "USABILITY", "method": "glance", "result": "fine",

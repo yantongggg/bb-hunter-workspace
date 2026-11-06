@@ -41,7 +41,9 @@ not Software Testing Competition Mode, so its runtime is not reused here.
   excluded — not even their paths are sent — and secret-like values are
   redacted. A truncated packet can never yield GO (the recommendation is
   downgraded to INCONCLUSIVE), and an empty one is BLOCKED. It cannot execute
-  tests.
+  tests. Exclusion and redaction are pattern-based: keep private material under
+  the excluded roots, and note that the packet is built from this checkout
+  (`ROOT`), so freeze and review the same repository.
 - Claude independently reviews and selects tests from a builder-defined bounded
   catalog. Selected commands are executed by a host runner inside a disposable
   clone checked out at the candidate commit, with a scrubbed environment (no

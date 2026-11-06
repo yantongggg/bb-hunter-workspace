@@ -76,7 +76,9 @@ the artifact was recorded; the other three require evidence:
   `VERIFIED` PASS/FAIL, or an explicit `BLOCKED`/`INCONCLUSIVE` outcome — and
   every case whose latest outcome is `FAIL` named in the `case_ids` of a
   `REPRODUCED` defect. An unrelated reproduced defect does not cover a failure.
-  A clean verified run passes without inventing a defect.
+  At least one case must have a verified PASS or FAIL; a run where every case is
+  blocked or inconclusive is not ready. A clean verified run passes without
+  inventing a defect.
 - **Non-functional testing** needs at least one verified observation with
   evidence; unverified notes leave it `INCONCLUSIVE`.
 - **Summary report** is `INCONCLUSIVE` while it recommends `GO` despite open,

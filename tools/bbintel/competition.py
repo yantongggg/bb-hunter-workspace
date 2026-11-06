@@ -545,7 +545,9 @@ def scorecard(state: dict[str, Any]) -> dict[str, Any]:
     """
     designed = _designed_case_ids(state)
     latest = _latest_executions(state)
-    verified = [row for row in latest.values() if row["verification_status"] == "VERIFIED"]
+    # Only a verified PASS or FAIL is a tested outcome; a BLOCKED/INCONCLUSIVE row never counts as testing.
+    verified = [row for row in latest.values()
+                if row["verification_status"] == "VERIFIED" and row.get("status") in {"PASS", "FAIL"}]
 
     def dispositioned(case_id: str) -> bool:
         row = latest.get(case_id)
@@ -576,7 +578,7 @@ def scorecard(state: dict[str, Any]) -> dict[str, Any]:
     if unreported:
         blockers.append(f"FAIL case(s) without a REPRODUCED defect naming them in case_ids: {_sample(unreported)}")
     if not verified:
-        blockers.append("No verified execution")
+        blockers.append("No verified PASS or FAIL execution")
     if state["nonfunctional_observations"] and not verified_nfr:
         blockers.append("Non-functional observations are all unverified or lack evidence")
     if go_conflicts:
