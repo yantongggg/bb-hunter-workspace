@@ -2,10 +2,12 @@
 import hashlib
 import json
 import os
+import platform
 import subprocess
 import sys
 import tempfile
 import textwrap
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -14,6 +16,28 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from bbintel.raw_solver import CodexRawSolver, MacOSSandboxExecutor, _sanitize
+
+
+class LocalProtocolExecutor:
+    """Non-isolating test double used only for app-server protocol tests."""
+
+    def run(self, command, work, *, timeout=None):
+        started = time.monotonic()
+        completed = subprocess.run(
+            ["/bin/bash", "-c", command], cwd=work, text=True,
+            capture_output=True, timeout=timeout or 10, check=False)
+        output = completed.stdout + completed.stderr
+        return {
+            "classification": "success" if completed.returncode == 0 else "nonzero_exit",
+            "exit_code": completed.returncode,
+            "raw_returncode": completed.returncode,
+            "signal": None,
+            "timed_out": False,
+            "cleanup": "not_needed",
+            "duration_ms": round((time.monotonic() - started) * 1000, 2),
+            "output": output,
+            "output_truncated": False,
+        }
 
 
 class RawSolverTests(unittest.TestCase):
@@ -30,6 +54,7 @@ class RawSolverTests(unittest.TestCase):
         self.assertNotIn("private-value", secret)
         self.assertIn("REDACTED_SECRET", secret)
 
+    @unittest.skipUnless(platform.system() == "Darwin", "macOS Seatbelt only")
     def test_repaired_executor_scope_python_classification_and_timeout(self):
         executor = MacOSSandboxExecutor(timeout=2)
         with tempfile.TemporaryDirectory(prefix="bb-raw-executor-") as tmp:
@@ -120,6 +145,7 @@ class RawSolverTests(unittest.TestCase):
                 challenge, statement="Decode the payload.", expected_sha256=expected,
                 run_dir=run_dir, server_command=[sys.executable, str(fake)],
                 server_env={"PATH": os.environ["PATH"]}, timeout=20,
+                executor=LocalProtocolExecutor(),
             ).run()
             self.assertEqual(receipt["status"], "verified", (receipt, fake.read_text()))
             self.assertEqual(receipt["model"], "gpt-6-chat-thinking")
@@ -142,7 +168,8 @@ class RawSolverTests(unittest.TestCase):
             challenge = Path(tmp) / "challenge"
             challenge.mkdir()
             with self.assertRaisesRegex(ValueError, "outside"):
-                CodexRawSolver(challenge, statement="x", run_dir=challenge / "runs")
+                CodexRawSolver(challenge, statement="x", run_dir=challenge / "runs",
+                               executor=MagicMock())
 
     def test_preexisting_outputs_and_unsafe_seatbelt_paths_fail_closed(self):
         with tempfile.TemporaryDirectory(prefix="bb-raw-preexisting-") as tmp:
@@ -151,11 +178,12 @@ class RawSolverTests(unittest.TestCase):
             challenge.mkdir()
             (challenge / "answer.txt").write_text("stale\n")
             with self.assertRaisesRegex(ValueError, "pre-existing"):
-                CodexRawSolver(challenge, statement="x", run_dir=root / "run")
+                CodexRawSolver(challenge, statement="x", run_dir=root / "run",
+                               executor=MagicMock())
             unsafe = root / 'challenge"quoted'
             unsafe.mkdir()
             with self.assertRaisesRegex(ValueError, "unsafe"):
-                MacOSSandboxExecutor().run("true", unsafe)
+                MacOSSandboxExecutor._profile(unsafe)
 
     def test_verifier_rejects_empty_or_embedded_candidate(self):
         with tempfile.TemporaryDirectory(prefix="bb-raw-verifier-") as tmp:
@@ -167,7 +195,7 @@ class RawSolverTests(unittest.TestCase):
             empty_hash = hashlib.sha256(b"").hexdigest()
             solver = CodexRawSolver(
                 challenge, statement="x", expected_sha256=empty_hash,
-                run_dir=root / "run")
+                run_dir=root / "run", executor=MagicMock())
             baseline = {"input.txt": hashlib.sha256(supplied.read_bytes()).hexdigest()}
             generated = challenge / "solve.py"
             generated.write_text(
@@ -192,7 +220,8 @@ class RawSolverTests(unittest.TestCase):
             root = Path(tmp)
             challenge = root / "challenge"
             challenge.mkdir()
-            solver = CodexRawSolver(challenge, statement="x", run_dir=root / "run")
+            solver = CodexRawSolver(challenge, statement="x", run_dir=root / "run",
+                                    executor=MagicMock())
             planner = MagicMock()
             planner.executable = "/usr/local/bin/codex"
             planner._child_environment.return_value = {"PATH": "/usr/bin:/bin"}
@@ -207,7 +236,8 @@ class RawSolverTests(unittest.TestCase):
             root = Path(tmp)
             challenge = root / "challenge"
             challenge.mkdir()
-            solver = CodexRawSolver(challenge, statement="x", run_dir=root / "run")
+            solver = CodexRawSolver(challenge, statement="x", run_dir=root / "run",
+                                    executor=MagicMock())
             planner = MagicMock(spec=["_child_environment"])
             planner._child_environment.return_value = {"PATH": "/isolated/bin"}
             listed = subprocess.CompletedProcess(
