@@ -198,6 +198,22 @@ class Exchange:
                                     'hypothesis_ids': hypothesis_ids or []})
             core.write_json(path, state)
 
+    def adoption_summary(self, platform: str, target: str) -> list[dict]:
+        """Read-only RC lifecycle; model actions (incl. DEFER) come from persisted events."""
+        core.require_platform(platform)
+        core.require_slug(target)
+        state = core.read_json(self.base / 'state' / platform / (target + '.json'), {'records': {}})
+        rows = []
+        for key, entry in sorted(state['records'].items()):
+            events = entry['events']
+            rows.append({'rc': key, 'sha256': entry['sha256'],
+                         'statuses': [row['status'] for row in events],
+                         'model_actions': [row['action'] for row in events if row.get('action')],
+                         'decision_sources': sorted({row['decision_source'] for row in events
+                                                     if row.get('decision_source')}),
+                         'final': events[-1]['status']})
+        return rows
+
     def migrate_legacy(self) -> dict:
         """Lossless archive; legacy prose is never silently reviewed or converted."""
         source = self.root / 'knowledge/candidates'
@@ -243,6 +259,7 @@ class Exchange:
                 if not isinstance(choice['reason'], str) or not choice['reason'].strip():
                     raise ValueError('Decision reason required')
                 event = {'reason': choice['reason'], 'utc': core.utc_now(), 'actor': 'agent',
+                         'action': choice['action'],
                          'hypothesis_ids': [receipt['hypothesis_id']],
                          'decision_source': receipt['decision'].get('decision_source', 'unknown')}
                 if old == 'RECEIVED':

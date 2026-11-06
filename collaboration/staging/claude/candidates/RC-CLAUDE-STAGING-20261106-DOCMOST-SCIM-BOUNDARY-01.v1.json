@@ -1,0 +1,179 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-CLAUDE-STAGING-20261106-DOCMOST-SCIM-BOUNDARY-01",
+  "version": 1,
+  "author": "claude-staging",
+  "created_utc": "2026-11-06T04:20:46Z",
+  "title": "Provisioning credential versus primary API authority (Docmost GHSA-xx89-6q8j-fhm9, mechanism unverified)",
+  "claims": [
+    {
+      "label": "UNKNOWN",
+      "text": "The advisory could not be verified on 2026-11-06: the GitHub global advisory API returned 404 for this identifier and no public docmost/docmost commit references it. The brief's description, SCIM versus primary API authorization boundaries, is unconfirmed; mechanism, affected and fixed versions, and severity are unknown.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-xx89-6q8j-fhm9"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Docmost shipped SCIM provisioning as an enterprise (ee) feature in v0.90.0 (2026-05-21, PR #1347). Later release notes (v0.96.0, v0.97.0) state that advisories were published for vulnerabilities fixed in earlier releases, without naming this identifier.",
+      "evidence": [
+        "https://github.com/docmost/docmost/releases/tag/v0.90.0",
+        "https://github.com/docmost/docmost/commit/641ce142dfe229865b1efa130116e851c38c1eb6"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Public source creates workspace-bound scim_tokens (workspace_id NOT NULL, creator_id, is_enabled, deleted_at, token_hash) and adds scim_external_id to users and groups, unique per workspace; the client exposes create, rename and revoke token flows.",
+      "evidence": [
+        "https://github.com/docmost/docmost/blob/0ecb26a71e53267340ed2d049390bee77196ca0f/apps/server/src/database/migrations/20260501T092214-scim.ts",
+        "https://github.com/docmost/docmost/blob/0ecb26a71e53267340ed2d049390bee77196ca0f/apps/client/src/ee/scim/types/scim-token.types.ts"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The server ee directory is a git submodule pointing at github.com/docmost/ee, which is not publicly resolvable, so SCIM route guards cannot be inspected in public source.",
+      "evidence": [
+        "https://github.com/docmost/docmost/blob/0ecb26a71e53267340ed2d049390bee77196ca0f/.gitmodules"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "RFC 7644 section 2 leaves the SCIM authentication and authorization scheme out of scope, requires a provider to map each authenticated client to an access-control policy, and says the requesting subject should be considered.",
+      "evidence": [
+        "https://www.rfc-editor.org/rfc/rfc7644"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "OWASP API5:2023 notes that administrative functions placed beside regular paths and complex role or group hierarchies make function-level authorization error-prone.",
+      "evidence": [
+        "https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "Boundary failures to discriminate, none established for Docmost: (a) a SCIM token accepted by non-SCIM primary API routes; (b) a non-admin primary session reaching SCIM provisioning operations; (c) a workspace token acting on another workspace's users or groups; (d) SCIM-originated lifecycle changes skipping primary-API invariants such as session revocation or owner protection.",
+      "evidence": [
+        "https://www.rfc-editor.org/rfc/rfc7644",
+        "https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/",
+        "https://github.com/docmost/docmost/blob/0ecb26a71e53267340ed2d049390bee77196ca0f/apps/server/src/database/migrations/20260501T092214-scim.ts"
+      ]
+    },
+    {
+      "label": "ANALOGY",
+      "text": "RC-XIXI-20261105-IDENTITY-STATE-01 v1 already states that equivalent interfaces must not weaken policy and that revocation must have its specified effect. This candidate applies that invariant to provisioning versus primary interfaces; it is an overlap, not independent corroboration.",
+      "evidence": [
+        "collaboration/inbox/candidates/RC-XIXI-20261105-IDENTITY-STATE-01.v1.json"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "Benign alternatives: the SCIM token is intentionally workspace-admin-equivalent for user and group lifecycle; the same data is visible through both interfaces under the same policy; deactivation revokes sessions lazily within a documented bound; on a community build SCIM routes are absent (404), which is not a security result.",
+      "evidence": [
+        "https://www.rfc-editor.org/rfc/rfc7644",
+        "https://github.com/docmost/docmost/blob/0ecb26a71e53267340ed2d049390bee77196ca0f/.gitmodules"
+      ]
+    },
+    {
+      "label": "UNKNOWN",
+      "text": "The SCIM route set, documented token scope, whether primary routes accept bearer tokens at all, licensing needed for a local enterprise build, and whether any in-scope BB Hunter target runs Docmost with SCIM enabled are unknown.",
+      "evidence": [
+        "https://github.com/docmost/docmost/blob/0ecb26a71e53267340ed2d049390bee77196ca0f/.gitmodules",
+        "https://github.com/advisories/GHSA-xx89-6q8j-fhm9"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/advisories/GHSA-xx89-6q8j-fhm9",
+      "published": "unknown",
+      "title": "GitHub advisory GHSA-xx89-6q8j-fhm9 (operator-supplied identifier; not resolvable via API on 2026-11-06)"
+    },
+    {
+      "url": "https://github.com/docmost/docmost/releases/tag/v0.90.0",
+      "published": "2026-05-21",
+      "title": "Docmost v0.90.0 release notes (SCIM provisioning)"
+    },
+    {
+      "url": "https://github.com/docmost/docmost/commit/641ce142dfe229865b1efa130116e851c38c1eb6",
+      "published": "2026-05-01",
+      "title": "Docmost commit feat(ee): SCIM (#1347)"
+    },
+    {
+      "url": "https://github.com/docmost/docmost/blob/0ecb26a71e53267340ed2d049390bee77196ca0f/apps/server/src/database/migrations/20260501T092214-scim.ts",
+      "published": "2026-05-01",
+      "title": "Docmost SCIM database migration"
+    },
+    {
+      "url": "https://github.com/docmost/docmost/blob/0ecb26a71e53267340ed2d049390bee77196ca0f/apps/client/src/ee/scim/types/scim-token.types.ts",
+      "published": "unknown",
+      "title": "Docmost client SCIM token types"
+    },
+    {
+      "url": "https://github.com/docmost/docmost/blob/0ecb26a71e53267340ed2d049390bee77196ca0f/.gitmodules",
+      "published": "unknown",
+      "title": "Docmost .gitmodules (server ee submodule)"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc7644",
+      "published": "2015-09",
+      "title": "RFC 7644 SCIM Protocol Specification"
+    },
+    {
+      "url": "https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/",
+      "published": "2023",
+      "title": "OWASP API5:2023 Broken Function Level Authorization"
+    }
+  ],
+  "research": {
+    "question": "Is each credential type (workspace SCIM token, owner or admin session, member session) accepted only for the operations its documented policy maps it to, and do SCIM-originated lifecycle changes enforce the same state as the primary API?",
+    "invariant": "Effective authority equals the policy mapped to the authenticated client and subject: a workspace SCIM token acts only on that workspace's SCIM user and group resources, primary sessions gain no provisioning capability beyond their role, and a lifecycle change yields the same enforced sessions, membership and ownership through either interface.",
+    "preconditions": [
+      "A legitimately licensed Docmost enterprise build with SCIM enabled, on localhost only. A community build lacks the server ee submodule; missing SCIM routes there are NOT_TESTABLE, not negative.",
+      "A recorded version pair; until the advisory is verified, report tested versions only and make no affected or fixed claim.",
+      "Two workspaces if the license permits, each with operator-owned owner, admin and member test accounts and one owner-created SCIM token.",
+      "Documented intended policy for SCIM token scope and for deactivation effects; if undocumented, outcomes stay INCONCLUSIVE.",
+      "An owner-readable effect ledger: user active state, group membership, role and active sessions."
+    ],
+    "falsifiers": [
+      "Vendor documentation or code states that the SCIM token is a full workspace-admin credential on primary routes: (a) is by design.",
+      "The SCIM token is denied on every non-SCIM primary route and on the other workspace's resources while succeeding on its own workspace's SCIM resources: (a) and (c) are falsified for the tested version.",
+      "A member session is denied on SCIM routes with no state change: (b) is falsified.",
+      "SCIM deactivation revokes existing sessions within the documented bound, matching primary-API deactivation: (d) is falsified."
+    ],
+    "negative_controls": [
+      "Positive control: the owner-created token lists and creates a test user through SCIM in its own workspace; the owner session performs the equivalent primary-API action.",
+      "A revoked or disabled SCIM token is denied on SCIM routes with zero effects.",
+      "A workspace-1 token is denied on workspace-2 SCIM resources.",
+      "A member session is denied on SCIM routes and on admin primary routes.",
+      "Parity control: deactivate one test user through SCIM and another through the primary API; compare session validity and membership in the effect ledger."
+    ],
+    "tags": [
+      "authorization",
+      "scim",
+      "provisioning",
+      "cross-interface",
+      "function-level-authorization",
+      "tenant-isolation",
+      "enterprise-only",
+      "public-advisory",
+      "lab-only"
+    ]
+  },
+  "claim_keys": {
+    "affected_versions": [
+      1
+    ],
+    "root_cause": [
+      0,
+      6
+    ],
+    "architecture_relevance": [
+      2,
+      3,
+      4
+    ]
+  }
+}

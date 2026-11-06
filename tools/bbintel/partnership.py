@@ -41,6 +41,7 @@ class Partnership:
         self.requests: list[dict] = []
         self.pending: dict[str, dict] = {}
         self.committed: set[str] = set()
+        self.rejected: list[dict] = []
 
     def context(self, stage: str) -> dict:
         rows = checkpoint(self.platform, self.target, stage)
@@ -81,6 +82,29 @@ class Partnership:
             raise ValueError('Invalid public research question')
         self.pending[decision_id] = decision
 
+    def prepare_optional(self, decision: dict, decision_id: str) -> dict:
+        """RC context is optional: an invalid USE/SKIP/DEFER batch never blocks research.
+
+        Core-field errors still propagate unchanged. An invalid partnership batch is
+        dropped whole (no partial adoption), recorded, and the core decision continues
+        under every existing scope, transport and validation gate.
+        """
+        if not isinstance(decision, dict) or not decision.get('partnership'):
+            self.prepare_decision(decision, decision_id)
+            return decision
+        stripped = {**decision, 'partnership': []}
+        self.prepare_decision(stripped, decision_id)
+        try:
+            self.prepare_decision(decision, decision_id)
+            return decision
+        except ValueError as exc:
+            self.pending[decision_id] = stripped
+            entries = decision['partnership'] if isinstance(decision['partnership'], list) else [None]
+            self.rejected.append({'decision_id': decision_id, 'reason': str(exc)[:200], 'entries': [
+                {key: str(row.get(key))[:120] for key in ('id', 'version', 'action')}
+                if isinstance(row, dict) else {'malformed': True} for row in entries[:20]]})
+            return stripped
+
     def commit_decisions(self, completed: list[dict]) -> None:
         for row in completed:
             ident = row['id']
@@ -108,6 +132,7 @@ class Partnership:
         """
         self.commit_decisions(state.get("decisions", []))
         # Receipt does not prove consideration. Close unread/undecided leads honestly.
+        last_action = {f"{d['id']}@{d['version']}": d['action'] for d in self.decisions}
         for row in self.offered.values():
             path = self.exchange.base / 'state' / self.platform / (self.target + '.json')
             entry = core.read_json(path)['records'][f"{row['id']}@{row['version']}"]
@@ -117,10 +142,13 @@ class Partnership:
                     'Run ended; no explicit adoption decision was returned')
                 status = 'CONSIDERED'
             if status == 'CONSIDERED':
+                deferred = last_action.get(f"{row['id']}@{row['version']}") == 'DEFER'
                 self.exchange.transition(self.platform, self.target, ref(row), 'SKIPPED',
-                    'Deferred or not selected within this run; no adoption is claimed')
+                    'Model DEFERRED and did not revisit within this run; no adoption is claimed'
+                    if deferred else 'Not selected within this run; no adoption is claimed')
         relative = Path('platforms') / self.platform / self.target / 'research/partnership_runs' / (self.run_id + '.json')
-        snapshot = {**state, 'partnership_decisions': self.decisions}
+        snapshot = {**state, 'partnership_decisions': self.decisions,
+                    'partnership_rejected_decisions': self.rejected}
         core.write_json(self.exchange.root / relative, snapshot)
         if not emit_feedback:
             return None

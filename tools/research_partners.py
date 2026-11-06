@@ -48,6 +48,9 @@ def main():
             command.add_argument('--id', required=True)
             command.add_argument('--version', type=int, required=True)
     sub.add_parser('migrate-legacy')
+    adoption = sub.add_parser('adoption')
+    adoption.add_argument('--platform', required=True)
+    adoption.add_argument('--target', required=True)
     publish = sub.add_parser('git-publish')
     publish.add_argument('file', type=Path)
     publish.add_argument('--role', required=True, choices=('xixi', 'bb-hunter'))
@@ -107,6 +110,8 @@ def main():
         result = curate_candidate(e, e.get(args.id, args.version))
     elif args.action == 'poll':
         result = e.poll(args.platform, args.target, args.checkpoint)
+    elif args.action == 'adoption':
+        result = e.adoption_summary(args.platform, args.target)
     elif args.action == 'migrate-legacy':
         result = e.migrate_legacy()
     else:

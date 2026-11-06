@@ -1,0 +1,151 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-CLAUDE-STAGING-20261106-FREESCOUT-INVITE-RACE-01",
+  "version": 1,
+  "author": "claude-staging",
+  "created_utc": "2026-11-06T04:20:46Z",
+  "title": "Single-use invitation consumption must be atomic (FreeScout GHSA-c8rg-2r2h-5vgc)",
+  "claims": [
+    {
+      "label": "DOCUMENTED",
+      "text": "FreeScout upstream commit 0ce4c3d1 (2026-10-16) is titled as the fix for concurrent invitation redemption creating multiple authenticated sessions and cites GHSA-c8rg-2r2h-5vgc. The vendor commit message is the only mechanism statement retrieved; the advisory text itself was not.",
+      "evidence": [
+        "https://github.com/freescout-help-desk/freescout/commit/0ce4c3d1515fdb61b7b2aad2a4ff4842e4cb7c34"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The fix diff shows the pre-fix POST /user-setup/{hash}/{invite_sent_at} handler (OpenController@userSetupSave) looked the user up by invite_hash without a lock or transaction, then set invite_state=ACTIVATED, cleared invite_hash and saved. The fix re-selects by id and invite_hash with lockForUpdate inside DB::transaction, re-checks invite expiry, then consumes.",
+      "evidence": [
+        "https://github.com/freescout-help-desk/freescout/commit/0ce4c3d1515fdb61b7b2aad2a4ff4842e4cb7c34",
+        "https://github.com/freescout-help-desk/freescout/blob/0ce4c3d1515fdb61b7b2aad2a4ff4842e4cb7c34/app/Http/Controllers/OpenController.php",
+        "https://github.com/freescout-help-desk/freescout/blob/0ce4c3d1515fdb61b7b2aad2a4ff4842e4cb7c34/routes/web.php"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "CWE-367 describes a time-of-check/time-of-use race where a checked state can change before use, invalidating the check; it is a child of CWE-362 (improper synchronization of a shared resource).",
+      "evidence": [
+        "https://cwe.mitre.org/data/definitions/367.html"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "The invitation is a one-time capability attached to one pre-existing user record. The countable effect is per-submission credential/profile writes and authenticated sessions for that one user ID, not new accounts. A success page or redirect alone cannot distinguish one redemption from several.",
+      "evidence": [
+        "https://github.com/freescout-help-desk/freescout/commit/0ce4c3d1515fdb61b7b2aad2a4ff4842e4cb7c34",
+        "https://github.com/freescout-help-desk/freescout/blob/0ce4c3d1515fdb61b7b2aad2a4ff4842e4cb7c34/app/Http/Controllers/OpenController.php"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "By git ancestry, 1.8.247 does not contain the fix commit and 1.8.248 (2026-10-17) is the first tagged release that does. The affected lower bound and the advisory's own version statement are unknown.",
+      "evidence": [
+        "https://github.com/freescout-help-desk/freescout/releases/tag/1.8.248",
+        "https://github.com/freescout-help-desk/freescout/commit/0ce4c3d1515fdb61b7b2aad2a4ff4842e4cb7c34"
+      ]
+    },
+    {
+      "label": "ANALOGY",
+      "text": "RC-XIXI-20261105-IDENTITY-STATE-01 v2 already requires counting actual effects after a single-use operation and rejects a cached response as proof. This candidate narrows that pattern to concurrent consumption of a credential-setup capability; it is not new evidence for that historical fixture.",
+      "evidence": [
+        "collaboration/inbox/candidates/RC-XIXI-20261105-IDENTITY-STATE-01.v2.json"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "Benign alternatives: requests were serialized (one PHP worker or a session-file lock), so no overlap occurred and a negative is uninformative; the later submission correctly returns 404 because the first cleared invite_hash; extra sessions come from ordinary login with the single set password; duplicate success responses are redirects without a second commit.",
+      "evidence": [
+        "https://github.com/freescout-help-desk/freescout/blob/0ce4c3d1515fdb61b7b2aad2a4ff4842e4cb7c34/app/Http/Controllers/OpenController.php",
+        "https://cwe.mitre.org/data/definitions/367.html"
+      ]
+    },
+    {
+      "label": "UNKNOWN",
+      "text": "Advisory body, severity, CVE, affected range and credits are unverified: the GitHub global advisory API returned 404 for this identifier on 2026-11-06. Whether any BB Hunter in-scope target runs FreeScout is unknown; the public fix is not target evidence.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-c8rg-2r2h-5vgc"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/freescout-help-desk/freescout/commit/0ce4c3d1515fdb61b7b2aad2a4ff4842e4cb7c34",
+      "published": "2026-10-16",
+      "title": "FreeScout commit 0ce4c3d1: fix for concurrent invitation redemption (GHSA-c8rg-2r2h-5vgc)"
+    },
+    {
+      "url": "https://github.com/freescout-help-desk/freescout/blob/0ce4c3d1515fdb61b7b2aad2a4ff4842e4cb7c34/app/Http/Controllers/OpenController.php",
+      "published": "2026-10-16",
+      "title": "FreeScout OpenController.php at fix commit"
+    },
+    {
+      "url": "https://github.com/freescout-help-desk/freescout/blob/0ce4c3d1515fdb61b7b2aad2a4ff4842e4cb7c34/routes/web.php",
+      "published": "2026-10-16",
+      "title": "FreeScout routes/web.php at fix commit (user-setup routes)"
+    },
+    {
+      "url": "https://github.com/freescout-help-desk/freescout/releases/tag/1.8.248",
+      "published": "2026-10-17",
+      "title": "FreeScout release 1.8.248 (first tag containing the fix by git ancestry)"
+    },
+    {
+      "url": "https://cwe.mitre.org/data/definitions/367.html",
+      "published": "unknown",
+      "title": "CWE-367 Time-of-check Time-of-use (TOCTOU) Race Condition"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-c8rg-2r2h-5vgc",
+      "published": "unknown",
+      "title": "GitHub advisory GHSA-c8rg-2r2h-5vgc (operator-supplied identifier; not resolvable via API on 2026-11-06)"
+    }
+  ],
+  "research": {
+    "question": "When one single-use invitation receives concurrent setup submissions, how many take effect, and what minimum evidence separates a true double redemption from serialization, correct rejection, idempotent redirect or ordinary later login?",
+    "invariant": "A single-use invitation is consumed at most once: under any concurrency at most one setup submission commits credential/profile changes and establishes an authenticated session; every other submission is rejected with no side effect.",
+    "preconditions": [
+      "Self-hosted FreeScout on localhost only, two builds from upstream tags 1.8.247 (pre-fix) and 1.8.248 (fixed), same transactional database engine; lockForUpdate semantics depend on it.",
+      "Operator-created admin plus one invited test user per trial with a fresh invite; the invitation link comes from local mail capture only.",
+      "Real request overlap is possible and recorded: multiple PHP-FPM workers and no session lock that serializes requests. Without verified overlap a negative result is NOT_TESTABLE.",
+      "An effect ledger for the invited user ID: invite_state and invite_hash presence before/after, count of password-hash writes and count of authenticated sessions. Hashes and session identifiers are counted, never retained.",
+      "Target applicability needs separate evidence that an in-scope asset runs FreeScout at or below 1.8.247 with invitations in scope; the public advisory alone is not applicability."
+    ],
+    "falsifiers": [
+      "Pre-fix build with verified overlap commits exactly one submission and denies the rest with zero extra sessions or password writes: not reproduced under that configuration.",
+      "A sequential second submission after a successful first also succeeds on the pre-fix build: the defect is missing single-use enforcement, not a race; reclassify the root cause.",
+      "Extra sessions are explained by ordinary login with the single set password rather than by setup submissions: benign.",
+      "The fixed build commits more than one submission under the same verified overlap: the fix is incomplete; record as a localhost observation that still requires independent validation."
+    ],
+    "negative_controls": [
+      "Positive control: one submission on a fresh invite yields exactly one activation, one password write and one session on both builds.",
+      "Sequential control: a second submission after success returns 404 with zero side effects on both builds.",
+      "Harness control: N concurrent submissions against N distinct invites all succeed, proving the harness produces real overlap.",
+      "Fixed-build control: the same N-way concurrent submission against one invite on 1.8.248 yields exactly one activation.",
+      "Expiry control: a mismatched or expired invite_sent_at is denied with zero writes on both builds."
+    ],
+    "tags": [
+      "race-condition",
+      "toctou",
+      "single-use-capability",
+      "invitation",
+      "effect-count",
+      "public-advisory",
+      "lab-only"
+    ]
+  },
+  "claim_keys": {
+    "affected_versions": [
+      4
+    ],
+    "root_cause": [
+      0,
+      1,
+      2
+    ],
+    "architecture_relevance": [
+      3
+    ]
+  }
+}
