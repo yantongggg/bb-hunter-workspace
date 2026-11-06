@@ -19,11 +19,16 @@ import uat_matrix
 
 COLLECT_SESSIONS = Path.home() / ".grok" / "bundled" / "skills" / "learn" / "collect_sessions.py"
 BB_HUNTER = ROOT / ".agents" / "skills" / "bb-hunter" / "SKILL.md"
+CTF_SOLVER = ROOT / ".agents" / "skills" / "ctf-solver" / "SKILL.md"
+TESTING_CUP = ROOT / ".agents" / "skills" / "testing-cup" / "SKILL.md"
 UAT_SKILL = ROOT / ".agents" / "skills" / "uat-case-result-md" / "SKILL.md"
 USER_SKILLS = Path.home() / ".grok" / "skills"
 CONFIG = Path.home() / ".grok" / "config.toml"
 TRUSTED = Path.home() / ".grok" / "trusted_folders.toml"
 WORKSPACE = ROOT
+GITIGNORE = ROOT / ".gitignore"
+AGENT_GUIDE = ROOT / "AGENTS.md"
+CTF_README = ROOT / "ctf" / "README.md"
 
 
 def load_collect_sessions():
@@ -163,6 +168,8 @@ class SkillDiscoveryUnitTests(unittest.TestCase):
         names = {p.name for p in skill_discovery.workspace_skill_dirs(WORKSPACE)}
         for required in (
             "bb-hunter",
+            "ctf-solver",
+            "testing-cup",
             "api-authz-hunter",
             "business-logic-hunter",
             "race-state-hunter",
@@ -258,10 +265,70 @@ class SkillDiscoveryUnitTests(unittest.TestCase):
 
 
 class SkillContentTests(unittest.TestCase):
+    def test_entry_rules_require_explicit_competition_signal(self):
+        text = AGENT_GUIDE.read_text(encoding="utf-8")
+        self.assertIn("Only enter a competition mode", text)
+        self.assertIn("Ambiguous tasks default to Bug Bounty", text)
+        self.assertIn("$ctf-solver", text)
+        self.assertIn("$testing-cup", text)
+
+    def test_ctf_live_competition_is_flag_first(self):
+        text = CTF_SOLVER.read_text(encoding="utf-8")
+        self.assertIn("Flag-First", text)
+        self.assertIn("比赛模式", text)
+        self.assertIn("do not run research", text)
+        self.assertIn("return the verified flag immediately", text)
+        self.assertIn("Post-competition", text)
+
+    def test_ctf_persists_solve_state_automatically_but_defers_writeup(self):
+        text = CTF_SOLVER.read_text(encoding="utf-8")
+        self.assertIn("automatically persist", text)
+        self.assertIn("solver or exploit source", text)
+        self.assertIn("sanitized command log", text)
+        self.assertIn("private flag file", text)
+        self.assertIn("zero manual bookkeeping", text)
+        self.assertIn("writeup.md is required after the event", text)
+        self.assertIn("DeepSeek", text)
+        self.assertIn("Research Partners", text)
+
+    def test_private_competition_flags_are_ignored(self):
+        patterns = GITIGNORE.read_text(encoding="utf-8")
+        self.assertIn("ctf/**/private/", patterns)
+
+    def test_ctf_fast_path_keeps_scope_enforcement(self):
+        text = CTF_SOLVER.read_text(encoding="utf-8")
+        self.assertIn("Scope enforcement remains active", text)
+
+    def test_ctf_workspace_separates_live_capture_from_post_event_writeup(self):
+        text = CTF_README.read_text(encoding="utf-8")
+        self.assertIn("During a live competition", text)
+        self.assertIn("automatically", text)
+        self.assertIn("After the event", text)
+        self.assertIn("writeup.md", text)
+
+    def test_testing_cup_is_score_first_not_research_first(self):
+        text = TESTING_CUP.read_text(encoding="utf-8")
+        self.assertIn("Score-First", text)
+        self.assertIn("Testing Cup", text)
+        self.assertIn("minimum submission-ready evidence", text)
+        self.assertIn("do not run long-horizon research", text.lower())
+        self.assertIn("Bug Bounty", text)
+
+    def test_testing_cup_disables_research_review_but_keeps_scope(self):
+        text = TESTING_CUP.read_text(encoding="utf-8")
+        self.assertIn("DeepSeek", text)
+        self.assertIn("Research Partners", text)
+        self.assertIn("Scope enforcement remains active", text)
+
     def test_bb_hunter_legal_hunt_trigger(self):
         text = BB_HUNTER.read_text(encoding="utf-8")
         self.assertIn("哈咯 这个是合法bug bounty", text)
         self.assertIn("合法的bugbounty网站", text)
+
+    def test_bb_hunter_does_not_capture_timed_competitions(self):
+        text = BB_HUNTER.read_text(encoding="utf-8")
+        self.assertIn("Do not use this loop for CTF or Testing Cup", text)
+        self.assertIn("Think Wild. Explore Smart. Prove Strict.", text)
 
     def test_bb_hunter_exact_identity_rule(self):
         text = BB_HUNTER.read_text(encoding="utf-8")

@@ -10,10 +10,14 @@ ctf/<event>/<challenge>/
   inputs/                   Event-provided files, if redistribution is allowed
   runs/<UTC-timestamp>/
     summary.md              Commands, output summary and verification status
+    commands.log            Sanitized live command capture; ignored by Git
+    private/flag.txt        Verified/candidate flag; private and ignored by Git
   writeup.md                Reasoning, final approach and reproduction
 ~~~
 
-Use the $ctf-solver skill in Codex. Keep each attempt reproducible and do not overwrite previous run folders.
+During a live competition, use `$ctf-solver` in Flag-First mode. It automatically saves the current solver or exploit, a sanitized command log and any candidate flag without asking the user to maintain notes. This capture must not delay execution. DeepSeek, Research Partners, benchmarks and writeup work stay off the live solve path.
+
+Use the `$ctf-solver` skill in Codex. Keep each attempt reproducible and do not overwrite previous run folders.
 
 For the opt-in dual-solver controller, run the bounded lane adapter as:
 
@@ -29,3 +33,5 @@ existing `$ctf-solver` workflow and must not be counted as implemented runtime
 automation merely because the skill exists.
 
 Record statuses as untested, in progress, blocked, candidate flag, or verified flag. Do not commit secrets or undisclosed private competition flags. Use $scopeweaver-operator when a challenge benefits from ScopeWeaver's independent lab scanning engine.
+
+After the event, complete `README.md`, dependencies, the timestamped summary and `writeup.md`; the writeup is required for the reusable challenge record. Keep each attempt reproducible and do not overwrite previous run folders.

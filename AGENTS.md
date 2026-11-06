@@ -15,6 +15,16 @@ This is a private reproducible research workspace. These rules are the shared au
 
 Specialist skills: `$api-surface-mapper`, `$js-recon`, `$api-authz-hunter`, `$api-auth-session`, `$api-input-contract`, `$business-logic-hunter`, `$race-state-hunter`, `$graphql-api-hunter`, `$ssrf-callback-hunter`, `$adversarial-reasoner`, `$knowledge-curator`, `$source-assisted-hunter`.
 
+## Execution-mode routing
+
+Only enter a competition mode when the user explicitly says it is a CTF/Testing Cup or the supplied task is unambiguously an authorized competition challenge. Ambiguous tasks default to Bug Bounty; never infer a competition merely to skip validation.
+
+- **CTF / flag challenge:** use `$ctf-solver`. During the event, prioritize inspect → exploit → execute → verify → flag; automatically retain minimal private solve state, but defer research and the required writeup until after the event.
+- **Testing Cup / scored testing event:** use `$testing-cup`. During the event, prioritize executable cases, reproducible defects and the minimum submission-ready packet; defer optional research and model-review loops until after the event.
+- **Bug Bounty / authorized program:** use `$bb-hunter`. Explore aggressively, but keep the complete evidence and independent-confirmation gates before a finding or submission.
+
+Scope, credential isolation, target ownership, event/program rules and submission authorization remain mandatory in all three modes.
+
 - CTF cases live under `ctf/<event>/<challenge>/`, with reproducible solvers and timestamped runs. Use `$ctf-solver`.
 - ScopeWeaver is a separate, pinned upstream checkout; project-local integration documentation is under `integrations/scopeweaver/`. Do not assume the backend or MCP adapter is running. Use `$scopeweaver-operator` only when that service is up.
 - Official program policy is the authority. Record it with `bbctl scope` before expanding tests. Local scope files must reflect that policy, not replace it.
