@@ -94,6 +94,9 @@ attributes alone. Independently confirm that every planned control is selected:
 a passing assertion over the wrong selector is unsupported coverage. Preserve
 harness failures separately from product failures, and do not turn local timing
 samples into a performance defect without an SLA or controlled baseline.
+Synthetic fixtures are test inputs too: keep their size, format, encoding, and
+state within the target's valid boundary, then retain any invalid-fixture run as
+harness evidence rather than misclassifying it as a product failure.
 
 ## Reporting
 
