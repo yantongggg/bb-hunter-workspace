@@ -29,6 +29,8 @@ Primary references:
 - Confirm both team members can access the account and understand who submits.
 - Open the evidence folder, English templates, clock, browser profiles and
   screenshot/recording tool.
+- Pin `MTC2026_ENGLISH_SUBMISSION_PACKET.md`; duplicate it rather than drafting
+  plan, ledger, reports and summary from a blank page.
 - Confirm the exact start/stop time and any scope/rule updates from the briefing.
 - Do not prepare application-specific cases: the SUT must remain unknown.
 
@@ -150,6 +152,12 @@ generated evidence, invented execution, or an unverified severity claim.
 6. Blocked and deliberately untested areas
 7. Residual product risks
 8. GO / CONDITIONAL-GO / NO-GO recommendation and confidence
+
+The copy-ready English fields and T−8 audit are in
+`MTC2026_ENGLISH_SUBMISSION_PACKET.md`. The worked TodoMVC packet demonstrates
+that a clean run should state “no defect observed” instead of manufacturing a
+report; the worked Nextcloud report demonstrates expected/actual, controls and
+limitations for a reproduced accessibility failure.
 
 ## Abort conditions
 
