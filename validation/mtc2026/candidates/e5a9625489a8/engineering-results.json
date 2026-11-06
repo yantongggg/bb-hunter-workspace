@@ -1,0 +1,54 @@
+{
+  "schema": "bbintel.testing_cup_critical_remediation.v2",
+  "implementation_candidate": "e5a9625489a8b35f43998512577da1e9d053999d",
+  "base_main": "14bdcbfcb6965f70f75dd4bd79c01e6c13fc6bf3",
+  "historical_candidates": {
+    "original_no_go": "7635f3edf213ee70b17e1fa988265c60e765f7fd",
+    "intermediate_no_go": "729b6b2fbd5cecca3fa7837a4af643c8012b4e6f"
+  },
+  "historical_evidence_preserved": true,
+  "remediations": [
+    "Resolution evidence must be the current reviewer receipt, explicitly disposition the exact finding, and match the current candidate and digest.",
+    "A defect without an explicit case_ids binding cannot reconcile an execution.",
+    "Defect reclassification cannot rewrite PASS, BLOCKED or INCONCLUSIVE outcomes; a new verified execution is required.",
+    "Structured, scalar, empty or malformed Critical Findings remain blocking instead of being silently dropped or crashing acceptance.",
+    "The exact retest catalog path and content hash must be present in the frozen manifest.",
+    "Local JSON receipts and Git metadata cannot satisfy the enforceable reviewer identity gate or produce automatic GO.",
+    "The isolated retest runner uses Python 3.11 and an explicit clone-local tools PYTHONPATH."
+  ],
+  "original_four_path_differential": {
+    "tests": 5,
+    "old_candidate": {
+      "candidate": "7635f3edf213ee70b17e1fa988265c60e765f7fd",
+      "status": "FAIL",
+      "failures": 5,
+      "log_sha256": "c8f7a7b6033ab73c2cb355264e153d13540bce96bb67249b1ca792e08bab7950"
+    },
+    "first_fixed_candidate": {
+      "candidate": "729b6b2fbd5cecca3fa7837a4af643c8012b4e6f",
+      "status": "PASS",
+      "failures": 0,
+      "log_sha256": "52b62130d7e957a7a63428ce604a021b1a2c1aaf04ce4931f19d730679639717"
+    }
+  },
+  "final_fresh_clone_verification": {
+    "root": "private validation-artifacts/testing-cup-e5a-verify-F25qWH",
+    "focused": {
+      "tests_run": 61,
+      "status": "PASS",
+      "log_sha256": "75e55c168b4bf61ca2c2f4cb32340e6e2e28aeabc78395467ee3d2e133abf260"
+    },
+    "full": {
+      "tests_run": 266,
+      "skipped": 6,
+      "status": "PASS",
+      "log_sha256": "8ea506f1f19350e1576614d4c5d82e675cdda7a3ce965fb09aa28536ddfa0509"
+    },
+    "tracked_diff_count": 0,
+    "untracked_count": 0
+  },
+  "scope": "deterministic local regressions and validation-boundary hardening only",
+  "canonical_dirty_checkout_modified": false,
+  "independent_review_status": "PENDING",
+  "automatic_acceptance_status": "BLOCKED_WITHOUT_ENFORCEABLE_REVIEWER_IDENTITY"
+}
