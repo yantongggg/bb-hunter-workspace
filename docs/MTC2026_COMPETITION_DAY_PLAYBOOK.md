@@ -34,6 +34,15 @@ Primary references:
 - Confirm the exact start/stop time and any scope/rule updates from the briefing.
 - Do not prepare application-specific cases: the SUT must remain unknown.
 
+Treat preflight as two separate gates. The local gate covers the English packet,
+playbook, browser, screenshot tool, MYT clock, writable evidence directory and
+offline backup. The external gate covers an actual credential test, competition
+platform, organizer meeting, current briefing and both registered team members.
+A local dry-run may pass earlier, but it must remain `EXTERNAL PENDING`; only the
+day-before window with every external confirmation can be called `READY`.
+Record confirmation booleans only—never put passwords, tokens or meeting secrets
+in the preflight receipt.
+
 ## Three-hour execution clock
 
 | Time | Primary outcome | Required artifact |
