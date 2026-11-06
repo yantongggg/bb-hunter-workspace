@@ -1,0 +1,24 @@
+{
+  "schema": "bbintel.reviewer_environment_control.v1",
+  "candidate_commit": "7635f3edf213ee70b17e1fa988265c60e765f7fd",
+  "executed_utc": "2026-11-06T07:28:58Z",
+  "status": "PASS",
+  "environment": "fresh full clone; throwaway HOME; Python 3.11; PYTHONPATH=tools",
+  "tests": [
+    {
+      "test_id": "MMV-UNIT",
+      "tests_run": 22,
+      "status": "PASS",
+      "log_sha256": "23dfc8f7c33b6776b60ef8bbdc99b0d3482d3e6a59c2b6d6f9c51d7be248163a"
+    },
+    {
+      "test_id": "FULL-REGRESSION",
+      "tests_run": 262,
+      "skipped": 8,
+      "status": "PASS",
+      "log_sha256": "fa20d000f9650d0f0b0061b5b5e9082eb02abc1bb18fadd2fc0e9cdaafae5348"
+    }
+  ],
+  "tree_clean_after": true,
+  "note": "Diagnostic control only; it does not replace the failed exact catalog execution."
+}

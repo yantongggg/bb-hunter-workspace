@@ -2,10 +2,10 @@
   "schema": "bbintel.reviewer_availability.v1",
   "provider": "deepseek",
   "model": "deepseek-v4-pro",
-  "checked_utc": "2026-11-06T06:52:56Z",
+  "checked_utc": "2026-11-06T07:19:45Z",
   "status": "BLOCKED",
   "reason": "ValidationError: DeepSeek credential is unavailable from macOS Keychain",
   "failure_class": "BLOCKED",
-  "latency_ms": 18.7,
+  "latency_ms": 22.0,
   "estimated_cost_usd": null
 }

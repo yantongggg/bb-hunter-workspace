@@ -1,0 +1,52 @@
+{
+  "schema": "bbintel.validation_execution.v1",
+  "executor": "host-isolated-runner",
+  "selected_by": "claude",
+  "candidate_commit": "7635f3edf213ee70b17e1fa988265c60e765f7fd",
+  "candidate_digest": "4a210b089bec9f78b812ca2ad8ce43daf13910c8930f1a9504960bd5a1896e14",
+  "executed_utc": "2026-11-06T07:28:58Z",
+  "status": "FAIL",
+  "tree_clean_after": true,
+  "modified_paths": [],
+  "tests": [
+    {
+      "test_id": "MMV-UNIT",
+      "status": "FAIL",
+      "duration_seconds": 1,
+      "log_sha256": "b1193641887c850e1366dfe33fab4c9633dd7156b8aeb6bf9187afec0f9e1705",
+      "classification": "python3 resolved to Python 3.9 and bbintel was not importable without PYTHONPATH",
+      "raw_log": "private validation-artifacts; not committed"
+    },
+    {
+      "test_id": "EVIDENCE-INTEGRITY",
+      "status": "PASS",
+      "duration_seconds": 5,
+      "log_sha256": "27183cc6554e00ca5b3b2e9692deab64ffb5ea6423064a75a593c8e94482b71d",
+      "classification": "catalog command completed",
+      "raw_log": "private validation-artifacts; not committed"
+    },
+    {
+      "test_id": "SURFACE-MINIFIED-ROUTES",
+      "status": "PASS",
+      "duration_seconds": 0,
+      "log_sha256": "7a30f9402fe06ad88c7686901f2f02f642a96ef6096f8feb678ad845bdb7b61c",
+      "classification": "catalog command completed",
+      "raw_log": "private validation-artifacts; not committed"
+    },
+    {
+      "test_id": "FULL-REGRESSION",
+      "status": "FAIL",
+      "duration_seconds": 37,
+      "log_sha256": "c6483da3ef1663b090eca9afbcb789177e46ede159dbc3a987568cd4d448ee96",
+      "classification": "Python 3.9 lacked tomllib/tomli; 234 tests ran with one import error and one skip",
+      "raw_log": "private validation-artifacts; not committed"
+    }
+  ],
+  "environment": {
+    "home": "throwaway",
+    "credentials_inherited": false,
+    "catalog_python_command": "python3",
+    "resolved_python": "3.9"
+  },
+  "classification": "REVIEWER_ENVIRONMENT_FAILURE; does not negate separately recorded code findings"
+}

@@ -1,6 +1,6 @@
 {
   "schema": "bbintel.validation_acceptance.v1",
-  "evaluated_utc": "2026-11-06T06:57:50Z",
+  "evaluated_utc": "2026-11-06T07:29:20Z",
   "candidate_commit": "7635f3edf213ee70b17e1fa988265c60e765f7fd",
   "candidate_digest": "4a210b089bec9f78b812ca2ad8ce43daf13910c8930f1a9504960bd5a1896e14",
   "gates": {
@@ -9,17 +9,38 @@
     "regression": "PASS",
     "competition": "PASS",
     "deepseek": "BLOCKED",
-    "claude_review": "BLOCKED",
-    "claude_retest": "PENDING",
+    "claude_review": "PASS",
+    "claude_retest": "FAIL",
     "complete_validation_receipts": "FAIL",
     "critical_reviewer_findings": "PENDING"
   },
   "reviewer_recommendations": {
     "deepseek": null,
-    "claude": null
+    "claude": "NO-GO"
   },
   "disagreements": [],
-  "unresolved_critical_findings": [],
+  "unresolved_critical_findings": [
+    {
+      "reviewer": "claude",
+      "finding": "multi_model_validation._resolution_valid: a resolution's evidence is checked only for existence, being inside the repo, not being a symlink, and a matching SHA-256. Nothing ties it to the finding. Forging one takes a single resolutions.json row that cites any file and its real hash, such as the frozen fixture.json (the regression test itself does this). The forged-resolution bypass is only made more cumbersome, not fixed. The evidence path is read from the working tree, and validation/ is exempt from candidate_binding, so evidence can also be created after the freeze.",
+      "finding_sha256": "852782d14d215766f930d8dfdf54d149f6a15f0ae7aaab94a43155f99e6bdaae"
+    },
+    {
+      "reviewer": "claude",
+      "finding": "competition.reclassify_defect: the guard `if defect.get('case_ids') and linked_case_id not in defect['case_ids']` is skipped for defects with empty case_ids, which is record_defect's default. A new unrelated CANDIDATE defect, plus a self-authored CONTRADICTED review, plus REJECTED with linked_case_id set to any FAIL case, changes that verified FAIL to PASS. This clears the 'FAIL without a REPRODUCED defect' blocker and makes execution_and_bug_reporting PASS. The old readiness bypass is still reachable.",
+      "finding_sha256": "9eade8ed9d6e7ab5395014e6e79423c34360107839c1977ce91d18d90acb3caa"
+    },
+    {
+      "reviewer": "claude",
+      "finding": "competition.reclassify_defect: when the linked execution is not FAIL (for example a VERIFIED INCONCLUSIVE or BLOCKED row), any status change on any defect (CANDIDATE→CANDIDATE or DUPLICATE) can rewrite that execution to PASS. No evidence review or contradiction is required, and the original verification_status=VERIFIED is kept, so the case counts as a verified PASS without being re-executed.",
+      "finding_sha256": "ede877182b5f66929644590249a4e24c0e0155b5f7ddea75e8e5a832e9485512"
+    },
+    {
+      "reviewer": "claude",
+      "finding": "multi_model_validation.acceptance: only critical findings that are non-empty strings are collected (`isinstance(finding, str)`). DeepSeek's content schema is free-form, so findings returned as objects or nested lists are silently dropped, and critical_reviewer_findings can show PASS while real critical findings are unresolved.",
+      "finding_sha256": "d226e640b89b69fedca51b7b8020c8a9bc2e348d1bc3b0231b0e2c44bb269f06"
+    }
+  ],
   "verdict": "NO-GO",
   "reason": "One or more required gates or reviewer recommendations are incomplete or non-passing"
 }

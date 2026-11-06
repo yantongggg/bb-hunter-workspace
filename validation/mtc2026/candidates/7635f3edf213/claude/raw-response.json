@@ -1,0 +1,133 @@
+{
+  "duration_api_ms": 80686,
+  "stop_reason": "tool_use",
+  "session_id": "07afd934-5591-4d4f-ab0d-f4ac5fa41833",
+  "total_cost_usd": 0.9999480000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 104990,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8001,
+    "output_tokens_details": {
+      "thinking_tokens": 4999
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 104990,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8001,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 104990,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 104990
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 8001,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 104990,
+      "webSearchRequests": 0,
+      "costUSD": 0.9999480000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 4999,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 104990,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"recommendation\":\"NO-GO\",\"summary\":\"This is a static review of the complete, untruncated diff from 14bdcbf to 7635f3e. No tests were run. The design is sound overall: candidate and digest binding, stale-receipt invalidation, a scrubbed-environment retest clone with mutation detection, downgrading GO on a truncated packet, and catalog-only test selection. Even so, neither of the old bypasses named in the brief is fully closed. (1) Forged resolution: a critical finding counts as resolved when a resolution row has status PASS, carries the current commit and digest, and points to any existing in-repo file whose SHA-256 matches. Nothing ties that evidence to the finding. Any committed file works, including the frozen fixture, and the existing test uses fixture.json as its 'good' proof. Untracked or post-freeze files under validation/ also work, because candidate_binding exempts validation/ and the check reads the working tree, not git. Hash verification shows the file has not changed; it does not show the finding is fixed. (2) Readiness: in competition.reclassify_defect, the rule that the linked case must belong to the defect is skipped when the defect's case_ids is empty, and record_defect defaults case_ids to []. A throwaway CANDIDATE defect with no case_ids, one self-authored CONTRADICTED review and a REJECTED reclassification can therefore turn any verified FAIL execution into PASS. Non-FAIL executions, such as a VERIFIED INCONCLUSIVE or BLOCKED row, can be changed to PASS by any reclassification of any defect, with no review at all, and they keep the VERIFIED flag. Also, the acceptance gate drops critical findings that are not plain strings (for example JSON objects), so a structured reviewer finding silently disappears. The regression and competition gates trust builder-written JSON that is bound only by commit.\",\"critical_findings\":[\"multi_model_validation._resolution_valid: a resolution's evidence is checked only for existence, being inside the repo, not being a symlink, and a matching SHA-256. Nothing ties it to the finding. Forging one takes a single resolutions.json row that cites any file and its real hash, such as the frozen fixture.json (the regression test itself does this). The forged-resolution bypass is only made more cumbersome, not fixed. The evidence path is read from the working tree, and validation/ is exempt from candidate_binding, so evidence can also be created after the freeze.\",\"competition.reclassify_defect: the guard `if defect.get('case_ids') and linked_case_id not in defect['case_ids']` is skipped for defects with empty case_ids, which is record_defect's default. A new unrelated CANDIDATE defect, plus a self-authored CONTRADICTED review, plus REJECTED with linked_case_id set to any FAIL case, changes that verified FAIL to PASS. This clears the 'FAIL without a REPRODUCED defect' blocker and makes execution_and_bug_reporting PASS. The old readiness bypass is still reachable.\",\"competition.reclassify_defect: when the linked execution is not FAIL (for example a VERIFIED INCONCLUSIVE or BLOCKED row), any status change on any defect (CANDIDATE→CANDIDATE or DUPLICATE) can rewrite that execution to PASS. No evidence review or contradiction is required, and the original verification_status=VERIFIED is kept, so the case counts as a verified PASS without being re-executed.\",\"multi_model_validation.acceptance: only critical findings that are non-empty strings are collected (`isinstance(finding, str)`). DeepSeek's content schema is free-form, so findings returned as objects or nested lists are silently dropped, and critical_reviewer_findings can show PASS while real critical findings are unresolved.\"],\"regression_risks\":[\"The regression and competition gates read codex/test-results.json and codex/competition-results.json, which the builder writes. They are bound by candidate_commit only (require_digest=False) and have no host attestation or log-hash recheck. Writing status PASS satisfies both gates.\",\"Retest receipts and log_sha256 are never rechecked in acceptance(). retest-results.json and code-review.json are unsigned files, and a hand-written receipt with the right commit and digest passes _receipt_valid and _bound_record.\",\"The retest catalog (validation/retest-catalog.json) is not frozen into the manifest or the receipt digest. The builder can change a test's argv after the freeze, for example making FULL-REGRESSION run `true`. Only the recorded argv in the execution rows reveals this.\",\"The capability audit records that the full suite leaves 16 dirty paths in the disposable clone. If FULL-REGRESSION is selected, the tree-mutation check makes the claude_retest gate INCONCLUSIVE, so the gate cannot reach PASS until the suite stops writing tracked or unignored files.\",\"The built-in claude_review_and_retest prompt sends only the manifest and catalog, not the review packet or diff. Claude receipts therefore carry no packet coverage or truncation metadata, and the truncation-to-INCONCLUSIVE downgrade applies only to DeepSeek. The ad-hoc harness that produced this review ran Claude with cwd set to the canonical repo, not a clone.\",\"candidate_binding and validate_manifest do not check for a dirty working tree. HEAD equal to the candidate plus uncommitted code changes still gives PASS.\",\"In claude_review_and_retest, `log_path.relative_to(ROOT)` raises ValueError when output_dir is outside ROOT. That exception is not in the caught tuple, so the command crashes instead of recording BLOCKED.\",\"The competition scorecard counts UNVERIFIED BLOCKED or INCONCLUSIVE rows with no evidence as dispositioned. One verified PASS plus N unverified INCONCLUSIVE cases and a NO-GO summary therefore meets all six categories and allows finalize.\",\"The planning-freeze hashes are stored in the same run.json they protect. Anyone who edits the plan and recomputes the hashes avoids TAMPERED. This detects naive edits only.\",\"In finalize, evidence coverage compares refs normalized with str(Path(ref)) against raw manifest paths. A manifest path written as './evidence/x' does not match the ref 'evidence/x', so the run fails with a false 'not covered' error.\",\"ingest_surface.route_constant_paths: PREFIX_ASSIGN_RE maps keep the last assignment for each name. Minifiers reuse short identifiers across scopes, so prefixes can be joined to the wrong route maps, producing invented paths. Unprefixed UPPER_KEY:'api/...' maps are now emitted as standalone paths, which changes existing scan output.\",\"dashboard.overview() now always calls validation_center(), which runs git subprocesses when a manifest exists. A missing git binary raises FileNotFoundError, which bbctl does not catch, so `bbctl status` can crash. It also reads validation/mtc2026/manifest.json rather than the per-candidate directory under candidates/.\",\"Doc drift: MTC2026_CAPABILITY_AUDIT.md cites candidate e2e2f91 and baseline 37bf955, not 7635f3e or 14bdcbf. The README links the competition-mode doc twice.\"],\"selected_test_ids\":[\"MMV-UNIT\",\"EVIDENCE-INTEGRITY\",\"SURFACE-MINIFIED-ROUTES\",\"FULL-REGRESSION\"],\"selection_rationale\":\"MMV-UNIT covers the manifest, receipt-binding, disagreement and resolution gates, where the forged-resolution weakness and the dropped-finding issue are. Its current 'good' resolution case relies on unbound evidence. EVIDENCE-INTEGRITY covers the competition evidence and reconciliation paths, where the empty-case_ids FAIL→PASS laundering and the non-FAIL rewrite exist. Running it shows whether the existing regressions catch these, and they likely do not. SURFACE-MINIFIED-ROUTES checks the new ingest_surface route-constant extraction, which changes scanner output. FULL-REGRESSION is included because the change touches bbctl dispatch, adds a validation_center call to dashboard.overview, and changes uat_matrix output strings, all of which can break other callers. The host should note that it is known to dirty the clone, which will make the retest INCONCLUSIVE rather than PASS.\"}",
+  "structured_output": {
+    "recommendation": "NO-GO",
+    "summary": "This is a static review of the complete, untruncated diff from 14bdcbf to 7635f3e. No tests were run. The design is sound overall: candidate and digest binding, stale-receipt invalidation, a scrubbed-environment retest clone with mutation detection, downgrading GO on a truncated packet, and catalog-only test selection. Even so, neither of the old bypasses named in the brief is fully closed. (1) Forged resolution: a critical finding counts as resolved when a resolution row has status PASS, carries the current commit and digest, and points to any existing in-repo file whose SHA-256 matches. Nothing ties that evidence to the finding. Any committed file works, including the frozen fixture, and the existing test uses fixture.json as its 'good' proof. Untracked or post-freeze files under validation/ also work, because candidate_binding exempts validation/ and the check reads the working tree, not git. Hash verification shows the file has not changed; it does not show the finding is fixed. (2) Readiness: in competition.reclassify_defect, the rule that the linked case must belong to the defect is skipped when the defect's case_ids is empty, and record_defect defaults case_ids to []. A throwaway CANDIDATE defect with no case_ids, one self-authored CONTRADICTED review and a REJECTED reclassification can therefore turn any verified FAIL execution into PASS. Non-FAIL executions, such as a VERIFIED INCONCLUSIVE or BLOCKED row, can be changed to PASS by any reclassification of any defect, with no review at all, and they keep the VERIFIED flag. Also, the acceptance gate drops critical findings that are not plain strings (for example JSON objects), so a structured reviewer finding silently disappears. The regression and competition gates trust builder-written JSON that is bound only by commit.",
+    "critical_findings": [
+      "multi_model_validation._resolution_valid: a resolution's evidence is checked only for existence, being inside the repo, not being a symlink, and a matching SHA-256. Nothing ties it to the finding. Forging one takes a single resolutions.json row that cites any file and its real hash, such as the frozen fixture.json (the regression test itself does this). The forged-resolution bypass is only made more cumbersome, not fixed. The evidence path is read from the working tree, and validation/ is exempt from candidate_binding, so evidence can also be created after the freeze.",
+      "competition.reclassify_defect: the guard `if defect.get('case_ids') and linked_case_id not in defect['case_ids']` is skipped for defects with empty case_ids, which is record_defect's default. A new unrelated CANDIDATE defect, plus a self-authored CONTRADICTED review, plus REJECTED with linked_case_id set to any FAIL case, changes that verified FAIL to PASS. This clears the 'FAIL without a REPRODUCED defect' blocker and makes execution_and_bug_reporting PASS. The old readiness bypass is still reachable.",
+      "competition.reclassify_defect: when the linked execution is not FAIL (for example a VERIFIED INCONCLUSIVE or BLOCKED row), any status change on any defect (CANDIDATE→CANDIDATE or DUPLICATE) can rewrite that execution to PASS. No evidence review or contradiction is required, and the original verification_status=VERIFIED is kept, so the case counts as a verified PASS without being re-executed.",
+      "multi_model_validation.acceptance: only critical findings that are non-empty strings are collected (`isinstance(finding, str)`). DeepSeek's content schema is free-form, so findings returned as objects or nested lists are silently dropped, and critical_reviewer_findings can show PASS while real critical findings are unresolved."
+    ],
+    "regression_risks": [
+      "The regression and competition gates read codex/test-results.json and codex/competition-results.json, which the builder writes. They are bound by candidate_commit only (require_digest=False) and have no host attestation or log-hash recheck. Writing status PASS satisfies both gates.",
+      "Retest receipts and log_sha256 are never rechecked in acceptance(). retest-results.json and code-review.json are unsigned files, and a hand-written receipt with the right commit and digest passes _receipt_valid and _bound_record.",
+      "The retest catalog (validation/retest-catalog.json) is not frozen into the manifest or the receipt digest. The builder can change a test's argv after the freeze, for example making FULL-REGRESSION run `true`. Only the recorded argv in the execution rows reveals this.",
+      "The capability audit records that the full suite leaves 16 dirty paths in the disposable clone. If FULL-REGRESSION is selected, the tree-mutation check makes the claude_retest gate INCONCLUSIVE, so the gate cannot reach PASS until the suite stops writing tracked or unignored files.",
+      "The built-in claude_review_and_retest prompt sends only the manifest and catalog, not the review packet or diff. Claude receipts therefore carry no packet coverage or truncation metadata, and the truncation-to-INCONCLUSIVE downgrade applies only to DeepSeek. The ad-hoc harness that produced this review ran Claude with cwd set to the canonical repo, not a clone.",
+      "candidate_binding and validate_manifest do not check for a dirty working tree. HEAD equal to the candidate plus uncommitted code changes still gives PASS.",
+      "In claude_review_and_retest, `log_path.relative_to(ROOT)` raises ValueError when output_dir is outside ROOT. That exception is not in the caught tuple, so the command crashes instead of recording BLOCKED.",
+      "The competition scorecard counts UNVERIFIED BLOCKED or INCONCLUSIVE rows with no evidence as dispositioned. One verified PASS plus N unverified INCONCLUSIVE cases and a NO-GO summary therefore meets all six categories and allows finalize.",
+      "The planning-freeze hashes are stored in the same run.json they protect. Anyone who edits the plan and recomputes the hashes avoids TAMPERED. This detects naive edits only.",
+      "In finalize, evidence coverage compares refs normalized with str(Path(ref)) against raw manifest paths. A manifest path written as './evidence/x' does not match the ref 'evidence/x', so the run fails with a false 'not covered' error.",
+      "ingest_surface.route_constant_paths: PREFIX_ASSIGN_RE maps keep the last assignment for each name. Minifiers reuse short identifiers across scopes, so prefixes can be joined to the wrong route maps, producing invented paths. Unprefixed UPPER_KEY:'api/...' maps are now emitted as standalone paths, which changes existing scan output.",
+      "dashboard.overview() now always calls validation_center(), which runs git subprocesses when a manifest exists. A missing git binary raises FileNotFoundError, which bbctl does not catch, so `bbctl status` can crash. It also reads validation/mtc2026/manifest.json rather than the per-candidate directory under candidates/.",
+      "Doc drift: MTC2026_CAPABILITY_AUDIT.md cites candidate e2e2f91 and baseline 37bf955, not 7635f3e or 14bdcbf. The README links the competition-mode doc twice."
+    ],
+    "selected_test_ids": [
+      "MMV-UNIT",
+      "EVIDENCE-INTEGRITY",
+      "SURFACE-MINIFIED-ROUTES",
+      "FULL-REGRESSION"
+    ],
+    "selection_rationale": "MMV-UNIT covers the manifest, receipt-binding, disagreement and resolution gates, where the forged-resolution weakness and the dropped-finding issue are. Its current 'good' resolution case relies on unbound evidence. EVIDENCE-INTEGRITY covers the competition evidence and reconciliation paths, where the empty-case_ids FAIL→PASS laundering and the non-FAIL rewrite exist. Running it shows whether the existing regressions catch these, and they likely do not. SURFACE-MINIFIED-ROUTES checks the new ingest_surface route-constant extraction, which changes scanner output. FULL-REGRESSION is included because the change touches bbctl dispatch, adds a validation_center call to dashboard.overview, and changes uat_matrix output strings, all of which can break other callers. The host should note that it is known to dirty the clone, which will make the retest INCONCLUSIVE rather than PASS."
+  },
+  "ttft_ms": 54068,
+  "type": "result",
+  "duration_ms": 81291,
+  "uuid": "92fb37b3-2984-4c1e-a865-c098037a0f6a",
+  "ttft_stream_ms": 2559,
+  "time_to_request_ms": 603,
+  "first_content_frame_ms": 2559,
+  "queued_turn_count": 0,
+  "result_index": 0
+}
