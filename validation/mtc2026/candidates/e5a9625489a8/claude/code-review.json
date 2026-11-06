@@ -1,0 +1,81 @@
+{
+  "schema": "bbintel.validation_receipt.v1",
+  "reviewer": "claude",
+  "role": "independent-code-reviewer-and-retest-selector",
+  "candidate_commit": "e5a9625489a8b35f43998512577da1e9d053999d",
+  "candidate_digest": "92e5acbfdb46ae3f6a89f18526e6f65e574469104e0c0bca74aceee2e7e482e7",
+  "evaluated_utc": "2026-11-06T08:21:50Z",
+  "status": "PASS",
+  "recommendation": "NO-GO",
+  "model": "claude-opus-5-5",
+  "requested_model_alias": "claude-opus-4-1",
+  "session_id": "4afb039b-c157-4bf0-bfe2-c327a2fcd605",
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 129929,
+    "cache_read_input_tokens": 257492,
+    "output_tokens": 3664,
+    "thinking_tokens": 758,
+    "cost_usd": 1.1642344,
+    "duration_api_ms": 42252
+  },
+  "assessment": {
+    "recommendation": "NO-GO",
+    "summary": "Static exact-SHA review only; Claude ran no tests. No exploitable acceptance or state-integrity defect capable of producing GO was found. All four original Critical findings and both later validation guards were assessed FIXED. The local recommendation remains NO-GO because enforceable_reviewer_identity is intentionally BLOCKED until an external exact-SHA identity boundary exists; Claude explicitly classified that as correct behavior rather than a candidate defect.",
+    "critical_findings": [],
+    "regression_risks": [
+      "The retest runner accepts a catalog_path and does not record the executed catalog path/hash in its receipt. This cannot produce GO while the enforceable identity gate remains BLOCKED, but must be revisited before that gate is relaxed.",
+      "Acceptance resolves catalog and resolution evidence against module-level ROOT, so non-default test roots require care.",
+      "A hand-edited historical acceptance.json could temporarily affect dashboard display until acceptance is recomputed; this does not change the fail-closed acceptance calculation.",
+      "Exact-text hashes make reworded findings require new resolution evidence; this fails closed.",
+      "Competition reconciliation now rejects non-FAIL executions and empty case_ids, so old rehearsal flows relying on loose behavior will error."
+    ],
+    "selected_test_ids": [
+      "MMV-UNIT",
+      "FULL-REGRESSION"
+    ],
+    "selection_rationale": "MMV-UNIT directly covers the validation gates, malformed Critical handling, resolution binding, forged-receipt disposition, catalog mutation and candidate binding. FULL-REGRESSION includes the competition attack paths and the surrounding integrity suite.",
+    "prior_critical_assessment": [
+      {
+        "id": "UNRELATED-EVIDENCE-RESOLUTION",
+        "status": "FIXED",
+        "evidence": "Resolution requires REVIEWER_DISPOSITION, a candidate/digest-bound reviewer receipt explicitly resolving the exact finding hash, safe evidence paths and content hashes, with at least one evidence document equal to that reviewer receipt."
+      },
+      {
+        "id": "EMPTY-CASE-IDS-FAIL-REWRITE",
+        "status": "FIXED",
+        "evidence": "The linked case must be present in defect.case_ids; empty case_ids cannot reconcile an execution."
+      },
+      {
+        "id": "INCONCLUSIVE-TO-VERIFIED-PASS",
+        "status": "FIXED",
+        "evidence": "Only a current FAIL execution can enter defect reconciliation; BLOCKED, INCONCLUSIVE and PASS require a new verified execution."
+      },
+      {
+        "id": "STRUCTURED-CRITICAL-DROPPED",
+        "status": "FIXED",
+        "evidence": "Malformed assessment shapes and structured, scalar, empty or null Critical entries become blocking findings rather than disappearing or crashing acceptance."
+      }
+    ],
+    "new_guard_assessment": [
+      {
+        "id": "FORGED-RECEIPT-GO",
+        "status": "FIXED",
+        "evidence": "Acceptance always sets enforceable_reviewer_identity to BLOCKED, and GO requires every gate PASS. Local records cannot produce GO."
+      },
+      {
+        "id": "UNBOUND-RETEST-CATALOG",
+        "status": "FIXED",
+        "evidence": "Acceptance requires exactly one fixed-path catalog row in an integrity-valid frozen manifest and verifies the real non-symlink file hash against that row."
+      }
+    ]
+  },
+  "review_packet": {
+    "base": "14bdcbfcb6965f70f75dd4bd79c01e6c13fc6bf3",
+    "truncated": false,
+    "included_files": 20,
+    "catalog_sha256": "49acfc7d24e8d313c08d0ce75b44ee1036d69fabbac2cd90ba2cca83b29d152b"
+  },
+  "execution_claim": "MODEL_REVIEW_AND_SELECTION_ONLY; SEE HOST RETEST RECEIPT",
+  "transport_note": "Schema-bound one-off Claude invocation in an exact-SHA disposable clone. Bash was denied; Read/Grep/Glob were allowed."
+}

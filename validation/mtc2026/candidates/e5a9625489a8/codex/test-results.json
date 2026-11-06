@@ -1,0 +1,48 @@
+{
+  "schema": "bbintel.builder_test_results.v1",
+  "candidate_commit": "e5a9625489a8b35f43998512577da1e9d053999d",
+  "candidate_digest": "92e5acbfdb46ae3f6a89f18526e6f65e574469104e0c0bca74aceee2e7e482e7",
+  "executed_utc": "2026-11-06T08:21:50Z",
+  "status": "PASS",
+  "environment": {
+    "host": "macOS arm64",
+    "python": "3.11",
+    "isolation": "disposable full clone outside canonical worktrees"
+  },
+  "candidate": {
+    "commit": "e5a9625489a8b35f43998512577da1e9d053999d",
+    "command": "PYTHONPATH=tools python3.11 -m unittest discover -s tests -v",
+    "tests_run": 266,
+    "skipped": 6,
+    "failures": 0,
+    "errors": 0,
+    "returncode": 0,
+    "log_sha256": "8ea506f1f19350e1576614d4c5d82e675cdda7a3ce965fb09aa28536ddfa0509"
+  },
+  "focused": {
+    "command": "PYTHONPATH=tools python3.11 -m unittest tests.test_competition_mode tests.test_multi_model_validation -v",
+    "tests_run": 61,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "returncode": 0,
+    "log_sha256": "75e55c168b4bf61ca2c2f4cb32340e6e2e28aeabc78395467ee3d2e133abf260"
+  },
+  "claude_selected_retest": {
+    "tests_run": 266,
+    "skipped": 8,
+    "failures": 0,
+    "errors": 0,
+    "returncode": 0,
+    "full_log_sha256": "827b10a6703dfee441c67323a834e9076b5b3f54c5d0a2bae5c5c3cf91b11c27",
+    "mmv_tests_run": 24,
+    "mmv_log_sha256": "dff8de6e544b7a30689e77968438e0c7d1c4ae21386b0fd2eb5e9e2344c98365",
+    "tree_clean_after": true
+  },
+  "limitations": [
+    "Passing repository tests does not constitute merge approval.",
+    "Raw logs remain in private validation-artifacts and are represented here by SHA-256 digests.",
+    "No new competition execution is claimed for this candidate; competition acceptance remains pending rather than reusing stale evidence.",
+    "DeepSeek exact-candidate review is BLOCKED because the authorized Keychain credential is unavailable."
+  ]
+}

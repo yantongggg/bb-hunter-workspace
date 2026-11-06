@@ -1,0 +1,38 @@
+{
+  "schema": "bbintel.validation_execution.v1",
+  "executor": "host-isolated-runner",
+  "selected_by": "claude",
+  "candidate_commit": "e5a9625489a8b35f43998512577da1e9d053999d",
+  "candidate_digest": "92e5acbfdb46ae3f6a89f18526e6f65e574469104e0c0bca74aceee2e7e482e7",
+  "executed_utc": "2026-11-06T08:21:50Z",
+  "status": "PASS",
+  "tree_clean_after": true,
+  "modified_paths": [],
+  "catalog_path": "validation/mtc2026/retest-catalog.json",
+  "catalog_sha256": "49acfc7d24e8d313c08d0ce75b44ee1036d69fabbac2cd90ba2cca83b29d152b",
+  "tests": [
+    {
+      "test_id": "MMV-UNIT",
+      "argv": ["python3.11", "-m", "unittest", "tests.test_multi_model_validation", "-v"],
+      "status": "PASS",
+      "tests_run": 24,
+      "log_sha256": "dff8de6e544b7a30689e77968438e0c7d1c4ae21386b0fd2eb5e9e2344c98365"
+    },
+    {
+      "test_id": "FULL-REGRESSION",
+      "argv": ["python3.11", "-m", "unittest", "discover", "-s", "tests", "-v"],
+      "status": "PASS",
+      "tests_run": 266,
+      "skipped": 8,
+      "log_sha256": "827b10a6703dfee441c67323a834e9076b5b3f54c5d0a2bae5c5c3cf91b11c27"
+    }
+  ],
+  "environment": {
+    "python": "3.11",
+    "home": "throwaway",
+    "credentials_inherited": false,
+    "pythonpath": "clone-local tools directory",
+    "root": "private validation-artifacts/testing-cup-e5a-claude-retest-6Xzr74"
+  },
+  "classification": "EXACT_SHA_HOST_RETEST_PASS"
+}
