@@ -138,6 +138,9 @@ fresh state before promotion.
 - For asynchronous logs or UI, mark the exact assertion boundary (message,
   timestamp or state). Do not treat a later prompt or refresh as a different
   result unless the tested invariant actually changed.
+- Record the primary product assertion separately from runner exit, teardown,
+  restoration and cleanup. A teardown timeout is its own execution issue; it
+  cannot upgrade or downgrade an already captured product-state assertion.
 - For a state-changing negative test, record before-state, apply one delta,
   record after-state, restore the owned fixture when possible, and verify the
   restoration. A confirmation message alone is not proof of persisted impact.
