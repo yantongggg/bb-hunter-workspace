@@ -1,0 +1,41 @@
+{
+  "schema": "bbintel.validation_execution.v1",
+  "executor": "host-isolated-runner",
+  "selected_by": "claude",
+  "candidate_commit": "729b6b2fbd5cecca3fa7837a4af643c8012b4e6f",
+  "candidate_digest": "164dd7680531d46936eafb3776ae87cc1e30287d2a9c2130470b2f9bf172b37c",
+  "status": "PASS",
+  "tree_clean_after": true,
+  "modified_paths": [],
+  "environment": {
+    "python": "3.11",
+    "home": "throwaway",
+    "credentials_inherited": false,
+    "pythonpath": "clone-local tools directory"
+  },
+  "tests": [
+    {
+      "test_id": "MMV-UNIT",
+      "status": "PASS",
+      "log_sha256": "06d1b5d45cf43c6505d16f89ce4b2e2d9e9258dac4183f51a501b38603423aed"
+    },
+    {
+      "test_id": "EVIDENCE-INTEGRITY",
+      "status": "PASS",
+      "log_sha256": "102ebce6f9ab5715883f88acf7bb9eb56f40a51b30d2a73a53e6b079b8a1b885"
+    },
+    {
+      "test_id": "SURFACE-MINIFIED-ROUTES",
+      "status": "PASS",
+      "log_sha256": "e5e058a7d0b2d7d6252dadfd6ab030bdf3a2f6a9bb1941def9e6bc509d54f0c2"
+    },
+    {
+      "test_id": "FULL-REGRESSION",
+      "status": "PASS",
+      "log_sha256": "e706d72a52f2b29f91126d7bcdf0c1cd502b09e0e5b89792884ce00581516c63"
+    }
+  ],
+  "raw_logs": "private validation-artifacts/testing-cup-729b-claude-retest-KMhXiL; hashes recorded above",
+  "note": "The exact execution timestamp was not captured by the one-off host harness and is intentionally null rather than invented.",
+  "executed_utc": null
+}
