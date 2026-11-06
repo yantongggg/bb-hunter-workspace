@@ -120,6 +120,9 @@ fresh state before promotion.
 - Establish one benign happy-path fixture with a conservative valid data
   partition before interpreting validation errors. A length, character-set or
   format mistake in the test data can mimic a product failure.
+- When a case uses client formatting, encoding or derived identifiers, inspect
+  the final submitted representation. Revalidate constraints after every
+  transformation; a safe source value can produce an invalid wire value.
 - Wait for the business state that proves readiness (for example, a populated
   account row or visible result panel), not merely DOM load or the presence of
   an empty table/container.
