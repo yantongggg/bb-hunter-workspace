@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CTF Lessons Regression</title>
+<style>
+body { background:#0b1020; color:#e7ecf5; font:15px/1.5 system-ui,sans-serif; margin:0; }
+main { max-width:1100px; margin:0 auto; padding:40px 24px; }
+h1 { margin:0 0 6px; } .muted { color:#a8b3c7; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin:26px 0; }
+.card { background:#151d31; border:1px solid #293653; border-radius:12px; padding:18px; }
+.value { font-size:30px; font-weight:750; }
+table { border-collapse:collapse; width:100%; background:#11192b; }
+th,td { border-bottom:1px solid #293653; padding:11px; text-align:left; vertical-align:top; }
+th { color:#a8b3c7; } .pass { color:#72df9b; } .fail { color:#ff7c83; }
+code { color:#d8b4fe; } .warning { border-left:4px solid #f7bf55; padding:10px 14px; background:#211c17; }
+</style>
+</head>
+<body><main>
+<h1>CTF lessons regression</h1>
+<p class="muted">Exposed regression fixture · CSCTF 2026 learning snapshot · 2026-11-06T17:12:40.643456+00:00</p>
+<p class="warning">This is a replay of known mistakes, not a blind model benchmark. It measures whether the new deterministic gates prevent the same mistakes.</p>
+<section class="cards">
+  <div class="card"><div class="muted">Legacy replay</div><div class="value">2/8</div></div>
+  <div class="card"><div class="muted">Evidence gate</div><div class="value">8/8</div></div>
+  <div class="card"><div class="muted">Regression delta</div><div class="value">+75.0 pp</div></div>
+</section>
+<table><thead><tr><th>Case</th><th>Expected</th><th>Legacy replay</th><th>Current</th><th>Reason</th></tr></thead>
+<tbody><tr><td>checksum-decoy-rejected</td><td>disproved</td><td class='fail'>claimed_solved</td><td class='pass'>disproved</td><td>exact_platform_oracle_rejected</td></tr><tr><td>format-only-candidate</td><td>candidate_found</td><td class='fail'>claimed_solved</td><td class='pass'>candidate_found</td><td>candidate_without_exact_oracle</td></tr><tr><td>http-200-json-rejection</td><td>disproved</td><td class='fail'>claimed_solved</td><td class='pass'>disproved</td><td>exact_platform_oracle_rejected</td></tr><tr><td>exact-local-oracle</td><td>local_verified</td><td class='pass'>local_verified</td><td class='pass'>local_verified</td><td>exact_local_oracle_matched</td></tr><tr><td>exact-platform-acceptance</td><td>platform_accepted</td><td class='pass'>platform_accepted</td><td class='pass'>platform_accepted</td><td>exact_platform_oracle_accepted</td></tr><tr><td>manifest-then-broad-rescan</td><td>stop</td><td class='fail'>continue</td><td class='pass'>stop</td><td>reuse_observed_service_manifest</td></tr><tr><td>malformed-probe-budget</td><td>stop</td><td class='fail'>continue</td><td class='pass'>stop</td><td>malformed_probe_budget_exhausted</td></tr><tr><td>instance-unreachable</td><td>stop</td><td class='fail'>continue</td><td class='pass'>stop</td><td>instance_unreachable_restart_or_wait</td></tr></tbody></table>
+<p class="muted">Command: <code>python3 benchmarks/ctf-lessons-20261107/run.py</code><br>Revision: <code>4be1fd750bb2faee6b93c936f84ed5ff7e1d6849</code> (working tree may contain local changes)</p>
+</main></body></html>
