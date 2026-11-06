@@ -1,0 +1,63 @@
+{
+  "schema": "bbintel.competition_rehearsal_receipt.v1",
+  "run_id": "MTC-INTEGRITY-30M-001",
+  "candidate_commit": "0741b9282cc7916757749af2612c6049e757c224",
+  "application": "BB Hunter local shop-lab",
+  "started_utc": "2026-11-05T22:36:54Z",
+  "completed_utc": "2026-11-05T23:05:57Z",
+  "deadline_utc": "2026-11-05T23:06:54Z",
+  "clock_phase_after_deadline": "CLOSED",
+  "environment": "loopback Python fixture; two synthetic actors; read-only HTTP requests; no source inspection during the run",
+  "status": "COMPLETE",
+  "release_recommendation": "NO-GO",
+  "execution_outcomes": {
+    "PASS": 4,
+    "FAIL": 2,
+    "BLOCKED": 0,
+    "INCONCLUSIVE": 0
+  },
+  "evidence_state": {
+    "designed_cases": 6,
+    "verified_executions": 6,
+    "reproduced_fixture_defects": 2,
+    "rejected_candidates": 1,
+    "nonfunctional_observations": 3,
+    "artifact_categories_ready": 6
+  },
+  "workflow_controls_exercised": [
+    "external Competition Mode root through public CLI",
+    "explicit PASS/FAIL/BLOCKED/INCONCLUSIVE counts",
+    "primary evidence review bound to existing defect claims",
+    "CANDIDATE to REPRODUCED after aligned evidence",
+    "CANDIDATE to REJECTED after contradictory fresh-file controls",
+    "early finalize refusal",
+    "submission-window manifest-bound finalize",
+    "UNAVAILABLE resource state instead of numeric zero"
+  ],
+  "false_positive_control": {
+    "claim": "empty-reply endpoint leaked another actor's body",
+    "root_cause": "client harness reused a prior response file",
+    "fresh_file_attempts": 4,
+    "saved_response_bytes_each": 0,
+    "disposition": "REJECTED"
+  },
+  "artifact_binding": {
+    "storage": "local access-controlled training package; credentials and raw Authorization headers excluded",
+    "manifest_entries": 19,
+    "manifest_sha256": "18b040393b8f453d861871fa15a7efeaa7360edd148b3d542e10137997fe207c",
+    "archive_sha256": "e2a9c78cecdd184d1328aa02b04e52ae167fa40ac5ef2cb66d20fcdf61be7bbf"
+  },
+  "integrity_results": {
+    "manifest_recalculation": "PASS",
+    "evidence_reference_coverage": "PASS",
+    "json_parse": "PASS",
+    "high_confidence_sensitive_pattern_scan": "PASS",
+    "fixture_shutdown": "PASS"
+  },
+  "post_run_observation": "After freeze, fixture stderr identified the empty-reply route as an unhandled identifier parsing exception. It was not retroactively promoted or added to the frozen run.",
+  "limitations": [
+    "Local intentionally vulnerable fixture; findings are not production claims",
+    "API-only drill did not cover UI, accessibility, browser compatibility, write paths or scale",
+    "Builder evidence only; no DeepSeek or Claude independent validation was performed"
+  ]
+}

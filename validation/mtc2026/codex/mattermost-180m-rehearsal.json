@@ -1,0 +1,56 @@
+{
+  "schema": "bbintel.competition_rehearsal_receipt.v1",
+  "run_id": "MTC-FINAL-001",
+  "application": "Mattermost Team Edition 12.0.1",
+  "started_utc": "2026-11-05T19:13:43Z",
+  "completed_utc": "2026-11-05T22:11:47Z",
+  "deadline_utc": "2026-11-05T22:13:43Z",
+  "clock_closed_utc": "2026-11-05T22:13:51Z",
+  "environment": "isolated local Docker fixture; PostgreSQL 15; Chromium; amd64 application image under arm64 emulation",
+  "status": "COMPLETE",
+  "release_recommendation": "NO-GO",
+  "execution_outcomes": {
+    "PASS": 14,
+    "FAIL": 2,
+    "BLOCKED": 1,
+    "INCONCLUSIVE": 1
+  },
+  "evidence_state": {
+    "designed_cases": 18,
+    "verified_executions": 18,
+    "reproduced_defects": 3,
+    "rejected_candidates": 1,
+    "nonfunctional_observations": 10
+  },
+  "confirmed_severity": {
+    "MEDIUM": 2,
+    "LOW": 1
+  },
+  "regression": {
+    "passed": 208,
+    "skipped": 6,
+    "returncode": 0,
+    "isolation": "disposable clone"
+  },
+  "artifact_binding": {
+    "storage": "local access-controlled training package; raw browser state and database volumes are not committed",
+    "manifest_schema": "mtc_rehearsal_manifest.v1",
+    "manifest_file_count": 131,
+    "manifest_total_bytes": 5392087,
+    "manifest_sha256": "137726340fd9ac2e2ece1484e4e44f33a03cb60c78dbcc9075ae7cf093dd257a",
+    "archive_sha256": "3c9f6f8fac167a3d8fb484b86bf1c94e5f04e403194bab096bb2875acceb1687"
+  },
+  "integrity_results": {
+    "json_parse": "PASS",
+    "local_reference_resolution": "PASS",
+    "screenshot_hashes": "PASS",
+    "reproduction_package_hashes": "PASS",
+    "high_confidence_sensitive_pattern_scan": "PASS"
+  },
+  "limitations": [
+    "Safari automation was blocked",
+    "Real VoiceOver navigation was inconclusive",
+    "Production transport, scale and external integrations were not tested",
+    "No DeepSeek or Claude independent reviewer evaluated this rehearsal"
+  ]
+}

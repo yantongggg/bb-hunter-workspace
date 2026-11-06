@@ -26,15 +26,21 @@ def render(rows: list[dict[str, Any]]) -> str:
         item = dict(row)
         item["result"] = normalize_result(item)
         normalized.append(item)
-    ran = sum(1 for row in normalized if row["result"] in {"pass", "fail"})
+    ran = sum(1 for row in normalized if row["result"] in {"pass", "fail", "inconclusive"})
+    passed = sum(1 for row in normalized if row["result"] == "pass")
     failed = sum(1 for row in normalized if row["result"] == "fail")
     blocked = sum(1 for row in normalized if row["result"] == "blocked")
+    inconclusive = sum(1 for row in normalized if row["result"] == "inconclusive")
+    untested = sum(1 for row in normalized if row["result"] == "untested")
     lines = [
         "## UAT cases",
         "",
-        f"ran: {ran}",
+        f"ran (pass + fail + inconclusive): {ran}",
+        f"passed: {passed}",
         f"failed: {failed}",
         f"blocked: {blocked}",
+        f"inconclusive: {inconclusive}",
+        f"untested: {untested}",
         "",
         "| ID | Actor | Object | Operation | Expected | Observed | Persisted | Result |",
         "|---|---|---|---|---|---|---|---|",

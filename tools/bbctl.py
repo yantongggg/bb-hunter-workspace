@@ -12,6 +12,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bbintel.adversary import challenge, gate_confirmation, list_chains, pivot, propose_chains, record_observation, set_chain_status
 from bbintel.cases import write_draft_case
 from bbintel.core import PLATFORMS, require_platform, require_slug
+from bbintel.competition import (
+    finalize_run as competition_finalize,
+    init_run as competition_init,
+    record_defect as competition_record_defect,
+    record_design as competition_record_design,
+    record_evidence_review as competition_record_evidence_review,
+    record_execution as competition_record_execution,
+    record_nonfunctional as competition_record_nonfunctional,
+    record_plan as competition_record_plan,
+    record_summary as competition_record_summary,
+    reclassify_defect as competition_reclassify_defect,
+    render_report as competition_render_report,
+    status as competition_status,
+)
 from bbintel.dashboard import overview, render_text, target_metrics
 from bbintel.evaluate import run_benchmark
 from bbintel.evidence import add_evidence, for_hypothesis, merge_for_gate
@@ -22,6 +36,14 @@ from bbintel.investigator import run_lab
 from bbintel.kb_data import seed as seed_kb
 from bbintel.knowledge import retrieve, stats as knowledge_stats
 from bbintel.memory import rebuild_memory, search_memory
+from bbintel.multi_model_validation import (
+    VALIDATION_ROOT,
+    acceptance,
+    claude_review_and_retest,
+    deepseek_evaluate,
+    freeze_candidate,
+    validation_center,
+)
 from bbintel.model import build_model, load_model, save_model
 from bbintel.reasoning import recommend, record_effectiveness
 from bbintel.report import confirm_finding, list_findings
@@ -219,6 +241,63 @@ def main() -> None:
 
     sub.add_parser("evaluate", help="Run the shop-lab benchmark")
 
+    p_validation = sub.add_parser("validation", help="Frozen multi-model validation center")
+    validation_sub = p_validation.add_subparsers(dest="validation_cmd", required=True)
+    freeze = validation_sub.add_parser("freeze", help="Freeze a clean candidate and evidence manifest")
+    freeze.add_argument("--repo", type=Path, default=Path.cwd())
+    freeze.add_argument("--fixture", type=Path, action="append", default=[])
+    freeze.add_argument("--evidence", type=Path, action="append", default=[])
+    freeze.add_argument("--environment", required=True)
+    freeze.add_argument("--fixture-version", required=True)
+    freeze.add_argument("--candidate-commit")
+    freeze.add_argument("--output", type=Path, default=VALIDATION_ROOT / "manifest.json")
+    validation_sub.add_parser("status", help="Show real validation records")
+    deepseek = validation_sub.add_parser("deepseek", help="Run real DeepSeek evaluation")
+    deepseek.add_argument("--manifest", type=Path, default=VALIDATION_ROOT / "manifest.json")
+    deepseek.add_argument("--model", default="deepseek-v4-pro")
+    deepseek.add_argument("--timeout", type=int, default=90)
+    claude = validation_sub.add_parser("claude", help="Run real Claude review and isolated retest")
+    claude.add_argument("--manifest", type=Path, default=VALIDATION_ROOT / "manifest.json")
+    claude.add_argument("--catalog", type=Path, default=VALIDATION_ROOT / "retest-catalog.json")
+    claude.add_argument("--model", default="claude-opus-4-1")
+    claude.add_argument("--timeout", type=int, default=300)
+    validation_sub.add_parser("accept", help="Evaluate deterministic final readiness gates")
+
+    p_competition = sub.add_parser("competition", help="Deadline-aware software-testing competition mode")
+    competition_sub = p_competition.add_subparsers(dest="competition_cmd", required=True)
+    comp_init = competition_sub.add_parser("init")
+    comp_init.add_argument("--run", required=True)
+    comp_init.add_argument("--application", required=True)
+    comp_init.add_argument("--environment", required=True)
+    comp_init.add_argument("--duration-minutes", type=int, default=180)
+    comp_init.add_argument("--root", type=Path)
+    for name in ("plan", "design", "defect", "review-evidence", "reclassify", "nonfunctional", "summary"):
+        command = competition_sub.add_parser(name)
+        command.add_argument("--run", required=True)
+        command.add_argument("--from-file", type=Path, required=True)
+        command.add_argument("--root", type=Path)
+    comp_execute = competition_sub.add_parser("execute")
+    comp_execute.add_argument("--run", required=True)
+    comp_execute.add_argument("--case", required=True)
+    comp_execute.add_argument("--status", required=True,
+                              choices=("PASS", "FAIL", "BLOCKED", "INCONCLUSIVE"))
+    comp_execute.add_argument("--actual", required=True)
+    comp_execute.add_argument("--evidence", action="append", default=[])
+    comp_execute.add_argument("--verification", required=True,
+                              choices=("VERIFIED", "UNVERIFIED"))
+    comp_execute.add_argument("--root", type=Path)
+    comp_status = competition_sub.add_parser("status")
+    comp_status.add_argument("--run", required=True)
+    comp_status.add_argument("--root", type=Path)
+    comp_render = competition_sub.add_parser("render")
+    comp_render.add_argument("--run", required=True)
+    comp_render.add_argument("--output", type=Path)
+    comp_render.add_argument("--root", type=Path)
+    comp_finalize = competition_sub.add_parser("finalize")
+    comp_finalize.add_argument("--run", required=True)
+    comp_finalize.add_argument("--manifest", required=True)
+    comp_finalize.add_argument("--root", type=Path)
+
     args = parser.parse_args()
     try:
         _dispatch(args)
@@ -388,6 +467,59 @@ def _dispatch(args: argparse.Namespace) -> None:
         return
     if args.cmd == "evaluate":
         _json(run_benchmark())
+        return
+    if args.cmd == "validation":
+        if args.validation_cmd == "freeze":
+            _json(freeze_candidate(
+                args.repo, fixtures=args.fixture, evidence=args.evidence,
+                training_environment=args.environment, fixture_version=args.fixture_version,
+                candidate_commit=args.candidate_commit,
+                output=args.output,
+            ))
+        elif args.validation_cmd == "status":
+            _json(validation_center())
+        elif args.validation_cmd == "deepseek":
+            _json(deepseek_evaluate(args.manifest, model=args.model, timeout=args.timeout))
+        elif args.validation_cmd == "claude":
+            _json(claude_review_and_retest(args.manifest, args.catalog,
+                                           model=args.model, review_timeout=args.timeout))
+        else:
+            _json(acceptance())
+        return
+    if args.cmd == "competition":
+        if args.competition_cmd == "init":
+            _json(competition_init(args.run, args.application, args.environment,
+                                   duration_minutes=args.duration_minutes, root=args.root))
+        elif args.competition_cmd in {"plan", "design", "defect", "review-evidence", "reclassify", "nonfunctional", "summary"}:
+            payload = json.loads(args.from_file.read_text(encoding="utf-8"))
+            functions = {
+                "plan": competition_record_plan,
+                "design": competition_record_design,
+                "defect": competition_record_defect,
+                "review-evidence": competition_record_evidence_review,
+                "reclassify": competition_reclassify_defect,
+                "nonfunctional": competition_record_nonfunctional,
+                "summary": competition_record_summary,
+            }
+            _json(functions[args.competition_cmd](args.run, payload, args.root))
+        elif args.competition_cmd == "execute":
+            _json(competition_record_execution(
+                args.run, case_id=args.case, status=args.status, actual=args.actual,
+                evidence_refs=args.evidence, verification_status=args.verification,
+                root=args.root,
+            ))
+        elif args.competition_cmd == "status":
+            _json(competition_status(args.run, args.root))
+        elif args.competition_cmd == "finalize":
+            _json(competition_finalize(args.run, args.manifest, root=args.root))
+        else:
+            report = competition_render_report(args.run, args.root)
+            if args.output:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                args.output.write_text(report, encoding="utf-8")
+                print(args.output)
+            else:
+                print(report)
         return
     raise ValueError("unhandled command")
 

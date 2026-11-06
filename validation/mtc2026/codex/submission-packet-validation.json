@@ -1,0 +1,53 @@
+{
+  "schema": "bbintel.competition_packet_validation.v1",
+  "validated_utc": "2026-11-06T01:48:35Z",
+  "status": "PASS",
+  "scope": "Structural completeness, placeholder hygiene and consistency with previously verified rehearsal outcomes; not an official judge score",
+  "template": {
+    "path": "docs/MTC2026_ENGLISH_SUBMISSION_PACKET.md",
+    "sha256": "8b7d86370f2438f5c164e815fda8d690e04d63e65bfa0039f48a7343421eee82",
+    "required_sections": {
+      "risk_based_test_plan": "PASS",
+      "analysis_and_design": "PASS",
+      "test_implementation": "PASS",
+      "live_coordination_board": "PASS",
+      "execution_ledger": "PASS",
+      "defect_report": "PASS",
+      "nonfunctional_observation": "PASS",
+      "ai_use_log": "PASS",
+      "final_summary": "PASS",
+      "submission_audit": "PASS"
+    }
+  },
+  "worked_examples": [
+    {
+      "path": "validation/mtc2026/codex/todomvc-filled-submission-packet.md",
+      "sha256": "6c252e4da3a2a17daa48371d957509c4e4690903dc34e5a4b62aaee036aabff9",
+      "source_receipt": "validation/mtc2026/codex/todomvc-planning-first-rehearsal.json",
+      "checks": {
+        "unresolved_placeholders": 0,
+        "outcome_totals_match": true,
+        "no_defect_manufactured": true,
+        "bounded_recommendation_and_confidence": true
+      }
+    },
+    {
+      "path": "validation/mtc2026/codex/nextcloud-a11y-filled-defect-report.md",
+      "sha256": "00cecda228c9d4bbb7bc75f3360a5974c635dab5dc00f5b00b8cc089c765e4c6",
+      "external_source": "/Users/claw/bb/labs/mtc-browser-drills/nextcloud-20261105T2333Z/findings/A11Y-001.md",
+      "checks": {
+        "unresolved_placeholders": 0,
+        "expected_actual_impact_present": true,
+        "two_viewport_reproduction_present": true,
+        "rejected_adjacent_false_positive_present": true,
+        "screen_reader_limitation_present": true
+      }
+    }
+  ],
+  "limitations": [
+    "This validates packet structure and evidence consistency, not human judging quality or an official score",
+    "The control-board contract passed a simulated-role tabletop replay, not a real two-person handoff",
+    "The template still requires product-specific oracles and observed data during the competition",
+    "The worked accessibility report did not include a real screen-reader execution"
+  ]
+}
