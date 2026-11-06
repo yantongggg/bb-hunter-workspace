@@ -1,7 +1,7 @@
 {
   "schema": "bbintel.builder_test_results.v1",
-  "candidate_commit": "d524b7f670ede07ebfaf0e58c2663c7780dad4e6",
-  "executed_utc": "2026-11-05T23:58:36Z",
+  "candidate_commit": "1d8776a0a9bbab21408bc4c30ec59096aa5d7cde",
+  "executed_utc": "2026-11-06T00:10:18Z",
   "status": "PASS",
   "environment": {
     "host": "macOS arm64",
@@ -19,22 +19,22 @@
     "log_sha256": "d1a891b3a695bec7fe4cabd41a3e87640f1f91339d6d89e6db346e951eea417a"
   },
   "candidate": {
-    "commit": "d524b7f670ede07ebfaf0e58c2663c7780dad4e6",
+    "commit": "1d8776a0a9bbab21408bc4c30ec59096aa5d7cde",
     "command": "PYTHONPATH=tools python3.11 -m unittest discover -s tests -v",
-    "tests_run": 227,
+    "tests_run": 229,
     "skipped": 6,
-    "duration_seconds": 33.631,
+    "duration_seconds": 33.753,
     "returncode": 0,
-    "log": "validation/mtc2026/codex/logs/planning-freeze-d524b7f-isolated.log",
-    "log_sha256": "ec5fcc5eb9f85bfc4d8b0970519f7e00c681f6c50d313c03d041dac40276b411"
+    "log": "validation/mtc2026/codex/logs/clean-run-1d8776a-isolated.log",
+    "log_sha256": "2eaa3c6b17c201ba9a5529edd78e6a9bd5628fa0c0763d988bfa69436b94eb47"
   },
   "focused": {
     "command": "PYTHONPATH=tools python3 -m unittest tests.test_competition_mode tests.test_multi_model_validation",
-    "tests_run": 36,
+    "tests_run": 38,
     "skipped": 0,
     "returncode": 0
   },
-  "regression_assessment": "No failing regression was observed. The candidate additionally freezes canonical plan and design hashes before the first execution and rejects later planning drift.",
+  "regression_assessment": "No failing regression was observed. The candidate permits a verified clean competition run to complete without manufacturing a defect, while a FAIL without a reproduced defect remains INCONCLUSIVE.",
   "limitations": [
     "Passing repository tests does not establish autonomous finding quality",
     "No real DeepSeek or Claude independent evaluation receipt exists for this candidate; both gates are BLOCKED",

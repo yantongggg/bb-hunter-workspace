@@ -15,8 +15,9 @@
 - Multi-model final readiness must remain NO-GO until both real reviewer
   integrations succeed against the same frozen commit.
 - A literal three-hour Mattermost rehearsal and shorter shop/Nextcloud drills
-  are available, but the newly added planning-freeze gate still needs one fresh
-  application rehearsal where the plan precedes the first test action.
+  are available. A fresh TodoMVC rehearsal verified planning-first event order
+  and hash freezing in practice, but its intentionally short clock did not reach
+  the deadline-based finalization window.
 - Chrome was exercised; Safari, Firefox and a real screen reader remain untested.
 - The saved crAPI mapper control validates route extraction, not endpoint
   reachability, authorization, or vulnerability.

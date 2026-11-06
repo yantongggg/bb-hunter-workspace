@@ -1,6 +1,6 @@
 # Codex implementation report
 
-Candidate implementation commit: `d524b7f670ede07ebfaf0e58c2663c7780dad4e6`.
+Candidate implementation commit: `1d8776a0a9bbab21408bc4c30ec59096aa5d7cde`.
 
 ## Implemented
 
@@ -19,7 +19,7 @@ Candidate implementation commit: `d524b7f670ede07ebfaf0e58c2663c7780dad4e6`.
 
 The remote-main baseline and candidate were each tested in a disposable clone
 using Python 3.11. Main passed 188 tests with 6 skipped. The current candidate
-passed 208 tests with 6 skipped. Raw logs and their hashes are recorded in
+passed 229 tests with 6 skipped. Raw logs and their hashes are recorded in
 `test-results.json`.
 
 The corrected mapper extracted 41 service-prefixed route hypotheses from the
@@ -59,13 +59,28 @@ rejects plan/design replacement, and revalidates the hashes on later executions
 and finalization. Status and rendered reports expose a pending, frozen or
 tampered baseline.
 
-The candidate passed 36 focused tests and 227 full-suite tests with 6 skips in a
+The planning-integrity candidate passed 36 focused tests and 227 full-suite tests with 6 skips in a
 disposable Python 3.11 clone. Raw output and hashes are recorded in
 `planning-freeze-test-results.json`. This remains builder evidence; it neither
-substitutes for a fresh planning-first rehearsal nor changes reviewer availability.
+substitutes for independent review nor changes reviewer availability.
+
+## Clean-run completion follow-up
+
+The fresh TodoMVC planning-first rehearsal recorded plan and design before any
+browser execution, then automatically froze both hashes before the first of four
+verified tests. It exposed a separate scorecard defect: a run with no failing
+case could not reach six-category readiness because the implementation required
+a reproduced defect. That behavior encouraged manufactured bug reports and made
+a genuinely clean run impossible to finalize.
+
+Candidate `1d8776a0a9bbab21408bc4c30ec59096aa5d7cde` allows a verified run with no
+`FAIL` outcome to pass execution/reporting readiness, while retaining
+`INCONCLUSIVE` whenever any failed case lacks a reproduced defect. The unchanged
+TodoMVC run then reported 6/6 readiness. The candidate passed 38 focused tests
+and 229 full-suite tests with 6 skips in a disposable Python 3.11.15 clone.
 
 ## Readiness
 
-NO-GO. Regression gates and the unfamiliar-application 180-minute rehearsal are
+NO-GO for multi-model acceptance. Regression gates, the unfamiliar-application 180-minute rehearsal and a fresh planning-first rehearsal are
 available, but both required independent reviewers remain unavailable. The
 rehearsal also left Safari and real assistive-technology coverage unresolved.
