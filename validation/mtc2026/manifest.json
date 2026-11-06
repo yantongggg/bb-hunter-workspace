@@ -1,10 +1,10 @@
 {
   "schema": "bbintel.validation_manifest.v1",
   "repository": "https://github.com/yantongggg/bb-hunter-workspace.git",
-  "candidate_commit": "0741b9282cc7916757749af2612c6049e757c224",
-  "frozen_utc": "2026-11-05T23:08:29Z",
-  "training_environment": "macOS arm64; Python 3.11; disposable full clone; authorised local Mattermost and shop fixtures",
-  "fixture_version": "retest-catalog-v2; Mattermost 12.0.1; shop-lab integrity drill; candidate 0741b92",
+  "candidate_commit": "d524b7f670ede07ebfaf0e58c2663c7780dad4e6",
+  "frozen_utc": "2026-11-06T00:00:08Z",
+  "training_environment": "macOS arm64; Python 3.11.15; disposable full clone; authorised local Mattermost, shop, crAPI and Nextcloud fixtures",
+  "fixture_version": "retest-catalog-v2; Mattermost 12.0.1; shop-lab integrity drill; planning-freeze candidate d524b7f",
   "artifacts": [
     {
       "kind": "fixture",
@@ -20,6 +20,12 @@
     },
     {
       "kind": "evidence",
+      "path": "validation/mtc2026/codex/logs/planning-freeze-d524b7f-isolated.log",
+      "sha256": "ec5fcc5eb9f85bfc4d8b0970519f7e00c681f6c50d313c03d041dac40276b411",
+      "bytes": 4888
+    },
+    {
+      "kind": "evidence",
       "path": "validation/mtc2026/codex/logs/rehearsal-integrity-0741b92-isolated.log",
       "sha256": "e64e62e93b72eaa63394ed1c6f4a62f14cddf0681ae4ca2c3d877d8fb526dfe5",
       "bytes": 38552
@@ -29,6 +35,12 @@
       "path": "validation/mtc2026/codex/mattermost-180m-rehearsal.json",
       "sha256": "c28dd1a44e239aaf5bb426c97e1863178090527370d67410d8c4d9feb683178e",
       "bytes": 1890
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/planning-freeze-test-results.json",
+      "sha256": "4a2d4c069e66cd2421e248e18c1a1e687a73a9bd2102c292621f4bdb952c4d3d",
+      "bytes": 1636
     },
     {
       "kind": "evidence",
@@ -43,5 +55,5 @@
       "bytes": 1872
     }
   ],
-  "candidate_digest": "5bf54f851264452705da283a86b191e2fd4c658b59b162153792475417ace760"
+  "candidate_digest": "bd1e98466e2433a118cda89d73a17d2bd520d6f7b21ffa7b7e80f2d97a14d334"
 }

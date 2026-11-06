@@ -1,7 +1,7 @@
 {
   "schema": "bbintel.competition_acceptance.v1",
-  "candidate_commit": "0741b9282cc7916757749af2612c6049e757c224",
-  "executed_utc": "2026-11-05T22:27:47Z",
+  "candidate_commit": "d524b7f670ede07ebfaf0e58c2663c7780dad4e6",
+  "executed_utc": "2026-11-05T23:58:36Z",
   "status": "PASS",
   "implemented": {
     "test_planning": "PASS",
@@ -50,7 +50,7 @@
   ],
   "reproduction_results": [
     "The Mattermost fixture run completed the literal 180-minute clock with 18/18 executions verified and one screenshot-contradicted candidate rejected.",
-    "The frozen code candidate passed 222 tests with 6 skips in a disposable clone."
+    "The frozen code candidate passed 227 tests with 6 skips in a disposable clone."
   ],
   "reason": "The unfamiliar-application workflow, all six artifact categories, false-positive correction path and literal 180-minute timing now have bounded evidence.",
   "remaining_limits": [

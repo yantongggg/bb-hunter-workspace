@@ -1,11 +1,11 @@
 {
   "schema": "bbintel.builder_test_results.v1",
-  "candidate_commit": "0741b9282cc7916757749af2612c6049e757c224",
-  "executed_utc": "2026-11-05T22:27:47Z",
+  "candidate_commit": "d524b7f670ede07ebfaf0e58c2663c7780dad4e6",
+  "executed_utc": "2026-11-05T23:58:36Z",
   "status": "PASS",
   "environment": {
     "host": "macOS arm64",
-    "python": "3.11",
+    "python": "3.11.15",
     "isolation": "disposable full clone outside active worktrees"
   },
   "baseline": {
@@ -19,25 +19,25 @@
     "log_sha256": "d1a891b3a695bec7fe4cabd41a3e87640f1f91339d6d89e6db346e951eea417a"
   },
   "candidate": {
-    "commit": "0741b9282cc7916757749af2612c6049e757c224",
+    "commit": "d524b7f670ede07ebfaf0e58c2663c7780dad4e6",
     "command": "PYTHONPATH=tools python3.11 -m unittest discover -s tests -v",
-    "tests_run": 222,
+    "tests_run": 227,
     "skipped": 6,
-    "duration_seconds": 33.728,
+    "duration_seconds": 33.631,
     "returncode": 0,
-    "log": "validation/mtc2026/codex/logs/rehearsal-integrity-0741b92-isolated.log",
-    "log_sha256": "e64e62e93b72eaa63394ed1c6f4a62f14cddf0681ae4ca2c3d877d8fb526dfe5"
+    "log": "validation/mtc2026/codex/logs/planning-freeze-d524b7f-isolated.log",
+    "log_sha256": "ec5fcc5eb9f85bfc4d8b0970519f7e00c681f6c50d313c03d041dac40276b411"
   },
   "focused": {
-    "command": "PYTHONPATH=tools python3.11 -m unittest tests.test_competition_mode tests.test_skill_harness.UatMatrixTests -q",
-    "tests_run": 23,
+    "command": "PYTHONPATH=tools python3 -m unittest tests.test_competition_mode tests.test_multi_model_validation",
+    "tests_run": 36,
     "skipped": 0,
     "returncode": 0
   },
-  "regression_assessment": "No failing regression was observed. The candidate adds primary-evidence review, audited reclassification, hash-bound finalization, external-root CLI support and complete outcome summaries.",
+  "regression_assessment": "No failing regression was observed. The candidate additionally freezes canonical plan and design hashes before the first execution and rejects later planning drift.",
   "limitations": [
     "Passing repository tests does not establish autonomous finding quality",
-    "No real DeepSeek or Claude independent evaluation receipt exists for this candidate",
+    "No real DeepSeek or Claude independent evaluation receipt exists for this candidate; both gates are BLOCKED",
     "The full suite generated 16 dirty paths in its disposable clone; that clone is not reused as a candidate"
   ]
 }
