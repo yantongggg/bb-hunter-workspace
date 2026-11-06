@@ -1,0 +1,35 @@
+{
+  "schema": "bbintel.validation_manifest.v1",
+  "repository": "https://github.com/yantongggg/bb-hunter-workspace.git",
+  "candidate_commit": "7635f3edf213ee70b17e1fa988265c60e765f7fd",
+  "frozen_utc": "2026-11-06T06:51:21Z",
+  "training_environment": "authorized localhost shop-lab; disposable clone; Python 3.11.15",
+  "fixture_version": "testing-cup-consolidated-v1",
+  "artifacts": [
+    {
+      "kind": "fixture",
+      "path": "tests/test_competition_mode.py",
+      "sha256": "3b0064d446b0bc00a551a3c70330752b0c47d124b1d25a6383e9de8d6a34031a",
+      "bytes": 36095
+    },
+    {
+      "kind": "fixture",
+      "path": "tests/test_multi_model_validation.py",
+      "sha256": "53f493869d496226e47244be4091ee51d6f86f931f7f6dcbb3e2947352ed3e12",
+      "bytes": 28253
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/candidates/7635f3edf213/engineering-results.json",
+      "sha256": "df13e8469645cabbeefa3191f1a6943a00a189323b0abef919fd396a35b8beb9",
+      "bytes": 1341
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/candidates/7635f3edf213/fresh-flow-result.json",
+      "sha256": "03d1c5cc4c9f7c0437dfc5867e5a2e3f76c5bb88c42d64e6c23ee75aa8c6457f",
+      "bytes": 1672
+    }
+  ],
+  "candidate_digest": "4a210b089bec9f78b812ca2ad8ce43daf13910c8930f1a9504960bd5a1896e14"
+}
