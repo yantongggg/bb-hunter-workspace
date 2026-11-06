@@ -57,6 +57,8 @@ def _validate_path(repo: Path, commit: str, role: str, path: str) -> None:
         validate(row)
         if row["kind"] != "RC" or name != f"{row['id']}.v{row['version']}.json":
             raise PolicyViolation("Candidate path does not match record identity")
+        if row["author"] != role:
+            raise PolicyViolation("Candidate author must match the publishing transport role")
     elif path.startswith("collaboration/outbox/"):
         validate(row)
         expected = "feedback" if row["kind"] == "FB" else "requests" if row["kind"] == "RQ" else ""

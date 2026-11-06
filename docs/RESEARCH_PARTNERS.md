@@ -22,6 +22,14 @@ The only active candidate inbox is:
 branch is `research-partnership-exchange`; it is a message branch, not a development
 branch and never a finding-confirmation branch.
 
+## Staged drafts from non-xixi authors
+
+`collaboration/staging/<author>/` holds schema-compatible draft RCs and review packets
+written by someone other than xixi (for example `claude-staging`). Nothing polls,
+syncs or curates this path. A draft enters the trusted path only when xixi authors or
+adopts it, or a reviewed new role publishes it, and an independent reviewer approves the
+exact hash. The author never approves their own draft.
+
 ## Authority
 
 xixi may publish RC, read FB/RQ, and acknowledge output after genuine consumption.

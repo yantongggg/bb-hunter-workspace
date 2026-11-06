@@ -533,7 +533,7 @@ def run_web_research(platform: str, target: str, *, max_experiments: int, planne
         if partner:
             if auth.contains_secret(json.dumps(decision, ensure_ascii=False)):
                 raise RuntimeError("Credential material reached planner decision")
-            partner.prepare_decision(decision, f"D-{len(state['decisions']) + 1:03d}")
+            decision = partner.prepare_optional(decision, f"D-{len(state['decisions']) + 1:03d}")
         return decision
 
     def close_journal_cleanup(cleanup_record: dict[str, Any]) -> None:
