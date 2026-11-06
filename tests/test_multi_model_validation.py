@@ -191,6 +191,51 @@ class MultiModelValidationTests(unittest.TestCase):
             self.assertEqual(result["gates"]["claude_retest"], "PENDING")
             self.assertEqual(result["gates"]["critical_reviewer_findings"], "PENDING")
 
+    def test_acceptance_refreshes_markdown_report_from_same_current_evidence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo, fixture, evidence = self.make_repo(Path(temp))
+            root = repo / "validation"
+            manifest = mmv.freeze_candidate(
+                repo, fixtures=[fixture], evidence=[evidence],
+                training_environment="isolated fixture", fixture_version="v1",
+                output=root / "manifest.json",
+            )
+            (root / "codex").mkdir(parents=True)
+            (root / "deepseek").mkdir(parents=True)
+            (root / "claude").mkdir(parents=True)
+            for path, payload in (
+                (root / "codex" / "test-results.json", {
+                    "status": "PASS", "candidate_commit": manifest["candidate_commit"],
+                    "candidate": {"tests_run": 7, "skipped": 1},
+                }),
+                (root / "codex" / "competition-results.json", {
+                    "status": "PASS", "candidate_commit": manifest["candidate_commit"],
+                    "reason": "Bounded fixture workflow passed",
+                }),
+                (root / "deepseek" / "availability.json", {
+                    "status": "BLOCKED", "reason": "fixture key unavailable",
+                }),
+                (root / "claude" / "availability.json", {
+                    "status": "BLOCKED", "reason": "fixture CLI timed out",
+                }),
+            ):
+                path.write_text(json.dumps(payload), encoding="utf-8")
+            stale = root / "final" / "acceptance-report.md"
+            stale.parent.mkdir(parents=True)
+            stale.write_text("stale candidate old-commit\n", encoding="utf-8")
+
+            with patch.object(mmv, "ROOT", repo):
+                result = mmv.acceptance(root)
+
+            report = stale.read_text(encoding="utf-8")
+            self.assertIn(manifest["candidate_commit"], report)
+            self.assertIn(manifest["candidate_digest"], report)
+            self.assertIn("7 tests, 1 skipped", report)
+            self.assertIn("fixture key unavailable", report)
+            self.assertIn("fixture CLI timed out", report)
+            self.assertNotIn("old-commit", report)
+            self.assertIn(f"Final validation report — {result['verdict']}", report)
+
     def test_resource_projection_includes_blocked_provider_cost_and_latency(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "validation"

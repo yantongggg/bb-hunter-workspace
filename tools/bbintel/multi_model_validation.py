@@ -588,6 +588,80 @@ def validation_center(root: Path | None = None) -> dict[str, Any]:
     }
 
 
+def _markdown_cell(value: Any, limit: int = 500) -> str:
+    text = " ".join(str(value or "").split())[:limit]
+    return text.replace("|", "\\|").replace("`", "'")
+
+
+def _acceptance_report(result: dict[str, Any], center: dict[str, Any]) -> str:
+    regression = center.get("regression_results") or {}
+    candidate_tests = regression.get("candidate") or regression.get("full_regression") or {}
+    tests_run = candidate_tests.get("tests_run")
+    skipped = candidate_tests.get("skipped")
+    regression_evidence = "Current candidate-bound builder test receipt"
+    if tests_run is not None and skipped is not None:
+        regression_evidence = f"{tests_run} tests, {skipped} skipped; candidate-bound raw log recorded"
+    competition = center.get("execution_status", "PENDING")
+    reproductions = center.get("reproduction_results") or []
+    competition_evidence = f"Competition execution status: {competition}"
+    if reproductions:
+        competition_evidence += "; " + str(reproductions[0])
+    deepseek = center.get("deepseek_evaluation") or {}
+    claude = center.get("claude_review") or {}
+    retest = center.get("claude_retest") or {}
+    rows = (
+        ("Manifest integrity", result["gates"]["manifest_integrity"],
+         "validation/mtc2026/manifest.json"),
+        ("Existing regression suite", result["gates"]["regression"], regression_evidence),
+        ("Competition acceptance", result["gates"]["competition"], competition_evidence),
+        ("DeepSeek evaluation", result["gates"]["deepseek"],
+         deepseek.get("reason") or deepseek.get("summary") or "No current receipt"),
+        ("Claude code review", result["gates"]["claude_review"],
+         claude.get("reason") or claude.get("summary") or "No current receipt"),
+        ("Claude independent retest", result["gates"]["claude_retest"],
+         retest.get("reason") or f"Recorded tests: {len(retest.get('tests') or [])}"),
+        ("Complete validation receipts", result["gates"]["complete_validation_receipts"],
+         "Both candidate/digest-bound reviewer receipts are required"),
+        ("Critical reviewer findings", result["gates"]["critical_reviewer_findings"],
+         f"Unresolved critical findings: {len(result.get('unresolved_critical_findings') or [])}"),
+    )
+    lines = [
+        f"# Final validation report — {result['verdict']}",
+        "",
+        f"Frozen candidate: `{_markdown_cell(result.get('candidate_commit'))}`",
+        "",
+        f"Candidate digest: `{_markdown_cell(result.get('candidate_digest'))}`",
+        "",
+        f"Evaluated UTC: `{_markdown_cell(result.get('evaluated_utc'))}`",
+        "",
+        "## Gate results",
+        "",
+        "| Gate | Result | Current evidence |",
+        "| --- | --- | --- |",
+    ]
+    lines.extend(
+        f"| {_markdown_cell(name)} | {_markdown_cell(status)} | {_markdown_cell(evidence)} |"
+        for name, status, evidence in rows
+    )
+    recommendations = result.get("reviewer_recommendations") or {}
+    lines.extend([
+        "",
+        "## Reviewer recommendations",
+        "",
+        f"- DeepSeek: `{_markdown_cell(recommendations.get('deepseek') or 'UNAVAILABLE')}`",
+        f"- Claude: `{_markdown_cell(recommendations.get('claude') or 'UNAVAILABLE')}`",
+        "",
+        "## Final recommendation",
+        "",
+        f"**{result['verdict']}** — {_markdown_cell(result.get('reason'), 1000)}",
+        "",
+        "This report is generated from the same current validation records as",
+        "`acceptance.json`. A GO recommendation does not authorize merge, release or deployment.",
+        "",
+    ])
+    return "\n".join(lines)
+
+
 def acceptance(root: Path | None = None) -> dict[str, Any]:
     root = root or VALIDATION_ROOT
     center = validation_center(root)
@@ -653,4 +727,7 @@ def acceptance(root: Path | None = None) -> dict[str, Any]:
                   else "One or more required gates or reviewer recommendations are incomplete or non-passing",
     }
     write_json(root / "final" / "acceptance.json", result)
+    report = root / "final" / "acceptance-report.md"
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(_acceptance_report(result, center), encoding="utf-8")
     return result
