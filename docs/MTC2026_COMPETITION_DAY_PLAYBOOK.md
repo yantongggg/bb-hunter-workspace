@@ -123,6 +123,9 @@ fresh state before promotion.
 - When a case uses client formatting, encoding or derived identifiers, inspect
   the final submitted representation. Revalidate constraints after every
   transformation; a safe source value can produce an invalid wire value.
+- For an accepted multi-field record, vary one field at a time and trace actual
+  dependencies. A value being displayed, stored or returned after acceptance is
+  not proof that it participated in validation.
 - Wait for the business state that proves readiness (for example, a populated
   account row or visible result panel), not merely DOM load or the presence of
   an empty table/container.
