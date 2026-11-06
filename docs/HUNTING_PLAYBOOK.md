@@ -33,6 +33,11 @@ Patterns that show up in write-ups:
 - Array wrap / duplicate keys (`id[]=`, JSON `"id": ["B"]`) against parsers that authorize the first value and use the second.
 - UUID/hash IDs: still test with B’s *real* ID from the second account. Obscurity is not authorization.
 
+Run valid-other-user, no-token, and invalid-token controls separately for each
+operation. If only the valid other user succeeds, the evidence supports a
+horizontal authorization failure rather than a public endpoint. A denied write
+does not validate the adjacent read path, or vice versa.
+
 Always use two self-owned fixtures. Do not brute-force stranger IDs.
 
 ## Information disclosure
