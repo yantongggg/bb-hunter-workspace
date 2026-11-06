@@ -1,0 +1,45 @@
+{
+  "schema": "bbintel.testing_cup_critical_remediation.v1",
+  "implementation_candidate": "729b6b2fbd5cecca3fa7837a4af643c8012b4e6f",
+  "base_main": "14bdcbfcb6965f70f75dd4bd79c01e6c13fc6bf3",
+  "no_go_baseline": "7635f3edf213ee70b17e1fa988265c60e765f7fd",
+  "historical_no_go_preserved": true,
+  "remediations": [
+    "Resolution evidence must be the current independent reviewer receipt, explicitly disposition the exact finding, and match the current candidate and digest.",
+    "A defect without an explicit case_ids binding cannot reconcile an execution.",
+    "Defect reclassification cannot rewrite PASS, BLOCKED or INCONCLUSIVE outcomes; a new verified execution is required.",
+    "Structured object or list Critical Findings are retained as stable unresolved findings instead of being silently dropped.",
+    "The isolated retest runner uses Python 3.11 and an explicit clone-local tools PYTHONPATH."
+  ],
+  "differential_regression": {
+    "tests": 5,
+    "old_candidate": {
+      "status": "FAIL",
+      "failures": 5,
+      "log_sha256": "c8f7a7b6033ab73c2cb355264e153d13540bce96bb67249b1ca792e08bab7950"
+    },
+    "new_candidate": {
+      "status": "PASS",
+      "failures": 0,
+      "log_sha256": "52b62130d7e957a7a63428ce604a021b1a2c1aaf04ce4931f19d730679639717"
+    }
+  },
+  "fresh_clone_verification": {
+    "focused": {
+      "tests_run": 60,
+      "status": "PASS",
+      "log_sha256": "43d961fc14d40fa5a8fe3df33708f0817a88dd8c277db74850ea4b5b993838bd"
+    },
+    "full": {
+      "tests_run": 265,
+      "skipped": 6,
+      "status": "PASS",
+      "log_sha256": "e2cf88ee20eeb6ea83aa522bfcf2e54df0597f3982b55551a6d1fd55c3f2de0d"
+    },
+    "tracked_diff_count": 0,
+    "untracked_count": 0
+  },
+  "scope": "deterministic local regressions only",
+  "canonical_dirty_checkout_modified": false,
+  "independent_review_status": "PENDING"
+}
