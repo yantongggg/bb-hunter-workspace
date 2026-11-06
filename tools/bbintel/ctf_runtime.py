@@ -11,14 +11,15 @@ import hashlib
 import json
 import os
 import pathlib
-import shutil
 import socket
 import ssl
 import subprocess
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 import zipfile
 from datetime import datetime, timezone
 
@@ -149,18 +150,65 @@ class CodexCompetitionProvider:
                         "tool_calls": int(metric.get("tool_calls") or 0)}
 
 
+def _drain(stream, sink: bytearray, total: list[int]) -> None:
+    """Read a pipe to EOF, keeping at most MAX_OUTPUT_BYTES + 1 bytes in memory."""
+    for chunk in iter(lambda: stream.read(65536), b""):
+        total[0] += len(chunk)
+        if len(sink) <= MAX_OUTPUT_BYTES:
+            sink.extend(chunk[:MAX_OUTPUT_BYTES + 1 - len(sink)])
+    stream.close()
+
+
+def _mount(source: pathlib.Path, destination: str) -> str:
+    """Read-only bind mount; refuses paths that could inject extra --mount options."""
+    resolved = str(pathlib.Path(source).resolve(strict=True))
+    if any(character in resolved for character in ',"\n\r'):
+        raise ValueError("artifact_invalid")
+    return f"type=bind,src={resolved},dst={destination},readonly"
+
+
 def _bounded(argv: list[str], *, input_bytes: bytes | None = None, timeout: int = 8) -> dict:
+    """Wall-clock and memory-bounded execution.
+
+    Every ``docker run`` gets a unique name and never pulls. On timeout the container
+    itself is removed: killing only the docker client leaves the container running.
+    """
+    container = None
+    if argv[:2] == ["docker", "run"]:
+        container = "bb-ctf-" + uuid.uuid4().hex[:16]
+        argv = [*argv[:2], "--name", container, "--pull", "never", *argv[2:]]
     try:
-        result = subprocess.run(argv, input=input_bytes, capture_output=True,
-                                timeout=timeout, check=False)
-    except subprocess.TimeoutExpired:
-        return {"failure": "budget_exhausted"}
+        process = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                   stderr=subprocess.PIPE)
     except OSError:
         return {"failure": "tool_unavailable"}
-    combined = (result.stdout + result.stderr)[:MAX_OUTPUT_BYTES]
-    return {"exit_code": result.returncode, "output": combined.decode(errors="replace"),
+    streams = [(process.stdout, bytearray(), [0]), (process.stderr, bytearray(), [0])]
+    readers = [threading.Thread(target=_drain, args=row, daemon=True) for row in streams]
+    for reader in readers:
+        reader.start()
+    try:
+        process.stdin.write(input_bytes or b"")
+        process.stdin.close()
+    except OSError:
+        pass
+    try:
+        process.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        if container:
+            try:
+                subprocess.run(["docker", "rm", "-f", container], capture_output=True,
+                               timeout=30, check=False)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+        process.kill()
+        process.wait()
+        return {"failure": "budget_exhausted"}
+    for reader in readers:
+        reader.join(timeout=5)
+    combined = bytes(streams[0][1] + streams[1][1])[:MAX_OUTPUT_BYTES]
+    return {"exit_code": process.returncode, "output": combined.decode(errors="replace"),
             "output_sha256": _sha(combined),
-            "truncated": len(result.stdout) + len(result.stderr) > MAX_OUTPUT_BYTES}
+            "truncated": streams[0][2][0] + streams[1][2][0] > MAX_OUTPUT_BYTES}
 
 
 def _structure(artifact: pathlib.Path) -> dict:
@@ -201,6 +249,13 @@ def _structure(artifact: pathlib.Path) -> dict:
     return result
 
 
+STATIC_PARSERS = {
+    "file": ["file", "/challenge/target"],
+    "strings": ["strings", "-a", "-n", "4", "/challenge/target"],
+    "metadata": ["exiftool", "-G", "-s", "/challenge/target"],
+}
+
+
 class FixedTools:
     """Small read-only/static and isolated dynamic specialist tool layer."""
 
@@ -227,14 +282,6 @@ class FixedTools:
     def call(self, name: str, value: str) -> dict:
         if name not in self.allowed():
             return {"failure": "tool_not_allowed"}
-        if name == "file":
-            return _bounded(["file", str(self.artifact)])
-        if name == "strings":
-            return _bounded(["strings", "-a", "-n", "4", str(self.artifact)])
-        if name == "metadata":
-            if not shutil.which("exiftool"):
-                return {"failure": "tool_unavailable"}
-            return _bounded(["exiftool", "-G", "-s", str(self.artifact)])
         if name == "hex_preview":
             data = self.artifact.read_bytes()[:4096]
             return {"offset": 0, "bytes": len(data), "hex": data.hex(), "sha256": _sha(data)}
@@ -244,11 +291,20 @@ class FixedTools:
             return self._http_request(value)
         if name == "tcp_exchange":
             return self._tcp_exchange(value)
-        mount = f"type=bind,src={self.artifact},dst=/challenge/target,readonly"
+        try:
+            mount = _mount(self.artifact, "/challenge/target")
+        except (OSError, ValueError):
+            return {"failure": "artifact_invalid"}
         base = ["docker", "run", "--rm", "--network", "none", "--read-only",
                 "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
                 "--pids-limit", "64", "--memory", "256m", "--cpus", "1",
                 "--user", "65534:65534", "--mount", mount, self.image]
+        if name in STATIC_PARSERS:
+            # Untrusted attachments are parsed only inside the sandbox, never on the host.
+            result = _bounded(base + STATIC_PARSERS[name], timeout=15)
+            if result.get("exit_code") in {125, 126, 127}:  # image not built / tool missing
+                return {"failure": "tool_unavailable"}
+            return result
         if name == "elf_triage":
             return _bounded(base + ["sh", "-lc", "file /challenge/target; readelf -hW /challenge/target; nm -n /challenge/target 2>&1; strings -a -n 4 /challenge/target"], timeout=15)
         if name == "disassemble":
@@ -369,17 +425,21 @@ def _script_schema(tools: list[str]) -> dict:
 def execute_script(script: pathlib.Path, artifacts: list[pathlib.Path] | pathlib.Path, category: str,
                    image: str = DEFAULT_IMAGE) -> tuple[dict | None, dict]:
     artifacts = [artifacts] if isinstance(artifacts, pathlib.Path) else artifacts
-    mount_script = f"type=bind,src={script.resolve()},dst=/challenge/solve.py,readonly"
+    try:
+        mount_script = _mount(script, "/challenge/solve.py")
+        mounts = [_mount(artifact, f"/challenge/input-{index}")
+                  for index, artifact in enumerate(artifacts, 1)]
+    except (OSError, ValueError):
+        return None, {"failure": "artifact_invalid"}
     argv = ["docker", "run", "--rm", "--network", "none", "--read-only",
             "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
             "--pids-limit", "64", "--memory", "256m", "--cpus", "1",
             "--tmpfs", "/tmp:rw,nosuid,nodev,size=16m", "--user", "65534:65534",
             "--mount", mount_script]
     container_paths = []
-    for index, artifact in enumerate(artifacts, 1):
-        destination = f"/challenge/input-{index}"
-        argv.extend(["--mount", f"type=bind,src={artifact.resolve()},dst={destination},readonly"])
-        container_paths.append(destination)
+    for index, mount in enumerate(mounts, 1):
+        argv.extend(["--mount", mount])
+        container_paths.append(f"/challenge/input-{index}")
     argv.extend([image, "python3", "/challenge/solve.py", *container_paths])
     result = _bounded(argv, timeout=20)
     if result.get("exit_code") != 0:
@@ -434,6 +494,10 @@ def solve_request(request: dict, output: pathlib.Path, *, provider=None,
         return _failure_result(request, output, "specialist_unavailable",
                                ["no artifact or authorized endpoint is available"],
                                "attach a challenge artifact or provide an authorized endpoint")
+    if any(pathlib.Path(reference).is_symlink() for reference in references):
+        return _failure_result(request, output, "artifact_invalid",
+                               ["symlinked artifact references are not accepted"],
+                               "reference the artifact file directly")
     artifacts = [pathlib.Path(reference).resolve(strict=True) for reference in references]
     artifact = artifacts[0] if artifacts else None
     source_path = artifact or statement_path
@@ -567,7 +631,7 @@ def solve_request(request: dict, output: pathlib.Path, *, provider=None,
             continue
         script = output / f"solve-attempt-{turn}.py"
         script.write_bytes(script_bytes)
-        script.chmod(0o600)
+        script.chmod(0o644)  # read by container uid 65534; output dir stays 0700
         solver_event = journal.record("solver_created", {"script_sha256": _sha(script_bytes)})
         if solver_event["duplicate"]:
             journal.record("duplicate_suppressed", {"action_sha256": solver_event["payload_sha256"]})
