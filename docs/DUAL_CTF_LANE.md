@@ -5,7 +5,8 @@ workspace. It does not change the default Planner, bug-bounty research engine,
 scope transport, Finding model or SATOKI2 planning bridge.
 
 The lane consumes `satoki2.ctf-lane-request.v1` and writes
-`satoki2.ctf-lane-result.v1`. It keeps its hypotheses, artifacts, candidate
+`satoki2.ctf-lane-result.v1`. Every result records the run completion time in
+`recorded_at` as ISO 8601 UTC. It keeps its hypotheses, artifacts, candidate
 bytes, scripts and writeup below its private output directory. Current
 deterministic automation covers content triage, bounded nested ZIP/base64
 derivation and existing bounded ELF inspection. Other categories continue to

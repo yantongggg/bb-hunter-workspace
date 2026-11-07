@@ -19,6 +19,7 @@ import re
 import sys
 import time
 import zipfile
+from datetime import datetime, timezone
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from bbintel.binary_research import inspect_elf
@@ -141,7 +142,9 @@ def solve(request: dict, output: pathlib.Path) -> dict:
     if not hypotheses:
         hypotheses = [{"claim": "artifact classified as " + kind,
                        "supporting_evidence": [str(evidence_path)], "status": "observed"}]
-    return {"schema": RESULT_SCHEMA, "challenge_id": request["challenge_id"],
+    return {"schema": RESULT_SCHEMA,
+            "recorded_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+            "challenge_id": request["challenge_id"],
             "run_id": request["run_id"], "lane": "bb-hunter", "source_artifact_hash": digest,
             "solver_version": "bb-hunter-ctf-lane/1.0", "model_identifier": None,
             "hypotheses": hypotheses, "candidate_script_reference": None,
