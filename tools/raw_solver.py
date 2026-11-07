@@ -9,13 +9,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from bbintel.raw_solver import CodexRawSolver
+from bbintel.raw_solver import CodexRawSolver, MacOSSandboxExecutor, shell_preflight
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("challenge_dir", type=Path)
-    parser.add_argument("--statement", required=True)
+    parser.add_argument("--statement")
+    parser.add_argument("--preflight-only", action="store_true",
+                        help="Only check that the sandboxed shell can run `true` here; no model call.")
     parser.add_argument("--model", default="gpt-6-chat-thinking")
     parser.add_argument("--reasoning-effort", default="high",
                         choices=("low", "medium", "high", "xhigh", "max"))
@@ -27,6 +29,13 @@ def main() -> int:
     parser.add_argument("--approve-cloud-transfer", action="store_true",
                         help="Acknowledge that challenge prompts and tool observations are sent to OpenAI.")
     args = parser.parse_args()
+    if args.preflight_only:
+        report = shell_preflight(MacOSSandboxExecutor(timeout=10),
+                                 args.challenge_dir.resolve(strict=True))
+        print(json.dumps(report, indent=2))
+        return 0 if report["ready"] else 2
+    if not args.statement:
+        parser.error("--statement is required")
     if not args.approve_cloud_transfer:
         parser.error("--approve-cloud-transfer is required for GPT/Codex inference")
     solver = CodexRawSolver(

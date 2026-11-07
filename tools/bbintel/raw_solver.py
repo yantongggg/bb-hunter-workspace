@@ -147,6 +147,45 @@ class MacOSSandboxExecutor:
         }
 
 
+SHELL_PREFLIGHT_REMEDY = ("launch the solver from an unsandboxed terminal; "
+                          "do not disable or weaken the sandbox")
+_PREFLIGHT_COMMANDS = (("true", None), ("echo ok", "ok"))
+
+
+def classify_shell_preflight(result: dict[str, Any], expected_output: str | None = None) -> str:
+    """Name why a harmless command failed in the solver's own sandboxed shell."""
+    code = result.get("raw_returncode")
+    output = str(result.get("output") or "")
+    if (result.get("classification") == "success" and code == 0 and
+            (expected_output is None or expected_output in output.split())):
+        return "ok"
+    # Seatbelt cannot apply a profile inside an already-sandboxed parent (EX_OSERR).
+    if code == 71 or "sandbox_apply" in output:
+        return "sandbox_nesting_unsupported"
+    if code in (-signal.SIGABRT, 128 + signal.SIGABRT):
+        return "shell_aborted"
+    return "shell_unavailable"
+
+
+def shell_preflight(executor: Any, work: Path) -> dict[str, Any]:
+    """Run `true` then `echo ok` through the solver's executor; fail closed on the first miss."""
+    checks = []
+    for command, expected in _PREFLIGHT_COMMANDS:
+        try:
+            result = executor.run(command, work, timeout=10)
+        except Exception as exc:  # an executor that cannot start is not ready
+            result = {"classification": "error", "raw_returncode": None,
+                      "output": f"{type(exc).__name__}: {exc}"}
+        status = classify_shell_preflight(result, expected)
+        checks.append({"command": command, "status": status,
+                       "exit_code": result.get("raw_returncode"),
+                       "output": _redact(str(result.get("output") or ""))[:300]})
+        if status != "ok":
+            return {"status": status, "ready": False,
+                    "remedy": SHELL_PREFLIGHT_REMEDY, "checks": checks}
+    return {"status": "ok", "ready": True, "checks": checks}
+
+
 class CodexRawSolver:
     """Drive one Codex app-server turn and service only its dynamic shell tool."""
 
@@ -290,8 +329,27 @@ class CodexRawSolver:
             "verification_execution": {key: value for key, value in execution.items() if key != "output"},
         }
 
+    def _preflight_failure(self, preflight: dict[str, Any]) -> dict[str, Any]:
+        receipt = {
+            "status": "failed", "turn_status": "not_started",
+            "reason": f"shell preflight {preflight['status']}",
+            "remedy": preflight["remedy"], "preflight": preflight,
+            "requested_model": self.model, "model": None,
+            "model_calls": 0, "tool_calls": 0,
+            "review": {"claude": "PENDING"},
+        }
+        (self.run_dir / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+        os.chmod(self.run_dir / "receipt.json", 0o600)
+        self._trace("preflight_failed", preflight=preflight)
+        return receipt
+
     def run(self) -> dict[str, Any]:
         baseline = self._baseline(self.challenge_dir)
+        self._started = time.monotonic()
+        # Before Codex starts: a shell that cannot run `true` would burn the model's turns.
+        preflight = shell_preflight(self.executor, self.challenge_dir)
+        if not preflight["ready"]:
+            return self._preflight_failure(preflight)
         command, env = self._codex_process()
         self._started = time.monotonic()
         self._trace("run_started", model=self.model, reasoning_effort=self.reasoning_effort,
@@ -455,6 +513,7 @@ class CodexRawSolver:
             "final_message_sha256": _sha256(final_text.encode()) if final_text else None,
             "stderr": _redact(stderr_tail),
             "thread_id": thread_id, "turn_id": turn_id,
+            "preflight": preflight,
             "review": {"claude": "PENDING"},
         }
         (self.run_dir / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
