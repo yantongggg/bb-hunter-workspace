@@ -2,7 +2,7 @@
 
 This is the recording contract for the Research Command Center, a read-only dashboard that records what BB Hunter does by reading files left behind. It does not change how research is done and does not relax anything in `AGENTS.md`.
 
-Source of truth: `docs/AGENT_REPORTING.md` and `docs/agent-prompts/bb-hunter.md` in the dashboard repository (`bb-research-command-center-dashboard`, as of commit `ba6fb35`). If this copy and that contract disagree, the contract wins; ask the operator to refresh this file.
+Source of truth: `docs/AGENT_REPORTING.md` and `docs/agent-prompts/bb-hunter.md` in the dashboard repository (`bb-research-command-center-dashboard`, as of commit `16c34b0`). If this copy and that contract disagree, the contract wins; ask the operator to refresh this file.
 
 ---
 
@@ -12,11 +12,13 @@ by reading files you leave behind. This changes how you write results down. It d
 ## What the dashboard reads (as of 2026-11-07; the operator confirms branch names)
 
 1. Pushed branch heads. An uncommitted, unpushed or other-branch file does not exist for the dashboard:
-   - `ctf/**/result.json` on the CTF lane branch.
+   - `ctf/**/result.json` on the CTF lane branch, each with its own `recorded_at` (see rule 4).
    - `artifacts/**/report.json` regression reports on the regression branch.
 2. Directories on the Mac mini under `~/bb` (labs and `validation-artifacts`), read through a read-only
    allowlist: lane `result.json`, `request.json` (category), `progress.jsonl`, `receipt.json`,
    `verification.json`, grader receipts. A file that exists only on another host (for example kh-wsl) is invisible.
+   The CSCTF 2026 run directories are read this way too. Do not also commit runs the dashboard already reads
+   from the Mac mini: they would be recorded twice. Tell the operator first, who switches one source off.
 3. Platform results (HKCERT and similar) are copied by the operator from the platform's own pages. Do not read,
    store or print the platform team token. When you complete a platform achievement or flag, tell the operator
    its title or id and the UTC time in one line.
@@ -35,7 +37,9 @@ by reading files you leave behind. This changes how you write results down. It d
    re-date an earlier result; a re-run is a new record. The one exception is sensitive data: rule 1 wins, see
    "If an earlier result holds sensitive data" below.
 4. Every result carries a real time: ISO 8601 UTC `timestamp` in `progress.jsonl` events, and finish times in
-   the files you already write.
+   the files you already write. A lane `result.json` you commit carries `recorded_at`: ISO 8601 with a zone
+   (UTC `Z`), the time the run finished, taken from its last `progress.jsonl` event. Never the export, sanitising
+   or commit time. Without it the dashboard omits the result as `missing_timestamp`; it never uses the commit time.
 5. Say what kind of result it is: exposed (already seen) versus blind, regression versus capability. Do not
    write an uplift into a result file. The dashboard computes none.
 6. Do not edit the dashboard, the Mac mini collector config, or SATOKI2's files. If you add a new output
