@@ -53,6 +53,14 @@ remain unchanged, `solve.py` reproduces the candidate in a fresh isolated
 directory, and the candidate matches an independently held expected hash.
 Without an expected hash the result remains `candidate_unverified`.
 
+Before Codex starts, the solver runs `true` and `echo ok` through its own Seatbelt
+shell in the challenge directory. If either fails, the run stops with no model
+call, and the receipt names the class: `sandbox_nesting_unsupported` (Seatbelt
+cannot apply inside an already-sandboxed launcher, rc 71), `shell_aborted`
+(SIGABRT) or `shell_unavailable`. Remedy: launch the solver from an unsandboxed
+terminal; do not disable or weaken the sandbox. To check a launcher without a model
+call, run `python3 tools/raw_solver.py /absolute/path/to/challenge --preflight-only`.
+
 Ollama is optional and is not on this execution path. Claude review is a
 separate receipt/status and must remain `PENDING` or `BLOCKED` until a real
 Claude review or isolated retest is performed.
