@@ -2,7 +2,7 @@
 
 This is the recording contract for the Research Command Center, a read-only dashboard that records what BB Hunter does by reading files left behind. It does not change how research is done and does not relax anything in `AGENTS.md`.
 
-Source of truth: `docs/AGENT_REPORTING.md` and `docs/agent-prompts/bb-hunter.md` in the dashboard repository (`bb-research-command-center-dashboard`, as of commit `05b2b74`). If this copy and that contract disagree, the contract wins; ask the operator to refresh this file.
+Source of truth: `docs/AGENT_REPORTING.md` and `docs/agent-prompts/bb-hunter.md` in the dashboard repository (`bb-research-command-center-dashboard`, as of commit `ba6fb35`). If this copy and that contract disagree, the contract wins; ask the operator to refresh this file.
 
 ---
 
@@ -32,13 +32,32 @@ by reading files you leave behind. This changes how you write results down. It d
    vendor-accepted bounty. Only the independent grader decides what counts as verified; a run with no grader
    receipt stays "no recorded result".
 3. Keep every run, failures included (blocked, rejected, budget-exhausted, unverified). Never delete, edit or
-   re-date an earlier result; a re-run is a new record.
+   re-date an earlier result; a re-run is a new record. The one exception is sensitive data: rule 1 wins, see
+   "If an earlier result holds sensitive data" below.
 4. Every result carries a real time: ISO 8601 UTC `timestamp` in `progress.jsonl` events, and finish times in
    the files you already write.
 5. Say what kind of result it is: exposed (already seen) versus blind, regression versus capability. Do not
    write an uplift into a result file. The dashboard computes none.
 6. Do not edit the dashboard, the Mac mini collector config, or SATOKI2's files. If you add a new output
    location or schema, tell the operator, who adds the source and reviews it.
+
+## If an earlier result holds sensitive data
+
+Safety comes before keeping history. If a committed file, or a file in a directory the dashboard reads, turns
+out to hold a credential, key, token, private flag, exploit, private endpoint or other sensitive data:
+
+1. Take it out now: replace it with a redacted copy that keeps the other fields (preferred, so the run stays
+   counted), or delete it. A redacted copy removes values only; it never changes a verdict, a time or a count.
+   Quarantine the original only if the operator needs it, outside the repository and outside every directory
+   the dashboard reads; never at another committed path.
+2. Treat the value as exposed: a deleting commit leaves it in git history, and the collector may already have
+   read it. Rotate or revoke credentials, keys and tokens. A flag cannot be rotated; tell the operator.
+   Rewriting git history is the repository owner's separate, reviewed decision, not yours.
+3. Leave a redacted tombstone in `docs/REDACTIONS.md` (create it if missing): UTC date, file path, record or run
+   id, kind of data, what was done (redacted, deleted, quarantined, rotated) and the commit that removed it.
+   Never the value, any part of it, or its hash.
+4. Tell the operator in one line: path, commit, kind of data. The dashboard's ledger keeps earlier versions, so
+   the operator checks it and removes anything sensitive by hand.
 
 ## Regression or benchmark reports
 
