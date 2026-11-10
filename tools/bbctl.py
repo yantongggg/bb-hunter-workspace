@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from bbintel.adversary import challenge, gate_confirmation, list_chains, pivot, propose_chains, record_observation, set_chain_status
+from bbintel.applicability import shortlist as applicability_shortlist
 from bbintel.cases import write_draft_case
 from bbintel.core import PLATFORMS, require_platform, require_slug
 from bbintel.dashboard import overview, render_text, target_metrics
@@ -20,7 +21,7 @@ from bbintel.import_existing import import_target
 from bbintel.ingest import classify_source, extract_technique_stub, ingest_source, mark_reproduced, mark_validated, record_failed_experiment, review_and_promote
 from bbintel.investigator import run_lab
 from bbintel.kb_data import seed as seed_kb
-from bbintel.knowledge import retrieve, stats as knowledge_stats
+from bbintel.knowledge import retrieve, techniques, stats as knowledge_stats
 from bbintel.memory import rebuild_memory, search_memory
 from bbintel.model import build_model, load_model, save_model
 from bbintel.reasoning import recommend, record_effectiveness
@@ -97,6 +98,11 @@ def main() -> None:
         sp = h_sub.add_parser(name)
         sp.add_argument("--platform", required=True, choices=PLATFORMS)
         sp.add_argument("--target", required=True)
+    short = h_sub.add_parser("shortlist", help="Read-only evidence-based active/backlog research queue")
+    short.add_argument("--platform", required=True, choices=PLATFORMS)
+    short.add_argument("--target", required=True)
+    short.add_argument("--limit", type=int, default=5)
+    short.add_argument("--deep-limit", type=int, default=2)
     show = h_sub.add_parser("show")
     show.add_argument("--platform", required=True, choices=PLATFORMS)
     show.add_argument("--target", required=True)
@@ -299,6 +305,11 @@ def _dispatch(args: argparse.Namespace) -> None:
             generated = expand_from_model(model)
             persist_new(model, generated)
             _json({"created": len(generated), "ids": [h["id"] for h in generated]})
+        elif args.h_cmd == "shortlist":
+            _json(applicability_shortlist(
+                load_model(platform, target), list_hypotheses(platform, target),
+                techniques(), scope=load_scope(platform, target),
+                active_limit=args.limit, deep_limit=args.deep_limit))
         elif args.h_cmd == "list":
             rows = list_hypotheses(platform, target)
             _json([{"id": h["id"], "title": h.get("title"), "status": h.get("status"), "score": h.get("score"), "delta": h.get("delta")} for h in rows])
