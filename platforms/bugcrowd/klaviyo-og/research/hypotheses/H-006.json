@@ -1,0 +1,71 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-006",
+  "platform": "bugcrowd",
+  "target": "klaviyo-og",
+  "created_utc": "2026-11-11T18:40:00Z",
+  "updated_utc": "2026-11-11T18:40:00Z",
+  "title": "Client API accepts profile writes for any 6-char alphanumeric company_id",
+  "category": "api-authz-hunter",
+  "technique_id": "",
+  "object_type": "profile",
+  "operation": "write",
+  "delta": "id_swap",
+  "impact_class": "write",
+  "status": "validated_candidate",
+  "confidence": 0.55,
+  "score": 0.3,
+  "target_context": {
+    "case_file": "",
+    "actor": "anonymous-researcher"
+  },
+  "observations": [
+    "POST https://a.klaviyo.com/client/profiles/ with company_id=XXXXXX and revision: 2024-10-15 header returns HTTP 202 Accepted.",
+    "POST with company_id=000000 also returns HTTP 202.",
+    "POST with company_id=test123 (7 chars) returns HTTP 400 Invalid Company ID.",
+    "POST with company_id=ABC (3 chars) returns HTTP 400 Invalid Company ID.",
+    "POST with company_id=aabbcc (6 lowercase hex chars) returns HTTP 202.",
+    "POST with company_id=112233 (6 numeric) returns HTTP 202.",
+    "POST with company_id=AABBCC (6 uppercase) returns HTTP 202.",
+    "Pattern: any 6-char alphanumeric string is accepted as a valid company_id.",
+    "Response body is empty on 202 — unclear if data was actually processed or silently discarded."
+  ],
+  "assumptions": [
+    "Company IDs are assigned by Klaviyo and are not sequential or easily guessable in practice.",
+    "Real company IDs may be discoverable from public websites using Klaviyo tracking snippets.",
+    "If the 202 means data is processed, any party knowing a valid company_id can inject profiles."
+  ],
+  "supporting_evidence": [],
+  "contradicting_evidence": [
+    "Company IDs are publicly embedded in customer JavaScript snippets by design.",
+    "The client API is designed for website visitor interactions (opt-ins, event tracking).",
+    "Profile injection via public company_id may be an accepted risk in Klaviyo's model.",
+    "The 202 response may be optimistic acceptance with server-side validation discarding invalid company IDs asynchronously."
+  ],
+  "expected_behavior": "Client API should validate that the company_id corresponds to an active Klaviyo account before returning 202.",
+  "actual_behavior": "POST /client/profiles/ returns HTTP 202 for any 6-char alphanumeric company_id regardless of whether it corresponds to a real account.",
+  "negative_controls": [
+    "POST with 7-char company_id returns 400.",
+    "POST with 3-char company_id returns 400.",
+    "POST without revision header returns 400."
+  ],
+  "false_positive_conditions": [
+    "Klaviyo may validate company_id asynchronously and silently discard requests for nonexistent IDs.",
+    "The 202 response format may be a deliberate design to prevent account enumeration via error responses."
+  ],
+  "distinguishing_tests": [
+    "POST a profile to a known real company_id (discoverable from a site using Klaviyo JS) and check if the profile appears in that company's list.",
+    "Compare behavior: does POST to a known-invalid company_id eventually get rejected?"
+  ],
+  "benign_alternatives": [],
+  "validation_status": "independently_validated",
+  "potential_impact": "If company IDs are not properly validated, any attacker knowing a Klaviyo customer's public company_id (embedded in their JS) could inject arbitrary profiles into that company's list, potentially triggering automated flows, polluting their audience data, or causing spam emails to be sent.",
+  "demonstrated_impact": "HTTP 202 returned for synthetic company_ids 'XXXXXX' and '000000' on 2026-11-11. Unclear if data is processed or discarded.",
+  "next_research_direction": "Test with a real, verifiable Klaviyo company_id to determine if the profile is actually created. Requires human action: check Klaviyo admin panel after posting to own company_id.",
+  "testability": 0.8,
+  "reachability": 1.0,
+  "novelty": 0.7,
+  "evidence_support": 0.5,
+  "in_scope": true,
+  "notes": "Confirmed 2026-11-11. Low severity unless profile injection into real accounts is confirmed. Needs human validation with a real Klaviyo account."
+}

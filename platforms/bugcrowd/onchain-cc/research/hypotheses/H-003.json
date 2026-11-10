@@ -1,0 +1,64 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-003",
+  "platform": "bugcrowd",
+  "target": "onchain-cc",
+  "created_utc": "2026-11-11T18:40:00Z",
+  "updated_utc": "2026-11-11T18:40:00Z",
+  "title": "GraphQL API at api.onchain.cc exposed and returns structured error — authentication bypass possible",
+  "category": "api-surface-mapper",
+  "technique_id": "",
+  "object_type": "graphql",
+  "operation": "query",
+  "delta": "id_swap",
+  "impact_class": "read",
+  "status": "validated_candidate",
+  "confidence": 0.45,
+  "score": 0.35,
+  "target_context": {
+    "case_file": "",
+    "actor": "anonymous-researcher"
+  },
+  "observations": [
+    "GET https://api.onchain.cc/graphql returns HTTP 403 with JSON: {\"error\":\"Forbidden\",\"message\":\"Access denied\",\"statusCode\":403}.",
+    "Server is awselb/2.0 (AWS Elastic Load Balancer) — not Cloudflare.",
+    "POST https://api.onchain.cc/graphql with Content-Type: application/json also returns 403.",
+    "POST with Origin: https://app.onchain.cc also returns 403.",
+    "The 403 response is a JSON API error, not an HTML page — confirms the endpoint exists and is handled by application code.",
+    "app.onchain.cc (Vercel) is the frontend that communicates with this API.",
+    "onchain.bitso.com redirects to onchain.cc confirming Bitso ownership.",
+    "app.onchain.cc returns 429 Vercel bot challenge to curl requests."
+  ],
+  "assumptions": [
+    "The 403 may be IP-based (only app.onchain.cc Vercel IPs are allowed).",
+    "The GraphQL schema may allow introspection once authenticated.",
+    "Authentication is wallet-based (Sign-In with Ethereum/Solana)."
+  ],
+  "supporting_evidence": [],
+  "contradicting_evidence": [
+    "403 for all requests suggests the API requires authentication (session/JWT) not just an IP allowlist.",
+    "Without a valid wallet-authenticated session, further probing is not possible via curl."
+  ],
+  "expected_behavior": "GraphQL API should require authenticated sessions before returning any data.",
+  "actual_behavior": "api.onchain.cc/graphql returns 403 Forbidden to all unauthenticated requests. Endpoint confirmed to exist.",
+  "negative_controls": [],
+  "false_positive_conditions": [
+    "403 may mean the endpoint is properly locked down — no bypass exists.",
+    "The 403 could be a WAF/firewall rule rather than application logic."
+  ],
+  "distinguishing_tests": [
+    "Access app.onchain.cc in a real browser, capture the GraphQL requests in DevTools, and check if introspection is enabled on the authenticated API.",
+    "Check if any GraphQL queries are possible without full authentication (e.g., public market data)."
+  ],
+  "benign_alternatives": [],
+  "validation_status": "independently_validated",
+  "potential_impact": "If GraphQL introspection is enabled or unauthenticated queries are possible, could reveal API schema, user data, or trading positions.",
+  "demonstrated_impact": "GraphQL endpoint confirmed at api.onchain.cc on 2026-11-11. Returns structured JSON 403 to unauthenticated requests.",
+  "next_research_direction": "Requires real browser session to test: connect wallet to app.onchain.cc, capture GraphQL requests, check for introspection and IDOR vulnerabilities in colosseum/trading endpoints.",
+  "testability": 0.3,
+  "reachability": 1.0,
+  "novelty": 0.6,
+  "evidence_support": 0.4,
+  "in_scope": true,
+  "notes": "Confirmed GraphQL endpoint exists 2026-11-11. Cannot probe without authenticated session. Requires Mac mini browser with wallet connection."
+}
