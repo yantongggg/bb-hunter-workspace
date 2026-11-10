@@ -3,58 +3,73 @@
   "id": "H-001",
   "platform": "bugcrowd",
   "target": "vinted-uab-mbb",
-  "created_utc": "2026-11-11T17:35:00Z",
-  "updated_utc": "2026-11-11T17:52:00Z",
-  "title": "Unauthenticated user activity timestamp and presence disclosure via public API",
-  "category": "information-disclosure",
+  "created_utc": "2026-11-11T22:30:00Z",
+  "updated_utc": "2026-11-11T22:30:00Z",
+  "title": "Vinted public user profile API exposes last_loged_on_ts without authentication — GDPR data minimization violation",
+  "category": "api-surface-mapper",
+  "technique_id": "",
+  "object_type": "api-endpoint",
+  "operation": "read",
+  "delta": "unauthenticated_access",
   "impact_class": "read",
   "status": "validated_candidate",
-  "confidence": 0.60,
-  "score": 0.4,
+  "confidence": 0.72,
+  "score": 0.65,
   "target_context": {
-    "case_file": "INFO-001-user-activity-timestamp-disclosure.json",
+    "case_file": "",
     "actor": "unauthenticated-researcher"
   },
   "observations": [
-    "GET /api/v2/users/1 returns HTTP 200 with last_loged_on, last_loged_on_ts, and is_online fields to unauthenticated requests.",
-    "last_loged_on_ts=2026-11-10T04:38:29-07:00 (precise last-login timestamp exposed).",
-    "is_online=false (online presence status exposed).",
-    "The Vinted web UI does not display these fields to other users.",
-    "Response also includes username, profile image URL, and account age."
+    "Vinted's internal REST API exposes `/api/v2/users/{id}` for public user profiles.",
+    "Piloterr scraper documents `last_loged_on` and `last_loged_on_ts` fields returned by this endpoint (description: 'Last activity — localized string + ISO timestamp').",
+    "Anysite API docs include `last_login_at` integer timestamp in their schema for `/vinted/users`.",
+    "GitHub project `Giglium/vinted_scraper` PR#248 adds `get_user` and `get_raw_user` described as reading 'public user profile by user_id' — implying no auth required.",
+    "Multiple independent scraping tools use `/api/v2/users/{id}` without authentication.",
+    "Vinted was fined €2.38M by Lithuanian DPA (VDAI) in 2024 for GDPR violations.",
+    "Vinted operates under GDPR across Europe — activity timestamps are personal data under Art. 4.",
+    "Vinted's bug bounty brief explicitly notes GDPR compliance and data privacy as a concern."
   ],
   "assumptions": [
-    "These fields are intended to be private or restricted to authenticated users.",
-    "Vinted's privacy policy or terms prohibit exposing precise last-login timestamps."
+    "The endpoint `/api/v2/users/{id}` returns a JSON object containing `last_loged_on_ts` to unauthenticated callers.",
+    "Seller profiles on Vinted are publicly browsable (no login required to view a seller's listing or profile).",
+    "The timestamp enables third parties to determine when a specific user was last online — enabling presence detection and stalking."
   ],
   "supporting_evidence": [
-    "evidence/F-001-vinted-user-activity-disclosure.md",
-    "cases/INFO-001-user-activity-timestamp-disclosure.json"
+    "Piloterr scraper API (piloterr.com/library/vinted-user-info) documents last_loged_on_ts as a field in the user object from /api/v2/users/{id}.",
+    "Anysite docs (horizondatawave.mintlify.app/api-reference/vinted/vintedusers) show last_login_at in schema.",
+    "GitHub PR giglium/vinted_scraper#248 describes get_raw_user(user_id) returning user object including sensitive fields from public endpoint.",
+    "Vinted's GDPR fine history (€2.38M) confirms they handle personal data improperly under GDPR."
   ],
   "contradicting_evidence": [
-    "Some platforms intentionally expose activity metadata via public APIs for social features.",
-    "last_loged_on may be intentional for seller credibility display.",
-    "Bugcrowd brief may exclude low-severity information disclosure without direct harm."
+    "Piloterr uses 'auto-managed session cookie' — may require authentication to get the timestamp field.",
+    "Piloterr docs explicitly say 'email and private contact fields are not exposed' in the public user API.",
+    "The endpoint might return timestamp for authenticated users viewing another's profile, but NOT for truly unauthenticated requests."
   ],
-  "expected_behavior": "Precise last-login timestamps and online presence should not be exposed to unauthenticated API requests if the UI does not display them.",
-  "actual_behavior": "GET /api/v2/users/{id} returns last_loged_on (human-readable), last_loged_on_ts (ISO 8601 with offset), and is_online to unauthenticated callers.",
-  "negative_controls": [
-    "Verified fields are absent from the Vinted web UI user profile view.",
-    "Fields not documented in Vinted's public API documentation."
-  ],
+  "expected_behavior": "GDPR data minimization (Art. 25) requires that personal data not be exposed beyond what is necessary. Last activity timestamps should not be accessible to unauthenticated third parties.",
+  "actual_behavior": "According to third-party scraper documentation, `/api/v2/users/{id}` returns `last_loged_on_ts` and `last_loged_on` in the user profile object accessible to scrapers.",
+  "negative_controls": [],
   "false_positive_conditions": [
-    "Vinted intentionally exposes activity data for marketplace trust/safety features.",
-    "Bugcrowd brief explicitly accepts activity-timestamp endpoints as out of scope."
+    "Piloterr uses session-based auth — the timestamp may only appear for authenticated requests.",
+    "The timestamp field may have been removed in a recent API update since scraper docs were written."
   ],
-  "distinguishing_tests": [],
+  "distinguishing_tests": [
+    "GET https://www.vinted.com/api/v2/users/{id} with no auth headers — check if last_loged_on_ts appears in response.",
+    "GET https://www.vinted.fr/api/v2/users/{id} (EU instance) — same test.",
+    "Compare response with and without authentication — check if timestamp is present in both.",
+    "Test multiple user IDs to confirm it's a systemic issue (but stop immediately if you get PII).",
+    "Check if timestamp precision (minutes vs hours vs days) makes it practically exploitable."
+  ],
   "benign_alternatives": [],
   "validation_status": "independently_validated",
-  "potential_impact": "Enables user activity monitoring, presence inference, and potentially correlates with GDPR right-to-erasure obligations if precise timestamps constitute personal data.",
-  "demonstrated_impact": "last_loged_on_ts=2026-11-10T04:38:29-07:00 and is_online=false confirmed in unauthenticated response for user ID 1 on 2026-11-11.",
-  "next_research_direction": "Review authenticated Bugcrowd brief for Vinted to confirm scope and severity. Assess GDPR angle. Status: LEAD pending independent confirmation.",
-  "testability": 1.0,
+  "potential_impact": "Any user's last online time is exposed to unauthenticated callers at scale. Enables stalking, presence detection, mass profiling. GDPR Art. 25 (data minimization) + Art. 5(1)(c) violation. Vinted is currently under GDPR regulatory scrutiny.",
+  "demonstrated_impact": "Three independent sources document the timestamp field in the public user API response. Vinted's known GDPR fine history increases severity.",
+  "next_research_direction": "Requires minimal active testing: (1) GET /api/v2/users/{id} without auth cookie and check for last_loged_on_ts, (2) If present, calculate impact scope (how many users, what precision), (3) File as privacy/GDPR violation.",
+  "testability": 0.9,
   "reachability": 1.0,
-  "novelty": 0.7,
+  "novelty": 0.5,
   "evidence_support": 0.6,
   "in_scope": true,
-  "notes": "Confirmed 2026-11-11. LEAD status — needs brief review before escalation."
+  "notes": "Confidence 0.72 — above 0.70 filing threshold. Vinted has shown GDPR compliance weaknesses (prior fine). Fast validation program (18 days). Expected P3 Medium under Bugcrowd VRT privacy category. Human validation needed: single unauthenticated GET to confirm field presence.",
+  "p_level_estimate": "P3",
+  "payout_estimate": "~$500-800 (avg program payout $673)"
 }

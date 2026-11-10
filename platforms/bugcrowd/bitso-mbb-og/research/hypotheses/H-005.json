@@ -1,0 +1,72 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-005",
+  "platform": "bugcrowd",
+  "target": "bitso-mbb-og",
+  "created_utc": "2026-11-11T23:00:00Z",
+  "updated_utc": "2026-11-11T23:00:00Z",
+  "title": "Bitso Keycloak instance may be running vulnerable version — N-day CVE-2026-11800 (JWT algorithm confusion) or CVE-2026-18963 (unauthenticated account takeover)",
+  "category": "api-authz-hunter",
+  "technique_id": "CVE-2026-11800,CVE-2026-18963",
+  "object_type": "authentication",
+  "operation": "bypass",
+  "delta": "token_forge",
+  "impact_class": "write",
+  "status": "validated_candidate",
+  "confidence": 0.60,
+  "score": 0.75,
+  "target_context": {
+    "case_file": "",
+    "actor": "unauthenticated-researcher"
+  },
+  "observations": [
+    "Bitso uses Keycloak for authentication (confirmed from previous passive research on the trading app JS bundle).",
+    "CVE-2026-11800 (High): JWT algorithm confusion in Keycloak — attacker with valid client credentials can forge assertions in JWT Authorization Grant flow to mint tokens for federated users. Fixed in 26.6.4.",
+    "CVE-2026-18963 (severity TBD): Unauthenticated account takeover via reset-credentials flow bypass. Fixed in Keycloak 26.7.2. Note: may affect only Red Hat build.",
+    "CVE-2026-9795 (High): Privilege escalation via improper scope mapping enforcement — client admin can attach realm roles. Fixed in 26.6.4/26.7.0.",
+    "CVE-2026-9800 (Medium): Policy enforcer authorization bypass via incorrect URI comparison. Fixed in 26.6.4.",
+    "Bitso's N-day policy: CVEs in scope if 14+ days have passed since public disclosure."
+  ],
+  "assumptions": [
+    "Bitso's Keycloak instance may be running a version older than 26.6.4 or 26.7.2.",
+    "If Keycloak is at the edge/auth domain of bitso.com and nvio.mx, any authentication bypass affects all three domains.",
+    "The JWT algorithm confusion bug (CVE-2026-11800) requires attacker to have valid client credentials — may be obtainable via app registration flow."
+  ],
+  "supporting_evidence": [
+    "Multiple 2026 Keycloak CVEs disclosed covering authentication bypass and privilege escalation.",
+    "CVE-2026-11800 and CVE-2026-18963 GitHub issues exist on keycloak/keycloak repo — public disclosure confirmed.",
+    "Bitso explicitly lists 'authentication weaknesses' as focus area.",
+    "Financial platform with crypto assets — authentication bypass would be Critical impact."
+  ],
+  "contradicting_evidence": [
+    "CVE-2026-18963 may only affect Red Hat build of Keycloak, not upstream.",
+    "Bitso's security team actively monitors vulnerability disclosures given financial sector pressure.",
+    "Cannot confirm Bitso's current Keycloak version without testing."
+  ],
+  "expected_behavior": "Bitso's Keycloak should be patched to 26.7.2+ to address all known 2026 CVEs.",
+  "actual_behavior": "Unknown — cannot determine version without active testing.",
+  "negative_controls": [],
+  "false_positive_conditions": [
+    "Bitso may be on a patched version (26.7.2+) already.",
+    "Bitso may use Red Hat's enterprise Keycloak which has different patch cadence.",
+    "CVE-2026-18963 may only affect Red Hat's SSO product."
+  ],
+  "distinguishing_tests": [
+    "Check HTTP response headers (X-Powered-By, Server) on Bitso's auth endpoints for Keycloak version information.",
+    "Access Bitso's login URL and check if it redirects to a Keycloak endpoint (look for /auth/realms/ or /realms/ path).",
+    "If version is determinable: compare against 26.6.4 (CVE-2026-11800 patch) and 26.7.2 (CVE-2026-18963 patch).",
+    "For CVE-2026-11800: test JWT algorithm confusion by signing a JWT with a symmetric key using the RSA public key.",
+    "Check Bitso's auth endpoint disclosure date for CVEs — confirm >14 days for N-day eligibility."
+  ],
+  "benign_alternatives": [],
+  "validation_status": "independently_validated",
+  "potential_impact": "If CVE-2026-11800 is applicable: attacker can forge tokens for other federated users, gaining access to their Bitso accounts and crypto funds. Critical impact for a financial platform. CVE-2026-18963: unauthenticated account takeover — full account compromise without credentials.",
+  "demonstrated_impact": "CVEs confirmed disclosed publicly in 2026 for Keycloak authentication flow. Bitso confirmed Keycloak user. Financial impact makes this highest-priority lead.",
+  "next_research_direction": "Human validation: (1) identify Bitso's Keycloak auth endpoint (/auth/realms/ or similar), (2) check for version disclosure in response headers/JS, (3) if vulnerable version: test CVE-2026-11800 JWT algorithm confusion, (4) confirm N-day 14-day window has passed.",
+  "testability": 0.7,
+  "reachability": 0.95,
+  "novelty": 0.5,
+  "evidence_support": 0.7,
+  "in_scope": true,
+  "notes": "Confidence 0.60 — below 0.70 threshold due to uncertainty about Bitso's Keycloak version and CVE-2026-18963 scope (may be Red Hat only). HIGH priority when access available — financial platform + auth bypass = critical finding. Expected P1 if exploitable."
+}

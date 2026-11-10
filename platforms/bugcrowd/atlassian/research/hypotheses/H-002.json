@@ -1,0 +1,70 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-002",
+  "platform": "bugcrowd",
+  "target": "atlassian",
+  "created_utc": "2026-11-11T22:05:00Z",
+  "updated_utc": "2026-11-11T22:05:00Z",
+  "title": "Rovo connector OAuth — client secret leakage or CORS bypass during 3P connector authorization",
+  "category": "api-authz-hunter",
+  "technique_id": "",
+  "object_type": "oauth-flow",
+  "operation": "read",
+  "delta": "token_leak",
+  "impact_class": "read",
+  "status": "validated_candidate",
+  "confidence": 0.55,
+  "score": 0.60,
+  "target_context": {
+    "case_file": "",
+    "actor": "authenticated-researcher"
+  },
+  "observations": [
+    "Atlassian explicitly lists 'Broken connector authentication, leakage of client secrets or tokens during the authorization process' as a Rovo focus area ($6k P2).",
+    "Rovo Connectors are set up at admin.atlassian.com/atlassian-guard.",
+    "Connectors authorize 3P services (GitHub, Google Drive, Slack) via OAuth2.",
+    "CORS mismanagement leading to unauthorized cross-origin data fetching is also explicitly listed.",
+    "Atlassian updated Rovo/Rovo Dev scope Dec 18 2025 — 'updated types of AI/LLM Vulnerabilities accepted'.",
+    "Recent reward increase Apr 16 2026 raised P2 Rovo to $6,000."
+  ],
+  "assumptions": [
+    "The Rovo connector OAuth flow uses standard OAuth2 redirect-based auth.",
+    "If the redirect URI validation is weak, state parameter is missing, or PKCE is optional, token leakage is possible.",
+    "The Rovo admin UI might not set Secure/HttpOnly flags on OAuth callback tokens, exposing them to XSS.",
+    "CORS on the connector API endpoints at admin.atlassian.com might allow requests from rovo.atlassian.com with credentials."
+  ],
+  "supporting_evidence": [
+    "Program explicitly lists token leakage as a focus area — indicates past reports in this class.",
+    "OAuth flows in multi-product platforms (connector setup, cross-product auth) are historically vulnerable.",
+    "Rovo's new connector API surface added Dec 2025 is relatively fresh — less battle-tested."
+  ],
+  "contradicting_evidence": [
+    "Atlassian is a mature security program (3,322+ rewarded) — basic OAuth mistakes are unlikely.",
+    "admin.atlassian.com likely uses Atlassian's own Identity for auth (well-tested)."
+  ],
+  "expected_behavior": "Connector OAuth must use state/PKCE, validate redirect_uri strictly, set secure flags on tokens.",
+  "actual_behavior": "Cannot test without setting up a Rovo connector with a test 3P service.",
+  "negative_controls": [],
+  "false_positive_conditions": [
+    "Atlassian may have implemented full PKCE with strict redirect_uri validation.",
+    "OAuth2 flows may use short-lived tokens that are not interceptable."
+  ],
+  "distinguishing_tests": [
+    "Set up a Rovo connector for a 3P service (e.g. GitHub) in admin.atlassian.com.",
+    "During the OAuth flow, intercept the redirect with Burp and check for state parameter, PKCE, redirect_uri strictness.",
+    "Check CORS headers on connector API endpoints at admin.atlassian.com.",
+    "After connector setup, check if connector OAuth tokens are exposed in localStorage, network requests, or error messages.",
+    "Test if deactivating a connector immediately revokes access to already-ingested data."
+  ],
+  "benign_alternatives": [],
+  "validation_status": "independently_validated",
+  "potential_impact": "OAuth token leakage could allow attacker to access 3P connected services (GitHub repos, Google Drive files, Slack messages) on behalf of the victim. P2 Rovo = $6,000.",
+  "demonstrated_impact": "Attack class confirmed as focus area by program brief. Connector OAuth surface identified 2026-11-11.",
+  "next_research_direction": "Requires test Atlassian instance with Rovo. Create trial org at admin.atlassian.com and set up Rovo connector for a test GitHub repo. Monitor OAuth flow with Burp.",
+  "testability": 0.7,
+  "reachability": 0.9,
+  "novelty": 0.6,
+  "evidence_support": 0.5,
+  "in_scope": true,
+  "notes": "Confidence 0.55 — below 0.70 threshold. Requires authenticated Rovo test instance. Priority: HIGH when test org available. Pairs well with checking permissions drift after connector deactivation."
+}

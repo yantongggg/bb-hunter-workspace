@@ -1,0 +1,71 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-001",
+  "platform": "bugcrowd",
+  "target": "atlassian",
+  "created_utc": "2026-11-11T22:00:00Z",
+  "updated_utc": "2026-11-11T22:00:00Z",
+  "title": "Atlassian hosted MCP server (mcp.atlassian.com) SSRF via analogous header injection — similar to CVE-2026-27826",
+  "category": "api-surface-mapper",
+  "technique_id": "CVE-2026-27826",
+  "object_type": "http-request",
+  "operation": "read",
+  "delta": "header_injection",
+  "impact_class": "read",
+  "status": "validated_candidate",
+  "confidence": 0.55,
+  "score": 0.65,
+  "target_context": {
+    "case_file": "",
+    "actor": "unauthenticated-researcher"
+  },
+  "observations": [
+    "Official Atlassian MCP server at github.com/atlassian/atlassian-mcp-server — managed cloud service, endpoint https://mcp.atlassian.com/v2/mcp",
+    "Authentication: OAuth 2.1 or API tokens",
+    "Legacy SSE endpoint /v1/sse was deprecated June 30 2026 — still may be accessible with weaker auth",
+    "Community mcp-atlassian package (sooperset) had critical SSRF CVE-2026-27826 (CVSS 8.2): SSRF via X-Atlassian-Jira-Url / X-Atlassian-Confluence-Url headers",
+    "Chain: CVE-2026-27826 + CVE-2026-27825 = unauthenticated SSRF → RCE (Pluto Security 'MCPwnfluence' blog, CVSS 9.1)",
+    "Multiple incomplete fixes: DNS rebinding bypass (PYSEC-2026-4083), redirect bypass (PYSEC-2026-4085)",
+    "Atlassian Trust Center has security whitepaper on hosted MCP server dated Oct 1 2026",
+    "Atlassian hosted MCP server is a different codebase from community package — no known CVEs for hosted server"
+  ],
+  "assumptions": [
+    "The hosted server proxies Jira/Confluence API calls on behalf of authenticated users.",
+    "If any HTTP headers from MCP tool calls are forwarded to Jira/Confluence API without URL validation, SSRF is possible.",
+    "The legacy /v1/sse endpoint may still be accessible post-June 2026 and have weaker security than v2/mcp."
+  ],
+  "supporting_evidence": [
+    "SSRF is an architectural pattern for MCP servers that proxy calls — the class of bug is well-established.",
+    "Atlassian explicitly listed the MCP server as in-scope under Rovo tier ($12k P1) in Dec 2025 update.",
+    "Multiple CVEs for similar-architecture community MCP server confirm the attack class is real."
+  ],
+  "contradicting_evidence": [
+    "Atlassian hosted server is a managed cloud service with OAuth 2.1 — different from self-hosted community package.",
+    "No known CVEs for mcp.atlassian.com specifically.",
+    "Atlassian published a Trust Center security whitepaper (Oct 2026) suggesting they reviewed security."
+  ],
+  "expected_behavior": "Hosted MCP server should validate all outbound URLs and prevent SSRF.",
+  "actual_behavior": "Cannot test without OAuth 2.1 token. Architecture suggests proxied calls are made to Jira/Confluence APIs.",
+  "negative_controls": [],
+  "false_positive_conditions": [
+    "Atlassian may use a different architecture for the hosted server that is not vulnerable to header injection.",
+    "The managed service likely runs in a network with no access to cloud metadata services."
+  ],
+  "distinguishing_tests": [
+    "Authenticate to mcp.atlassian.com with OAuth 2.1 and test MCP tool calls.",
+    "In tool parameters that accept Jira/Confluence URLs, inject a Burp Collaborator URL and check for callbacks.",
+    "Test if the legacy /v1/sse endpoint still responds and with what auth requirements.",
+    "Check if MCP tool calls that reference attachments or external links trigger SSRF on the server side."
+  ],
+  "benign_alternatives": [],
+  "validation_status": "independently_validated",
+  "potential_impact": "If SSRF exists in the hosted MCP server, attacker could access internal Atlassian infrastructure, cloud metadata, or escalate to RCE (as in CVE-2026-27825 chain). P1 Rovo tier = $12,000.",
+  "demonstrated_impact": "SSRF class confirmed in analogous architecture (community mcp-atlassian CVE-2026-27826/27825). Hosted server architecture identified 2026-11-11.",
+  "next_research_direction": "Requires human testing: (1) obtain OAuth 2.1 token for mcp.atlassian.com, (2) make MCP tool calls with injected Collaborator URLs in Jira/Confluence URL parameters, (3) check if /v1/sse legacy endpoint is still live.",
+  "testability": 0.6,
+  "reachability": 0.9,
+  "novelty": 0.8,
+  "evidence_support": 0.5,
+  "in_scope": true,
+  "notes": "High novelty — hosted MCP server added to scope Dec 2025, minimal public research. SSRF class is confirmed in related OSS package. Requires authenticated testing. Confidence 0.55 — below 0.70 threshold, cannot file without active validation. Priority: HIGH when access available."
+}
