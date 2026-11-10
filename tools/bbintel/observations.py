@@ -27,14 +27,35 @@ def _scalar(value: Any) -> bool:
     return value is None or isinstance(value, (str, int, float, bool))
 
 
-def _safe_identifier(name: str, value: Any) -> bool:
+def _normalized_name(value: Any) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(value or "").casefold())
+
+
+def _hint_for(name: str, hints: list[dict[str, str]]) -> dict[str, str] | None:
+    field = _normalized_name(name)
+    for hint in hints:
+        candidate = _normalized_name(hint.get("name"))
+        if field == candidate:
+            return hint
+        # First-party clients often shorten `archiveFingerprint` to
+        # `fingerprint` in a nested resource object. Require a substantial
+        # suffix so ordinary fields such as name/code never match by accident.
+        if min(len(field), len(candidate)) >= 8 and (field.endswith(candidate) or
+                                                     candidate.endswith(field)):
+            return hint
+    return None
+
+
+def _safe_identifier(name: str, value: Any, hints: list[dict[str, str]]) -> tuple[bool, dict[str, str] | None]:
+    hint = _hint_for(name, hints)
     if (_SECRET_NAME.search(name) or
-            not (_IDENTIFIER_NAME.search(name) or _CAMEL_IDENTIFIER_NAME.search(name)) or
+            not (hint or _IDENTIFIER_NAME.search(name) or _CAMEL_IDENTIFIER_NAME.search(name)) or
             isinstance(value, bool) or value is None):
-        return False
+        return False, None
     if isinstance(value, (int, float)):
-        return True
-    return isinstance(value, str) and 1 <= len(value) <= 160 and "\n" not in value
+        return True, hint
+    return (isinstance(value, str) and 1 <= len(value) <= 160 and
+            "\n" not in value), hint
 
 
 class ObservationGraph:
@@ -57,7 +78,8 @@ class ObservationGraph:
 
     def observe(self, *, actor: str, endpoint_id: str, method: str, path: str,
                 status: int, response_text: str, request_key: str,
-                legitimate_workflow: bool = False) -> dict[str, Any]:
+                legitimate_workflow: bool = False,
+                identifier_hints: list[dict[str, str]] | None = None) -> dict[str, Any]:
         try:
             body = json.loads(response_text)
         except (TypeError, ValueError):
@@ -106,7 +128,8 @@ class ObservationGraph:
                     "field": field, "value_type": "null" if value is None else type(value).__name__,
                     "secret_like": secret_like, "status": int(status), "request_key": request_key,
                 })
-            if not _safe_identifier(field, value):
+            safe, hint = _safe_identifier(field, value, identifier_hints or [])
+            if not safe:
                 return set()
             handle = self._handle(endpoint_id, field, value)
             self._values[handle] = value
@@ -116,7 +139,13 @@ class ObservationGraph:
                 "source_pointer": pointer, "associated_actors": [], "seen_by": [],
                 "ownership": "unknown", "basis": [], "created_by": [],
                 "workflow_dependencies": [], "cleanup": [],
+                "binding_hints": [], "recognition_basis": [],
             })
+            basis = ("catalog_slot" if hint else "identifier_shape")
+            if basis not in row["recognition_basis"]:
+                row["recognition_basis"].append(basis)
+            if hint and hint not in row["binding_hints"]:
+                row["binding_hints"].append(dict(hint))
             if actor not in row["seen_by"]:
                 row["seen_by"].append(actor)
             if legitimate_workflow and actor != "anonymous" and actor not in row["associated_actors"]:
@@ -201,10 +230,14 @@ class ObservationGraph:
     def prompt_view(self, *, max_resources: int = 100, max_facts: int = 120) -> dict[str, Any]:
         resources = []
         for row in sorted(self.resources.values(), key=lambda item: item["handle"])[:max_resources]:
-            resources.append({key: row[key] for key in (
+            resources.append({key: row.get(key, []) if key in {
+                "created_by", "workflow_dependencies", "cleanup", "binding_hints",
+                "recognition_basis",
+            } else row.get(key) for key in (
                 "handle", "kind", "field", "value_type", "source_endpoint",
                 "source_pointer", "associated_actors", "seen_by", "ownership",
                 "created_by", "workflow_dependencies", "cleanup",
+                "binding_hints", "recognition_basis",
             )})
         facts = [{key: row[key] for key in (
             "id", "kind", "actor", "endpoint", "method", "json_pointer",
