@@ -1,0 +1,8 @@
+{
+  "platform": "bugcrowd",
+  "target": "vinted-uab-mbb",
+  "program_url": "https://bugcrowd.com/engagements/vinted-uab-mbb",
+  "base_url": "https://www.vinted.com",
+  "scope_checked": "2026-11-11",
+  "notes": "Primary target: www.vinted.com (P1 $3800-$8000, P2 $1200-$3000, P3 $200-$500, P4 $75-$150). Secondary: test-escalations.vintedgo.com. Test accounts require @bugcrowdninja.com email per brief. Credentials out of this file."
+}

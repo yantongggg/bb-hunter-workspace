@@ -1,0 +1,40 @@
+{
+  "id": "INFO-001",
+  "title": "Unauthenticated user activity timestamp and presence disclosure",
+  "category": "sensitive-data-exposure",
+  "actor": "unauthenticated-researcher",
+  "preconditions": "No credentials required. Browser must have visited www.vinted.com once to receive the anonymous session cookie (issued automatically by the CDN).",
+  "invariant": "A user's login timestamp and real-time online status are private activity data. The public user profile UI does not display these fields. An unauthenticated API request must not return them for any user.",
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/users/{user_id}",
+    "headers": {
+      "Accept": "application/json",
+      "Cookie": "<anonymous session cookie from prior visit>"
+    },
+    "body": null,
+    "note": "Replace {user_id} with any integer. The anonymous session cookie is auto-issued to all browsers on first visit."
+  },
+  "assert": {
+    "status": [200],
+    "must_not_contain_fields": ["last_loged_on", "last_loged_on_ts", "is_online"]
+  },
+  "observed": {
+    "status": 200,
+    "sensitive_fields_returned": {
+      "last_loged_on": "today 04:38 AM",
+      "last_loged_on_ts": "2026-11-10T04:38:29-07:00",
+      "is_online": false,
+      "verification": {
+        "facebook": {"valid": true, "verified_at": "2017-04-22T05:19:52-06:00"},
+        "google": {"valid": true, "verified_at": "2017-05-22T06:41:33-06:00"}
+      },
+      "is_on_holiday": false,
+      "hates_you": false,
+      "is_hated": false
+    },
+    "confirmed": "2026-11-11",
+    "ui_verification": "www.vinted.com/member/ajanauskas profile page does not display last login time or online status - confirming these fields should be private",
+    "scope_note": "www.vinted.com is the primary target. User IDs are publicly known from item listing URLs. Enumeration of all users is possible without authentication."
+  }
+}
