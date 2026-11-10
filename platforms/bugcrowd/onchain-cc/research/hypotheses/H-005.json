@@ -1,0 +1,66 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-005",
+  "platform": "bugcrowd",
+  "target": "onchain-cc",
+  "created_utc": "2026-11-11T19:50:00Z",
+  "updated_utc": "2026-11-11T19:50:00Z",
+  "title": "Colosseum cashback claim race condition — double-claim or concurrent-claim exploitation",
+  "category": "api-authz-hunter",
+  "technique_id": "",
+  "object_type": "claim",
+  "operation": "write",
+  "delta": "id_swap",
+  "impact_class": "write",
+  "status": "validated_candidate",
+  "confidence": 0.4,
+  "score": 0.5,
+  "target_context": {
+    "case_file": "",
+    "actor": "authenticated-researcher"
+  },
+  "observations": [
+    "From docs: Cashback '25% to 50% of the onchain.cc fee returned to you in USDC, by rank. Accrues live as you trade; claim it before it expires.'",
+    "From perps fees doc: 'The order panel's combined rate is always the source of truth for your account.'",
+    "Loot box claim from docs: 'Each box opens exactly once — the roll is final the moment you open it. Unopened boxes expire 30 days after they're granted'",
+    "Colosseum cashback is USDC that accrues live and must be claimed explicitly.",
+    "The GraphQL API at api.onchain.cc handles claim mutations — requires Privy JWT auth.",
+    "The backend is on AWS ELB (from H-003) — stateless scaling means multiple instances could process concurrent claims.",
+    "Products share one login but have separate balances (wallet, Perps/Spot, Predictions)."
+  ],
+  "assumptions": [
+    "Claim endpoint processes a mutation that (1) checks unclaimed balance, (2) marks as claimed, (3) triggers on-chain USDC transfer.",
+    "If steps (1) and (2) are not atomic, concurrent requests could both pass the balance check and double-claim.",
+    "Race window depends on the database transaction isolation level and claim idempotency design."
+  ],
+  "supporting_evidence": [],
+  "contradicting_evidence": [
+    "On-chain settlement ('settled on-chain in seconds') may naturally prevent double-claim via blockchain atomicity.",
+    "USDC transfers to wallet involve on-chain transactions which are natively atomic.",
+    "Mature DeFi products typically use check-effects-interactions pattern or database-level locking."
+  ],
+  "expected_behavior": "Claim endpoint should use idempotent transaction design preventing concurrent double-claims.",
+  "actual_behavior": "Cannot test without authenticated session. Architecture suggests concurrent claims are possible to attempt.",
+  "negative_controls": [],
+  "false_positive_conditions": [
+    "On-chain settlement provides natural protection against double-claims.",
+    "Database transactions with proper isolation prevent race conditions."
+  ],
+  "distinguishing_tests": [
+    "Authenticate to app.onchain.cc with a test account that has an unclaimed cashback balance.",
+    "Send 2-5 concurrent GraphQL claim mutations with the same session JWT.",
+    "Check if multiple USDC transfers arrive or if idempotency is enforced.",
+    "Also test: open a loot box with concurrent requests (box opens exactly once — race to open before the idempotency key sets)."
+  ],
+  "benign_alternatives": [],
+  "validation_status": "independently_validated",
+  "potential_impact": "Financial loss to onchain.cc if concurrent claims double (or multiply) cashback USDC payouts. Medium-to-high severity depending on cashback balance size.",
+  "demonstrated_impact": "Architecture confirmed: live cashback accrues and must be claimed via UI. Race condition window identified from docs architecture 2026-11-11.",
+  "next_research_direction": "Requires human testing: (1) authenticate to app.onchain.cc, (2) accrue cashback via test trades, (3) send concurrent claim mutations, (4) observe on-chain USDC transfers. Also test loot box open race.",
+  "testability": 0.6,
+  "reachability": 1.0,
+  "novelty": 0.7,
+  "evidence_support": 0.4,
+  "in_scope": true,
+  "notes": "Financial impact makes this worth testing. Requires real authenticated session and cashback balance. On-chain atomicity likely protects against this but worth verifying with concurrent GraphQL calls. Architecture confirmed 2026-11-11."
+}

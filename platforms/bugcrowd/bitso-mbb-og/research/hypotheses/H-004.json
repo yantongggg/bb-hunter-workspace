@@ -1,0 +1,71 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-004",
+  "platform": "bugcrowd",
+  "target": "bitso-mbb-og",
+  "created_utc": "2026-11-11T19:30:00Z",
+  "updated_utc": "2026-11-11T19:30:00Z",
+  "title": "Internal BFF search API (global_search_bff) accessible unauthenticated — account-state messaging exposed",
+  "category": "api-surface-mapper",
+  "technique_id": "",
+  "object_type": "api",
+  "operation": "read",
+  "delta": "id_swap",
+  "impact_class": "read",
+  "status": "validated_candidate",
+  "confidence": 0.35,
+  "score": 0.15,
+  "target_context": {
+    "case_file": "",
+    "actor": "anonymous-researcher"
+  },
+  "observations": [
+    "GET https://bitso.com/global_search_bff/v1/search?context=global&query=test returns HTTP 200 without auth.",
+    "Returns public market data (crypto symbols, live prices, trading pair links) for context=global.",
+    "context=withdrawal_methods returns account-state message: 'You don't have balance yet. To send any currency, you need first to deposit it into your account.' — without any session.",
+    "context=deposits returns empty result list without auth.",
+    "Required parameter is 'context'; optional params: query, type, category, page, limit.",
+    "Endpoint discovered from Bitso trading app JS bundle (~8.4MB) — URL construction: `${apiHost}/global_search_bff/v1/search?${URLSearchParams}`.",
+    "Known valid context values from bundle: 'deposits', 'withdrawal_methods', 'business-cop-third-party-deposits'.",
+    "Arbitrary context values (e.g. 'global', 'contacts', 'users', 'recipients') accepted and return crypto market data.",
+    "No CORS restriction observed; no session cookie required for 200 responses."
+  ],
+  "assumptions": [
+    "The withdrawal_methods context message ('You don't have balance yet') is a generic unauthenticated-user state, not tied to a real session.",
+    "Market data (crypto prices) is intentionally public.",
+    "The BFF is an internal aggregation layer exposed at bitso.com origin."
+  ],
+  "supporting_evidence": [],
+  "contradicting_evidence": [
+    "Market data exposure appears intentional — Bitso publicly displays cryptocurrency prices.",
+    "Account-state messages may intentionally differ for unauthenticated vs authenticated users.",
+    "No PII or account-specific balance data returned in unauthenticated responses."
+  ],
+  "expected_behavior": "An internal BFF endpoint should require authentication or not be accessible from the public internet.",
+  "actual_behavior": "GET /global_search_bff/v1/search with context=global returns live crypto market data without authentication. context=withdrawal_methods returns account-state messaging without auth.",
+  "negative_controls": [
+    "GET /global_search_bff/v1/search without 'context' param returns 400 Bad Request.",
+    "No user balance, portfolio, or transaction data returned in unauthenticated responses."
+  ],
+  "false_positive_conditions": [
+    "Market data exposure is intended by design for the trading app UI.",
+    "Account-state messages may be generic defaults for unauthenticated sessions.",
+    "BFF endpoints at same origin as the trading app are often treated as public by design."
+  ],
+  "distinguishing_tests": [
+    "Test with an authenticated session cookie: does withdrawal_methods context return actual balance data?",
+    "Check if the CSRF protection is enforced on state-changing endpoints under the same BFF path.",
+    "Look for context values that return user-specific data (contacts, transactions) unauthenticated."
+  ],
+  "benign_alternatives": [],
+  "validation_status": "independently_validated",
+  "potential_impact": "Low. If authenticated sessions expose account data via this endpoint without CSRF protection, could enable CSRF attacks. Market data exposure has no direct security impact.",
+  "demonstrated_impact": "HTTP 200 for unauthenticated global_search_bff with market data confirmed 2026-11-11. No account-specific data confirmed in unauthenticated responses.",
+  "next_research_direction": "Test with an authenticated Bitso session to check if withdrawal_methods and deposits contexts return actual balance/portfolio data. If so, assess CSRF attack surface.",
+  "testability": 0.6,
+  "reachability": 1.0,
+  "novelty": 0.5,
+  "evidence_support": 0.6,
+  "in_scope": true,
+  "notes": "Low severity unless authenticated session exposes balance data. Confirmed unauthenticated access 2026-11-11. Requires auth session to escalate."
+}

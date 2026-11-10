@@ -60,5 +60,5 @@
   "novelty": 0.6,
   "evidence_support": 0.4,
   "in_scope": true,
-  "notes": "Confirmed GraphQL endpoint exists 2026-11-11. Cannot probe without authenticated session. Requires Mac mini browser with wallet connection."
+  "notes": "Confirmed GraphQL endpoint exists 2026-11-11. Cannot probe without Privy-issued JWT. Architecture: Privy handles auth (email/Google/wallet), issues JWT for api.onchain.cc. Products: Spot+Perps (Hyperliquid), Predictions (Polymarket), Trenches (PumpFun/Meteora). Backend: AWS ELB. Frontend: Vercel. See H-004 (key export CSRF), H-005 (cashback claim race)."
 }

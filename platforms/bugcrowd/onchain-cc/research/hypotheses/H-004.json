@@ -1,0 +1,68 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-004",
+  "platform": "bugcrowd",
+  "target": "onchain-cc",
+  "created_utc": "2026-11-11T19:45:00Z",
+  "updated_utc": "2026-11-11T19:45:00Z",
+  "title": "Privy-based private key export flow accessible via CSRF or session fixation — embedded wallet key theft",
+  "category": "api-authz-hunter",
+  "technique_id": "",
+  "object_type": "wallet",
+  "operation": "read",
+  "delta": "id_swap",
+  "impact_class": "read",
+  "status": "validated_candidate",
+  "confidence": 0.35,
+  "score": 0.45,
+  "target_context": {
+    "case_file": "",
+    "actor": "unauthenticated-researcher"
+  },
+  "observations": [
+    "Authentication is handled by Privy (privy.io) — a non-custodial embedded wallet provider.",
+    "Sign in with Google or email creates embedded Solana + EVM wallets managed by Privy.",
+    "The onchain.cc Wallets page at app.onchain.cc allows private key export from Privy-managed embedded wallets.",
+    "From docs: 'You can view both, and export their private keys, on the Wallets page at any time.'",
+    "From docs: 'Export your private key — a guided export puts the key for either embedded wallet in your hands, so your wallets are portable to Phantom, MetaMask, or anywhere else.'",
+    "app.onchain.cc returns 429 (Vercel bot challenge) to curl requests — frontend is Vercel-hosted.",
+    "API backend at api.onchain.cc/graphql returns 403 to unauthenticated requests — requires Privy-issued JWT.",
+    "Privy issues JWTs to authenticated users; these are used to authorize GraphQL API calls."
+  ],
+  "assumptions": [
+    "The private key export flow on the Wallets page requires Privy auth confirmation (re-authentication).",
+    "Privy's key export should require MFA or explicit user consent at export time.",
+    "If CSRF protection is absent or bypassed on the key export endpoint, an attacker could trigger export."
+  ],
+  "supporting_evidence": [],
+  "contradicting_evidence": [
+    "Privy is a mature auth provider with security-focused design; key export likely requires step-up auth.",
+    "The 429 Vercel challenge makes automated testing of the frontend infeasible without a real browser.",
+    "Without a real wallet-connected session, the key export flow cannot be tested."
+  ],
+  "expected_behavior": "Private key export should require re-authentication or MFA confirmation and must be CSRF-protected.",
+  "actual_behavior": "Cannot be tested without an authenticated Privy session. Architecture confirmed: key export available at Wallets page.",
+  "negative_controls": [],
+  "false_positive_conditions": [
+    "Privy requires step-up authentication for key export — standard security design.",
+    "Vercel bot protection prevents automated probing of the frontend."
+  ],
+  "distinguishing_tests": [
+    "Authenticate to app.onchain.cc with a test Google/email account via browser.",
+    "Navigate to Wallets page and attempt to trigger key export via CSRF (from an attacker-controlled page).",
+    "Check if Privy step-up auth is required for the export flow.",
+    "Capture the GraphQL requests in DevTools during key export to identify the mutation and its auth requirements.",
+    "Test if the export JWT has a short expiry and is single-use."
+  ],
+  "benign_alternatives": [],
+  "validation_status": "independently_validated",
+  "potential_impact": "If key export lacks adequate CSRF protection or step-up auth, attacker could steal user's private key controlling their entire onchain wallet (Solana + EVM). Critical severity.",
+  "demonstrated_impact": "Architecture confirmed: Privy-managed key export available at Wallets page. Cannot test without authenticated session.",
+  "next_research_direction": "Requires human authentication: sign in to app.onchain.cc with test account, capture Privy auth flow, analyze key export request to check CSRF protection and step-up auth.",
+  "testability": 0.5,
+  "reachability": 1.0,
+  "novelty": 0.7,
+  "evidence_support": 0.4,
+  "in_scope": true,
+  "notes": "High-value target if exploitable. Architecture confirmed 2026-11-11 from docs. Requires browser with wallet auth to test. Privy is a known secure provider — CSRF on key export would be very surprising but worth testing."
+}

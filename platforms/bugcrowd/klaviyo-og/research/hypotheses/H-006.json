@@ -54,8 +54,10 @@
     "The 202 response format may be a deliberate design to prevent account enumeration via error responses."
   ],
   "distinguishing_tests": [
-    "POST a profile to a known real company_id (discoverable from a site using Klaviyo JS) and check if the profile appears in that company's list.",
-    "Compare behavior: does POST to a known-invalid company_id eventually get rejected?"
+    "Real company_id example: allbirds.com embeds company_id=ae5907 in public JS (confirmed 2026-11-11 — this is public by Klaviyo design).",
+    "Create a free Klaviyo account, extract own company_id, POST a synthetic profile, then check Klaviyo admin panel for the profile.",
+    "If profile appears in admin panel: confirmed injection vulnerability. If absent: 202 is a silent discard for unrecognized IDs.",
+    "Compare behavior: does POST to a known-invalid company_id eventually get rejected in admin?"
   ],
   "benign_alternatives": [],
   "validation_status": "independently_validated",
@@ -67,5 +69,5 @@
   "novelty": 0.7,
   "evidence_support": 0.5,
   "in_scope": true,
-  "notes": "Confirmed 2026-11-11. Low severity unless profile injection into real accounts is confirmed. Needs human validation with a real Klaviyo account."
+  "notes": "Confirmed 2026-11-11. Low severity unless profile injection into real accounts is confirmed. Needs human validation: create free Klaviyo account, POST to own company_id, check admin panel. Real company_id example: allbirds.com=ae5907 (public by Klaviyo design — do not test against third-party accounts)."
 }
