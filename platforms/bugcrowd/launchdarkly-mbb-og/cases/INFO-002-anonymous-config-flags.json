@@ -1,0 +1,19 @@
+{
+  "case_id": "INFO-002",
+  "title": "Anonymous config endpoint exposes 2779 internal feature flags with infrastructure details",
+  "actor": "unauthenticated-researcher",
+  "method": "GET",
+  "path": "/internal/config/anonymous",
+  "assertions": [
+    {
+      "type": "must_not_contain_infrastructure_flags",
+      "description": "Response must not contain internal infrastructure configuration flag keys (fdcore.redis.*, crdb, clickhouse)"
+    },
+    {
+      "type": "must_not_expose_internal_domains",
+      "description": "Response must not disclose internal/dogfood environment domains"
+    }
+  ],
+  "observed_violation": "2779 flags returned; 95 contain infrastructure-revealing names (fdcore.redis.replica-read-timeout, read-global-models-from-crdb, etc.); dogfood domains catamorphic.com exposed",
+  "created": "2026-11-11T17:52:00Z"
+}
