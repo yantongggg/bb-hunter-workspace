@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .reasoning import recommend
+from .model_budget import ModelBudgetLedger, ModelBudgetPolicy
 
 
 def decision_schema() -> dict:
@@ -229,14 +230,23 @@ class CodexPlanner:
         "REQUESTS_CA_BUNDLE", "SSL_CERT_DIR", "SSL_CERT_FILE", "TERM", "TMPDIR",
     })
 
-    def __init__(self, timeout: int = 120, model: str | None = None):
+    def __init__(self, timeout: int = 120, model: str | None = None, *,
+                 budget_policy: ModelBudgetPolicy | None = None,
+                 budget_path: Path | None = None):
         if not shutil.which("codex"):
             raise RuntimeError("Codex CLI is not installed")
         self.timeout = timeout
         self.model = model
         self.invocations: list[dict] = []
+        if (budget_policy is None) != (budget_path is None):
+            raise ValueError("budget_policy and budget_path must be configured together")
+        self.model_budget = ModelBudgetLedger(budget_path, budget_policy) \
+            if budget_policy is not None and budget_path is not None else None
         self._credential_env_names: frozenset[str] = frozenset()
         self._credential_values: frozenset[str] = frozenset()
+
+    def budget_snapshot(self) -> dict[str, Any] | None:
+        return self.model_budget.snapshot() if self.model_budget else None
 
     def configure_isolation(self, *, credential_env_names: set[str],
                             credential_values: set[str]) -> None:
@@ -272,6 +282,34 @@ class CodexPlanner:
         return _normalize_decision(self._invoke(prompt, schema, effort))
 
     def _invoke(self, prompt: str, schema: dict, effort: str) -> dict:
+        reservation = self.model_budget.reserve(prompt_bytes=len(prompt.encode())) \
+            if self.model_budget else None
+
+        def numeric_usage(value: Any, prefix: str = "") -> dict[str, int | float]:
+            values: dict[str, int | float] = {}
+            if not isinstance(value, dict):
+                return values
+            for key, child in value.items():
+                name = f"{prefix}.{key}" if prefix else str(key)
+                if isinstance(child, (int, float)) and not isinstance(child, bool):
+                    values[name] = child
+                elif isinstance(child, dict):
+                    values.update(numeric_usage(child, name))
+            return values
+
+        def usage_events(stdout: str | bytes | None) -> list[dict[str, int | float]]:
+            if isinstance(stdout, bytes):
+                stdout = stdout.decode(errors="replace")
+            events = []
+            for line in (stdout or "").splitlines():
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                if event.get("type") == "turn.completed" and isinstance(event.get("usage"), dict):
+                    events.append(numeric_usage(event["usage"]))
+            return events
+
         with tempfile.TemporaryDirectory(prefix="bb-planner-") as tmp:
             root = Path(tmp)
             schema_path = root / "schema.json"
@@ -292,8 +330,22 @@ class CodexPlanner:
                                         env=self._child_environment(),
                                         timeout=self.timeout, check=False)
             except subprocess.TimeoutExpired as exc:
-                self.invocations.append({"effort": effort, "seconds": round(time.monotonic() - started, 3),
-                                         "status": "timeout", "prompt_bytes": len(prompt.encode())})
+                events = usage_events(exc.stdout)
+                combined: dict[str, int | float] = {}
+                for event_usage in events:
+                    for key, value in event_usage.items():
+                        combined[key] = combined.get(key, 0) + value
+                settlement = self.model_budget.settle(
+                    reservation["reservation_id"], usage_events=events, status="timeout") \
+                    if self.model_budget and reservation else None
+                self.invocations.append({
+                    "effort": effort, "seconds": round(time.monotonic() - started, 3),
+                    "status": "timeout", "prompt_bytes": len(prompt.encode()),
+                    "usage_event_count": len(events), "upstream_request_count": "unknown",
+                    "usage_status": (settlement or {}).get("usage_status", "unknown"),
+                    **({"usage": combined} if combined else {}),
+                    **({"budget": settlement} if settlement else {}),
+                })
                 raise RuntimeError("Codex planner timed out") from exc
             metric = {"effort": effort, "seconds": round(time.monotonic() - started, 3),
                       "status": "ok" if result.returncode == 0 else "failed", "exit_code": result.returncode,
@@ -301,24 +353,12 @@ class CodexPlanner:
             if self.model:
                 metric["model"] = self.model
 
-            def numeric_usage(value: Any, prefix: str = "") -> dict[str, int | float]:
-                values: dict[str, int | float] = {}
-                if not isinstance(value, dict):
-                    return values
-                for key, child in value.items():
-                    name = f"{prefix}.{key}" if prefix else str(key)
-                    if isinstance(child, (int, float)) and not isinstance(child, bool):
-                        values[name] = child
-                    elif isinstance(child, dict):
-                        values.update(numeric_usage(child, name))
-                return values
+            events = usage_events(result.stdout)
             for line in result.stdout.splitlines():
                 try:
                     event = json.loads(line)
                 except ValueError:
                     continue
-                if event.get("type") == "turn.completed" and isinstance(event.get("usage"), dict):
-                    metric["usage"] = numeric_usage(event["usage"])
                 if isinstance(event.get("model"), str):
                     metric["model"] = event["model"]
                 if event.get("type") == "item.started" and isinstance(event.get("item"), dict) and \
@@ -330,6 +370,23 @@ class CodexPlanner:
             if diagnostic:
                 metric["status"] = "invalid_schema"
                 metric["diagnostic"] = diagnostic
+            if events:
+                combined: dict[str, int | float] = {}
+                for event_usage in events:
+                    for key, value in event_usage.items():
+                        combined[key] = combined.get(key, 0) + value
+                metric["usage"] = combined
+            metric["usage_event_count"] = len(events)
+            metric["upstream_request_count"] = "unknown"
+            settlement = self.model_budget.settle(
+                reservation["reservation_id"], usage_events=events, status=metric["status"]) \
+                if self.model_budget and reservation else None
+            metric["usage_status"] = (settlement or {}).get(
+                "usage_status", "reported" if events else "unknown")
+            if settlement:
+                metric["budget"] = settlement
+                if metric["status"] == "ok" and settlement["usage_status"] != "reported":
+                    metric["status"] = "ok_unknown_usage"
             self.invocations.append(metric)
             if metric["tool_calls"]:
                 raise RuntimeError("Codex planner attempted a tool call; this decision is invalid")
@@ -403,8 +460,11 @@ class _CodexChainResearchPlannerBase(CodexPlanner):
 
     decision_source = "hybrid"
 
-    def __init__(self, timeout: int = 120, model: str | None = None):
-        super().__init__(timeout=timeout, model=model)
+    def __init__(self, timeout: int = 120, model: str | None = None, *,
+                 budget_policy: ModelBudgetPolicy | None = None,
+                 budget_path: Path | None = None):
+        super().__init__(timeout=timeout, model=model,
+                         budget_policy=budget_policy, budget_path=budget_path)
         self.routing_events: list[dict[str, Any]] = []
         self.last_decision_source = "model"
     @staticmethod
