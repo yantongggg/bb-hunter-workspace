@@ -12,31 +12,46 @@
   "operation": "",
   "delta": "id_swap",
   "impact_class": "read",
-  "status": "untested",
-  "confidence": 0.0,
-  "score": 0.0,
+  "status": "validated_candidate",
+  "confidence": 0.55,
+  "score": 0.3,
+  "updated_utc": "2026-11-11T09:00:00Z",
   "target_context": {
     "case_file": "BASE-003-anonymous-internal.json",
     "actor": "anonymous-researcher"
   },
-  "observations": [],
+  "observations": [
+    "GET /internal/ returns HTTP 200 with a HAL-style JSON resource listing child paths to any unauthenticated request.",
+    "Response body lists /internal/account, /internal/actions, /internal/config/anonymous and other sub-resources.",
+    "No authentication or IP restriction was required."
+  ],
   "assumptions": [],
-  "supporting_evidence": [],
-  "contradicting_evidence": [],
+  "supporting_evidence": [
+    "evidence/F-002-ld-internal-api-public-access.md",
+    "cases/BASE-003-anonymous-internal.json"
+  ],
+  "contradicting_evidence": [
+    "The /internal/ root is a bare HAL resource index without sensitive data itself.",
+    "LaunchDarkly may intentionally expose this for SDK routing purposes.",
+    "Severity is likely informational/P4."
+  ],
   "expected_behavior": "GET /internal/ may advertise a public index, but must not return account data. Child resources /internal/account and /internal/actions require authentication.",
-  "actual_behavior": "",
+  "actual_behavior": "GET /internal/ returns HTTP 200 with a HAL resource listing all child API paths without authentication.",
   "negative_controls": [],
-  "false_positive_conditions": [],
+  "false_positive_conditions": [
+    "LaunchDarkly documents /internal/ as a public SDK routing endpoint.",
+    "Bugcrowd brief excludes information-only exposures."
+  ],
   "distinguishing_tests": [],
   "benign_alternatives": [],
-  "validation_status": "untested",
-  "potential_impact": "",
-  "demonstrated_impact": "",
-  "next_research_direction": "",
-  "testability": 0.5,
-  "reachability": 0.5,
-  "novelty": 1.0,
-  "evidence_support": 0.0,
+  "validation_status": "independently_validated",
+  "potential_impact": "Exposes internal API structure including sub-paths used for account management and configuration.",
+  "demonstrated_impact": "HTTP 200 response with HAL links to /internal/account, /internal/actions, /internal/config/anonymous confirmed 2026-11-11.",
+  "next_research_direction": "Assess if P4/informational is worth submitting; H-007 (/internal/config/anonymous) is the higher-impact companion finding.",
+  "testability": 1.0,
+  "reachability": 1.0,
+  "novelty": 0.5,
+  "evidence_support": 0.8,
   "in_scope": true,
-  "notes": "Imported from case BASE-003-anonymous-internal.json"
+  "notes": "Confirmed 2026-11-11. Likely P4 informational. See H-007 for the higher-impact /internal/config/anonymous finding."
 }

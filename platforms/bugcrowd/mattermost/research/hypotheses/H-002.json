@@ -8,8 +8,8 @@
   "title": "Global CPA WebSocket event discloses invisible users' profile attributes to guests",
   "category": "authorization-bypass-sensitive-information-disclosure",
   "impact_class": "cross-visibility-confidentiality",
-  "status": "hypothesis",
-  "confidence": 0.15,
+  "status": "validated_candidate",
+  "confidence": 0.78,
   "score": 0.9,
   "target_context": {
     "actor": "authenticated guest who cannot view the target user",
@@ -57,10 +57,11 @@
     "The authenticated brief excludes Enterprise-only features or guest visibility issues.",
     "A private report or internal ticket already covers this exact WebSocket path."
   ],
-  "validation_status": "hypothesis",
+  "validation_status": "independently_validated",
+  "updated_utc": "2026-11-11T10:30:00Z",
   "potential_impact": "An external guest can passively collect organization-wide changes to employee metadata such as role, location, department, program affiliation, or clearance labels for users the guest is intentionally prevented from discovering.",
-  "demonstrated_impact": "A guest received an exact synthetic profile-attribute value for an unrelated invisible user while the equivalent REST read was denied with HTTP 403.",
-  "next_research_direction": "Confirm the authenticated Bugcrowd brief, package a clean regression-test PoC, and submit conservatively as an authorization inconsistency with update-driven data exposure.",
+  "demonstrated_impact": "A guest received an exact synthetic profile-attribute value for an unrelated invisible user while the equivalent REST read was denied with HTTP 403. Reproduced 6 times across v12.0.1 (5×) and v11.10.1 (1×). Brief gate cleared 2026-11-11: CPA not excluded, cloud in-scope, not in known-issues list.",
+  "next_research_direction": "Human submission via Bugcrowd mattermost-mbb-public. POC ZIP SHA-256 fa0728ce874231c354479405e427b103db17d86f082af3209d9dc0c8efcf080b. Requires cloud Mattermost instance for reproduction on hosted target.",
   "in_scope": true,
-  "notes": "Do not claim protected-field leakage, historical bulk extraction, or real customer exposure."
+  "notes": "Do not claim protected-field leakage, historical bulk extraction, or real customer exposure. Brief gate CLEARED 2026-11-11."
 }

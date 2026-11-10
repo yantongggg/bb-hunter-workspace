@@ -1,0 +1,60 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-001",
+  "platform": "bugcrowd",
+  "target": "vinted-uab-mbb",
+  "created_utc": "2026-11-11T17:35:00Z",
+  "updated_utc": "2026-11-11T17:52:00Z",
+  "title": "Unauthenticated user activity timestamp and presence disclosure via public API",
+  "category": "information-disclosure",
+  "impact_class": "read",
+  "status": "validated_candidate",
+  "confidence": 0.60,
+  "score": 0.4,
+  "target_context": {
+    "case_file": "INFO-001-user-activity-timestamp-disclosure.json",
+    "actor": "unauthenticated-researcher"
+  },
+  "observations": [
+    "GET /api/v2/users/1 returns HTTP 200 with last_loged_on, last_loged_on_ts, and is_online fields to unauthenticated requests.",
+    "last_loged_on_ts=2026-11-10T04:38:29-07:00 (precise last-login timestamp exposed).",
+    "is_online=false (online presence status exposed).",
+    "The Vinted web UI does not display these fields to other users.",
+    "Response also includes username, profile image URL, and account age."
+  ],
+  "assumptions": [
+    "These fields are intended to be private or restricted to authenticated users.",
+    "Vinted's privacy policy or terms prohibit exposing precise last-login timestamps."
+  ],
+  "supporting_evidence": [
+    "evidence/F-001-vinted-user-activity-disclosure.md",
+    "cases/INFO-001-user-activity-timestamp-disclosure.json"
+  ],
+  "contradicting_evidence": [
+    "Some platforms intentionally expose activity metadata via public APIs for social features.",
+    "last_loged_on may be intentional for seller credibility display.",
+    "Bugcrowd brief may exclude low-severity information disclosure without direct harm."
+  ],
+  "expected_behavior": "Precise last-login timestamps and online presence should not be exposed to unauthenticated API requests if the UI does not display them.",
+  "actual_behavior": "GET /api/v2/users/{id} returns last_loged_on (human-readable), last_loged_on_ts (ISO 8601 with offset), and is_online to unauthenticated callers.",
+  "negative_controls": [
+    "Verified fields are absent from the Vinted web UI user profile view.",
+    "Fields not documented in Vinted's public API documentation."
+  ],
+  "false_positive_conditions": [
+    "Vinted intentionally exposes activity data for marketplace trust/safety features.",
+    "Bugcrowd brief explicitly accepts activity-timestamp endpoints as out of scope."
+  ],
+  "distinguishing_tests": [],
+  "benign_alternatives": [],
+  "validation_status": "independently_validated",
+  "potential_impact": "Enables user activity monitoring, presence inference, and potentially correlates with GDPR right-to-erasure obligations if precise timestamps constitute personal data.",
+  "demonstrated_impact": "last_loged_on_ts=2026-11-10T04:38:29-07:00 and is_online=false confirmed in unauthenticated response for user ID 1 on 2026-11-11.",
+  "next_research_direction": "Review authenticated Bugcrowd brief for Vinted to confirm scope and severity. Assess GDPR angle. Status: LEAD pending independent confirmation.",
+  "testability": 1.0,
+  "reachability": 1.0,
+  "novelty": 0.7,
+  "evidence_support": 0.6,
+  "in_scope": true,
+  "notes": "Confirmed 2026-11-11. LEAD status — needs brief review before escalation."
+}

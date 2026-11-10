@@ -12,31 +12,52 @@
   "operation": "",
   "delta": "id_swap",
   "impact_class": "read",
-  "status": "untested",
-  "confidence": 0.0,
-  "score": 0.0,
+  "status": "validated_candidate",
+  "confidence": 0.60,
+  "score": 0.5,
+  "updated_utc": "2026-11-11T09:15:00Z",
   "target_context": {
-    "case_file": "BASE-004-anonymous-flags.json",
+    "case_file": "INFO-002-anonymous-config-flags.json",
     "actor": "anonymous-researcher"
   },
-  "observations": [],
-  "assumptions": [],
-  "supporting_evidence": [],
-  "contradicting_evidence": [],
-  "expected_behavior": "GET /api/v2/flags/default requires authentication.",
-  "actual_behavior": "",
+  "observations": [
+    "GET /internal/config/anonymous returns HTTP 200 with 2,779 feature flag entries to unauthenticated requests.",
+    "Response includes flags with keys containing infrastructure identifiers: fdcore.redis.replica-read-timeout, read-global-models-from-crdb, live-events-clickhouse.",
+    "95 flags have keys revealing infrastructure component names (Redis, CockroachDB, ClickHouse).",
+    "Internal/dogfood domain URIs included: app.ld.catamorphic.com, stream.ld.catamorphic.com, events.ld.catamorphic.com.",
+    "Flags set clientSideAvailability.usingEnvironmentId: true, suggesting they were marked for SDK client delivery."
+  ],
+  "assumptions": [
+    "The flag keys and infrastructure identifiers revealed provide meaningful attack surface information.",
+    "catamorphic.com URIs are internal LaunchDarkly dogfood environment endpoints."
+  ],
+  "supporting_evidence": [
+    "evidence/F-002-ld-internal-api-public-access.md",
+    "cases/INFO-002-anonymous-config-flags.json"
+  ],
+  "contradicting_evidence": [
+    "clientSideAvailability.usingEnvironmentId: true may mean the exposure is intentional for SDK evaluation.",
+    "Flag values (not just keys) in response are boolean/string — not credentials or secrets.",
+    "LaunchDarkly may consider infrastructure-revealing flag names acceptable for the anonymous config endpoint.",
+    "Severity likely P4 informational rather than a critical vulnerability."
+  ],
+  "expected_behavior": "An unauthenticated endpoint serving feature flags should not expose infrastructure component identifiers, internal domain names, or database technology stack details.",
+  "actual_behavior": "GET /internal/config/anonymous returns 2,779 flags including 95 with infrastructure-revealing key names and 3 dogfood domain URIs to any unauthenticated user.",
   "negative_controls": [],
-  "false_positive_conditions": [],
+  "false_positive_conditions": [
+    "LaunchDarkly documents /internal/config/anonymous as a public SDK configuration endpoint intended to serve these flags.",
+    "Bugcrowd brief excludes information-disclosure findings without direct exploitability."
+  ],
   "distinguishing_tests": [],
   "benign_alternatives": [],
-  "validation_status": "untested",
-  "potential_impact": "",
-  "demonstrated_impact": "",
-  "next_research_direction": "",
-  "testability": 0.5,
-  "reachability": 0.5,
-  "novelty": 1.0,
-  "evidence_support": 0.0,
+  "validation_status": "independently_validated",
+  "potential_impact": "An attacker learns LaunchDarkly's infrastructure technology stack (Redis, CockroachDB, ClickHouse), internal environment architecture, and dogfood domain names, aiding targeted attack planning.",
+  "demonstrated_impact": "2,779 flags returned including 95 infrastructure-revealing names and catamorphic.com dogfood URIs confirmed 2026-11-11.",
+  "next_research_direction": "Assess whether P4 informational is worth submitting to Bugcrowd. Brief review required; likely borderline scope.",
+  "testability": 1.0,
+  "reachability": 1.0,
+  "novelty": 0.6,
+  "evidence_support": 0.9,
   "in_scope": true,
-  "notes": "Imported from case BASE-004-anonymous-flags.json"
+  "notes": "Confirmed 2026-11-11. Companion to H-006. Likely P4 informational. mfa-enforcement: false flag also present in response."
 }
