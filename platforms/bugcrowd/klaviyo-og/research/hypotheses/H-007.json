@@ -1,0 +1,73 @@
+{
+  "schema": "bbintel.hypothesis.v1",
+  "id": "H-007",
+  "platform": "bugcrowd",
+  "target": "klaviyo-og",
+  "created_utc": "2026-11-11T23:30:00Z",
+  "updated_utc": "2026-11-11T23:30:00Z",
+  "title": "Cross-company profile IDOR via global profile IDs — attacker with one company's API key reads/modifies another company's subscriber email preferences",
+  "category": "api-authz-hunter",
+  "technique_id": "IDOR-cross-tenant",
+  "object_type": "api-endpoint",
+  "operation": "modify",
+  "delta": "insufficient_access_control",
+  "impact_class": "write",
+  "status": "hypothesis",
+  "confidence": 0.65,
+  "score": 0.60,
+  "target_context": {
+    "case_file": "",
+    "actor": "authenticated-researcher"
+  },
+  "observations": [
+    "Klaviyo assigns profile IDs globally across all organizations — the same email address maps to the same profile ID regardless of which company created it.",
+    "Klaviyo API endpoint GET/PATCH /api/profiles/{id} requires a private API key with profiles:read or profiles:write scope.",
+    "API documentation does not explicitly describe cross-company access control enforcement (company scoping of access control).",
+    "The program explicitly lists 'IDOR on email tracking preference changes' as a focus area.",
+    "Tracking preferences (email subscription status, unsubscribe) are stored as fields on the profile object.",
+    "If profile IDs are global and access control does not enforce company ownership, Company A could read/modify Company B's subscriber preferences via GET/PATCH /api/profiles/{id}."
+  ],
+  "assumptions": [
+    "Klaviyo's profile ID space is shared across all accounts (global UUID namespace).",
+    "The API does not validate that the authenticated company owns the profile being accessed.",
+    "An attacker with any valid Klaviyo API key (even from a free account) can access any profile by ID."
+  ],
+  "supporting_evidence": [
+    "Klaviyo community documentation indicates profiles are addressable by global ID and can appear across multiple company accounts when the same subscriber email is used.",
+    "API docs for GET /api/profiles/{id} show authorization by API key scope but do not mention company-level ownership check.",
+    "The Klaviyo program explicitly names 'IDOR on email tracking preference changes' as a focus — suggesting this class of bug has been a concern.",
+    "Tracking preferences endpoint PATCH /api/profiles/{id} modifies subscription_status and other preference fields."
+  ],
+  "contradicting_evidence": [
+    "Major SaaS platforms typically enforce multi-tenant isolation at the data layer — Klaviyo likely has company-level scoping.",
+    "If this IDOR were obvious, it would likely have been reported by the 298+ prior reporters.",
+    "Cannot confirm profile ID global scope without testing."
+  ],
+  "expected_behavior": "GET/PATCH /api/profiles/{id} should return 403 Forbidden when the profile does not belong to the authenticated company.",
+  "actual_behavior": "Unknown — requires testing with two separate Klaviyo accounts to confirm whether cross-company access is blocked.",
+  "negative_controls": [],
+  "false_positive_conditions": [
+    "Klaviyo may enforce company-level ownership check before returning profile data.",
+    "Profile IDs may be company-scoped (UUID v4 is unique per company, same email gets different IDs per company)."
+  ],
+  "distinguishing_tests": [
+    "1. Create two free Klaviyo accounts (Company A and Company B).",
+    "2. Create a test subscriber profile in Company A — note the profile ID returned.",
+    "3. Authenticate as Company B (using Company B's private API key).",
+    "4. GET /api/profiles/{profile_id_from_company_A} — check if 200 or 403.",
+    "5. If 200: attempt PATCH to modify subscription_status — confirm write access across company boundary."
+  ],
+  "benign_alternatives": [],
+  "validation_status": "not_validated",
+  "potential_impact": "If confirmed: attacker with any free Klaviyo account could mass-unsubscribe subscribers from competitor email lists, mass-read email preferences for surveillance, or modify GDPR-sensitive consent data across company boundaries. P2 under Bugcrowd VRT (IDOR + significant business impact). Payout ~$2,500-5,000.",
+  "demonstrated_impact": "Not yet demonstrated — requires active testing.",
+  "next_research_direction": "Human validation: create two free Klaviyo accounts, test cross-company profile access. If 403 is returned, the IDOR is mitigated. If 200 is returned, escalate to filing.",
+  "testability": 0.9,
+  "reachability": 0.9,
+  "novelty": 0.6,
+  "evidence_support": 0.4,
+  "in_scope": true,
+  "notes": "Confidence 0.65 — below 0.70 threshold. This is the program's most explicit focus area ('IDOR on email tracking preference changes') but requires authenticated testing with two accounts to confirm. Passive research cannot go higher. If confirmed: P2 with significant payout. Register two free accounts and test.",
+  "p_level_estimate": "P2",
+  "payout_estimate": "~$2,500-5,000 (avg program payout $859; P2 typically 3-5x avg)"
+}
