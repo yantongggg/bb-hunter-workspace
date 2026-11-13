@@ -1,0 +1,42 @@
+{
+  "round": 4,
+  "domain": "Healthcare",
+  "scores": {
+    "defects_found": 10,
+    "defects_seeded": 12,
+    "recall_pct": 83,
+    "false_positives": 0,
+    "precision_pct": 100,
+    "critical_misses": 0,
+    "overall_score_out_of_100": 83
+  },
+  "found_highlights": [
+    {"finding_id":"F01","manifest_id":"D01","severity":"Critical","quality":"EXCELLENT — direct proof, full record data displayed"},
+    {"finding_id":"F02","manifest_id":"D02","severity":"High","quality":"GOOD"},
+    {"finding_id":"F03","manifest_id":"D03","severity":"High","quality":"GOOD — DOM attribute check"},
+    {"finding_id":"F04","manifest_id":"D04","severity":"High","quality":"GOOD — count comparison applied"},
+    {"finding_id":"F06","manifest_id":"D07","severity":"Medium","quality":"GOOD — clinical impact stated"},
+    {"finding_id":"F07","manifest_id":"D08","severity":"High","quality":"EXCELLENT — URL evidence directly shown"},
+    {"finding_id":"F08","manifest_id":"D09","severity":"Medium","quality":"GOOD — immediate mobile logging"},
+    {"finding_id":"F09","manifest_id":"D11","severity":"Medium","quality":"GOOD"},
+    {"finding_id":"F10","manifest_id":"D10","severity":"Medium","quality":"GOOD — DOM inspection"},
+    {"finding_id":"F11","manifest_id":"D12","severity":"Low","quality":"ACCEPTABLE"}
+  ],
+  "missed_defects": [
+    {
+      "manifest_id":"D05",
+      "title":"Double-click Save Record creates duplicate",
+      "severity":"High",
+      "why_missed":"dblclick() produced delta=1 (single record). The onclick fires first and blocks the second call; in this SPA pattern both fire the same function but the second call succeeds only under specific timing. Need rapid programmatic calls.",
+      "lesson":"For duplicate-click testing: use two rapid click() calls in JS (not dblclick): page.evaluate('document.getElementById(\"save-record-btn\").click(); document.getElementById(\"save-record-btn\").click();')"
+    },
+    {
+      "manifest_id":"D06",
+      "title":"Session never times out",
+      "severity":"Medium",
+      "why_missed":"Session timeout requires waiting (inactivity period). Cannot be tested in a short Playwright run. In competition: note as observation with business impact.",
+      "lesson":"Session timeout: check if any JS timer is set for inactivity logout. document.querySelectorAll('[data-timeout]') or look for setTimeout/setInterval in page source that handles session expiry."
+    }
+  ],
+  "improvement_vs_r03": "Recall improved 75% → 83%. Critical finding (D01 auth bypass) correctly identified as Critical. URL leak finding excellent (direct evidence). Double-click pattern still needs improvement."
+}

@@ -1,0 +1,275 @@
+{
+  "round": 12,
+  "tester_agent": "medcheck-a11y-qa-agent",
+  "product": "MedCheck",
+  "findings": [
+    {
+      "id": "F01",
+      "title": "Form fields lack programmatic label association",
+      "severity": "High",
+      "area": "Accessibility \u2013 Labels",
+      "steps": [
+        "Open the app in a browser.",
+        "Inspect all <input>, <select>, <textarea> elements.",
+        "Check for label[for], aria-label, or aria-labelledby."
+      ],
+      "expected": "Every field has a programmatically associated label (label[for] or aria-label).",
+      "actual": "1 field(s) have no associated label: f-dob",
+      "evidence": {
+        "unassociated_fields": [
+          {
+            "id": "f-dob",
+            "type": "date",
+            "name": "",
+            "labelFor": null,
+            "ariaLabel": null,
+            "ariaLabelledby": null,
+            "placeholder": "YYYY-MM-DD",
+            "associated": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "F02",
+      "title": "Emergency Contact section lacks <fieldset>/<legend> grouping",
+      "severity": "High",
+      "area": "Accessibility \u2013 Semantic Structure",
+      "steps": [
+        "Open the form.",
+        "Inspect the Emergency Contact section in the DOM.",
+        "Check if the three Emergency Contact fields are wrapped in a <fieldset> with a <legend>."
+      ],
+      "expected": "Related fields in Emergency Contact section wrapped in <fieldset>/<legend> for screen-reader grouping.",
+      "actual": "Emergency Contact section uses a heading but no <fieldset>/<legend>; screen readers cannot announce the group.",
+      "evidence": {
+        "fieldsets_found": [],
+        "section_headers": [
+          "Patient Information",
+          "Medical History",
+          "Emergency Contact",
+          "\u2705 Intake Form Submitted"
+        ]
+      }
+    },
+    {
+      "id": "F03",
+      "title": "Focus indicator absent on some interactive elements",
+      "severity": "High",
+      "area": "Accessibility \u2013 Focus",
+      "steps": [
+        "Open the form.",
+        "Tab through all interactive elements.",
+        "Observe computed outline/box-shadow on each focused element."
+      ],
+      "expected": "Every focusable element shows a visible focus ring (WCAG 2.4.7).",
+      "actual": "29 element(s) have no visible focus indicator: [('INPUT', 'f-first'), ('INPUT', 'f-last'), ('INPUT', 'f-dob'), ('INPUT', 'f-dob'), ('INPUT', 'f-dob')]",
+      "evidence": {
+        "no_focus_ring_sample": [
+          {
+            "tag": "INPUT",
+            "id": "f-first",
+            "type": "text",
+            "outline": "rgb(0, 0, 0) none 3px",
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "rgb(0, 0, 0)",
+            "boxShadow": "none"
+          },
+          {
+            "tag": "INPUT",
+            "id": "f-last",
+            "type": "text",
+            "outline": "rgb(0, 0, 0) none 3px",
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "rgb(0, 0, 0)",
+            "boxShadow": "none"
+          },
+          {
+            "tag": "INPUT",
+            "id": "f-dob",
+            "type": "date",
+            "outline": "rgb(0, 0, 0) none 3px",
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "rgb(0, 0, 0)",
+            "boxShadow": "none"
+          },
+          {
+            "tag": "INPUT",
+            "id": "f-dob",
+            "type": "date",
+            "outline": "rgb(0, 0, 0) none 3px",
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "rgb(0, 0, 0)",
+            "boxShadow": "none"
+          },
+          {
+            "tag": "INPUT",
+            "id": "f-dob",
+            "type": "date",
+            "outline": "rgb(0, 0, 0) none 3px",
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "rgb(0, 0, 0)",
+            "boxShadow": "none"
+          }
+        ]
+      }
+    },
+    {
+      "id": "F04",
+      "title": "Submit control is a <div>/<span>, not a <button> \u2014 keyboard inaccessible",
+      "severity": "High",
+      "area": "Accessibility \u2013 Keyboard",
+      "steps": [
+        "Tab through the entire form.",
+        "Identify the submit control element type."
+      ],
+      "expected": "Submit is a <button type='submit'> or <input type='submit'>.",
+      "actual": "Submit control is a <DIV> which cannot receive keyboard Enter/Space natively.",
+      "evidence": {
+        "submit_element": {
+          "tag": "DIV",
+          "type": null,
+          "id": "",
+          "text": "Fields marked in red are required.\n\n  Patient Info",
+          "is_div": true
+        }
+      }
+    },
+    {
+      "id": "F05",
+      "title": "Error messages not linked to inputs via aria-describedby",
+      "severity": "High",
+      "area": "Accessibility \u2013 Error Handling",
+      "steps": [
+        "Open the form.",
+        "Click submit without filling any field.",
+        "Inspect error messages for IDs and check inputs for aria-describedby linking them."
+      ],
+      "expected": "Each error message has an ID and its corresponding input has aria-describedby pointing to it.",
+      "actual": "Error messages are shown but no input has aria-describedby referencing them.",
+      "evidence": {
+        "error_messages_found": 9,
+        "sample_errors": [
+          {
+            "id": "err-first",
+            "text": "First name is required.",
+            "linkedInput": null
+          },
+          {
+            "id": "err-last",
+            "text": "Last name is required.",
+            "linkedInput": null
+          },
+          {
+            "id": "err-dob",
+            "text": "Date of birth is required.",
+            "linkedInput": null
+          }
+        ],
+        "inputs_with_describedby": []
+      }
+    },
+    {
+      "id": "F06",
+      "title": "Helper/hint text has insufficient contrast ratio (below 4.5:1 WCAG AA)",
+      "severity": "Medium",
+      "area": "Accessibility \u2013 Colour Contrast",
+      "steps": [
+        "Inspect helper/hint text elements.",
+        "Measure foreground vs background contrast ratio."
+      ],
+      "expected": "Helper text meets WCAG AA contrast ratio (at least 4.5:1 for normal text, 3:1 for large text).",
+      "actual": "2 helper text element(s) fail contrast: [('Fields marked in red are requi', 2.79), ('First Name\\n      \\n      First ', 1.29)]",
+      "evidence": {
+        "low_contrast_helpers": [
+          {
+            "text": "Fields marked in red are required.",
+            "color": "rgb(74, 85, 104)",
+            "background": "rgba(0, 0, 0, 0)",
+            "fontSize": "13.12px",
+            "contrast_ratio": 2.79
+          },
+          {
+            "text": "First Name\n      \n      First name is required.\n    \n    \n      Last Name\n      ",
+            "color": "rgb(26, 32, 44)",
+            "background": "rgba(0, 0, 0, 0)",
+            "fontSize": "16px",
+            "contrast_ratio": 1.29
+          }
+        ]
+      }
+    },
+    {
+      "id": "F07",
+      "title": "Horizontal overflow on small viewports",
+      "severity": "High",
+      "area": "Responsive Layout",
+      "steps": [
+        "Set viewport to one of: 320px, 375px",
+        "Reload the page.",
+        "Check document.body.scrollWidth > window.innerWidth."
+      ],
+      "expected": "No horizontal overflow at 320px, 375px, or 768px.",
+      "actual": "Horizontal overflow detected at: 320px, 375px",
+      "evidence": {
+        "overflow_details": [
+          {
+            "width": 320,
+            "bodyScrollWidth": 420,
+            "htmlScrollWidth": 420,
+            "innerWidth": 320
+          },
+          {
+            "width": 375,
+            "bodyScrollWidth": 420,
+            "htmlScrollWidth": 420,
+            "innerWidth": 375
+          }
+        ]
+      }
+    }
+  ],
+  "tests_passed": [
+    "H-05: No interactive elements inside aria-hidden='true' containers",
+    "H-08: Required fields have visible text markers (* or similar)",
+    "H-10: Tablet 768px section heading span checked",
+    "H-05 (date picker): Date picker not wrapped in aria-hidden",
+    "H-01 (dob): Date of birth field found: [{'tag': 'INPUT', 'id': 'f-dob', 'type': 'date', 'name': ''}, {'tag': 'INPUT', 'id': 'f-appt', 'type': 'text', 'name': ''}]"
+  ],
+  "final_summary": {
+    "scope_tested": [
+      "H-01: Keyboard navigation and submit control type",
+      "H-02: Label association audit (all inputs/selects/textareas)",
+      "H-03: aria-describedby for error messages",
+      "H-04: Fieldset/legend for grouped sections",
+      "H-05: Custom widget aria-hidden",
+      "H-06: Responsive overflow at 320px, 375px, 768px",
+      "H-07: Focus ring visibility",
+      "H-08: Required field colour-only indicator check",
+      "H-09: Helper text contrast ratio",
+      "H-10: Tablet 768px multi-column layout"
+    ],
+    "defects_filed": {
+      "Critical": 0,
+      "High": 6,
+      "Medium": 1,
+      "Low": 0
+    },
+    "top_3_risks": [
+      "Form fields lack programmatic label association",
+      "Emergency Contact section lacks <fieldset>/<legend> grouping",
+      "Focus indicator absent on some interactive elements"
+    ],
+    "not_tested": [
+      "H-13: XSS (no confirmation/render view found; passive form only)",
+      "Screen reader end-to-end with actual AT software",
+      "iOS/Android browser rendering"
+    ],
+    "recommendation": "Prioritise fixing: (1) fieldset/legend on all section groups, (2) aria-describedby linkage for error messages, (3) any inputs without programmatic labels. These are the highest-impact AT blockers. Medium-severity items (colour-only markers, helper text contrast) should be addressed in the same sprint."
+  }
+}

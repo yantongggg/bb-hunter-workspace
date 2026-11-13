@@ -5,7 +5,7 @@ import hashlib
 import json
 import math
 import re
-from typing import Any
+from typing import Any, Callable
 from urllib.parse import urlencode
 
 import libbb
@@ -36,7 +36,10 @@ class ExperimentExecutor:
     def __init__(self, *, base_url: str, platform: str, target: str, lab: bool,
                  catalog: SurfaceCatalog, graph: ObservationGraph,
                  auth: AuthContextStore, allow_writes: bool = False,
-                 allow_literals: bool = True, timeout: float = 12):
+                 allow_literals: bool = True, timeout: float = 12,
+                 before_request: Callable[[dict[str, Any], bool], Any] | None = None,
+                 after_request: Callable[[Any, dict[str, Any], dict[str, Any] | None,
+                                          BaseException | None], None] | None = None):
         libbb.require_base(base_url, lab=lab)
         self.base_url = base_url.rstrip("/")
         self.platform = platform
@@ -48,8 +51,11 @@ class ExperimentExecutor:
         self.allow_writes = allow_writes
         self.allow_literals = allow_literals
         self.timeout = timeout
+        self.before_request = before_request
+        self.after_request = after_request
         self.attempted: set[str] = set()
         self.request_count = 0
+        self.state_epoch = 0
 
     def _value(self, binding: dict[str, Any]) -> Any:
         ref = binding.get("value_ref")
@@ -160,8 +166,11 @@ class ExperimentExecutor:
             path += "?" + urlencode(sorted((name, _string(value)) for name, value in query_values.items()))
         libbb.check_path(path)
         body = body_values or None
+        # The durable epoch distinguishes a legitimate transition in a new
+        # state from replay of the same write after a crash in the old state.
+        epoch = self.state_epoch
         request_key = hashlib.sha256(json.dumps(
-            [method, actor, path, body], ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+            [method, actor, path, body, epoch], ensure_ascii=False, sort_keys=True, separators=(",", ":"),
         ).encode()).hexdigest()
         if request_key in self.attempted and not replay:
             raise ValueError("Repeated experiment")
@@ -178,12 +187,18 @@ class ExperimentExecutor:
     def execute_prepared(self, request: dict[str, Any], *, replay: bool = False,
                          legitimate_workflow: bool | None = None) -> dict[str, Any]:
         """Execute a validated request, allowing callers to journal it first."""
-        response = libbb.http_exchange(
-            self.base_url, request["method"], request["path"],
-            self.auth.headers_for(request["actor"]), request["body"], self.timeout,
-            platform=self.platform, target=self.target, lab=self.lab,
-        )
+        ticket = self.before_request(request, replay) if self.before_request else None
         self.request_count += 1
+        try:
+            response = libbb.http_exchange(
+                self.base_url, request["method"], request["path"],
+                self.auth.headers_for(request["actor"]), request["body"], self.timeout,
+                platform=self.platform, target=self.target, lab=self.lab,
+            )
+        except BaseException as exc:
+            if self.after_request:
+                self.after_request(ticket, request, None, exc)
+            raise
         if not replay:
             self.attempted.add(request["key"])
         if legitimate_workflow is None:
@@ -200,7 +215,7 @@ class ExperimentExecutor:
             request_key=request["key"], legitimate_workflow=bool(legitimate_workflow),
         )
         self.catalog.mark_observed(request["endpoint"], request["method"], response["status"], request["actor"])
-        return {
+        result = {
             "request": {key: request[key] for key in (
                 "key", "endpoint", "method", "actor", "path", "bindings", "resource_refs",
             )},
@@ -212,6 +227,11 @@ class ExperimentExecutor:
             },
             "_response_text": response["text"],
         }
+        if request["method"] not in _READ_METHODS and response["status"] < 400:
+            self.state_epoch += 1
+        if self.after_request:
+            self.after_request(ticket, request, result, None)
+        return result
 
 
 def urllib_quote(value: Any) -> str:

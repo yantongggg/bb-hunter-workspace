@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CartPro — Tech Accessories</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f7f8fa;color:#1a202c}
+.bar{background:#1a365d;color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px}
+.bar h1{font-size:1.2rem}
+.bar a{color:#90cdf4;text-decoration:none;cursor:pointer;padding:4px 10px;border-radius:4px}
+.bar a:hover,.bar a.on{background:rgba(255,255,255,.15);color:#fff}
+.cart-badge{background:#e53e3e;color:#fff;border-radius:50%;padding:1px 6px;font-size:.75rem;margin-left:4px}
+.wrap{max-width:960px;margin:24px auto;padding:0 16px}
+.page{display:none}.page.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:24px}
+.prod{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.prod h3{font-size:.95rem;margin-bottom:4px}
+.prod .price{color:#2b6cb0;font-weight:700;margin:6px 0}
+.prod .stock{font-size:.8rem;color:#718096;margin-bottom:8px}
+.btn{padding:8px 16px;border:none;border-radius:4px;cursor:pointer;font-size:.9rem}
+.btn-primary{background:#2b6cb0;color:#fff}
+.btn-sm{padding:4px 10px;font-size:.8rem}
+.btn-danger{background:#e53e3e;color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* BUG D08: cart summary min-width causes mobile overflow */
+.cart-summary{min-width:400px;background:#fff;border-radius:8px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:16px}
+.cart-table{width:100%;border-collapse:collapse}
+.cart-table th,.cart-table td{padding:8px 10px;border-bottom:1px solid #e2e8f0;font-size:.9rem;text-align:left}
+.cart-table th{background:#edf2f7;font-weight:600}
+.qty-ctrl{display:flex;align-items:center;gap:6px}
+.qty-ctrl button{width:26px;height:26px;border:1px solid #cbd5e0;border-radius:4px;background:#fff;cursor:pointer;font-size:1rem}
+input,select{padding:8px;border:1px solid #cbd5e0;border-radius:4px;width:100%;margin-bottom:10px;font-size:.95rem}
+label{display:block;font-size:.85rem;color:#4a5568;margin-bottom:4px}
+.msg{padding:10px;border-radius:4px;margin:8px 0;display:none;font-size:.9rem}
+.ok{background:#c6f6d5;color:#22543d}
+.err{background:#fed7d7;color:#742a2a}
+.section{background:#fff;border-radius:8px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:16px}
+.section h2{font-size:1.05rem;margin-bottom:14px;color:#1a365d}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.col{flex:1;min-width:200px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>🛒 CartPro</h1>
+  <a onclick="nav('shop')" id="n-shop" class="on">Shop</a>
+  <a onclick="nav('cart')" id="n-cart">Cart <span class="cart-badge" id="cart-count">0</span></a>
+  <a onclick="nav('orders')" id="n-orders">Orders</a>
+</div>
+
+<div class="wrap">
+  <!-- SHOP -->
+  <div id="page-shop" class="page on">
+    <div class="section">
+      <h2>Products</h2>
+      <select id="sort-sel" onchange="sortProducts()">
+        <option value="name">Sort: Name A–Z</option>
+        <option value="price-asc">Sort: Price Low–High</option>
+        <option value="price-desc">Sort: Price High–Low</option>
+      </select>
+      <div class="grid" id="prod-grid"></div>
+    </div>
+  </div>
+
+  <!-- CART -->
+  <div id="page-cart" class="page">
+    <div class="cart-summary">
+      <h2>Shopping Cart</h2>
+      <table class="cart-table" id="cart-tbl"><thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead>
+      <tbody id="cart-body"></tbody>
+      </table>
+      <div style="margin-top:12px;">
+        <label for="coupon-in">Promo Code</label>
+        <div style="display:flex;gap:8px">
+          <input id="coupon-in" placeholder="Enter code" style="flex:1">
+          <button class="btn btn-sm btn-primary" onclick="applyCoupon()">Apply</button>
+        </div>
+        <div id="coupon-msg" class="msg"></div>
+      </div>
+      <div id="totals-block" style="margin-top:14px;border-top:1px solid #e2e8f0;padding-top:12px;font-size:.95rem;"></div>
+    </div>
+    <div class="section">
+      <h2>Checkout</h2>
+      <div class="row">
+        <div class="col">
+          <label>Full Name</label>
+          <input id="ch-name" placeholder="Your name">
+        </div>
+        <div class="col">
+          <!-- BUG D09: email field accepts 'user@domain' without TLD -->
+          <label>Email</label>
+          <input id="ch-email" type="email" placeholder="you@example.com">
+        </div>
+      </div>
+      <button class="btn btn-primary" id="place-order-btn" onclick="placeOrder()">Place Order</button>
+      <div id="order-msg" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- ORDERS -->
+  <div id="page-orders" class="page">
+    <div class="section">
+      <h2>My Orders</h2>
+      <table class="cart-table">
+        <thead><tr><th>Order #</th><th>Date</th><th>Items</th><th>Total (MYR)</th><th>Status</th></tr></thead>
+        <tbody id="orders-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- PRODUCTS ----
+const PRODUCTS = [
+  {id:'P001',name:'Mechanical Keyboard',price:149.00,stock:5,img:'⌨️'},
+  {id:'P002',name:'Wireless Mouse',price:59.90,stock:3,img:'🖱️'},
+  {id:'P003',name:'USB-C Hub (7-port)',price:99.90,stock:0,img:'🔌'},
+  {id:'P004',name:'Monitor Arm',price:189.00,stock:2,img:'🖥️'},
+  {id:'P005',name:'Desk Mat (XL)',price:39.90,stock:10,img:'📋'},
+  {id:'P006',name:'Cable Organiser',price:9.99,stock:8,img:'🗂️'},
+];
+
+const SST_RATE = 0.10; // 10% SST
+let cart = [];
+let appliedCoupon = null;
+let orders = [];
+let orderId = 1001;
+let sortPref = 'name';
+
+// ---- NAV ----
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.bar a').forEach(a=>a.classList.remove('on'));
+  document.getElementById('page-'+page).classList.add('on');
+  document.getElementById('n-'+page).classList.add('on');
+  if(page==='cart') renderCart();
+  if(page==='orders') renderOrders();
+  if(page==='shop') renderShop();
+}
+
+// ---- SHOP ----
+function sortProducts() {
+  sortPref = document.getElementById('sort-sel').value;
+  // BUG D12: sortPref is local var — doesn't persist across nav
+  renderShop();
+}
+
+function renderShop() {
+  let prods = [...PRODUCTS];
+  if(sortPref==='price-asc') prods.sort((a,b)=>a.price-b.price);
+  else if(sortPref==='price-desc') prods.sort((a,b)=>b.price-a.price);
+  else prods.sort((a,b)=>a.name.localeCompare(b.name));
+
+  document.getElementById('prod-grid').innerHTML = prods.map(p=>`
+    <div class="prod">
+      <div style="font-size:2rem;margin-bottom:8px">${p.img}</div>
+      <h3>${p.name}</h3>
+      <div class="price">MYR ${p.price.toFixed(2)}</div>
+      <div class="stock">${p.stock>0?'In stock ('+p.stock+')':'Out of stock'}</div>
+      <button class="btn btn-primary btn-sm" onclick="addToCart('${p.id}')">Add to Cart</button>
+    </div>`).join('');
+}
+
+function addToCart(pid) {
+  const prod = PRODUCTS.find(p=>p.id===pid);
+  // BUG D04: no stock check — out-of-stock items can be added
+  const existing = cart.find(c=>c.id===pid);
+  if(existing) existing.qty++;
+  else cart.push({id:pid,name:prod.name,price:prod.price,qty:1});
+  updateBadge();
+  showTemp('Added to cart!');
+}
+
+function showTemp(msg) {
+  const d=document.createElement('div');
+  d.textContent=msg;
+  d.style.cssText='position:fixed;top:16px;right:16px;background:#2b6cb0;color:#fff;padding:10px 16px;border-radius:6px;z-index:999';
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),1800);
+}
+
+function updateBadge() {
+  document.getElementById('cart-count').textContent=cart.reduce((s,c)=>s+c.qty,0);
+}
+
+// ---- CART ----
+function renderCart() {
+  const tbody = document.getElementById('cart-body');
+  if(!cart.length){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:20px;color:#718096">Cart is empty</td></tr>';renderTotals();return;}
+  tbody.innerHTML = cart.map(item=>`
+    <tr>
+      <td>${item.name}</td>
+      <td>MYR ${item.price.toFixed(2)}</td>
+      <td>
+        <div class="qty-ctrl">
+          <button onclick="changeQty('${item.id}',-1)">−</button>
+          <span>${item.qty}</span>
+          <button onclick="changeQty('${item.id}',1)">+</button>
+        </div>
+      </td>
+      <td>MYR ${(item.price*item.qty).toFixed(2)}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="removeItem('${item.id}')">✕</button></td>
+    </tr>`).join('');
+  renderTotals();
+}
+
+function changeQty(pid, delta) {
+  const item = cart.find(c=>c.id===pid);
+  if(!item) return;
+  // BUG D06: allows qty to drop to 0 (should remove item at 0)
+  item.qty = Math.max(0, item.qty + delta);
+  renderCart();
+}
+
+function removeItem(pid) {
+  cart = cart.filter(c=>c.id!==pid);
+  // BUG D10: totals block not immediately re-rendered on remove in some edge cases
+  // (renderCart calls renderTotals — race condition if called during animation)
+  renderCart();
+  updateBadge();
+}
+
+function computeSubtotal() {
+  return cart.reduce((s,c)=>s + c.price*c.qty, 0);
+}
+
+function renderTotals() {
+  const subtotal = computeSubtotal();
+  let discount = 0;
+  if(appliedCoupon) {
+    // BUG D02: discount applied to subtotal BEFORE tax (reduces tax base incorrectly)
+    // in MYR jurisdiction SST should be on full undiscounted amount
+    discount = subtotal * appliedCoupon.rate;
+  }
+  const afterDiscount = subtotal - discount;
+  // BUG D03: SST calculated on discounted subtotal (should be on undiscounted subtotal)
+  const sst = afterDiscount * SST_RATE;
+  // BUG D11: floating point accumulation — 3×9.99 = 29.970000000000003 internally
+  const total = afterDiscount + sst;
+
+  document.getElementById('totals-block').innerHTML = `
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>Subtotal</span><span>MYR ${subtotal.toFixed(2)}</span></div>
+    ${discount>0?`<div style="display:flex;justify-content:space-between;margin-bottom:6px;color:#22543d"><span>Discount (${appliedCoupon.code})</span><span>−MYR ${discount.toFixed(2)}</span></div>`:''}
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>SST 10%</span><span>MYR ${sst.toFixed(2)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-weight:700;font-size:1.05rem;border-top:1px solid #e2e8f0;padding-top:8px"><span>Total</span><span>MYR ${total.toFixed(2)}</span></div>
+  `;
+}
+
+function applyCoupon() {
+  const code = document.getElementById('coupon-in').value.trim().toUpperCase();
+  const COUPONS = {SAVE10:{rate:0.10,label:'10% off'},SAVE20:{rate:0.20,label:'20% off'}};
+  const coupon = COUPONS[code];
+  const msgEl = document.getElementById('coupon-msg');
+  if(!coupon){msgEl.textContent='Invalid code.';msgEl.className='msg err';msgEl.style.display='block';return;}
+  // BUG D07: no check if same coupon already applied — can apply multiple times
+  appliedCoupon = {code, rate: coupon.rate};
+  msgEl.textContent='✅ '+coupon.label+' applied!';
+  msgEl.className='msg ok';
+  msgEl.style.display='block';
+  renderTotals();
+}
+
+// ---- CHECKOUT ----
+function placeOrder() {
+  const name = document.getElementById('ch-name').value.trim();
+  const email = document.getElementById('ch-email').value.trim();
+  if(!name||!email){showOrderMsg('Please fill in all fields.', false);return;}
+  if(!cart.length){showOrderMsg('Cart is empty.', false);return;}
+
+  // BUG D05: Back+resubmit — no history.replaceState, page shows order form again after back
+  // BUG D01: no debounce — double-click creates duplicate orders
+  const subtotal = computeSubtotal();
+  let discount = 0;
+  if(appliedCoupon) discount = subtotal * appliedCoupon.rate;
+  const afterDiscount = subtotal - discount;
+  const sst = afterDiscount * SST_RATE;
+  const total = afterDiscount + sst;
+
+  const order = {
+    id: 'ORD-' + (orderId++),
+    date: new Date().toLocaleDateString('en-MY'),
+    items: cart.map(c=>`${c.name} ×${c.qty}`).join(', '),
+    total: total.toFixed(2),
+    status: 'Confirmed'
+  };
+  orders.push(order);
+  cart = [];
+  appliedCoupon = null;
+  updateBadge();
+  showOrderMsg('✅ Order '+order.id+' confirmed! Total: MYR '+order.total, true);
+}
+
+function showOrderMsg(text, ok) {
+  const el = document.getElementById('order-msg');
+  el.textContent = text;
+  el.className = 'msg '+(ok?'ok':'err');
+  el.style.display = 'block';
+}
+
+// ---- ORDERS ----
+function renderOrders() {
+  document.getElementById('orders-body').innerHTML = orders.length
+    ? orders.map(o=>`<tr><td>${o.id}</td><td>${o.date}</td><td style="font-size:.8rem">${o.items}</td><td>MYR ${o.total}</td><td><span style="color:green">✓ ${o.status}</span></td></tr>`).join('')
+    : '<tr><td colspan="5" style="text-align:center;padding:20px;color:#718096">No orders yet</td></tr>';
+}
+
+// BUG D01: also wire ondblclick so dblclick fires placeOrder twice
+document.addEventListener('DOMContentLoaded', ()=>{
+  renderShop();
+  document.getElementById('place-order-btn').setAttribute('ondblclick','placeOrder()');
+});
+</script>
+</body>
+</html>

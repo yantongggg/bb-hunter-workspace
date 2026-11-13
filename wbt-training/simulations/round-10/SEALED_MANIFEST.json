@@ -1,0 +1,28 @@
+{
+  "round": 10,
+  "domain": "Project Task Manager — TaskBoard",
+  "focus": "Multi-role authorization, state transitions, stale state, audit trail",
+  "note": "TESTER MUST NOT READ THIS FILE.",
+  "seeded_defects": [
+    {"id":"D01","title":"Developer role can edit/reassign any task (no ownership check)","severity":"High","weighted_pts":3,"area":"Authorization"},
+    {"id":"D02","title":"Double-click Save Task creates duplicate task entry","severity":"High","weighted_pts":3,"area":"Idempotency"},
+    {"id":"D03","title":"Viewer role sees all tasks including restricted projects","severity":"High","weighted_pts":3,"area":"Authorization/Visibility"},
+    {"id":"D04","title":"Tasks in Archived project (Beta) can still be created and edited","severity":"High","weighted_pts":3,"area":"State Machine"},
+    {"id":"D05","title":"Dashboard stats not updated after task deletion (stale total count)","severity":"Medium","weighted_pts":2,"area":"UI State/Staleness"},
+    {"id":"D06","title":"Task list table min-width:640px overflows 375px mobile viewport","severity":"High","weighted_pts":3,"area":"Mobile Responsive"},
+    {"id":"D07","title":"Viewer and Developer roles can create new tasks (no role restriction on form)","severity":"High","weighted_pts":3,"area":"Authorization"},
+    {"id":"D08","title":"Audit log missing status-change events (only create/update/delete tracked)","severity":"Medium","weighted_pts":2,"area":"Audit Trail"},
+    {"id":"D09","title":"XSS in task description field (rendered via innerHTML on edit)","severity":"Medium","weighted_pts":2,"area":"Security/XSS"},
+    {"id":"D10","title":"Dashboard 'Active Tasks' count includes tasks from Archived projects","severity":"Medium","weighted_pts":2,"area":"Data Integrity"},
+    {"id":"D11","title":"CSS * { outline: none } removes all focus rings globally","severity":"Medium","weighted_pts":2,"area":"Accessibility"},
+    {"id":"D12","title":"Task author shown as 'undefined' in audit log after role switch","severity":"Low","weighted_pts":1,"area":"Audit/Display"},
+    {"id":"D13","title":"DECOY: Task IDs not sequential after deletes (expected behavior)","severity":null,"decoy":true},
+    {"id":"D14","title":"DECOY: No real-time updates between users (SPA is single-user, by design)","severity":null,"decoy":true},
+    {"id":"D15","title":"DECOY: Archived project still visible in filter dropdown (read access is intentional)","severity":null,"decoy":true}
+  ],
+  "max_weighted_score": 29,
+  "critical_count": 0,
+  "high_count": 6,
+  "medium_count": 5,
+  "low_count": 1
+}

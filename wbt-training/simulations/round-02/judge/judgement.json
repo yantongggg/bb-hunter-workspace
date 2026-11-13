@@ -1,0 +1,52 @@
+{
+  "round": 2,
+  "domain": "Booking",
+  "scores": {
+    "defects_found": 8,
+    "defects_seeded": 12,
+    "recall_pct": 67,
+    "false_positives": 0,
+    "precision_pct": 100,
+    "critical_misses": 2,
+    "overall_score_out_of_100": 71
+  },
+  "found": [
+    {"finding_id":"F02","manifest_id":"D06","title":"End before start","severity_match":true,"quality":"GOOD"},
+    {"finding_id":"F03","manifest_id":"D05","title":"Capacity exceeded","severity_match":true,"quality":"GOOD"},
+    {"finding_id":"F05","manifest_id":"D07","title":"Cancelled in list","severity_match":true,"quality":"ACCEPTABLE"},
+    {"finding_id":"F06","manifest_id":"D10","title":"Past date accepted","severity_match":true,"quality":"GOOD"},
+    {"finding_id":"F07","manifest_id":"D09","title":"Zero-duration","severity_match":true,"quality":"GOOD"},
+    {"finding_id":"F08","manifest_id":"D08","title":"Mobile overflow","severity_match":true,"quality":"EXCELLENT - found and logged immediately"},
+    {"finding_id":"F09","manifest_id":"D12","title":"Date picker accessibility","severity_match":true,"quality":"EXCELLENT - DOM inspection and oracle clear"},
+    {"finding_id":"F10","manifest_id":"D03","title":"TZ display","severity_match":true,"quality":"GOOD"}
+  ],
+  "missed_defects": [
+    {
+      "manifest_id": "D01",
+      "title": "Concurrent double-booking",
+      "severity": "Critical",
+      "why_missed": "Not tested. Requires two simultaneous requests. SPA can partially guard this but server-side check is missing.",
+      "lesson": "Concurrent booking is a standard charter. Test: open two tabs, both book same slot, submit simultaneously. At minimum test: book slot X, cancel, immediately book slot X again without refreshing."
+    },
+    {
+      "manifest_id": "D04",
+      "title": "Back button re-submits booking",
+      "severity": "High",
+      "why_missed": "SPA navigation prevented Back from reaching booking form. In a real app this would be testable. Lesson: multi-page checkout flows must always test Back+resubmit.",
+      "lesson": "In a real server-rendered or multi-page app, always test Back after any form submission. SPA-specific: test the browser refresh or concurrent tab pattern instead."
+    },
+    {
+      "manifest_id": "D11",
+      "title": "Special chars in title truncate calendar display",
+      "severity": "Low",
+      "why_missed": "Not tested. Title input was not tested with special characters.",
+      "lesson": "Always include one test with special characters in every free-text field: <, >, &, ', \" are most impactful."
+    }
+  ],
+  "improvement_vs_r01": "Recall improved 58% → 67%. Back+resubmit was attempted (TC-B02) but SPA navigation pattern meant it couldn't trigger. Mobile finding logged immediately (lesson applied). Zero false positives maintained.",
+  "top_critique": [
+    "Critical miss: D01 concurrent double-booking — most impactful defect, most likely to appear in a real booking system. Must test concurrent slots.",
+    "Special character input testing omitted entirely from all test cases. Add to base charter.",
+    "D04 Back+resubmit: partially attempted but needs server-rendered app context. For SPA: test Page Refresh instead."
+  ]
+}

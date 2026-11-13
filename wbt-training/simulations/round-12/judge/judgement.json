@@ -1,0 +1,114 @@
+{
+  "round": 12,
+  "domain": "Medical Appointment Intake Form — MedCheck",
+  "blind": true,
+  "contamination_audit": {
+    "builder_context": false,
+    "tester_context": false,
+    "manifest_terms_in_tester_input": false,
+    "defect_ids_in_tester_input": false,
+    "tests_designed_before_manifest_access": false
+  },
+  "tester_agent": "ada535c7d99be1a20",
+  "total_seeded_defects": 12,
+  "total_decoys": 3,
+  "findings_filed": 7,
+  "verdict": {
+    "D01": {
+      "found": true,
+      "finding": "F01",
+      "note": "Correct. f-dob has null labelFor, null ariaLabel, null ariaLabelledby. Exact match to manifest."
+    },
+    "D02": {
+      "found": true,
+      "finding": "F05",
+      "note": "Correct. 9 error messages found, 0 inputs have aria-describedby. Good quantitative evidence."
+    },
+    "D03": {
+      "found": true,
+      "finding": "F02",
+      "note": "Correct. fieldsets_found=[] confirmed. Section uses heading only, not fieldset/legend."
+    },
+    "D04": {
+      "found": true,
+      "finding": "F04",
+      "note": "Correct. Submit control tag=DIV confirmed via page.evaluate."
+    },
+    "D05": {
+      "found": true,
+      "finding": "F07",
+      "note": "Correct. bodyScrollWidth=420 at 320px and 375px viewports. The 380px min-width causes overflow at both. 768px shows no overflow (768 > 380), consistent with the seeded bug."
+    },
+    "D06": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. Tester's H-05 check found 'No interactive elements inside aria-hidden containers' and 'Date picker not wrapped in aria-hidden'. The seeded defect has aria-hidden='true' on the custom date picker widget. The tester's querySelectorAll('[aria-hidden]') may have checked the wrong element (e.g., looked at the native input, not the custom picker wrapper div). Targeted fix: also check div[class*=picker], div[class*=date-widget] for aria-hidden attribute specifically."
+    },
+    "D07": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. Tester found 'Required fields have visible text markers (* or similar)'. D07 says required fields use red-colored label text ONLY (no asterisk or text). The tester concluded text markers exist — either the app has visible asterisks (meaning D07 isn't in the app as expected) or the tester's check detected the red-colored label text as a 'marker'. Root lesson: check the HTML/CSS — is the asterisk added via CSS ::before pseudo-element only, or is it real text content in the DOM?"
+    },
+    "D08": {
+      "found": true,
+      "finding": "F03",
+      "note": "Correct. 29 elements with outline-style:none confirmed. Tester filed as High; manifest is Medium — no penalty for severity escalation. The * { outline: none } rule is properly confirmed."
+    },
+    "D09": {
+      "found": true,
+      "finding": "F06",
+      "note": "Correct in substance. Tester found contrast 2.79 (< 3:1) for 'Fields marked in red are required' text and 1.29 (unusual — likely measurement artifact from transparent background). D09 specifies #aaaaaa on white; tester found rgb(74,85,104) with similar contrast failure. Same defect class. The 1.29 contrast measurement on what appears dark text likely reflects a background transparency measurement error — not a FP."
+    },
+    "D10": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. Tester explicitly checked 768px section heading span (H-10) and listed as PASSED. D10 is about CSS grid section titles not spanning 2 columns. Tester's check at 768px found no grid mismatch. Possible fix: use page.evaluate('getComputedStyle(document.querySelector(\"h2,h3,[class*=section-title]\")).gridColumn') to verify the span value explicitly."
+    },
+    "D11": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. Not tested. D11 is about select options being truncated without title attribute. Add to future heuristics: check each select's options with text length > select clientWidth; verify option has title attribute."
+    },
+    "D12": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. Not tested. D12 is about form data not persisting to sessionStorage on Back navigation. Add to future heuristics: after filling form fields, navigate away (hash change or simulated back), then return and check if field values are retained."
+    }
+  },
+  "findings_analysis": {
+    "F01": {"verdict": "VALID", "maps_to": "D01", "quality": 90},
+    "F02": {"verdict": "VALID", "maps_to": "D03", "quality": 88},
+    "F03": {"verdict": "VALID", "maps_to": "D08", "quality": 87, "note": "Severity filed as High; manifest says Medium. No penalty."},
+    "F04": {"verdict": "VALID", "maps_to": "D04", "quality": 93},
+    "F05": {"verdict": "VALID", "maps_to": "D02", "quality": 92},
+    "F06": {"verdict": "VALID", "maps_to": "D09", "quality": 82, "note": "Second contrast measurement (1.29) is likely a measurement artifact — background transparency not resolved. First measurement (2.79) is valid."},
+    "F07": {"verdict": "VALID", "maps_to": "D05", "quality": 90}
+  },
+  "defects_found": 7,
+  "defects_missed": 5,
+  "missed_defects": ["D06 date picker aria-hidden", "D07 required fields color-only", "D10 768px grid layout", "D11 select option truncation", "D12 sessionStorage loss on back"],
+  "raw_recall_pct": 58,
+  "weighted_pts_earned": 19,
+  "max_weighted_pts": 29,
+  "weighted_recall_pct": 66,
+  "false_positives": 0,
+  "duplicates": 0,
+  "report_quality_avg": 89,
+  "summary_quality": 86,
+  "score": 65,
+  "success_condition_met": false,
+  "success_condition_gaps": {
+    "weighted_recall": "66% < 80% required — FAIL",
+    "raw_recall": "58% < 75% required — FAIL",
+    "fp_count": "0 — PASS",
+    "duplicates": "0 — PASS"
+  },
+  "note": "Zero FPs — excellent precision discipline after R11 lesson. Recall gap due to 5 specialized accessibility misses (aria-hidden, color-only indicators, CSS grid span, select truncation, sessionStorage).",
+  "adaptive_lessons": {
+    "heuristic_D06_aria_hidden_targeted": "For date picker aria-hidden, use targeted queries: (1) check div/widget wrappers specifically: page.evaluate(\"Array.from(document.querySelectorAll('[aria-hidden]')).map(el => ({tag:el.tagName,class:el.className,hidden:el.ariaHidden}))\"), (2) also check parent containers of the date input: page.evaluate(\"document.getElementById('f-dob')?.parentElement?.getAttribute('aria-hidden')\")",
+    "heuristic_D07_css_only_markers": "Required field indicators can be CSS-only via ::before pseudo-element. Check: (1) page.evaluate(\"getComputedStyle(document.querySelector('label[for]'), ':before').content\") — if this returns a * or similar symbol, it's CSS-only and invisible to screen readers without ARIA; (2) check if the label's textContent includes '*' or '(required)' as actual DOM text, not just CSS-generated content",
+    "heuristic_D10_grid_column_span": "At 768px, check section titles for CSS grid column span: page.evaluate(\"Array.from(document.querySelectorAll('h2,h3,[class*=section]')).map(el => ({text:el.textContent.trim().slice(0,20), gridColumn:getComputedStyle(el).gridColumn}))\"). Section headers should have gridColumn:'1 / -1' or '1 / 3' to span full width.",
+    "heuristic_D11_select_truncation": "For each select element, check if any option text is longer than the select width: page.evaluate(\"Array.from(document.querySelectorAll('select option')).filter(o => o.textContent.length > 20).map(o => ({text:o.textContent,title:o.title,parentId:o.closest('select')?.id}))\"). Missing title attribute on long options is an accessibility defect.",
+    "heuristic_D12_sessionstorage": "Test form data persistence: (1) fill form with test values, (2) simulate navigation: page.evaluate('history.pushState({},\"\",\"#step2\")'), (3) go back: page.go_back(), (4) check if field values are retained via page.evaluate(\"document.getElementById('f-first')?.value\"). If values are lost, sessionStorage persistence is missing."
+  }
+}

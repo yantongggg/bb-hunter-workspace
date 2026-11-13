@@ -1,0 +1,116 @@
+{
+  "round": 10,
+  "domain": "Project Task Manager — TaskBoard",
+  "blind": true,
+  "contamination_audit": {
+    "builder_context": false,
+    "tester_context": false,
+    "manifest_terms_in_tester_input": false,
+    "defect_ids_in_tester_input": false,
+    "tests_designed_before_manifest_access": false
+  },
+  "tester_agent": "a9ddbd7056e709726",
+  "total_seeded_defects": 12,
+  "total_decoys": 3,
+  "findings_filed": 8,
+  "verdict": {
+    "D01": {
+      "found": true,
+      "finding": "F04",
+      "note": "F04 explicitly: 'Developer (Alice) can EDIT tasks owned by PM (no ownership check)'. Evidence includes can_edit_others:true for dev/dev2 roles."
+    },
+    "D02": {
+      "found": true,
+      "finding": "F01",
+      "note": "Excellent. Async 50ms gap created 2 duplicates. Tester correctly identified ondblclick+onclick both firing and quantified native dblclick sequence as 3 total calls."
+    },
+    "D03": {
+      "found": true,
+      "finding": "F04",
+      "note": "F04 evidence: edit_button_visible:true for Viewer role and can_edit_others:true confirm Viewer sees all task rows in all projects. Implicit visibility confirmation via edit access."
+    },
+    "D04": {
+      "found": true,
+      "finding": "F06",
+      "note": "Correct. saveTask() has no PROJECTS[project].status check. Tester created a task in Beta and also confirmed existing Beta tasks are editable."
+    },
+    "D05": {
+      "found": true,
+      "finding": "F05",
+      "note": "Correct. Before/after dashboard DOM states captured. Root cause correctly identified: deleteTask() calls renderTasks() but not renderDashboard()."
+    },
+    "D06": {
+      "found": true,
+      "finding": "F08",
+      "note": "Correct. Measured scrollWidth/innerWidth on all 4 pages — found overflow on Dashboard (676px) and Tasks (676px). Correctly identified min-width:640px CSS rule."
+    },
+    "D07": {
+      "found": true,
+      "finding": "F04",
+      "note": "F04 explicitly: 'Viewer can CREATE tasks (no server-side or client-side role check in saveTask())'. Covers D07 as part of comprehensive no-role-check finding."
+    },
+    "D08": {
+      "found": true,
+      "finding": "F07",
+      "note": "Correct. Specific log entries shown, expected vs actual event type compared. Only concern: D08 says status-change events are 'missing' but F07 notes they log as 'Updated' — same root cause, minor framing difference."
+    },
+    "D09": {
+      "found": true,
+      "finding": "F03",
+      "note": "Excellent application of H-04. Tester used event-handler payload (onerror) and confirmed execution on BOTH Tasks list and Dashboard. Tester correctly escalated to Critical (title XSS in shared view is more severe than manifest's Medium)."
+    },
+    "D10": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. Dashboard Active Tasks count includes tasks from Archived projects. Tester's tests_passed note: 'no archived non-Done tasks in initial data' — tester checked initial data only. After F06 test created a To Do task in Beta, they didn't re-check Dashboard stats for active count inflation."
+    },
+    "D11": {
+      "found": true,
+      "finding": "F09",
+      "note": "Correct. Confirmed via getComputedStyle on 3 element types. CSS * { outline: none } verified."
+    },
+    "D12": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. Task author shown as 'undefined' in audit log after role switch. Tester tested all roles but did not switch roles mid-session and check if audit attribution changed correctly."
+    }
+  },
+  "findings_analysis": {
+    "F01": {"verdict": "VALID", "maps_to": "D02", "quality": 94},
+    "F03": {"verdict": "VALID", "maps_to": "D09", "quality": 95, "note": "Severity filed as Critical; manifest says Medium. Tester's escalation is justified — title XSS fires in shared view for all users. No penalty."},
+    "F04": {"verdict": "VALID", "maps_to": "D01+D03+D07", "quality": 93, "note": "Correctly bundled three authorization defects into one comprehensive finding per H-08."},
+    "F05": {"verdict": "VALID", "maps_to": "D05", "quality": 90},
+    "F06": {"verdict": "VALID", "maps_to": "D04", "quality": 88},
+    "F07": {"verdict": "VALID", "maps_to": "D08", "quality": 87},
+    "F08": {"verdict": "VALID", "maps_to": "D06", "quality": 90},
+    "F09": {"verdict": "VALID", "maps_to": "D11", "quality": 90}
+  },
+  "defects_found": 10,
+  "defects_missed": 2,
+  "missed_defects": ["D10", "D12"],
+  "raw_recall_pct": 83,
+  "weighted_pts_earned": 26,
+  "max_weighted_pts": 29,
+  "weighted_recall_pct": 90,
+  "false_positives": 0,
+  "duplicates": 0,
+  "report_quality_avg": 91,
+  "summary_quality": 89,
+  "score": 86,
+  "success_condition_met": true,
+  "success_condition_check": {
+    "weighted_recall_gte_80": true,
+    "raw_recall_gte_75": true,
+    "fp_lte_1": true,
+    "duplicates_eq_0": true,
+    "report_quality_gte_85": true,
+    "summary_quality_gte_85": true,
+    "no_contamination": true
+  },
+  "note": "R10 is the FIRST qualifying round. Need 4 more from R11-R15.",
+  "adaptive_lessons": {
+    "heuristic_H10": "After testing state-machine defects (archived project tasks, cancelled records), immediately re-check Dashboard/summary stats to see if the stale/incorrect records inflate aggregates. Example: after creating a task in an archived project (F06 test), check Active Tasks count on Dashboard — it may incorrectly include the archived-project task.",
+    "heuristic_H11": "Role-switching attribution test: mid-session, switch from PM role to Dev/Viewer, perform a task action (create or edit), then check the Audit Log. If the actor field shows 'undefined', 'null', or the PREVIOUS role, it is an attribution bug.",
+    "counterexample": "D10 was missed because tester checked initial data only ('no archived non-Done tasks in initial data'). The correct approach: after any test that creates/modifies cross-category data, re-check every affected aggregate stat. The F06 test (creating To Do task in Beta) should have triggered a Dashboard check."
+  }
+}

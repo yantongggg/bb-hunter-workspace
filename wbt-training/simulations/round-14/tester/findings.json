@@ -1,0 +1,143 @@
+{
+  "round": 14,
+  "tester_agent": "blind-tester-sonnet",
+  "product": "StockList",
+  "findings": [
+    {
+      "id": "F-01",
+      "title": "Discontinued product triggers low-stock alert in header",
+      "severity": "Medium",
+      "area": "Low-Stock Alerts / Header",
+      "steps": [
+        "1. Load the inventory page — note the alert shows 3 products (HDMI Cable 2m, 256GB SSD M.2, Ethernet Cable Cat6)",
+        "2. Navigate to Adjust Stock",
+        "3. Select Keyboard Membrane (SKU-G55H, status: Discontinued, stock: 8, threshold: 5)",
+        "4. Set type: Stock Out, quantity: 6 — this reduces stock from 8 to 2 (below threshold 5)",
+        "5. Click Save Adjustment",
+        "6. Navigate to Inventory page and check the alert banner in the header"
+      ],
+      "expected": "Discontinued products should NOT appear in low-stock alerts per spec: 'Alerts apply only to Active products; Discontinued products should NOT trigger low-stock alerts even if their stock falls below threshold'",
+      "actual": "After reducing SKU-G55H stock to 2 (below threshold 5), the header alert changed to '⚠️ 4 product(s) at or below low-stock threshold: HDMI Cable 2m, 256GB SSD M.2, Keyboard Membrane, Ethernet Cable Cat6' — Keyboard Membrane (Discontinued) is included",
+      "evidence": "page.evaluate(\"document.getElementById('alert-container')?.textContent\") => \"⚠️ 4 product(s) at or below low-stock threshold: HDMI Cable 2m, 256GB SSD M.2, Keyboard Membrane, Ethernet Cable Cat6\""
+    },
+    {
+      "id": "F-02",
+      "title": "Stock level can go below zero — negative stock accepted",
+      "severity": "Medium",
+      "area": "Stock Adjustment",
+      "steps": [
+        "1. Navigate to Adjust Stock",
+        "2. Select USB-C Hub 7-Port (SKU-A47B, current stock: 45)",
+        "3. Set Adjustment Type: Stock Out (Dispatched)",
+        "4. Set Quantity: 100 (would result in stock = 45 - 100 = -55)",
+        "5. Click Save Adjustment; a large-adjustment confirm dialog appears (100 > 50 threshold)",
+        "6. Click Confirm Save in the dialog",
+        "7. Navigate to Inventory and observe stock level for SKU-A47B"
+      ],
+      "expected": "Stock should not go below 0. The spec says '0 is valid — products can be out of stock but still tracked', implying 0 is the valid floor. Negative stock has no business meaning and should be rejected with an error message.",
+      "actual": "Stock went to -55. No validation error was shown. The adjustment succeeded and SKU-A47B now shows stock -55.",
+      "evidence": "page.evaluate(\"document.querySelectorAll('#inv-tbody tr')[0]...\") => SKU-A47B stock: -55 (statusBadge: 'Low Stock')"
+    },
+    {
+      "id": "F-03",
+      "title": "Adjustment history timestamps displayed in raw UTC ISO format instead of user local timezone",
+      "severity": "Medium",
+      "area": "Adjustment History",
+      "steps": [
+        "1. Submit any stock adjustment (or observe pre-seeded history)",
+        "2. Navigate to History page",
+        "3. Observe the Timestamp column",
+        "4. Also click any product row to open the detail view and observe Recent Movements timestamps"
+      ],
+      "expected": "Per spec: 'Timestamps in adjustment history MUST display in the user's local timezone (not raw UTC)'. Example for a user in UTC+8: '2026-11-13 20:06:46' or 'Nov 13, 2026, 8:06 PM'",
+      "actual": "History timestamps are shown verbatim as UTC ISO 8601 strings with Z suffix: '2026-11-08T14:15:00.000Z', '2026-11-05T10:30:00.000Z', '2026-11-01T08:00:00.000Z'. Detail view Recent Movements also shows UTC: '2026-11-13T12:06:46.670Z'. The local timezone offset is -480 minutes (UTC+8), so times are 8 hours behind local.",
+      "evidence": "page.evaluate timestamp extraction => utcTimestamps: [\"2026-11-08T14:15:00.000Z\", \"2026-11-05T10:30:00.000Z\", \"2026-11-01T08:00:00.000Z\"]. Detail view detHistHTML also contains raw UTC: '2026-11-13T12:06:46.670Z'"
+    },
+    {
+      "id": "F-04",
+      "title": "Double-click on Save Adjustment creates duplicate history records",
+      "severity": "Medium",
+      "area": "Stock Adjustment",
+      "steps": [
+        "1. Navigate to Adjust Stock",
+        "2. Select any product (e.g. Laptop Stand Aluminium, SKU-M20N)",
+        "3. Set Adjustment Type and Quantity: 3",
+        "4. Double-click the Save Adjustment button with 50ms between clicks (H-01 protocol)",
+        "5. Navigate to History page and count the new records",
+        "6. Also note: the button has an explicit ondblclick='saveAdjustment()' attribute making real user double-clicks also vulnerable"
+      ],
+      "expected": "Exactly 1 new adjustment record in history (save should be idempotent against double-click)",
+      "actual": "2 records created from one double-click. History went from 5 rows to 7 rows (diff: 2). Both records show the same qty=3 adjustment, timestamps 52ms apart. The button HTML also has ondblclick='saveAdjustment()' which means a natural double-click fires the save handler 3 times (click + click + dblclick).",
+      "evidence": "History rows before: 5; after double-click: 7 (diff: 2). Detail view shows two records for the same product with timestamps '2026-11-13T12:06:45.341Z' and '2026-11-13T12:06:45.289Z', 52ms apart. Button HTML: onclick=\"saveAdjustment()\" ondblclick=\"saveAdjustment()\""
+    },
+    {
+      "id": "F-05",
+      "title": "Stored XSS in adjustment reason field — executes in History and Detail views",
+      "severity": "High",
+      "area": "Stock Adjustment / Adjustment History / Product Detail",
+      "steps": [
+        "1. Navigate to Adjust Stock",
+        "2. Select any product (e.g. Laptop Stand Aluminium, SKU-M20N)",
+        "3. Set Quantity: 1",
+        "4. In the Reason field (optional), enter: <img src=x onerror=\"document.title='XSS-CONFIRMED'\">",
+        "5. Click Save Adjustment",
+        "6. Navigate to History page — observe document.title changes to 'XSS-CONFIRMED'",
+        "7. Navigate to Inventory and click on the adjusted product to open the detail view — XSS fires again from Recent Movements"
+      ],
+      "expected": "The reason field content should be HTML-escaped when rendered in history/detail views. User input must never be injected as raw innerHTML.",
+      "actual": "XSS payload executed on both the global History page and the product detail view's Recent Movements table. document.title changed to 'XSS-CONFIRMED'. The reason cell innerHTML is '<img src=\"x\" onerror=\"document.title=\\'XSS-CONFIRMED\\'\">'. The app uses innerHTML to render reason values without sanitization. As a warehouse tool used by multiple staff members, this is a stored XSS with cross-user impact.",
+      "evidence": "document.title => 'XSS-CONFIRMED' on History page. reasonCells[0].innerHTML => '<img src=\"x\" onerror=\"document.title=\\'XSS-CONFIRMED\\'\">'. detHistHTML contains the img tag unescaped."
+    },
+    {
+      "id": "F-06",
+      "title": "Horizontal overflow at 375px mobile viewport on Inventory and History pages",
+      "severity": "Low",
+      "area": "Mobile Responsiveness",
+      "steps": [
+        "1. Set viewport to 375x812 (standard mobile, e.g. iPhone SE)",
+        "2. Navigate to Inventory page",
+        "3. Navigate to History page",
+        "4. Check document.body.scrollWidth vs window.innerWidth"
+      ],
+      "expected": "No horizontal scroll at 375px — all content should fit within viewport width",
+      "actual": "Horizontal overflow on both pages. Inventory: body.scrollWidth=736 vs innerWidth=375 (overflow: 361px). History page also overflows. Root cause: CSS class .inv-wrap has min-width:700px, forcing the table to extend beyond the mobile viewport. Adjust Stock page works correctly (no overflow).",
+      "evidence": "page.evaluate => inventory: {bodyScrollWidth:736, innerWidth:375, hasOverflow:true, table:{scrollWidth:700}}; history: {bodyScrollWidth:736, innerWidth:375, hasOverflow:true}"
+    },
+    {
+      "id": "F-07",
+      "title": "Focus rings globally suppressed via CSS — keyboard accessibility broken",
+      "severity": "Low",
+      "area": "Accessibility",
+      "steps": [
+        "1. Run H-22 CSS stylesheet scan",
+        "2. Filter for rules with outline:none or outlineStyle:none"
+      ],
+      "expected": "Focus rings should remain visible for keyboard/assistive-technology users to track focus position",
+      "actual": "The global CSS rule '* { outline: none }' removes focus rings from every element including buttons, inputs, selects, and links. All interactive controls in the app are inaccessible to keyboard-only users.",
+      "evidence": "page.evaluate H-22 => [{\"selector\":\"*\",\"outline\":\"none\",\"outlineStyle\":\"none\"}]"
+    }
+  ],
+  "tests_passed": [
+    "TEST 1 INITIAL STATE: Discontinued product (Keyboard Membrane, stock=8, threshold=5) correctly absent from initial alert when stock is above threshold. Alert correctly shows only Active products below threshold.",
+    "TEST 2 PARTIAL: Small adjustments (amount <= 50) do not trigger confirmation dialog — consistent with spec 'Confirmation dialog only required for adjustments of more than 50 units'.",
+    "TEST 3 CONFIRM DIALOG: Confirmation dialog correctly appears for adjustments > 50 units (tested with qty=100 out).",
+    "TEST 5 NOTES FIELD: No separate product notes field is editable by users in this UI; XSS vector is confined to the reason/adjustment field (tested separately as F-05).",
+    "TEST 6 ADJUST FORM MOBILE: Adjust Stock page correctly fits within 375px viewport with no horizontal overflow.",
+    "TEST 4 HEADER REFRESH: SKU count correctly remains at 7 throughout testing; header stats reflect current state.",
+    "SEARCH CASE-SENSITIVE: (by design per spec — not tested for defects)",
+    "ZERO STOCK VALID: SKU-C88D shows stock 0 and is tracked correctly (Out of Stock badge, included in alerts) — matches spec 'stock level of 0 is valid'",
+    "CATEGORY FILTER SHOW-ALL: Default filter shows all 7 products when no category selected — matches spec 'show-all is the intended default'",
+    "REASON FIELD OPTIONAL: Adjustments succeed without entering a reason — matches spec 'Reason field is optional'"
+  ],
+  "final_summary": {
+    "scope_tested": "Low-stock alerts for discontinued products (Test 1), negative stock floor (Test 2), adjustment history timezone (Test 3), header stats refresh (Test 4), XSS in reason field (Test 5), mobile overflow at 375px (Test 6), double-click save idempotency (Test 7), focus ring accessibility (H-22), confirmation dialog threshold (spec), search case-sensitivity (spec), zero stock validity (spec), optional reason field (spec), category filter default (spec)",
+    "defects_filed": 7,
+    "top_3_risks": [
+      "F-05: Stored XSS in adjustment reason field — executes in History and Detail views (High) — all warehouse staff exposed to payload injected by any other user",
+      "F-01: Discontinued product triggers low-stock alert (Medium) — misleads operations staff about which active products need restocking",
+      "F-04: Double-click on Save Adjustment creates duplicate history records (Medium) — corrupts inventory audit trail and can cause incorrect stock counts"
+    ],
+    "not_tested": "Pagination behavior (only 7 products loaded — no pagination visible), status change workflow (no UI for changing product status found), product creation/deletion, search interaction with pagination, Last Updated column format verification (stated UTC by design), session persistence across browser restart, concurrent user scenarios",
+    "recommendation": "7 defects found — do NOT release without fixing F-05 (stored XSS, High severity). F-01, F-02, F-03, F-04 are Medium severity and should also be fixed before production use. F-06 and F-07 are Low severity accessibility/UX issues for a later sprint."
+  }
+}

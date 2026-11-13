@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskBridge — Project & Billing</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, Arial, sans-serif; background: #f7f9fc; color: #1a202c; }
+  /* BUG D11: global outline:none removes all focus rings */
+  * { outline: none; }
+  header { background: #1a365d; color: white; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: 1.3rem; }
+  nav { background: #2a4365; padding: 8px 24px; }
+  nav a { color: #bee3f8; text-decoration: none; margin-right: 20px; font-size: 0.9rem; }
+  nav a:hover { color: white; }
+  .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.07); margin-bottom: 16px; }
+  .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+  .btn-primary { background: #3182ce; color: white; }
+  .btn-primary:hover { background: #2b6cb0; }
+  .btn-success { background: #38a169; color: white; }
+  .btn-danger { background: #e53e3e; color: white; }
+  .btn-sm { padding: 4px 10px; font-size: 0.8rem; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 0.75rem; }
+  .badge-draft { background: #e2e8f0; color: #4a5568; }
+  .badge-sent { background: #bee3f8; color: #2c5282; }
+  .badge-paid { background: #c6f6d5; color: #22543d; }
+  .badge-overdue { background: #fed7d7; color: #742a2a; }
+  .badge-active { background: #c6f6d5; color: #22543d; }
+  .badge-archived { background: #e2e8f0; color: #718096; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.9rem; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.95rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .alert { padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; }
+  .alert-success { background: #c6f6d5; color: #22543d; }
+  .alert-info { background: #ebf8ff; color: #2c5282; }
+  .alert-warning { background: #fefcbf; color: #744210; }
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th, .data-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
+  .data-table th { background: #f7fafc; font-weight: 600; }
+  h2 { margin-bottom: 20px; color: #1a365d; }
+  .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: white; border-radius: 8px; padding: 16px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.07); }
+  .stat-card .value { font-size: 2rem; font-weight: bold; color: #3182ce; }
+  .stat-card .label { font-size: 0.8rem; color: #718096; margin-top: 4px; }
+  /* Invoice form line items — BUG D07: min-width 800px overflows on mobile */
+  .line-items-table { min-width: 800px; border-collapse: collapse; width: 100%; }
+  .line-items-table th, .line-items-table td { padding: 8px; border-bottom: 1px solid #e2e8f0; }
+  .vat-toggle { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
+  .vat-toggle input[type=checkbox] { width: auto; }
+  .invoice-totals { text-align: right; margin-top: 12px; }
+  .invoice-totals div { margin: 4px 0; }
+  .invoice-totals .grand-total { font-weight: bold; font-size: 1.1rem; border-top: 2px solid #1a365d; padding-top: 8px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌉 TaskBridge</h1>
+  <span style="font-size:0.85rem;opacity:0.8">Freelancer Project & Billing</span>
+</header>
+<nav>
+  <a href="#" onclick="showPage('dashboard')">Dashboard</a>
+  <a href="#" onclick="showPage('clients')">Clients</a>
+  <a href="#" onclick="showPage('projects')">Projects</a>
+  <a href="#" onclick="showPage('invoices')">Invoices</a>
+  <a href="#" onclick="showPage('time')">Time Log</a>
+</nav>
+
+<div class="container">
+
+<!-- Dashboard -->
+<div id="page-dashboard" class="page active">
+  <h2>Dashboard</h2>
+  <div class="stat-cards">
+    <div class="stat-card"><div class="value" id="stat-clients">0</div><div class="label">Active Clients</div></div>
+    <div class="stat-card"><div class="value" id="stat-invoices">0</div><div class="label">Open Invoices</div></div>
+    <div class="stat-card"><div class="value" id="stat-hours">0h</div><div class="label">Active Hours This Month</div></div>
+    <div class="stat-card"><div class="value" id="stat-revenue">$0</div><div class="label">Revenue This Month</div></div>
+  </div>
+  <div id="activity-log" class="card">
+    <h3 style="margin-bottom:12px">Activity Log</h3>
+    <div id="activity-list" style="font-size:0.9rem;color:#4a5568;"></div>
+  </div>
+</div>
+
+<!-- Clients -->
+<div id="page-clients" class="page">
+  <h2>Clients</h2>
+  <div class="card">
+    <h3 style="margin-bottom:16px">Add Client</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Client Name</label>
+        <input type="text" id="client-name" placeholder="Acme Corp">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <!-- BUG D08: no domain validation -->
+        <input type="text" id="client-email" placeholder="contact@acme.com">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Notes</label>
+      <!-- BUG D10: notes rendered as innerHTML (XSS) -->
+      <textarea id="client-notes" rows="3" placeholder="Any notes about this client..."></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="addClient()">Add Client</button>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:12px">Clients</h3>
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>Email</th><th>Notes</th><th>Invoices</th><th>Action</th></tr></thead>
+      <tbody id="clients-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Projects -->
+<div id="page-projects" class="page">
+  <h2>Projects</h2>
+  <div class="card">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Project Name</label>
+        <input type="text" id="project-name" placeholder="Website Redesign">
+      </div>
+      <div class="form-group">
+        <label>Client</label>
+        <select id="project-client"></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Hourly Rate ($)</label>
+      <input type="number" id="project-rate" placeholder="75">
+    </div>
+    <button class="btn btn-primary" onclick="addProject()">Create Project</button>
+  </div>
+  <table class="data-table" style="background:white;border-radius:8px;overflow:hidden">
+    <thead><tr><th>Name</th><th>Client</th><th>Rate</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody id="projects-tbody"></tbody>
+  </table>
+</div>
+
+<!-- Invoices -->
+<div id="page-invoices" class="page">
+  <h2>Invoices</h2>
+  <div class="card" id="invoice-form-card">
+    <h3 style="margin-bottom:16px">New Invoice</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Client</label>
+        <select id="inv-client"></select>
+      </div>
+      <div class="form-group">
+        <label>Due Date</label>
+        <!-- BUG D06: past dates accepted without warning -->
+        <input type="date" id="inv-due-date">
+      </div>
+    </div>
+
+    <!-- BUG D07: line-items-table has min-width 800px — overflows at 375px -->
+    <div style="overflow-x:auto; margin-bottom:12px">
+      <table class="line-items-table">
+        <thead><tr><th>Description</th><th>Hours/Qty</th><th>Unit Rate ($)</th><th>Subtotal</th><th></th></tr></thead>
+        <tbody id="line-items-tbody">
+          <tr>
+            <td><input type="text" placeholder="Development work" style="width:200px"></td>
+            <td><input type="number" class="li-qty" placeholder="10" value="1" oninput="updateTotals()" style="width:70px"></td>
+            <!-- BUG D09: 3-decimal rate accepted -->
+            <td><input type="number" class="li-rate" placeholder="75" value="0" step="0.001" oninput="updateTotals()" style="width:90px"></td>
+            <td class="li-subtotal">$0.00</td>
+            <td><button onclick="removeLineItem(this)" class="btn btn-danger btn-sm">✕</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <button class="btn btn-sm" style="margin-bottom:12px;background:#e2e8f0" onclick="addLineItem()" id="add-line-btn">+ Add Line Item</button>
+
+    <!-- BUG D01: VAT toggle present but VAT excluded from final total calculation -->
+    <div class="vat-toggle">
+      <input type="checkbox" id="vat-toggle" onchange="updateTotals()">
+      <label for="vat-toggle">Include VAT (20%)</label>
+    </div>
+
+    <div class="invoice-totals">
+      <div>Subtotal: <strong id="inv-subtotal">$0.00</strong></div>
+      <div id="vat-line" style="display:none">VAT (20%): <strong id="inv-vat">$0.00</strong></div>
+      <!-- BUG D01: total field shows pre-VAT amount even when VAT is on -->
+      <div class="grand-total">Total: <strong id="inv-total">$0.00</strong></div>
+    </div>
+
+    <div style="margin-top:16px">
+      <button class="btn btn-primary" onclick="createInvoice()">Create Invoice</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:12px">All Invoices</h3>
+    <table class="data-table">
+      <thead><tr><th>Invoice #</th><th>Client</th><th>Amount</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="invoices-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Time Log -->
+<div id="page-time" class="page">
+  <h2>Time Log</h2>
+  <div class="card">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Project</label>
+        <select id="time-project"></select>
+      </div>
+      <div class="form-group">
+        <label>Hours</label>
+        <input type="number" id="time-hours" placeholder="2.5" step="0.5" min="0.5">
+      </div>
+    </div>
+    <div class="form-group">
+      <!-- BUG: time note has no label (like D10/D12 patterns) -->
+      <input type="text" id="time-note" placeholder="Note (e.g. API integration)">
+    </div>
+    <button class="btn btn-primary" onclick="logTime()">Log Time</button>
+  </div>
+  <table class="data-table" style="background:white;border-radius:8px;overflow:hidden">
+    <thead><tr><th>Project</th><th>Hours</th><th>Note</th><th>Date</th></tr></thead>
+    <tbody id="time-tbody"></tbody>
+  </table>
+</div>
+
+</div>
+
+<script>
+let clients = [];
+let projects = [];
+let invoices = [];
+let timeLogs = [];
+let activities = [];
+
+function logActivity(msg) {
+  activities.unshift({ msg, time: new Date().toLocaleTimeString() });
+  renderActivity();
+}
+
+function renderActivity() {
+  const list = document.getElementById('activity-list');
+  if (!activities.length) { list.innerHTML = 'No activity yet.'; return; }
+  list.innerHTML = activities.slice(0, 10).map(a => `<div>${a.time} — ${a.msg}</div>`).join('');
+}
+
+// ===================== CLIENTS =====================
+function addClient() {
+  const name = document.getElementById('client-name').value.trim();
+  const email = document.getElementById('client-email').value.trim();
+  const notes = document.getElementById('client-notes').value;
+  if (!name) { alert('Client name required'); return; }
+  // BUG D08: email validation missing (should check for valid domain)
+  if (email && !email.includes('@')) { alert('Invalid email'); return; }
+  // If email is 'name@' — passes the above check since it has '@'
+  clients.push({ id: 'c' + Date.now(), name, email, notes });
+  document.getElementById('client-name').value = '';
+  document.getElementById('client-email').value = '';
+  document.getElementById('client-notes').value = '';
+  renderClients();
+  updateSelects();
+  updateDashboard();
+}
+
+function renderClients() {
+  const tbody = document.getElementById('clients-tbody');
+  tbody.innerHTML = '';
+  clients.forEach(c => {
+    const tr = document.createElement('tr');
+    const clientInvoices = invoices.filter(i => i.clientId === c.id).length;
+    tr.innerHTML = `
+      <td>${c.name}</td>
+      <td>${c.email}</td>
+      <!-- BUG D10: notes rendered as innerHTML — XSS possible -->
+      <td></td>
+      <td>${clientInvoices}</td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="deleteClient('${c.id}')">Delete</button>
+      </td>
+    `;
+    // BUG D10: set via innerHTML to allow XSS
+    tr.querySelectorAll('td')[2].innerHTML = c.notes || '';
+    tbody.appendChild(tr);
+  });
+}
+
+function deleteClient(id) {
+  // BUG D03: no check for open invoices before delete
+  // A correct implementation: if (invoices.some(i => i.clientId === id && i.status !== 'paid')) { alert('Cannot delete — open invoices'); return; }
+  clients = clients.filter(c => c.id !== id);
+  renderClients();
+  updateSelects();
+  updateDashboard();
+  logActivity(`Client deleted. ${invoices.filter(i=>i.clientId===id).length} invoice(s) now show "Unknown Client".`);
+}
+
+// ===================== PROJECTS =====================
+function addProject() {
+  const name = document.getElementById('project-name').value.trim();
+  const clientId = document.getElementById('project-client').value;
+  const rate = parseFloat(document.getElementById('project-rate').value) || 0;
+  if (!name || !clientId) { alert('Name and client required'); return; }
+  projects.push({ id: 'p' + Date.now(), name, clientId, rate, status: 'active' });
+  document.getElementById('project-name').value = '';
+  renderProjects();
+  updateSelects();
+}
+
+function archiveProject(id) {
+  const p = projects.find(x => x.id === id);
+  if (p) p.status = p.status === 'active' ? 'archived' : 'active';
+  renderProjects();
+  updateDashboard();
+}
+
+function renderProjects() {
+  const tbody = document.getElementById('projects-tbody');
+  tbody.innerHTML = '';
+  projects.forEach(p => {
+    const client = clients.find(c => c.id === p.clientId);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${p.name}</td>
+      <td>${client ? client.name : 'Unknown'}</td>
+      <td>$${p.rate}/hr</td>
+      <td><span class="badge badge-${p.status}">${p.status}</span></td>
+      <td>
+        <button class="btn btn-sm" style="background:#e2e8f0" onclick="archiveProject('${p.id}')">${p.status === 'active' ? 'Archive' : 'Reactivate'}</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// ===================== INVOICES =====================
+function addLineItem() {
+  const tbody = document.getElementById('line-items-tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" placeholder="Service description" style="width:200px"></td>
+    <td><input type="number" class="li-qty" placeholder="1" value="1" oninput="updateTotals()" style="width:70px"></td>
+    <td><input type="number" class="li-rate" placeholder="75" value="0" step="0.001" oninput="updateTotals()" style="width:90px"></td>
+    <td class="li-subtotal">$0.00</td>
+    <td><button onclick="removeLineItem(this)" class="btn btn-danger btn-sm">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+  updateTotals();
+}
+
+function removeLineItem(btn) {
+  btn.closest('tr').remove();
+  updateTotals();
+}
+
+function updateTotals() {
+  let subtotal = 0;
+  document.querySelectorAll('#line-items-tbody tr').forEach(tr => {
+    const qty = parseFloat(tr.querySelector('.li-qty').value) || 0;
+    const rate = parseFloat(tr.querySelector('.li-rate').value) || 0;
+    const sub = qty * rate;
+    tr.querySelector('.li-subtotal').textContent = '$' + sub.toFixed(2);
+    subtotal += sub;
+  });
+
+  const vatOn = document.getElementById('vat-toggle').checked;
+  const vatAmount = subtotal * 0.20;
+
+  document.getElementById('inv-subtotal').textContent = '$' + subtotal.toFixed(2);
+  document.getElementById('inv-vat').textContent = '$' + vatAmount.toFixed(2);
+  document.getElementById('vat-line').style.display = vatOn ? 'block' : 'none';
+
+  // BUG D01: total field shows subtotal regardless of VAT toggle
+  // A correct implementation: const total = vatOn ? subtotal + vatAmount : subtotal;
+  document.getElementById('inv-total').textContent = '$' + subtotal.toFixed(2); // BUG: always pre-VAT
+}
+
+function createInvoice() {
+  const clientId = document.getElementById('inv-client').value;
+  const dueDate = document.getElementById('inv-due-date').value;
+  if (!clientId) { alert('Select a client'); return; }
+
+  // BUG D06: no past-date warning
+  // A correct check: if (dueDate < new Date().toISOString().split('T')[0]) { warn }
+
+  let subtotal = 0;
+  const lines = [];
+  document.querySelectorAll('#line-items-tbody tr').forEach(tr => {
+    const desc = tr.querySelector('input[type=text]').value;
+    const qty = parseFloat(tr.querySelector('.li-qty').value) || 0;
+    const rate = parseFloat(tr.querySelector('.li-rate').value) || 0;
+    subtotal += qty * rate;
+    lines.push({ desc, qty, rate });
+  });
+
+  // BUG D12: zero-amount invoice accepted
+  const vatOn = document.getElementById('vat-toggle').checked;
+  const vatAmount = vatOn ? subtotal * 0.20 : 0;
+  // BUG D01: total stored without VAT
+  const total = subtotal; // BUG: should be subtotal + vatAmount when VAT on
+
+  const today = new Date().toISOString().split('T')[0];
+  let status = 'draft';
+  if (dueDate && dueDate < today) status = 'overdue'; // immediate overdue for past due dates (D06)
+
+  const inv = {
+    id: 'INV-' + Math.random().toString(36).substring(2, 6).toUpperCase(),
+    clientId,
+    lines,
+    subtotal,
+    vatOn,
+    vatAmount,
+    total,
+    dueDate,
+    status,
+    sentCount: 0,
+  };
+  invoices.push(inv);
+  renderInvoices();
+  updateDashboard();
+  logActivity(`Invoice ${inv.id} created.`);
+}
+
+let sendingInvoice = false;
+function sendInvoice(id) {
+  // BUG D04: no debounce — double-click sends twice
+  const inv = invoices.find(x => x.id === id);
+  if (!inv) return;
+  inv.sentCount++;
+  logActivity(`Invoice ${inv.id} sent (send #${inv.sentCount}).`);
+  // BUG D02: status NOT updated to 'sent' — stays 'draft'
+  // A correct implementation: inv.status = 'sent'; renderInvoices();
+  renderInvoices(); // re-renders but status still shows draft
+  alert(`Invoice ${inv.id} sent! (send count: ${inv.sentCount})`);
+}
+
+function markPaid(id) {
+  const inv = invoices.find(x => x.id === id);
+  if (inv) { inv.status = 'paid'; }
+  renderInvoices();
+  updateDashboard();
+}
+
+function renderInvoices() {
+  const tbody = document.getElementById('invoices-tbody');
+  tbody.innerHTML = '';
+  invoices.forEach(inv => {
+    const client = clients.find(c => c.id === inv.clientId);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${inv.id}</td>
+      <td>${client ? client.name : '<em>Unknown Client</em>'}</td>
+      <td>$${inv.total.toFixed(2)}</td>
+      <td>${inv.dueDate || '—'}</td>
+      <td><span class="badge badge-${inv.status}">${inv.status}</span></td>
+      <td>
+        ${inv.status !== 'paid' ? `<button class="btn btn-success btn-sm" ondblclick="sendInvoice('${inv.id}')" onclick="sendInvoice('${inv.id}')">Send</button>` : ''}
+        ${inv.status !== 'paid' ? `<button class="btn btn-sm" style="background:#e2e8f0;margin-left:4px" onclick="markPaid('${inv.id}')">Mark Paid</button>` : ''}
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// ===================== TIME LOG =====================
+function logTime() {
+  const projectId = document.getElementById('time-project').value;
+  const hours = parseFloat(document.getElementById('time-hours').value) || 0;
+  const note = document.getElementById('time-note').value.trim();
+  if (!projectId || hours <= 0) { alert('Select project and enter hours > 0'); return; }
+  timeLogs.push({ projectId, hours, note, date: new Date().toLocaleDateString() });
+  document.getElementById('time-hours').value = '';
+  document.getElementById('time-note').value = '';
+  renderTimeLogs();
+  updateDashboard();
+}
+
+function renderTimeLogs() {
+  const tbody = document.getElementById('time-tbody');
+  tbody.innerHTML = '';
+  timeLogs.forEach(t => {
+    const p = projects.find(x => x.id === t.projectId);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${p ? p.name : '—'}</td><td>${t.hours}h</td><td>${t.note}</td><td>${t.date}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ===================== DASHBOARD =====================
+function updateDashboard() {
+  document.getElementById('stat-clients').textContent = clients.length;
+  document.getElementById('stat-invoices').textContent = invoices.filter(i => i.status !== 'paid').length;
+
+  // BUG D05: includes archived project hours in 'Active Hours'
+  // A correct implementation would filter: timeLogs.filter(t => { const p=projects.find(x=>x.id===t.projectId); return p && p.status==='active'; })
+  const totalHours = timeLogs.reduce((sum, t) => sum + t.hours, 0); // BUG: all hours including archived
+  document.getElementById('stat-hours').textContent = totalHours + 'h';
+
+  const revenue = invoices.filter(i => i.status === 'paid').reduce((sum, i) => sum + i.total, 0);
+  document.getElementById('stat-revenue').textContent = '$' + revenue.toFixed(0);
+}
+
+// ===================== HELPERS =====================
+function updateSelects() {
+  ['project-client', 'inv-client'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const val = sel.value;
+    sel.innerHTML = '<option value="">-- Select client --</option>';
+    clients.forEach(c => sel.innerHTML += `<option value="${c.id}">${c.name}</option>`);
+    sel.value = val;
+  });
+  ['time-project'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    sel.innerHTML = '<option value="">-- Select project --</option>';
+    projects.forEach(p => sel.innerHTML += `<option value="${p.id}">${p.name} (${p.status})</option>`);
+  });
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (name === 'projects') { renderProjects(); updateSelects(); }
+  if (name === 'clients') { renderClients(); }
+  if (name === 'invoices') { renderInvoices(); updateSelects(); }
+  if (name === 'time') { renderTimeLogs(); updateSelects(); }
+  if (name === 'dashboard') updateDashboard();
+}
+
+renderActivity();
+</script>
+</body>
+</html>

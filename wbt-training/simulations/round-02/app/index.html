@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeetSpace — Room Booking</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f0f4f8; color: #2d3748; }
+  header { background: #2b6cb0; color: white; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: 1.3rem; }
+  nav { background: #2c5282; padding: 8px 24px; }
+  nav a { color: #bee3f8; text-decoration: none; margin-right: 20px; font-size: 0.9rem; }
+  nav a:hover { color: white; }
+  .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; }
+  .btn { padding: 8px 18px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+  .btn-primary { background: #2b6cb0; color: white; }
+  .btn-primary:hover { background: #2c5282; }
+  .btn-danger { background: #e53e3e; color: white; }
+  .btn-sm { padding: 4px 10px; font-size: 0.8rem; }
+  .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .room-card { background: white; border-radius: 8px; padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .room-emoji { font-size: 2.5rem; margin-bottom: 8px; }
+  .room-name { font-weight: bold; font-size: 1.1rem; }
+  .room-cap { color: #718096; font-size: 0.85rem; margin: 4px 0; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 0.75rem; margin: 4px 0; }
+  .badge-available { background: #c6f6d5; color: #22543d; }
+  .badge-busy { background: #fed7d7; color: #742a2a; }
+  .badge-cancelled { background: #e2e8f0; color: #718096; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  /* BUG D08: time-picker-row has fixed width — overflows at 375px */
+  .time-picker-row { display: flex; gap: 16px; margin-bottom: 16px; }
+  .time-picker-row .time-group { min-width: 300px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-weight: bold; margin-bottom: 4px; }
+  .form-group input, .form-group select { width: 100%; padding: 9px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.95rem; }
+  .alert { padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; }
+  .alert-success { background: #c6f6d5; color: #22543d; }
+  .alert-error { background: #fed7d7; color: #742a2a; }
+  .alert-info { background: #ebf8ff; color: #2c5282; }
+  h2 { margin-bottom: 20px; color: #2d3748; }
+  .booking-table { width: 100%; border-collapse: collapse; }
+  .booking-table th, .booking-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+  .booking-table th { background: #f7fafc; font-weight: bold; }
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; }
+  .cal-cell { border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px; min-height: 80px; font-size: 0.85rem; }
+  .cal-cell.has-booking { background: #ebf8ff; }
+  .cal-event { background: #2b6cb0; color: white; padding: 2px 4px; border-radius: 3px; font-size: 0.75rem; margin: 2px 0; }
+  .summary-box { background: #ebf8ff; border: 1px solid #bee3f8; border-radius: 6px; padding: 16px; margin: 16px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏢 MeetSpace</h1>
+  <span style="font-size:0.85rem; opacity:0.8">Acme Corp Booking System</span>
+</header>
+<nav>
+  <a href="#" onclick="showPage('rooms')">Rooms</a>
+  <a href="#" onclick="showPage('new-booking')">New Booking</a>
+  <a href="#" onclick="showPage('my-bookings')">My Bookings</a>
+  <a href="#" onclick="showPage('calendar')">Calendar</a>
+</nav>
+
+<div class="container">
+
+<!-- Rooms -->
+<div id="page-rooms" class="page active">
+  <h2>Available Rooms</h2>
+  <div id="rooms-grid" class="room-grid"></div>
+</div>
+
+<!-- New Booking -->
+<div id="page-new-booking" class="page">
+  <h2>New Booking</h2>
+  <div class="card">
+    <div class="form-group">
+      <label for="room-select">Room</label>
+      <select id="room-select" onchange="updateRoomInfo()">
+        <option value="">-- Select a room --</option>
+      </select>
+    </div>
+    <div id="room-info" style="display:none; margin-bottom:16px; color:#4a5568; font-size:0.9rem;"></div>
+
+    <div class="form-group">
+      <label for="meeting-title">Meeting Title</label>
+      <input type="text" id="meeting-title" placeholder="e.g. Q4 Planning">
+    </div>
+
+    <!-- BUG D08: time-picker-row overflows at 375px (each time-group has min-width:300px) -->
+    <div class="time-picker-row">
+      <div class="time-group">
+        <label style="display:block;font-weight:bold;margin-bottom:4px">Date</label>
+        <!-- BUG D12: custom date picker not keyboard accessible -->
+        <div id="date-display" onclick="toggleDatePicker()" style="border:1px solid #cbd5e0;padding:9px;border-radius:4px;cursor:pointer;background:white;" aria-hidden="true">
+          <span id="date-label">Click to select date</span>
+        </div>
+        <div id="date-picker" style="display:none;border:1px solid #cbd5e0;background:white;border-radius:4px;padding:12px;margin-top:4px;">
+          <div id="cal-days" style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;"></div>
+        </div>
+        <input type="hidden" id="booking-date">
+      </div>
+      <div class="time-group">
+        <label style="display:block;font-weight:bold;margin-bottom:4px">Start Time</label>
+        <select id="start-time">
+          <option value="08:00">08:00</option><option value="09:00">09:00</option>
+          <option value="10:00">10:00</option><option value="11:00">11:00</option>
+          <option value="12:00">12:00</option><option value="13:00">13:00</option>
+          <option value="14:00">14:00</option><option value="15:00">15:00</option>
+          <option value="16:00">16:00</option><option value="17:00">17:00</option>
+        </select>
+      </div>
+      <div class="time-group">
+        <label style="display:block;font-weight:bold;margin-bottom:4px">End Time</label>
+        <select id="end-time">
+          <option value="08:00">08:00</option><option value="09:00">09:00</option>
+          <option value="10:00">10:00</option><option value="11:00">11:00</option>
+          <option value="12:00">12:00</option><option value="13:00">13:00</option>
+          <option value="14:00">14:00</option><option value="15:00">15:00</option>
+          <option value="16:00">16:00</option><option value="17:00">17:00</option>
+          <option value="18:00">18:00</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="attendees">Number of Attendees</label>
+      <!-- BUG D05: no max validation against room capacity -->
+      <input type="number" id="attendees" min="1" placeholder="e.g. 5">
+    </div>
+
+    <div class="form-group">
+      <label for="organizer">Your Name</label>
+      <input type="text" id="organizer" placeholder="e.g. Alice">
+    </div>
+
+    <div id="booking-error" class="alert alert-error" style="display:none;"></div>
+    <button class="btn btn-primary" onclick="submitBooking()">Confirm Booking</button>
+  </div>
+</div>
+
+<!-- My Bookings -->
+<div id="page-my-bookings" class="page">
+  <h2>My Bookings</h2>
+  <div id="my-bookings-list"></div>
+</div>
+
+<!-- Confirmation -->
+<div id="page-confirmation" class="page">
+  <div class="card">
+    <div class="alert alert-success">
+      <h3>✅ Booking Confirmed!</h3>
+    </div>
+    <div id="confirm-details" class="summary-box"></div>
+    <!-- BUG D04: history NOT cleared — Back re-submits -->
+    <button class="btn btn-primary" onclick="showPage('my-bookings')">View My Bookings</button>
+  </div>
+</div>
+
+<!-- Calendar -->
+<div id="page-calendar" class="page">
+  <h2>Room Calendar</h2>
+  <div class="card">
+    <div id="calendar-view"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const ROOMS = [
+  { id: 'r1', name: 'Conference Room A', emoji: '🏛️', capacity: 10, floor: 3, features: ['Projector', 'Whiteboard', 'Video conferencing'] },
+  { id: 'r2', name: 'Focus Pod B', emoji: '🔵', capacity: 2, floor: 2, features: ['Quiet zone', 'Monitor'] },
+  { id: 'r3', name: 'Training Room C', emoji: '🎓', capacity: 30, floor: 1, features: ['Projector', 'Whiteboard', '30 seats'] },
+  { id: 'r4', name: 'Board Room D', emoji: '🌐', capacity: 15, floor: 5, features: ['Video conferencing', 'Whiteboard', 'Display screens'] },
+];
+
+let bookings = [];
+let selectedDate = null;
+
+// ===================== ROOMS PAGE =====================
+function renderRooms() {
+  const grid = document.getElementById('rooms-grid');
+  grid.innerHTML = '';
+  ROOMS.forEach(r => {
+    const booked = bookings.filter(b => b.roomId === r.id && b.status === 'Confirmed').length;
+    const div = document.createElement('div');
+    div.className = 'room-card';
+    div.innerHTML = `
+      <div class="room-emoji">${r.emoji}</div>
+      <div class="room-name">${r.name}</div>
+      <div class="room-cap">Capacity: ${r.capacity} | Floor ${r.floor}</div>
+      <div class="room-cap">${r.features.join(' · ')}</div>
+      <span class="badge ${booked > 0 ? 'badge-busy' : 'badge-available'}">${booked > 0 ? booked + ' booking(s) today' : 'Available'}</span>
+      <div style="margin-top:10px">
+        <button class="btn btn-primary btn-sm" onclick="startBooking('${r.id}')">Book Now</button>
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+// ===================== NEW BOOKING =====================
+function populateRoomSelect() {
+  const sel = document.getElementById('room-select');
+  sel.innerHTML = '<option value="">-- Select a room --</option>';
+  ROOMS.forEach(r => {
+    sel.innerHTML += `<option value="${r.id}">${r.name} (cap: ${r.capacity})</option>`;
+  });
+}
+
+function startBooking(roomId) {
+  showPage('new-booking');
+  document.getElementById('room-select').value = roomId;
+  updateRoomInfo();
+}
+
+function updateRoomInfo() {
+  const roomId = document.getElementById('room-select').value;
+  const info = document.getElementById('room-info');
+  if (!roomId) { info.style.display = 'none'; return; }
+  const room = ROOMS.find(r => r.id === roomId);
+  info.style.display = 'block';
+  info.innerHTML = `Capacity: ${room.capacity} people · Floor ${room.floor} · ${room.features.join(', ')}`;
+}
+
+// Date picker (not keyboard accessible — BUG D12)
+function toggleDatePicker() {
+  const dp = document.getElementById('date-picker');
+  dp.style.display = dp.style.display === 'none' ? 'block' : 'none';
+  if (dp.style.display === 'block') renderCalDays();
+}
+
+function renderCalDays() {
+  const today = new Date();
+  const cal = document.getElementById('cal-days');
+  cal.innerHTML = '';
+  for (let i = -3; i <= 10; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + i);
+    const dateStr = d.toISOString().split('T')[0];
+    const btn = document.createElement('div');
+    btn.style.cssText = 'text-align:center;padding:6px;cursor:pointer;border:1px solid #e2e8f0;border-radius:3px;font-size:0.8rem;';
+    btn.textContent = d.getDate();
+    // BUG D10: past dates are selectable (no disabled styling for past)
+    btn.onclick = () => selectDate(dateStr, d);
+    cal.appendChild(btn);
+  }
+}
+
+function selectDate(dateStr, dateObj) {
+  selectedDate = dateStr;
+  document.getElementById('booking-date').value = dateStr;
+  // BUG D03: display does not append TZ indicator
+  document.getElementById('date-label').textContent = dateObj.toLocaleDateString('en-MY');
+  document.getElementById('date-picker').style.display = 'none';
+}
+
+function submitBooking() {
+  const roomId = document.getElementById('room-select').value;
+  const title = document.getElementById('meeting-title').value.trim();
+  const date = document.getElementById('booking-date').value;
+  const startTime = document.getElementById('start-time').value;
+  const endTime = document.getElementById('end-time').value;
+  const attendees = parseInt(document.getElementById('attendees').value) || 0;
+  const organizer = document.getElementById('organizer').value.trim();
+  const errDiv = document.getElementById('booking-error');
+
+  errDiv.style.display = 'none';
+
+  if (!roomId || !title || !date || !organizer) {
+    errDiv.style.display = 'block';
+    errDiv.textContent = 'Please fill all required fields.';
+    return;
+  }
+
+  // BUG D06: no end-before-start validation
+  // A correct check: if (endTime <= startTime) { error; return; }
+
+  // BUG D05: no capacity check
+  // A correct check: const room = ROOMS.find(r => r.id === roomId); if (attendees > room.capacity) { error; return; }
+
+  // BUG D10: no past-date check
+  // A correct check: if (date < new Date().toISOString().split('T')[0]) { warn }
+
+  // BUG D01: availability check is client-side only — concurrent bookings bypass this
+  const conflict = bookings.find(b =>
+    b.roomId === roomId &&
+    b.date === date &&
+    b.status === 'Confirmed' &&
+    // Simple overlap check (also buggy — edge-case overlap)
+    !(endTime <= b.startTime || startTime >= b.endTime)
+  );
+
+  if (conflict) {
+    errDiv.style.display = 'block';
+    errDiv.textContent = `Room is already booked at that time.`;
+    return;
+  }
+
+  const bookingId = 'BK-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+  const booking = {
+    id: bookingId,
+    roomId,
+    roomName: ROOMS.find(r => r.id === roomId).name,
+    title,
+    date,
+    startTime,
+    endTime,
+    attendees,
+    organizer,
+    status: 'Confirmed',
+    // BUG D03: time stored and displayed without TZ — UTC times
+    createdAt: new Date().toISOString(),
+  };
+
+  bookings.push(booking);
+
+  // BUG D04: no history state replacement — Back will re-submit
+  document.getElementById('confirm-details').innerHTML = `
+    <p><strong>Booking ID:</strong> ${bookingId}</p>
+    <p><strong>Room:</strong> ${booking.roomName}</p>
+    <p><strong>Title:</strong> ${title}</p>
+    <!-- BUG D03: time shown in UTC/ISO format without MYT label -->
+    <p><strong>Date:</strong> ${date}</p>
+    <p><strong>Time:</strong> ${startTime} – ${endTime} (UTC)</p>
+    <p><strong>Attendees:</strong> ${attendees}</p>
+  `;
+
+  showPage('confirmation');
+  renderRooms();
+}
+
+// ===================== MY BOOKINGS =====================
+function renderMyBookings() {
+  const list = document.getElementById('my-bookings-list');
+  if (bookings.length === 0) {
+    list.innerHTML = '<div class="alert alert-info">No bookings yet.</div>';
+    return;
+  }
+  list.innerHTML = '';
+  const table = document.createElement('table');
+  table.className = 'booking-table';
+  table.innerHTML = `<thead><tr><th>ID</th><th>Room</th><th>Title</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>`;
+  const tbody = document.createElement('tbody');
+
+  // BUG D07: cancelled bookings still shown in "My Bookings" (not filtered out)
+  bookings.forEach(b => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${b.id}</td>
+      <td>${b.roomName}</td>
+      <td>${b.title}</td>
+      <td>${b.date}</td>
+      <td>${b.startTime}–${b.endTime}</td>
+      <td><span class="badge ${b.status === 'Confirmed' ? 'badge-available' : 'badge-cancelled'}">${b.status}</span></td>
+      <td>${b.status === 'Confirmed' ? `<button class="btn btn-danger btn-sm" onclick="cancelBooking('${b.id}')">Cancel</button>` : ''}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  list.appendChild(table);
+}
+
+function cancelBooking(id) {
+  const b = bookings.find(x => x.id === id);
+  if (b) {
+    b.status = 'Cancelled';
+    // BUG D02: slot not restored to available in memory — rooms page still shows booked
+    // A correct implementation would trigger re-availability check
+  }
+  renderMyBookings();
+  // BUG D02: renderRooms() NOT called, so room availability doesn't update
+}
+
+// ===================== CALENDAR =====================
+function renderCalendar() {
+  const cal = document.getElementById('calendar-view');
+  const today = new Date();
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + i);
+    days.push(d);
+  }
+  cal.innerHTML = `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">`;
+  days.forEach(d => {
+    const dateStr = d.toISOString().split('T')[0];
+    const dayBookings = bookings.filter(b => b.date === dateStr && b.status === 'Confirmed');
+    const dayDiv = document.createElement('div');
+    dayDiv.className = 'cal-cell' + (dayBookings.length ? ' has-booking' : '');
+    dayDiv.innerHTML = `<strong>${d.toLocaleDateString('en-MY', {weekday:'short', day:'numeric'})}</strong>`;
+    dayBookings.forEach(b => {
+      // BUG D11: title containing '<' truncates the innerHTML
+      const ev = document.createElement('div');
+      ev.className = 'cal-event';
+      ev.innerHTML = `${b.startTime} ${b.title}`;  // BUG D11: innerHTML interprets < as HTML tag
+      dayDiv.appendChild(ev);
+    });
+    cal.querySelector('div').appendChild(dayDiv);
+  });
+}
+
+// ===================== NAVIGATION =====================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (name === 'my-bookings') renderMyBookings();
+  if (name === 'rooms') renderRooms();
+  if (name === 'new-booking') populateRoomSelect();
+  if (name === 'calendar') renderCalendar();
+}
+
+renderRooms();
+populateRoomSelect();
+</script>
+</body>
+</html>

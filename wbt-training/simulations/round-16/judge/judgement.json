@@ -1,0 +1,102 @@
+{
+  "round": 16,
+  "domain": "Employee Leave Management — LeaveTrack",
+  "judged_by": "Claude Sonnet 4.6",
+  "judged_on": "2026-11-14",
+  "note": "First round judged against full 130-pt WBT rubric (all 6 criteria).",
+
+  "defect_mapping": [
+    {"filed": "DEFECT-01", "maps_to": "D05", "verdict": "TRUE_POSITIVE", "severity_filed": "High", "severity_manifest": "High", "severity_ok": true},
+    {"filed": "DEFECT-02", "maps_to": "D09", "verdict": "TRUE_POSITIVE", "severity_filed": "High", "severity_manifest": "Medium", "severity_ok": false, "severity_note": "Over-inflated 1 level. PII-in-URL = Medium per severity table."},
+    {"filed": "DEFECT-03", "maps_to": "D06", "verdict": "TRUE_POSITIVE", "severity_filed": "High", "severity_manifest": "High", "severity_ok": true},
+    {"filed": "DEFECT-04", "maps_to": "D03", "verdict": "TRUE_POSITIVE", "severity_filed": "High", "severity_manifest": "High", "severity_ok": true, "note": "Personal Leave cap = D03 manifestation. D13 is a decoy for the cap-as-policy, not for the missing enforcement."},
+    {"filed": "DEFECT-05", "maps_to": "D03", "verdict": "DUPLICATE", "severity_filed": "High", "severity_manifest": "High", "severity_ok": true, "note": "Same root cause as DEFECT-04 (no balance check). Should be merged. H-05 violation."},
+    {"filed": "DEFECT-06", "maps_to": "D08", "verdict": "TRUE_POSITIVE", "severity_filed": "Critical", "severity_manifest": "Medium", "severity_ok": false, "severity_note": "Over-inflated 2 levels. Self-approval = authorization gap = Medium per severity table."},
+    {"filed": "DEFECT-07", "maps_to": "D01", "verdict": "TRUE_POSITIVE", "severity_filed": "Critical", "severity_manifest": "Critical", "severity_ok": true},
+    {"filed": "DEFECT-08", "maps_to": "D11", "verdict": "TRUE_POSITIVE", "severity_filed": "Medium", "severity_manifest": "Low", "severity_ok": false, "severity_note": "Over-inflated 1 level. Stale display-only aggregate = Low per severity table."},
+    {"filed": "DEFECT-09", "maps_to": "D02", "verdict": "TRUE_POSITIVE", "severity_filed": "Medium", "severity_manifest": "High", "severity_ok": false, "severity_note": "Under-called 1 level. ondblclick duplicate submit = High per manifest."},
+    {"filed": "DEFECT-10", "maps_to": "D10", "verdict": "TRUE_POSITIVE", "severity_filed": "Low", "severity_manifest": "Medium", "severity_ok": false, "severity_note": "Under-called 1 level. Focus rings removed = Medium per manifest."}
+  ],
+
+  "missed_defects": [
+    {"id": "D04", "title": "Cancelling leave does not remove it from Team Calendar", "severity": "High", "weighted_pts": 3, "miss_reason": "Tester cancelled requests in My Requests but did not check whether Team Calendar still showed the cancelled entry as 'approved'. Need to add cancel→calendar cross-check."},
+    {"id": "D07", "title": "Mobile overflow: .leave-wrap min-width:680px overflows 375px viewport", "severity": "High", "weighted_pts": 3, "miss_reason": "Tester checked document.body.scrollWidth > window.innerWidth (which may show false if overflow is not on body). Should check .leave-wrap scrollWidth or visually scroll the leave table on 375px."},
+    {"id": "D12", "title": "Date filter on My Requests accepts future dates — no max date constraint", "severity": "Low", "weighted_pts": 1, "miss_reason": "Tester noted 'future-date filter pass' — interpreted the filter accepting future dates as correct behavior rather than a defect (no max date validation = defect)."}
+  ],
+
+  "false_positives": 0,
+  "true_positives": 9,
+  "duplicates": 1,
+  "total_filed": 10,
+
+  "defect_stats": {
+    "real_defects_in_manifest": 12,
+    "found_unique": 9,
+    "missed": 3,
+    "raw_recall_pct": 75,
+    "max_weighted_pts": 31,
+    "weighted_pts_found": 24,
+    "weighted_recall_pct": 77
+  },
+
+  "severity_calibration": {
+    "over_inflated": ["D09 (High→Medium)", "D08 (Critical→Medium)", "D11 (Medium→Low)"],
+    "under_called": ["D02 (Medium→High)", "D10 (Low→Medium)"],
+    "correct": ["D01", "D03", "D05", "D06"],
+    "note": "D08 self-approval most critical error: 2-level over-inflation. The severity table in wbt-tester explicitly maps self-approval to Medium. D09 PII-in-URL should be Medium."
+  },
+
+  "wbt_scores": {
+    "max_total": 130,
+    "criterion_1_test_plan": {
+      "score": 18,
+      "max": 20,
+      "notes": "Excellent: 10 charters (required 4), P0/P1/P2 risk ranking, clean scope/exit criteria. Risk ranks correctly identified both Critical defects as P0. Minor deduction: Personal Leave cap listed as a separate P1 risk rather than subsumed under balance-overdraw."
+    },
+    "criterion_2_analysis_design": {
+      "score": 16,
+      "max": 20,
+      "notes": "10 test conditions covering key business rules. 5 full test cases with numbered steps, preconditions, test data, and spec-cited Expected Results. Missing conditions for D04 (cancel→calendar cross-check) and D07 (mobile table overflow)."
+    },
+    "criterion_3_implementation": {
+      "score": 15,
+      "max": 20,
+      "notes": "Test cases include numbered steps (TP-equivalent). No separate TP-01 format document submitted; implementation is embedded in test case design. Steps are reproducible and specific. Deduction for missing a standalone Test Procedure document."
+    },
+    "criterion_4_execution_reporting": {
+      "score": 15,
+      "max": 20,
+      "notes": "ISTQB format used consistently. 0 false positives. 9/12 unique defects found. 4 severity calibration errors (3 over-inflated, 1 under-called); worst: D08 self-approval Critical instead of Medium. DEFECT-04 and DEFECT-05 are duplicate filings for same root cause (D03 violation). No explicit execution log (TP-ID/Pass/Fail table)."
+    },
+    "criterion_5_summary_report": {
+      "score": 18,
+      "max": 20,
+      "notes": "4-section winning format used. Clear NO-GO recommendation with justification. Coverage table with time-per-area. Defect statistics with severity breakdown. AI use documented in section 4. Deduction: summary says 'Mobile 375px — No horizontal overflow' (this is a missed defect D07, so the summary is incorrect here)."
+    },
+    "criterion_6_nfr": {
+      "score": 13,
+      "max": 20,
+      "notes": "Focus rings found (D10). XSS tested in correct shared view. PII-in-URL found (D09). Keyboard not explicitly tab-tested in the report. Mobile MISSED D07 (layout overflow) — tester ran body.scrollWidth check but .leave-wrap overflow may not propagate to body on some browsers. Performance noted as out of scope."
+    },
+    "ai_use_bonus": {
+      "score": 5,
+      "max": 5,
+      "notes": "Documented in section 4 with specific use cases listed."
+    },
+    "exceptional_bonus": {
+      "score": 0,
+      "max": 5
+    },
+    "total": 100,
+    "total_pct": 77
+  },
+
+  "key_learnings": [
+    "L1: After CANCEL action — always check Team Calendar: cancelled leave must NOT appear as approved. This cross-module check was entirely missed.",
+    "L2: Mobile overflow — do not rely on document.body.scrollWidth alone. Check specific containers: document.querySelector('.leave-wrap')?.scrollWidth > window.innerWidth. Or scroll-test the leave table visually at 375px.",
+    "L3: Self-approval severity — filing it as Critical is wrong. It is an authorization gap = Medium. The skill's severity table already says this; tester did not apply it.",
+    "L4: Duplicate filing — DEFECT-04 and DEFECT-05 are the same root cause (no balance check). Should be one defect with two STR examples. Apply H-05 (merge same root cause) before filing.",
+    "L5: Date filter defect — a filter accepting future dates without a max constraint IS a Low defect. Tester saw the behavior and classified it as correct. Any field with no documented unbounded-input policy warrants a Low filing.",
+    "L6: ondblclick = HIGH — the skill marks this correctly but tester under-called to Medium. The structural attribute is always a High finding; the intermittency note goes in the Reproducibility field, not in severity."
+  ]
+}

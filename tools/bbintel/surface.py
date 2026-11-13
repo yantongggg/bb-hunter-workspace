@@ -191,6 +191,41 @@ class SurfaceCatalog:
         return {"schema": "bbintel.surface_catalog.v1", "endpoints": self.endpoints(),
                 "sources": self.source_summaries}
 
+    def restore_checkpoint(self, value: dict[str, Any]) -> None:
+        """Restore the bounded catalog state recorded beside a bridge session."""
+        if (not isinstance(value, dict) or
+                value.get("schema") != "bbintel.surface_catalog.v1" or
+                not isinstance(value.get("endpoints"), list) or
+                len(value["endpoints"]) > MAX_ENDPOINTS):
+            raise ValueError("Invalid Surface Catalog checkpoint")
+        restored: dict[str, dict[str, Any]] = {}
+        for public in value["endpoints"]:
+            if not isinstance(public, dict):
+                raise ValueError("Invalid Surface Catalog endpoint checkpoint")
+            normalized = normalize_template(str(public.get("path_template") or ""))
+            if normalized is None or _endpoint_id(normalized[0]) != public.get("id"):
+                raise ValueError("Surface Catalog checkpoint endpoint identity mismatch")
+            row = {
+                "id": public["id"], "path_template": normalized[0],
+                "methods": set(public.get("methods") or []),
+                "path_slots": list(normalized[1]),
+                "query_slots": set(public.get("query_slots") or []),
+                "body_slots": set(public.get("body_slots") or []),
+                "sources": list(public.get("sources") or []),
+                "confidence": str(public.get("confidence") or "inferred"),
+                "observations": list(public.get("observations") or []),
+                "access_intent": str(public.get("access_intent") or "unknown"),
+                "access_intent_evidence": list(public.get("access_intent_evidence") or []),
+                "access_intent_conflict": bool(public.get("access_intent_conflict")),
+            }
+            if (not row["methods"] <= METHODS or
+                    not row["query_slots"] <= set(_clean_name(name) for name in row["query_slots"]) or
+                    not row["body_slots"] <= set(_clean_name(name) for name in row["body_slots"])):
+                raise ValueError("Surface Catalog checkpoint contains unsafe slots")
+            restored[row["id"]] = row
+        self._rows = restored
+        self.source_summaries = list(value.get("sources") or [])
+
 
 class _HTMLAssets(HTMLParser):
     def __init__(self) -> None:

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "satoki2.bb.experiment-result.v1",
+  "title": "ExperimentResult v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "mission_id", "experiment_id", "disposition", "observations", "response_metadata", "evidence_artifacts", "state_changes", "contradicting_observations", "remaining_proof_gaps", "cleanup", "independent_validation", "recoverable_failure", "budget_usage"],
+  "properties": {
+    "schema": {"const": "satoki2.bb.experiment-result.v1"},
+    "mission_id": {"type": "string"},
+    "experiment_id": {"type": "string"},
+    "disposition": {"enum": ["blocked", "failed", "observed", "inconclusive"]},
+    "observations": {"type": "object"},
+    "response_metadata": {"type": "object"},
+    "evidence_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "ref", "sha256"],
+        "properties": {
+          "kind": {"type": "string"},
+          "ref": {"type": "string"},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+        }
+      }
+    },
+    "state_changes": {"type": "array", "items": {"type": "object"}},
+    "contradicting_observations": {"type": "array", "items": {"type": "string"}},
+    "remaining_proof_gaps": {"type": "array", "items": {"type": "string"}},
+    "cleanup": {"type": "object"},
+    "independent_validation": {"type": "object"},
+    "recoverable_failure": {"type": ["object", "null"]},
+    "budget_usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requests", "tokens", "time_seconds"],
+      "properties": {
+        "requests": {"type": "integer", "minimum": 0},
+        "tokens": {"type": "integer", "minimum": 0},
+        "time_seconds": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

@@ -1,0 +1,103 @@
+# Competition Day Checklist
+*One page. Keep this open the whole time.*
+
+---
+
+## Before 10:00
+
+- [ ] Open `EVENT_DAY_PROMPT.md` in a fresh Claude session and paste it
+- [ ] Open `RAPID_REFERENCE.md` in a pinned tab
+- [ ] Open `BUG_REPORT_TEMPLATE.md` in a pinned tab
+- [ ] Open `LIVE_LEDGER.md`; start feature, evidence and AI-use logs
+- [ ] Set browser to 1280px desktop
+- [ ] DevTools open (Console + Elements ready)
+- [ ] Timer started
+
+---
+
+## T+00–10 — Test Plan (20 pts)
+
+- [ ] Read the product brief completely
+- [ ] Identify all pages and roles
+- [ ] Ask Claude: "Give me a risk-ranked list of 5 areas and 4 test charters"
+- [ ] **Write the test plan document** (use 10-min template from RAPID_REFERENCE)
+- [ ] Save/submit the plan — it's judged separately
+
+---
+
+## T+10–25 — Test Conditions & Cases (20 pts)
+
+- [ ] 8–10 test conditions derived from business rules
+- [ ] 5 test cases with numbered steps and Expected Results citing the spec
+- [ ] Identify which test cases cover NFR (mobile, accessibility, performance)
+
+---
+
+## T+25–100 — Core Execution (20 pts)
+
+- [ ] Happy path first on each charter
+- [ ] Every defect candidate: reproduce before writing up
+- [ ] Keep coverage ledger current (which pages tested)
+- [ ] Record tests executed, defects found, and minutes spent for each feature area
+- [ ] Use 8-minute micro-charters; move when the timer expires without a lead
+- [ ] Use a 3-minute evidence gate for each anomaly; park unresolved leads
+- [ ] Run a 2-minute score/coverage control check every 20 minutes
+- [ ] Screenshot evidence immediately on each find
+- [ ] After every create/cancel/update: re-check all stats/headers
+
+---
+
+## T+100–120 — NFR Sweep (20 pts)
+
+- [ ] Mobile: resize to 375px, check `scrollWidth > innerWidth` on every page
+- [ ] CSS scan: run focus-ring check in console
+- [ ] Keyboard: tab through all form fields
+- [ ] PII: check URL after every form submit with phone/email
+- [ ] Performance: any action > 3s?
+
+---
+
+## T+120–140 — Dedup & Confirm
+
+- [ ] Every candidate reproduces? (3 FP rule: if 2 tries fail → HYPOTHESIS, don't file)
+- [ ] Any two findings share a root cause? → merge into one report
+- [ ] Any finding is an enhancement request? → remove
+- [ ] Any severity over-inflated? → XSS single-user = Medium, not Critical
+
+---
+
+## T+140–175 — Summary Report (20 pts; protected time)
+
+Write four slide-sized sections:
+- [ ] Overall app feedback + GO/NO-GO + top risks
+- [ ] Each feature area: tests, defects, minutes, residual risk
+- [ ] Defect statistics by severity **and type**, with compact chart/table
+- [ ] Test environment, limitations, confidence + **AI use description**
+
+---
+
+## T+175–180 — Final Audit
+
+For each defect report:
+- [ ] Title names the broken behavior specifically
+- [ ] Steps are numbered
+- [ ] Actual result includes specific values / evidence
+- [ ] Expected result cites a business rule or spec line
+- [ ] Severity is justified
+- [ ] ISTQB terminology used
+- [ ] No enhancement requests filed as defects
+
+---
+
+## AI Use — Cite Everything (+5 pts)
+
+Write in the summary report:
+> *"Used AI to: (1) risk-rank test areas during planning, (2) suggest test cases, (3) draft defect report titles and structure. All observations and evidence are my own."*
+
+---
+
+## Three Reminders
+
+1. **Bugs are 1 of 6 criteria.** The plan and summary are worth as much as the bugs.
+2. **3–6 great reports beats 15 thin ones.**
+3. **0 false positives beats 5 extra medium bugs.**

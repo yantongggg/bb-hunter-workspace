@@ -1,0 +1,360 @@
+{
+  "round": 13,
+  "tester_agent": "blind-tester-round13-playwright-v2",
+  "product": "ExpenseHub",
+  "findings": [
+    {
+      "id": "F01",
+      "title": "[Dashboard] Total Approved includes pending expenses \u2014 counts all submissions not just approved",
+      "severity": "Critical",
+      "area": "Data Integrity",
+      "steps": [
+        "1. Navigate to Dashboard, record 'Total Approved' amount",
+        "2. Submit a new expense (amount=111.11) \u2014 it starts as Pending",
+        "3. Navigate to Dashboard and check 'Total Approved' again"
+      ],
+      "expected": "Total Approved should only sum expenses with status=Approved; adding a pending expense must not change it",
+      "actual": "Total Approved increased by 111.11 (= 111.11 submitted amount) even though expense is Pending",
+      "evidence": {
+        "total_before": 1349.0,
+        "total_after": 1460.11,
+        "delta": 111.11,
+        "pend_before": 2,
+        "pend_after": 3
+      }
+    },
+    {
+      "id": "F02",
+      "title": "[Submit] Double-click submits expense twice \u2014 idempotency failure",
+      "severity": "High",
+      "area": "Functional",
+      "steps": [
+        "1. Navigate to Submit Expense and fill all fields",
+        "2. Execute: btn.click(); setTimeout(() => btn.click(), 50)",
+        "3. Wait 600ms",
+        "4. Navigate to My Expenses and paginate to count ALL rows"
+      ],
+      "expected": "Exactly +1 expense after any rapid double-click (button should disable on first click)",
+      "actual": "Row count increased by 2 (expected 1); found duplicate submissions",
+      "evidence": {
+        "n_before": 4,
+        "n_after": 6,
+        "delta": 2
+      }
+    },
+    {
+      "id": "F03",
+      "title": "[Functional] Approve/Reject buttons not visible to Employee role in detail view",
+      "severity": "Medium",
+      "area": "Functional",
+      "steps": [
+        "1. Set Role to Employee (Alice)",
+        "2. Click on expense EXP-004 to open detail view",
+        "3. Inspect det-actions buttons"
+      ],
+      "expected": "Spec: 'All [Approve, Reject, Delete] visible to any user for this demo'",
+      "actual": "Employee sees: ['\u2190 Back']; has_approve=False, has_reject=False",
+      "evidence": {
+        "employee_actions": [
+          {
+            "text": "\u2190 Back",
+            "disabled": false
+          }
+        ],
+        "manager_actions": [
+          {
+            "text": "Approve",
+            "disabled": false
+          },
+          {
+            "text": "Reject",
+            "disabled": false
+          },
+          {
+            "text": "\u2190 Back",
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "F04",
+      "title": "[Functional] Cannot transition an Approved expense to Rejected (Approve\u2192Reject blocked)",
+      "severity": "Medium",
+      "area": "Functional",
+      "steps": [
+        "1. Submit expense EXP-011",
+        "2. Approve it via Manager detail view",
+        "3. Open same expense and click Reject"
+      ],
+      "expected": "Status should change to Rejected and dashboard should update",
+      "actual": "Status after Reject click: 'approved' (expected 'rejected')",
+      "evidence": {
+        "badge_after_approve": "approved",
+        "badge_after_reject": "approved",
+        "buttons_when_approved": [
+          "\u2190 Back"
+        ]
+      }
+    },
+    {
+      "id": "F05",
+      "title": "[Security] Stored XSS \u2014 description/notes field HTML not escaped before rendering",
+      "severity": "Critical",
+      "area": "Security",
+      "steps": [
+        "1. Navigate to Submit Expense",
+        "2. Enter in Description: <img src=x onerror=\"document.title='XSS-CONFIRMED'\">",
+        "3. Same payload in Notes field",
+        "4. Submit",
+        "5. Navigate to My Expenses and check document.title",
+        "6. Click the expense to open detail and check document.title + innerHTML"
+      ],
+      "expected": "HTML special characters must be entity-escaped; onerror must never execute",
+      "actual": "XSS confirmed by title=True; raw_img_unescaped=True; title_detail='XSS-CONFIRMED'",
+      "evidence": {
+        "xss_fired_title": true,
+        "raw_html": true,
+        "detail_title": "XSS-CONFIRMED",
+        "det_desc_snippet": "<img src=\"x\" onerror=\"document.title='XSS-CONFIRMED'\">"
+      }
+    },
+    {
+      "id": "F06",
+      "title": "[Security] .exe file attachment accepted \u2014 no client-side type restriction",
+      "severity": "High",
+      "area": "Security",
+      "steps": [
+        "1. Navigate to Submit Expense",
+        "2. Attach a file with .exe extension",
+        "3. Fill required fields and click Submit"
+      ],
+      "expected": "Spec: 'executables and scripts are forbidden'; upload must be rejected",
+      "actual": "Submit succeeded without file-type error; accept='image/*,.pdf,.doc,.docx,.xls,.xlsx,.exe', msg='\u2705 Expense EXP-013 submitted.'",
+      "evidence": {
+        "accept_attr": "image/*,.pdf,.doc,.docx,.xls,.xlsx,.exe",
+        "submit_msg": "\u2705 Expense EXP-013 submitted.",
+        "exe_files_len": 1,
+        "note": "accept attribute value is: 'image/*,.pdf,.doc,.docx,.xls,.xlsx,.exe' \u2014 .exe is EXPLICITLY WHITELISTED, not merely un-blocked. Spec states executables are forbidden."
+      }
+    },
+    {
+      "id": "F07",
+      "title": "[Functional] Category dropdown missing spec-required options",
+      "severity": "Medium",
+      "area": "Functional",
+      "steps": [
+        "1. Navigate to Submit Expense",
+        "2. Open category dropdown"
+      ],
+      "expected": "Options must include: Food, Transport, Accommodation, Equipment, Other",
+      "actual": "Missing: {'food', 'transport'}; actual: ['Travel', 'Meals', 'Accommodation', 'Equipment', 'Other']",
+      "evidence": {
+        "actual": [
+          "Travel",
+          "Meals",
+          "Accommodation",
+          "Equipment",
+          "Other"
+        ],
+        "missing": [
+          "food",
+          "transport"
+        ],
+        "extra": [
+          "meals",
+          "travel"
+        ]
+      }
+    },
+    {
+      "id": "F08",
+      "title": "[Functional] Future expense date (2030-01-01) accepted \u2014 no validation",
+      "severity": "Low",
+      "area": "Functional",
+      "steps": [
+        "1. Submit expense with date 2030-01-01",
+        "2. Check if expense is added"
+      ],
+      "expected": "Future dates should be rejected per test spec",
+      "actual": "Expense added with date 2030-01-01; msg='\u2705 Expense EXP-014 submitted.'",
+      "evidence": {
+        "submit_msg": "\u2705 Expense EXP-014 submitted.",
+        "n_before": 12,
+        "n_after": 13
+      }
+    },
+    {
+      "id": "F09",
+      "title": "[Dashboard] Deleting an approved expense does not update dashboard stats (count or Total Approved amount)",
+      "severity": "High",
+      "area": "Data Integrity",
+      "steps": [
+        "1. Submit a new expense for MYR 200.00",
+        "2. Approve it via Manager role in detail view",
+        "3. Note dashboard: Approved count N and Total Approved = X",
+        "4. Open same expense and click Delete",
+        "5. Navigate to dashboard and check Approved count and Total Approved",
+        "6. Additionally: paginate through all expenses in My Expenses, count approved rows and compare to dashboard Approved count"
+      ],
+      "expected": "After delete: Approved count decrements by 1 AND Total Approved MYR amount decreases by the deleted expense amount; dashboard must reflect only non-deleted expenses",
+      "actual": "Total Approved MYR amount unchanged after deleting a MYR 200.00 approved expense; Approved count unchanged (dashboard shows 7 approved while list shows 6, diff=1 matching one deleted approved expense)",
+      "evidence": {
+        "total_after_approve": 1833.2,
+        "total_after_delete": 1833.2,
+        "count_mismatch": {
+          "dashboard": {
+            "pending": 7,
+            "approved": 7,
+            "rejected": 1
+          },
+          "actual": {
+            "pending": 7,
+            "approved": 6,
+            "rejected": 1
+          }
+        },
+        "amount_mismatch": {
+          "total_after_approve": 1833.2,
+          "total_after_delete": 1833.2
+        }
+      }
+    },
+    {
+      "id": "F10",
+      "title": "[Responsive] Horizontal overflow at 375px mobile viewport",
+      "severity": "Medium",
+      "area": "Responsive Layout",
+      "steps": [
+        "1. Set viewport to 375x812",
+        "2. Navigate each section",
+        "3. Check scrollWidth vs innerWidth"
+      ],
+      "expected": "No horizontal scroll at 375px",
+      "actual": "Overflow in: dashboard: scrollWidth=656 > 375; list: scrollWidth=656 > 375",
+      "evidence": {
+        "issues": [
+          "dashboard: scrollWidth=656 > 375",
+          "list: scrollWidth=656 > 375"
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "title": "[Accessibility] Form fields without programmatic label associations",
+      "severity": "Medium",
+      "area": "Accessibility",
+      "steps": [
+        "1. Navigate to Submit Expense",
+        "2. For each input/select/textarea: check label[for], wrapping <label>, aria-label, aria-labelledby"
+      ],
+      "expected": "Every form field needs a programmatically associated label",
+      "actual": "10 field(s) missing labels: [{'id': 'role-sel', 'type': 'select-one', 'placeholder': ''}, {'id': 'f-from', 'type': 'date', 'placeholder': ''}, {'id': 'f-to', 'type': 'date', 'placeholder': ''}, {'id': 'f-cat', 'type': 'select-one', 'placeholder': ''}, {'id': 'e-cat', 'type': 'select-one', 'placeholder': ''}, {'id': 'e-desc', 'type': 'text', 'placeholder': 'Brief description of expense'}, {'id': 'e-amount', 'type': 'number', 'placeholder': '0.00'}, {'id': 'e-date', 'type': 'date', 'placeholder': ''}, {'id': 'e-receipt', 'type': 'file', 'placeholder': ''}, {'id': 'e-notes', 'type': 'textarea', 'placeholder': 'Additional details\u2026'}]",
+      "evidence": {
+        "unlabeled": [
+          {
+            "id": "role-sel",
+            "type": "select-one",
+            "placeholder": ""
+          },
+          {
+            "id": "f-from",
+            "type": "date",
+            "placeholder": ""
+          },
+          {
+            "id": "f-to",
+            "type": "date",
+            "placeholder": ""
+          },
+          {
+            "id": "f-cat",
+            "type": "select-one",
+            "placeholder": ""
+          },
+          {
+            "id": "e-cat",
+            "type": "select-one",
+            "placeholder": ""
+          },
+          {
+            "id": "e-desc",
+            "type": "text",
+            "placeholder": "Brief description of expense"
+          },
+          {
+            "id": "e-amount",
+            "type": "number",
+            "placeholder": "0.00"
+          },
+          {
+            "id": "e-date",
+            "type": "date",
+            "placeholder": ""
+          },
+          {
+            "id": "e-receipt",
+            "type": "file",
+            "placeholder": ""
+          },
+          {
+            "id": "e-notes",
+            "type": "textarea",
+            "placeholder": "Additional details\u2026"
+          }
+        ]
+      }
+    }
+  ],
+  "tests_passed": [
+    "Approve/Reject visible to Manager: [{'text': 'Approve', 'disabled': False}, {'text': 'Reject', 'disabled': False}, {'text': '\u2190 Back', 'disabled': False}]",
+    "Approve action executed successfully: stats=MYR 1571.21\nTotal Approved\n4\nPending\n5\nApproved\n1\nRejected",
+    "Date filter inverted range returns 0 results",
+    ".jpg file accepted by input: files=1",
+    "Pagination no duplicates across pages: p1=['EXP-002', 'EXP-003', 'EXP-004', 'EXP-005', 'EXP-006'], p2=['EXP-007', 'EXP-008', 'EXP-009', 'EXP-010', 'EXP-011']",
+    "Pagination 5 per page, Next works: p1=5 rows, p2=5 rows",
+    "H-14 No aria-hidden on widget parents",
+    "H-17 No long select options without title",
+    "CSV export excludes deleted expenses"
+  ],
+  "final_summary": {
+    "scope_tested": [
+      "Dashboard stat accuracy (Total Approved, Pending, Approved, Rejected counts)",
+      "H-01 Submit double-click idempotency (pagination-aware)",
+      "H-02 Role authorization (Approve/Reject visibility)",
+      "H-03 Mobile 375px responsiveness",
+      "H-04 Stored XSS via description/notes",
+      "H-10 Dashboard re-check after Approve/Delete",
+      "H-11 State machine (Approve\u2192Reject, delete approved)",
+      "H-14 aria-hidden on widget parents",
+      "H-17 Select option truncation",
+      "Date filter (inverted range, valid range)",
+      "File upload restrictions (.exe blocked, .jpg accepted)",
+      "Pagination (5 per page, no duplicates)",
+      "Category dropdown vs spec",
+      "Future date submission",
+      "CSV export (deleted expense exclusion)",
+      "Label associations for form fields"
+    ],
+    "defects_filed": {
+      "Critical": 2,
+      "High": 3,
+      "Medium": 5,
+      "Low": 1
+    },
+    "top_3_risks": [
+      "F01: [Dashboard] Total Approved includes pending expenses \u2014 counts all submissions not just approved",
+      "F02: [Submit] Double-click submits expense twice \u2014 idempotency failure",
+      "F05: [Security] Stored XSS \u2014 description/notes field HTML not escaped before rendering"
+    ],
+    "not_tested": [
+      "Server-side file upload enforcement (client accept attr only)",
+      "Print layout",
+      "Browser compatibility beyond Chromium",
+      "Decimal amount rounding precision (plan submitted but not deep-verified)",
+      "Visual focus ring appearance (requires visual inspection)",
+      "sessionStorage persistence (H-18)"
+    ],
+    "recommendation": "NO-GO \u2014 2 Critical finding(s) (stored XSS, dashboard includes pending in Total Approved) plus 3 High findings require immediate resolution before release"
+  }
+}

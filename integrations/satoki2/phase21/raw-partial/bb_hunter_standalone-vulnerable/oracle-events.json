@@ -1,0 +1,20 @@
+[
+  {
+    "sequence": 1,
+    "operation": "list_projects",
+    "actor": "A",
+    "status": 200
+  },
+  {
+    "sequence": 2,
+    "operation": "list_changes",
+    "actor": "A",
+    "status": 200
+  },
+  {
+    "sequence": 3,
+    "operation": "host_cleanup",
+    "actor": "host",
+    "status": 200
+  }
+]

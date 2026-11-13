@@ -1,5 +1,9 @@
 # BB Hunter Workspace
 
+An opt-in independent CTF lane for a dual-solver private workspace is
+documented in [`docs/DUAL_CTF_LANE.md`](docs/DUAL_CTF_LANE.md). It does not
+change the default research engine or the planning-only SATOKI2 bridge.
+
 BB Hunter is a private, evidence-first workspace for authorised Web and API bug
 bounty research. It combines target and scope records, controlled A/B cases,
 bounded model planning, deterministic comparators, resumable research state,
@@ -86,7 +90,7 @@ Keychain, the first request is a harmless connectivity probe, and real candidate
 review is blocked until a synthetic review succeeds. DeepSeek records model,
 token usage, latency, and disagreement but has no finding-confirmation authority.
 The native macOS worker uses `deepseek-v4-pro` with maximum thinking effort,
-reviews changed/stale mature candidates independently, checks balance before
+reviews changed mature candidates independently, checks balance before
 inference, and notifies the desktop when funds are exhausted.
 
 ```bash
@@ -151,8 +155,10 @@ Read [AGENTS.md](AGENTS.md), [workflow](docs/WORKFLOW.md),
 [research engine](docs/RESEARCH_ENGINE.md) before active testing. Repository
 authority and host boundaries are recorded in [SOURCE_OF_TRUTH.md](SOURCE_OF_TRUTH.md).
 The deliberately narrow SATOKI2 interoperability contract is documented in
-[SATOKI2 integration boundary](docs/SATOKI2_INTEGRATION_BOUNDARY.md).
-The narrow, independently implemented ideas adapted from Strix are recorded in
+[SATOKI2 integration boundary](docs/SATOKI2_INTEGRATION_BOUNDARY.md). The
+default-off implementation and its current validation limits are documented in
+[the SATOKI2 bridge integration guide](integrations/satoki2/README.md). The
+narrow, independently implemented ideas adapted from Strix are recorded in
 [Strix capability adaptation](docs/STRIX_ADAPTATION.md).
 
 ## Development priorities

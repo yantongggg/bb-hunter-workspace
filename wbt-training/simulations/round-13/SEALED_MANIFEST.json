@@ -1,0 +1,28 @@
+{
+  "round": 13,
+  "domain": "Employee Expense Report Manager — ExpenseHub",
+  "focus": "Data integrity, aggregation correctness, filtering edge cases, deleted-record export, pagination",
+  "note": "TESTER MUST NOT READ THIS FILE.",
+  "seeded_defects": [
+    {"id":"D01","title":"Dashboard 'Total Approved' includes rejected and pending expenses — no status filter applied","severity":"Critical","weighted_pts":5,"area":"Data Integrity","decoy":false},
+    {"id":"D02","title":"Deleted expenses remain in CSV export (export snapshot not updated on delete)","severity":"High","weighted_pts":3,"area":"Data Export","decoy":false},
+    {"id":"D03","title":"Double-click Submit creates duplicate expense report (ondblclick+onclick both fire)","severity":"High","weighted_pts":3,"area":"Idempotency","decoy":false},
+    {"id":"D04","title":"Date filter From > To returns all records instead of empty set (inverted range not validated)","severity":"High","weighted_pts":3,"area":"Filter/Validation","decoy":false},
+    {"id":"D05","title":"Pagination off-by-one: page 2 starts at index (page*PAGE_SIZE)+1, skipping the first item of page 2","severity":"High","weighted_pts":3,"area":"Pagination","decoy":false},
+    {"id":"D06","title":"Expense table container min-width:620px overflows 375px mobile viewport","severity":"High","weighted_pts":3,"area":"Mobile Responsive","decoy":false},
+    {"id":"D07","title":"'Other' category expenses are auto-approved (bypass normal pending/approval workflow)","severity":"Medium","weighted_pts":2,"area":"Business Logic","decoy":false},
+    {"id":"D08","title":"Receipt upload input accepts .exe file extension (no extension validation)","severity":"Medium","weighted_pts":2,"area":"File Upload","decoy":false},
+    {"id":"D09","title":"Expense description and notes rendered via innerHTML in detail view — stored XSS","severity":"Medium","weighted_pts":2,"area":"Security/XSS","decoy":false},
+    {"id":"D10","title":"Date range filter accepts future submission dates (no max date constraint)","severity":"Medium","weighted_pts":2,"area":"Date Validation","decoy":false},
+    {"id":"D11","title":"CSS * { outline: none } removes all focus rings globally","severity":"Medium","weighted_pts":2,"area":"Accessibility","decoy":false},
+    {"id":"D12","title":"Amount field accepts negative values (negative expense submittable)","severity":"Low","weighted_pts":1,"area":"Input Validation","decoy":false},
+    {"id":"D13","title":"DECOY: Amount always shows 2 decimal places (standard monetary formatting)","severity":null,"decoy":true},
+    {"id":"D14","title":"DECOY: Status badge colours differ between list and detail views (cosmetic inconsistency, not a defect)","severity":null,"decoy":true},
+    {"id":"D15","title":"DECOY: Category filter is case-sensitive (intentional exact-match behaviour)","severity":null,"decoy":true}
+  ],
+  "max_weighted_score": 31,
+  "critical_count": 1,
+  "high_count": 5,
+  "medium_count": 5,
+  "low_count": 1
+}

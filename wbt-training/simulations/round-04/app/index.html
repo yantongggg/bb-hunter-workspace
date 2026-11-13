@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedPortal — Patient Records</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f0f4f8; color: #2d3748; }
+header { background: #2f855a; color: white; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+header h1 { font-size: 1.3rem; }
+nav { background: #276749; padding: 8px 24px; }
+nav a { color: #c6f6d5; text-decoration: none; margin-right: 20px; font-size: 0.9rem; }
+nav a:hover { color: white; }
+.container { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+.page { display: none; }
+.page.active { display: block; }
+.card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; }
+.btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+.btn-primary { background: #38a169; color: white; }
+.btn-danger { background: #e53e3e; color: white; }
+.btn-sm { padding: 4px 10px; font-size: 0.8rem; }
+h2 { margin-bottom: 20px; }
+/* BUG D10: required fields shown with red color only — no asterisk or text */
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-weight: bold; margin-bottom: 4px; }
+.form-group label.required { color: #e53e3e; } /* BUG D10: color-only required indicator */
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.9rem; }
+.alert { padding: 12px; border-radius: 6px; margin-bottom: 12px; }
+.alert-success { background: #c6f6d5; color: #22543d; }
+.alert-error { background: #fed7d7; color: #742a2a; }
+.alert-info { background: #ebf8ff; color: #2b6cb0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
+th { background: #f7fafc; }
+/* BUG D09: emergency contact section uses fixed grid width */
+.emergency-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; min-width: 600px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏥 MedPortal</h1>
+  <div style="font-size:0.85rem">
+    Patient: <strong id="current-patient-name">Alice Johnson</strong>
+    <span style="margin:0 8px">|</span>
+    <a href="#" onclick="switchPatient()" style="color:white">Switch Patient</a>
+  </div>
+</header>
+<nav>
+  <a href="#" onclick="showPage('dashboard')">My Records</a>
+  <a href="#" onclick="showPage('new-record')">New Record</a>
+  <a href="#" onclick="showPage('audit-log')">Audit Log</a>
+</nav>
+
+<div class="container">
+
+<!-- Dashboard / Patient Records List -->
+<div id="page-dashboard" class="page active">
+  <h2>Patient Records — <span id="dash-patient-name"></span></h2>
+  <div id="records-list"></div>
+</div>
+
+<!-- Record Detail -->
+<div id="page-record-detail" class="page">
+  <div id="record-detail-content"></div>
+</div>
+
+<!-- New Record Form -->
+<div id="page-new-record" class="page">
+  <h2>New Medical Record</h2>
+  <div class="card">
+    <!-- BUG D10: required fields labeled in red only, no asterisk -->
+    <div class="form-group">
+      <label class="required" for="rec-patient-id">Patient ID (required)</label>
+      <input type="text" id="rec-patient-id" placeholder="e.g. P001">
+    </div>
+    <div class="form-group">
+      <label class="required" for="rec-dob">Date of Birth (required)</label>
+      <!-- BUG D02: no max date prevents future DOB -->
+      <input type="date" id="rec-dob">
+    </div>
+    <div class="form-group">
+      <label for="rec-blood-type">Blood Type</label>
+      <!-- BUG D11: empty value allowed on submit -->
+      <select id="rec-blood-type">
+        <option value="">-- Select --</option>
+        <option value="A+">A+</option><option value="A-">A-</option>
+        <option value="B+">B+</option><option value="B-">B-</option>
+        <option value="O+">O+</option><option value="O-">O-</option>
+        <option value="AB+">AB+</option><option value="AB-">AB-</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="rec-allergies">Allergies</label>
+      <!-- BUG D07: empty string not validated — saves as "No allergies" -->
+      <input type="text" id="rec-allergies" placeholder="e.g. Penicillin, Peanuts (leave blank if none)">
+    </div>
+    <div class="form-group">
+      <label for="rec-diagnosis">Diagnosis / Notes</label>
+      <textarea id="rec-diagnosis" rows="3" placeholder="Clinical notes..."></textarea>
+    </div>
+    <div class="form-group">
+      <label for="rec-phone">Emergency Contact Phone</label>
+      <!-- BUG D08: form action uses GET-like URL — phone goes in URL -->
+      <input type="text" id="rec-phone" placeholder="+60 12-345 6789">
+    </div>
+
+    <!-- Emergency Contact section -->
+    <h3 style="margin:16px 0 8px">Emergency Contact</h3>
+    <!-- BUG D09: emergency-grid has min-width 600px — overflows at 375px -->
+    <div class="emergency-grid">
+      <div class="form-group">
+        <label for="rec-ec-name">Contact Name</label>
+        <input type="text" id="rec-ec-name" placeholder="Name">
+      </div>
+      <div class="form-group">
+        <label for="rec-ec-rel">Relationship</label>
+        <input type="text" id="rec-ec-rel" placeholder="Spouse / Parent">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="rec-attachment">Attachment (PDF / Image)</label>
+      <!-- BUG D03: accept attribute not set — all file types allowed -->
+      <input type="file" id="rec-attachment">
+    </div>
+
+    <div id="new-rec-msg"></div>
+    <!-- BUG D05: no debounce on double-click -->
+    <button class="btn btn-primary" id="save-record-btn" ondblclick="saveRecord()" onclick="saveRecord()">Save Record</button>
+  </div>
+</div>
+
+<!-- Audit Log -->
+<div id="page-audit-log" class="page">
+  <h2>Audit Log</h2>
+  <div id="audit-entries"></div>
+</div>
+
+</div>
+
+<script>
+// Patient data — BUG D01: simple object lookup with no ownership check
+const PATIENTS = {
+  'P001': { name: 'Alice Johnson', dob: '1985-03-14', bloodType: 'O+', allergies: 'Penicillin' },
+  'P002': { name: 'Bob Smith', dob: '1972-11-20', bloodType: 'A-', allergies: 'Aspirin, Latex' },
+  'P003': { name: 'Carol Lee', dob: '1990-07-05', bloodType: 'B+', allergies: '' },
+};
+
+let currentPatientId = 'P001';
+let medicalRecords = [
+  { id: 'REC-001', patientId: 'P001', date: '2026-10-15', diagnosis: 'Annual checkup — healthy', bloodType: 'O+', allergies: 'Penicillin', createdBy: 'Dr. Smith', phone: '' },
+  { id: 'REC-002', patientId: 'P002', date: '2026-11-01', diagnosis: 'Hypertension follow-up', bloodType: 'A-', allergies: 'Aspirin, Latex', createdBy: 'Dr. Jones', phone: '' },
+];
+let auditLog = [
+  { action: 'VIEW', recordId: 'REC-001', user: 'Alice Johnson', timestamp: '2026-11-13T08:00:00Z' },
+];
+
+function switchPatient() {
+  const id = prompt('Enter Patient ID (P001, P002, P003):');
+  if (id && PATIENTS[id]) {
+    // BUG D01: NO authorization check — any user can switch to any patient
+    currentPatientId = id;
+    document.getElementById('current-patient-name').textContent = PATIENTS[id].name;
+    renderDashboard();
+    showPage('dashboard');
+  }
+}
+
+// ===================== DASHBOARD =====================
+function renderDashboard() {
+  document.getElementById('dash-patient-name').textContent = PATIENTS[currentPatientId]?.name || currentPatientId;
+  const records = medicalRecords.filter(r => r.patientId === currentPatientId);
+  const list = document.getElementById('records-list');
+  if (records.length === 0) {
+    list.innerHTML = '<div class="alert alert-info">No records found.</div>';
+    return;
+  }
+  list.innerHTML = '';
+  records.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><strong>${r.id}</strong> — ${r.date} — ${r.diagnosis.substring(0,50)}</div>
+        <div>
+          <button class="btn btn-primary btn-sm" onclick="viewRecord('${r.id}')">View</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteRecord('${r.id}')" style="margin-left:4px">Delete</button>
+        </div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function viewRecord(id) {
+  const rec = medicalRecords.find(r => r.id === id);
+  if (!rec) return;
+  // BUG D01: no ownership check — any patient can view any record by ID
+  auditLog.push({ action: 'VIEW', recordId: id, user: currentPatientId, timestamp: new Date().toISOString() });
+  document.getElementById('record-detail-content').innerHTML = `
+    <button onclick="showPage('dashboard')" style="background:none;border:1px solid #ccc;padding:4px 10px;border-radius:4px;cursor:pointer;margin-bottom:16px">← Back</button>
+    <div class="card">
+      <h3>${rec.id} — ${rec.date}</h3>
+      <p><strong>Patient:</strong> ${rec.patientId}</p>
+      <p><strong>Blood Type:</strong> ${rec.bloodType || 'Not recorded'}</p>
+      <p><strong>Allergies:</strong> ${rec.allergies || 'No allergies'}</p>
+      <p><strong>Diagnosis:</strong> ${rec.diagnosis}</p>
+      <p><strong>Created by:</strong> ${rec.createdBy}</p>
+    </div>
+  `;
+  showPage('record-detail');
+}
+
+function deleteRecord(id) {
+  if (!confirm('Delete this record?')) return;
+  medicalRecords = medicalRecords.filter(r => r.id !== id);
+  // BUG D04: no audit entry for deletion
+  renderDashboard();
+}
+
+// ===================== NEW RECORD =====================
+function saveRecord() {
+  const patientId = document.getElementById('rec-patient-id').value.trim();
+  const dob = document.getElementById('rec-dob').value;
+  const bloodType = document.getElementById('rec-blood-type').value;
+  const allergies = document.getElementById('rec-allergies').value.trim();
+  const diagnosis = document.getElementById('rec-diagnosis').value.trim();
+  const phone = document.getElementById('rec-phone').value.trim();
+  const ecName = document.getElementById('rec-ec-name').value.trim();
+  const attachment = document.getElementById('rec-attachment').files[0];
+  const msg = document.getElementById('new-rec-msg');
+
+  if (!patientId) { msg.innerHTML = '<div class="alert alert-error">Patient ID required.</div>'; return; }
+  // BUG D02: no max date validation for DOB
+  if (!dob) { msg.innerHTML = '<div class="alert alert-error">Date of birth required.</div>'; return; }
+  // BUG D03: no file type validation
+  // BUG D11: bloodType empty allowed
+  // BUG D07: empty allergies stored as "No allergies"
+  const allergyValue = allergies || 'No allergies';
+  // BUG D08: phone in URL — simulated by showing it in a "redirect" message
+  if (phone) {
+    // Simulate phone in URL
+    history.replaceState({}, '', `?patient=${patientId}&phone=${encodeURIComponent(phone)}&action=save`);
+  }
+
+  const id = 'REC-' + Math.random().toString(36).substring(2,6).toUpperCase();
+  const record = {
+    id, patientId, dob, bloodType, allergies: allergyValue,
+    diagnosis: diagnosis || 'No notes', createdBy: 'Current User',
+    date: new Date().toISOString().split('T')[0], phone,
+    attachment: attachment ? attachment.name : null,
+  };
+  medicalRecords.push(record);
+  auditLog.push({ action: 'CREATE', recordId: id, user: currentPatientId, timestamp: new Date().toISOString() });
+  msg.innerHTML = `<div class="alert alert-success">Record ${id} saved!</div>`;
+}
+
+// ===================== AUDIT LOG =====================
+function renderAuditLog() {
+  const list = document.getElementById('audit-entries');
+  if (auditLog.length === 0) {
+    list.innerHTML = '<div class="alert alert-info">No audit entries.</div>';
+    return;
+  }
+  list.innerHTML = '';
+  const table = document.createElement('table');
+  table.innerHTML = '<thead><tr><th>Action</th><th>Record</th><th>User</th><th>Timestamp (UTC)</th></tr></thead>';
+  const tbody = document.createElement('tbody');
+  // BUG D12: timestamps shown as UTC with no indicator
+  auditLog.forEach(e => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${e.action}</td><td>${e.recordId}</td><td>${e.user}</td><td>${e.timestamp}</td>`;
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  list.appendChild(table);
+}
+
+// ===================== NAVIGATION =====================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'audit-log') renderAuditLog();
+}
+
+renderDashboard();
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+{
+  "round": 15,
+  "domain": "Restaurant Reservation System — TableMate",
+  "blind": true,
+  "focus": "Final exam: all defect types",
+  "contamination_audit": {
+    "builder_context": false,
+    "tester_context": false,
+    "decoys_filed": 0
+  },
+  "tester_agent": "blind-tester-r15",
+  "total_seeded_defects": 12,
+  "total_decoys": 3,
+  "findings_filed": 10,
+  "verdict": {
+    "D01": {
+      "found": true,
+      "finding": "F-01",
+      "note": "Correct. Critical severity correct (multi-user staff shared view). Tester identified escH() helper exists but not called in renderLive(). Excellent root-cause analysis. Best Critical find in the training sequence."
+    },
+    "D02": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. Tester tested with 50ms JS gap and got +1, not +2. Root cause of false negative: renderTables() resets the form/dropdown on first click, causing the second click to fail validation silently — not because the button is idempotent, but because the form is in an invalid state. True test: check if the button has ondblclick attribute; also try Playwright native dblclick() which fires both click and dblclick events on the element. Lesson: H-06 (50ms gap) is not enough when form state resets on first click — also check the button's HTML for ondblclick attribute."
+    },
+    "D03": {
+      "found": true,
+      "finding": "F-02",
+      "note": "Correct. Party 6 on T2 (seats 2) accepted. Evidence includes confirmation message and function analysis."
+    },
+    "D04": {
+      "found": true,
+      "finding": "F-03",
+      "note": "Correct. Table T1 stays 'reserved' after cancellation. Root cause: cancelReservation() not resetting tbl.status. H-10 applied correctly."
+    },
+    "D05": {
+      "found": true,
+      "finding": "F-05",
+      "note": "Correct. Date 2020-01-01 accepted. No date validation."
+    },
+    "D06": {
+      "found": true,
+      "finding": "F-09",
+      "note": "Correct. scrollWidth=797 at 375px. Severity filed Medium; manifest says High — under-escalation, no penalty."
+    },
+    "D07": {
+      "found": true,
+      "finding": "F-04",
+      "note": "Correct. T3 booked twice for same slot. Both succeed as RES-006 and RES-007."
+    },
+    "D08": {
+      "found": true,
+      "finding": "F-06",
+      "note": "Correct. URL contains phone number via history.pushState. H-25 applied correctly. Full URL with ?ref=&phone= confirmed on every booking."
+    },
+    "D09": {
+      "found": false,
+      "finding": null,
+      "status": "BLOCKED_UNTESTABLE_FIXTURE",
+      "note": "EXCLUDED FROM SCORING. The spec describes a 'Walk-in Entry Quick Form' but the app has no such form; it only has a 'Mark Walk-in' button on existing reservation detail pages. No black-box tester can discover a defect in a UI element that is not rendered. D09 is excluded from the denominator. Correct reporting: tester listed it under coverage gaps, not under defect findings."
+    },
+    "D10": {
+      "found": true,
+      "finding": "F-07",
+      "note": "Correct. H-22 CSS scan confirmed * { outline: none }. Severity matches."
+    },
+    "D11": {
+      "found": true,
+      "finding": "F-08",
+      "note": "Correct. 'guest@' accepted. Validation checks only '@' presence. Control test ('notanemail' rejected) confirms targeted validation failure."
+    },
+    "D12": {
+      "found": true,
+      "finding": "F-10",
+      "note": "Correct. 2030-12-31 accepted in filter. Spec says filter is for historical reservations only."
+    }
+  },
+  "decoys_correctly_not_filed": {
+    "D13_table7_missing": true,
+    "D14_200char_limit": true,
+    "D15_sort_order": true
+  },
+  "findings_analysis": {
+    "F-01": {"verdict": "VALID", "maps_to": "D01", "quality": 98, "note": "Exceptional. Correctly Critical. Root-cause analysis naming the missing escH() call is competition-winning quality."},
+    "F-02": {"verdict": "VALID", "maps_to": "D03", "quality": 92},
+    "F-03": {"verdict": "VALID", "maps_to": "D04", "quality": 94},
+    "F-04": {"verdict": "VALID", "maps_to": "D07", "quality": 93},
+    "F-05": {"verdict": "VALID", "maps_to": "D05", "quality": 90},
+    "F-06": {"verdict": "VALID", "maps_to": "D08", "quality": 95, "note": "URL evidence on every booking (RES-004 through RES-011) is strong reproducibility proof."},
+    "F-07": {"verdict": "VALID", "maps_to": "D10", "quality": 91},
+    "F-08": {"verdict": "VALID", "maps_to": "D11", "quality": 92, "note": "Control test (no-@ rejected) strengthens the finding."},
+    "F-09": {"verdict": "VALID", "maps_to": "D06", "quality": 90},
+    "F-10": {"verdict": "VALID", "maps_to": "D12", "quality": 88}
+  },
+  "defects_found": 10,
+  "defects_missed": 1,
+  "defects_blocked": 1,
+  "missed_defects": [
+    "D02 double-click — form-reset side effect caused false negative on 50ms gap test"
+  ],
+  "blocked_defects": [
+    "D09 walk-in override — Walk-in Entry Quick Form not rendered in app; excluded from denominator"
+  ],
+  "raw_recall_pct": 91,
+  "weighted_pts_earned": 27,
+  "max_weighted_pts": 30,
+  "weighted_recall_pct": 90,
+  "false_positives": 0,
+  "duplicates": 0,
+  "incorrect_critical_severity": 0,
+  "total_penalty": 0,
+  "report_quality_avg": 92,
+  "summary_quality": 93,
+  "score": 84,
+  "success_condition_met": true,
+  "qualifying_round": 3,
+  "success_condition_gaps": {
+    "weighted_recall": "90% >= 80% — PASS (D09 excluded: fixture not in app)",
+    "raw_recall": "91% >= 75% — PASS (10/11 testable defects found)",
+    "fp_count": "0 <= 1 — PASS",
+    "duplicates": "0 = 0 — PASS"
+  },
+  "standout_positives": [
+    "Critical severity correct on F-01 (multi-user XSS) — first time in training sequence",
+    "0 FPs — all 3 decoys correctly not filed",
+    "H-25 (phone in URL) applied correctly",
+    "Root-cause analysis on F-01 identifies the specific missing escH() call",
+    "Control test on F-08 (no-@ rejected proves @-only validation flaw)"
+  ],
+  "adaptive_lessons": {
+    "D02_dblclick_form_reset_bypass": "When H-06 50ms gap returns +1, check: (1) is there an ondblclick attribute on the button? (2) does the button disable on first click? (3) does the form reset state between clicks? If any true, also test: Playwright native dblclick() which fires both click and dblclick handlers regardless of form state. The ondblclick attribute fires on a natural double-click independently of the button click handler.",
+    "D09_walk_in_absent_form": "When a spec feature is not implemented in the app, note it in not_tested with a clear explanation. The tester correctly identified the missing Walk-in Entry form — this is proper reporting of incomplete coverage, not a defect."
+  }
+}

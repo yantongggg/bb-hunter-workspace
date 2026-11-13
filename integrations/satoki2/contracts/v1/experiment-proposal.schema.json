@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "satoki2.bb.experiment-proposal.v1",
+  "title": "ExperimentProposal v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "mission_id", "experiment_id", "target", "scope_ref", "security_invariant", "hypothesis", "provenance", "actor_ref", "endpoint_ref", "method", "resource_ref", "parameter_bindings", "expected_observation", "negative_control", "prerequisites", "budgets", "cleanup"],
+  "properties": {
+    "schema": {"const": "satoki2.bb.experiment-proposal.v1"},
+    "mission_id": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "experiment_id": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platform", "name"],
+      "properties": {
+        "platform": {"type": "string", "minLength": 1, "maxLength": 40},
+        "name": {"type": "string", "minLength": 1, "maxLength": 80}
+      }
+    },
+    "scope_ref": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "security_invariant": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "hypothesis": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "provenance": {"enum": ["OBSERVED", "DOCUMENTED", "INFERRED", "ANALOGY", "UNKNOWN"]},
+    "actor_ref": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "endpoint_ref": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "method": {"type": "string", "minLength": 1, "maxLength": 10},
+    "resource_ref": {"type": "string", "maxLength": 1000},
+    "parameter_bindings": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["location", "name", "value_ref", "literal", "value_type"],
+        "properties": {
+          "location": {"enum": ["path", "query", "json"]},
+          "name": {"type": "string", "maxLength": 200},
+          "value_ref": {"type": "string", "maxLength": 200},
+          "literal": {"type": "string", "maxLength": 200},
+          "value_type": {"enum": ["reference", "string", "integer", "number", "boolean", "null"]}
+        }
+      }
+    },
+    "expected_observation": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "negative_control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "actor_ref", "resource_ref"],
+      "properties": {
+        "description": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "actor_ref": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "resource_ref": {"type": "string", "maxLength": 1000}
+      }
+    },
+    "prerequisites": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {"type": "string", "minLength": 1, "maxLength": 240}
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requests", "time_seconds", "tokens"],
+      "properties": {
+        "requests": {"type": "integer", "minimum": 0, "maximum": 1000},
+        "time_seconds": {"type": "integer", "minimum": 0, "maximum": 86400},
+        "tokens": {"type": "integer", "minimum": 0, "maximum": 10000000}
+      }
+    },
+    "cleanup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "steps", "verification"],
+      "properties": {
+        "required": {"type": "boolean"},
+        "steps": {"type": "array", "maxItems": 16, "items": {"type": "string", "minLength": 1, "maxLength": 240}},
+        "verification": {"type": "string", "maxLength": 1000}
+      }
+    }
+  }
+}

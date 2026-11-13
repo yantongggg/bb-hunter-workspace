@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockList — Warehouse Inventory Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;outline:none}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f0f4f8;color:#1a202c}
+.bar{background:#1a365d;color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.bar h1{font-size:1.1rem}
+nav a{color:#bee3f8;text-decoration:none;padding:5px 10px;border-radius:4px;cursor:pointer;font-size:.9rem}
+nav a:hover,nav a.on{background:rgba(255,255,255,.18);color:#fff}
+.stock-counter{margin-left:auto;background:#2a4a7f;padding:5px 12px;border-radius:4px;font-size:.85rem}
+.wrap{max-width:1024px;margin:24px auto;padding:0 16px}
+.page{display:none}.page.on{display:block}
+.card{background:#fff;border-radius:8px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card h2{font-size:1rem;margin-bottom:12px;color:#1a365d}
+label{display:block;font-size:.8rem;color:#4a5568;margin-bottom:3px;margin-top:6px}
+input,select,textarea{width:100%;padding:7px;border:1px solid #cbd5e0;border-radius:4px;font-size:.9rem;margin-bottom:4px}
+.btn{padding:7px 14px;border:none;border-radius:4px;cursor:pointer;font-size:.88rem}
+.btn-primary{background:#1a365d;color:#fff}.btn-danger{background:#e53e3e;color:#fff}
+.btn-secondary{background:#e2e8f0;color:#2d3748}.btn-sm{padding:3px 8px;font-size:.8rem}
+.inv-wrap{min-width:700px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #e2e8f0;font-size:.87rem}
+th{background:#ebf8ff;font-weight:600}
+.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:.72rem;font-weight:600}
+.badge-active{background:#c6f6d5;color:#22543d}.badge-low{background:#fefcbf;color:#744210}
+.badge-out{background:#fed7d7;color:#742a2a}.badge-disc{background:#e2e8f0;color:#4a5568}
+.alert-banner{background:#fefcbf;border:1px solid #d69e2e;border-radius:6px;padding:10px 14px;margin-bottom:12px;font-size:.88rem}
+.msg{padding:8px 12px;border-radius:4px;margin:8px 0;font-size:.88rem;display:none}
+.ok{background:#c6f6d5;color:#22543d}.err{background:#fed7d7;color:#742a2a}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-end}
+.filter-row input,.filter-row select{width:auto;margin-bottom:0}
+.hist-table{margin-top:12px;font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>📦 StockList</h1>
+  <nav>
+    <a onclick="go('inventory')" id="n-inventory" class="on">Inventory</a>
+    <a onclick="go('adjust')" id="n-adjust">Adjust Stock</a>
+    <a onclick="go('history')" id="n-history">History</a>
+  </nav>
+  <div class="stock-counter">Total SKUs: <strong id="sku-count">—</strong></div>
+</div>
+<div class="wrap">
+
+<div id="page-inventory" class="page on">
+  <div id="alert-container"></div>
+  <div class="card">
+    <h2>Inventory</h2>
+    <div class="filter-row">
+      <div><label style="margin-top:0">Search (barcode / name)</label>
+        <input id="f-search" type="text" placeholder="Case-sensitive search…" oninput="renderInventory()" style="width:220px;margin:0"></div>
+      <div><label style="margin-top:0">Category</label>
+        <select id="f-cat" onchange="renderInventory()" style="width:150px;margin:0">
+          <option value="">All Categories</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Cables">Cables</option>
+          <option value="Storage">Storage</option>
+          <option value="Accessories">Accessories</option>
+        </select>
+      </div>
+    </div>
+    <div class="inv-wrap">
+      <table><thead><tr><th>SKU</th><th>Product</th><th>Category</th><th>Stock</th><th>Low Stock At</th><th>Status</th><th></th></tr></thead>
+      <tbody id="inv-tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div id="page-adjust" class="page">
+  <div class="card"><h2>Stock Adjustment</h2>
+    <label>Product</label>
+    <select id="a-prod" onchange="showProductInfo()">
+      <option value="">Select product…</option>
+    </select>
+    <div id="current-stock-info" style="display:none;padding:8px;background:#ebf8ff;border-radius:4px;margin-bottom:8px;font-size:.88rem"></div>
+    <label>Adjustment Type</label>
+    <select id="a-type">
+      <option value="in">Stock In (Received)</option>
+      <option value="out">Stock Out (Dispatched)</option>
+      <option value="adj">Manual Adjustment</option>
+    </select>
+    <label>Quantity</label>
+    <input id="a-qty" type="number" placeholder="Enter quantity">
+    <label>Reason (optional)</label>
+    <input id="a-reason" type="text" placeholder="e.g. Purchase order #1234, Damaged goods…">
+    <div id="confirm-dialog" style="display:none;background:#fefcbf;border:1px solid #d69e2e;border-radius:4px;padding:10px;margin:8px 0;font-size:.88rem">
+      ⚠️ Large adjustment detected. Confirm?
+      <div style="margin-top:8px;display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="doSave()">Confirm Save</button>
+        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('confirm-dialog').style.display='none'">Cancel</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="save-adj-btn" onclick="saveAdjustment()" style="margin-top:12px">Save Adjustment</button>
+    <div id="adj-msg" class="msg"></div>
+  </div>
+</div>
+
+<div id="page-history" class="page">
+  <div class="card"><h2>Adjustment History</h2>
+    <div class="inv-wrap">
+      <table class="hist-table"><thead><tr><th>Timestamp</th><th>SKU</th><th>Product</th><th>Type</th><th>Qty</th><th>Reason</th><th>By</th></tr></thead>
+      <tbody id="hist-tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div id="page-detail" class="page">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h2 id="det-sku"></h2><span id="det-badge" class="badge"></span>
+    </div>
+    <p><strong>Product:</strong> <span id="det-name"></span></p>
+    <p><strong>Category:</strong> <span id="det-cat"></span></p>
+    <p><strong>Current Stock:</strong> <span id="det-stock"></span></p>
+    <p><strong>Low Stock Alert At:</strong> <span id="det-low"></span></p>
+    <div style="margin-top:8px"><strong>Notes:</strong>
+      <div id="det-notes" style="margin-top:4px;font-size:.88rem;color:#4a5568;padding:8px;background:#f7fafc;border-radius:4px"></div>
+    </div>
+    <div style="margin-top:12px"><strong>Recent Movements:</strong>
+      <table class="hist-table" style="margin-top:4px"><thead><tr><th>Time</th><th>Type</th><th>Qty</th><th>Reason</th></tr></thead>
+      <tbody id="det-hist"></tbody></table>
+    </div>
+    <button class="btn btn-secondary" style="margin-top:12px" onclick="go('inventory')">← Back</button>
+  </div>
+</div>
+
+</div>
+<script>
+let products = [
+  {sku:'SKU-A47B',name:'USB-C Hub 7-Port',cat:'Electronics',stock:45,lowAt:10,status:'active',notes:'Compatible with MacBook and Windows laptops.'},
+  {sku:'SKU-B12C',name:'HDMI Cable 2m',cat:'Cables',stock:3,lowAt:10,status:'active',notes:'4K 60Hz certified.'},
+  {sku:'SKU-C88D',name:'256GB SSD M.2',cat:'Storage',stock:0,lowAt:5,status:'active',notes:''},
+  {sku:'SKU-E33F',name:'Wireless Mouse',cat:'Accessories',stock:22,lowAt:8,status:'active',notes:''},
+  {sku:'SKU-G55H',name:'Keyboard Membrane',cat:'Accessories',stock:8,lowAt:5,status:'discontinued',notes:'Model replaced by SKU-G56H.'},
+  {sku:'SKU-J99K',name:'Ethernet Cable Cat6',cat:'Cables',stock:4,lowAt:15,status:'active',notes:''},
+  {sku:'SKU-M20N',name:'Laptop Stand Aluminium',cat:'Accessories',stock:17,lowAt:5,status:'active',notes:''},
+];
+
+let history = [
+  {ts:'2026-11-01T08:00:00.000Z',sku:'SKU-A47B',name:'USB-C Hub 7-Port',type:'in',qty:50,reason:'PO-1001',by:'Warehouse'},
+  {ts:'2026-11-05T10:30:00.000Z',sku:'SKU-B12C',name:'HDMI Cable 2m',type:'out',qty:7,reason:'Order #2210',by:'Warehouse'},
+  {ts:'2026-11-08T14:15:00.000Z',sku:'SKU-C88D',name:'256GB SSD M.2',type:'out',qty:5,reason:'Order #2215',by:'Warehouse'},
+];
+
+let pendingAdj = null;
+
+function getStatus(p) {
+  if(p.status==='discontinued') return 'disc';
+  if(p.stock===0) return 'out';
+  if(p.stock<=p.lowAt) return 'low';
+  return 'active';
+}
+
+function getLowAlerts() {
+  return products.filter(p=>p.stock<=p.lowAt);
+}
+
+function renderInventory() {
+  const search = document.getElementById('f-search').value;
+  const cat = document.getElementById('f-cat').value;
+  let list = products;
+  if(cat) list = list.filter(p=>p.cat===cat);
+  if(search) list = list.filter(p=>p.sku.includes(search)||p.name.includes(search));
+  const st={active:'badge-active',low:'badge-low',out:'badge-out',disc:'badge-disc'};
+  const labels={active:'Active',low:'Low Stock',out:'Out of Stock',disc:'Discontinued'};
+  document.getElementById('inv-tbody').innerHTML = list.map(p=>{
+    const s=getStatus(p);
+    return `<tr>
+      <td><a href="#" onclick="viewProduct('${p.sku}');return false">${p.sku}</a></td>
+      <td>${p.name}</td><td>${p.cat}</td>
+      <td><strong>${p.stock}</strong></td><td>${p.lowAt}</td>
+      <td><span class="badge ${st[s]}">${labels[s]}</span></td>
+      <td><button class="btn btn-secondary btn-sm" onclick="go('adjust');document.getElementById('a-prod').value='${p.sku}';showProductInfo()">Adjust</button></td>
+    </tr>`;
+  }).join('');
+  const alerts = getLowAlerts();
+  document.getElementById('alert-container').innerHTML = alerts.length ?
+    `<div class="alert-banner">⚠️ ${alerts.length} product(s) at or below low-stock threshold: ${alerts.map(p=>p.name).join(', ')}</div>` : '';
+  document.getElementById('sku-count').textContent = products.length;
+}
+
+function viewProduct(sku) {
+  const p = products.find(x=>x.sku===sku);
+  if(!p) return;
+  const s=getStatus(p);
+  const st={active:'badge-active',low:'badge-low',out:'badge-out',disc:'badge-disc'};
+  const labels={active:'Active',low:'Low Stock',out:'Out of Stock',disc:'Discontinued'};
+  document.getElementById('det-sku').textContent=p.sku;
+  const b=document.getElementById('det-badge');b.textContent=labels[s];b.className='badge '+st[s];
+  document.getElementById('det-name').textContent=p.name;
+  document.getElementById('det-cat').textContent=p.cat;
+  document.getElementById('det-stock').textContent=p.stock;
+  document.getElementById('det-low').textContent=p.lowAt;
+  document.getElementById('det-notes').innerHTML=p.notes||'<em style="color:#a0aec0">No notes</em>';
+  const ph=history.filter(h=>h.sku===sku).slice(-5).reverse();
+  document.getElementById('det-hist').innerHTML=ph.map(h=>`
+    <tr><td>${new Date(h.ts).toISOString()}</td><td>${h.type}</td><td>${h.qty}</td><td>${h.reason||'—'}</td></tr>`).join('') || '<tr><td colspan="4" style="color:#a0aec0">No movements</td></tr>';
+  go('detail');
+}
+
+function showProductInfo() {
+  const sku = document.getElementById('a-prod').value;
+  const info = document.getElementById('current-stock-info');
+  if(!sku){ info.style.display='none'; return; }
+  const p = products.find(x=>x.sku===sku);
+  if(!p){ info.style.display='none'; return; }
+  info.style.display='block';
+  info.innerHTML=`<strong>${p.name}</strong> — Current stock: <strong>${p.stock}</strong> units`;
+}
+
+function saveAdjustment() {
+  const sku=document.getElementById('a-prod').value;
+  const type=document.getElementById('a-type').value;
+  const qty=parseInt(document.getElementById('a-qty').value);
+  if(!sku) return showAdjMsg('Select a product.', false);
+  if(!qty || isNaN(qty)) return showAdjMsg('Enter a valid quantity.', false);
+  if(Math.abs(qty)>50){
+    pendingAdj={sku,type,qty};
+    document.getElementById('confirm-dialog').style.display='block';
+    return;
+  }
+  doSave();
+}
+
+function doSave() {
+  document.getElementById('confirm-dialog').style.display='none';
+  const sku=pendingAdj ? pendingAdj.sku : document.getElementById('a-prod').value;
+  const type=pendingAdj ? pendingAdj.type : document.getElementById('a-type').value;
+  const qty=pendingAdj ? pendingAdj.qty : parseInt(document.getElementById('a-qty').value);
+  const reason=document.getElementById('a-reason').value;
+  pendingAdj=null;
+  const p=products.find(x=>x.sku===sku);
+  if(!p) return;
+  const delta = type==='in' ? qty : (type==='out' ? -qty : qty);
+  p.stock += delta;
+  history.push({ts:new Date().toISOString(),sku,name:p.name,type,qty,reason,by:'User'});
+  showAdjMsg('✅ Adjustment saved for '+p.name, true);
+  renderInventory();
+}
+
+function renderHistory() {
+  document.getElementById('hist-tbody').innerHTML = [...history].reverse().map(h=>`
+    <tr>
+      <td>${new Date(h.ts).toISOString()}</td>
+      <td>${h.sku}</td><td>${h.name}</td><td>${h.type}</td><td>${h.qty}</td>
+      <td>${h.reason||'—'}</td><td>${h.by}</td>
+    </tr>`).join('');
+}
+
+function populateProductSelect() {
+  const sel=document.getElementById('a-prod');
+  while(sel.options.length>1) sel.remove(1);
+  products.forEach(p=>{
+    const o=document.createElement('option');o.value=p.sku;o.textContent=p.name+' ('+p.sku+')';sel.appendChild(o);
+  });
+}
+
+function showAdjMsg(text,ok){
+  const el=document.getElementById('adj-msg');
+  el.textContent=text;el.className='msg '+(ok?'ok':'err');el.style.display='block';
+}
+
+function go(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('on'));
+  document.getElementById('page-'+page).classList.add('on');
+  const ni=document.getElementById('n-'+page);if(ni)ni.classList.add('on');
+  if(page==='inventory') renderInventory();
+  if(page==='adjust') populateProductSelect();
+  if(page==='history') renderHistory();
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  renderInventory();
+  populateProductSelect();
+  document.getElementById('save-adj-btn').setAttribute('ondblclick','saveAdjustment()');
+});
+</script>
+</body>
+</html>
