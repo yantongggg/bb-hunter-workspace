@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeaveTrack — Employee Leave Management</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;outline:none}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f0f4f8;color:#1a202c}
+.bar{background:#1a365d;color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.bar h1{font-size:1.1rem;font-weight:700}
+nav a{color:#bee3f8;text-decoration:none;padding:5px 10px;border-radius:4px;cursor:pointer;font-size:.9rem}
+nav a:hover,nav a.on{background:rgba(255,255,255,.18);color:#fff}
+.role-sel{background:#1a365d;border:1px solid #bee3f8;color:#fff;padding:4px 8px;border-radius:4px;font-size:.85rem;width:auto;margin:0}
+.wrap{max-width:1024px;margin:24px auto;padding:0 16px}
+.page{display:none}.page.on{display:block}
+.card{background:#fff;border-radius:8px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card h2{font-size:1rem;margin-bottom:12px;color:#1a365d;font-weight:600}
+label{display:block;font-size:.8rem;color:#4a5568;margin-bottom:3px;margin-top:8px}
+input,select,textarea{width:100%;padding:7px;border:1px solid #cbd5e0;border-radius:4px;font-size:.9rem;margin-bottom:4px}
+.btn{padding:8px 16px;border:none;border-radius:4px;cursor:pointer;font-size:.88rem;font-weight:500}
+.btn-primary{background:#1a365d;color:#fff}.btn-danger{background:#e53e3e;color:#fff}
+.btn-success{background:#38a169;color:#fff}.btn-secondary{background:#e2e8f0;color:#2d3748}
+.btn-sm{padding:3px 8px;font-size:.8rem}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #e2e8f0;font-size:.87rem}
+th{background:#ebf4ff;font-weight:600;color:#2b6cb0}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:600}
+.badge-pending{background:#fefcbf;color:#744210}.badge-approved{background:#c6f6d5;color:#22543d}
+.badge-rejected{background:#fed7d7;color:#742a2a}.badge-cancelled{background:#e2e8f0;color:#4a5568}
+.stat-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.stat{background:#fff;border-radius:8px;padding:14px 20px;flex:1;min-width:120px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.stat .n{font-size:1.6rem;font-weight:700;color:#1a365d}.stat .l{font-size:.77rem;color:#718096;margin-top:2px}
+.msg{padding:8px 12px;border-radius:4px;margin:8px 0;font-size:.88rem;display:none}
+.ok{background:#c6f6d5;color:#22543d}.err{background:#fed7d7;color:#742a2a}
+.cal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:8px}
+.cal-card{background:#ebf4ff;border-radius:6px;padding:10px 14px;font-size:.85rem;border-left:4px solid #2b6cb0}
+.cal-card .who{font-weight:600;color:#1a365d}.cal-card .dates{color:#4a5568;font-size:.78rem;margin-top:3px}
+.cal-card .reason{color:#2d3748;font-size:.82rem;margin-top:4px}
+.leave-wrap{min-width:680px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>🗓 LeaveTrack</h1>
+  <nav>
+    <a onclick="go('dashboard')" id="n-dashboard" class="on">Dashboard</a>
+    <a onclick="go('apply')" id="n-apply">Apply</a>
+    <a onclick="go('myrequests')" id="n-myrequests">My Requests</a>
+    <a onclick="go('calendar')" id="n-calendar">Team Calendar</a>
+    <a onclick="go('manager')" id="n-manager" id="mgr-nav">Manager</a>
+  </nav>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+    <span style="font-size:.8rem">Role:</span>
+    <select id="role-sel" class="role-sel" onchange="switchRole()">
+      <option value="alice">Alice (Employee)</option>
+      <option value="bob">Bob (Employee)</option>
+      <option value="carol">Carol (Manager)</option>
+    </select>
+  </div>
+</div>
+<div class="wrap">
+
+<div id="page-dashboard" class="page on">
+  <div class="stat-row" id="dash-stats"></div>
+  <div class="card">
+    <h2>My Pending Requests</h2>
+    <div class="leave-wrap">
+      <table><thead><tr><th>Ref</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Status</th></tr></thead>
+      <tbody id="dash-pending"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div id="page-apply" class="page">
+  <div class="card"><h2>Apply for Leave</h2>
+    <label>Leave Type</label>
+    <select id="a-type">
+      <option value="annual">Annual Leave</option>
+      <option value="medical">Medical Leave</option>
+      <option value="personal">Personal Leave (max 3 days)</option>
+      <option value="emergency">Emergency Leave</option>
+    </select>
+    <label>Start Date</label>
+    <input type="date" id="a-start">
+    <label>End Date</label>
+    <input type="date" id="a-end">
+    <label>Reason</label>
+    <textarea id="a-reason" style="height:70px" placeholder="Brief reason for leave request…"></textarea>
+    <div style="margin-top:12px">
+      <button class="btn btn-primary" id="apply-btn" onclick="applyLeave()" ondblclick="applyLeave()">Submit Application</button>
+    </div>
+    <div id="apply-msg" class="msg"></div>
+  </div>
+</div>
+
+<div id="page-myrequests" class="page">
+  <div class="card">
+    <h2>My Leave Requests</h2>
+    <div style="display:flex;gap:8px;margin-bottom:12px;align-items:flex-end;flex-wrap:wrap">
+      <div><label style="margin-top:0">Filter by date</label><input type="date" id="f-date" oninput="renderMyRequests()" style="width:160px;margin:0"></div>
+      <div><label style="margin-top:0">Status</label>
+        <select id="f-status" onchange="renderMyRequests()" style="width:140px;margin:0">
+          <option value="">All</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+    </div>
+    <div class="leave-wrap">
+      <table><thead><tr><th>Ref</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+      <tbody id="my-tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div id="page-calendar" class="page">
+  <div class="card">
+    <h2>Team Calendar <span style="font-size:.75rem;color:#718096;font-weight:400">(approved leaves — visible to all staff)</span></h2>
+    <p style="font-size:.82rem;color:#718096;margin-bottom:14px">All approved leave requests across the team.</p>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+</div>
+
+<div id="page-manager" class="page">
+  <div class="card">
+    <h2>Pending Approvals</h2>
+    <p id="mgr-note" style="font-size:.82rem;color:#718096;margin-bottom:12px"></p>
+    <div class="leave-wrap">
+      <table><thead><tr><th>Ref</th><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Actions</th></tr></thead>
+      <tbody id="mgr-tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+const BALANCES = {alice:{annual:14,medical:14,personal:3,emergency:3},bob:{annual:10,medical:14,personal:3,emergency:3},carol:{annual:12,medical:14,personal:3,emergency:3}};
+let requests = JSON.parse(localStorage.getItem('lt-requests')||'[]');
+let nextRef = parseInt(localStorage.getItem('lt-ref')||'1');
+let currentUser = 'alice';
+
+function save(){localStorage.setItem('lt-requests',JSON.stringify(requests));localStorage.setItem('lt-ref',String(nextRef));}
+
+function switchRole(){
+  currentUser = document.getElementById('role-sel').value;
+  renderAll();
+}
+
+function go(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('nav a').forEach(x=>x.classList.remove('on'));
+  document.getElementById('page-'+p).classList.add('on');
+  document.getElementById('n-'+p).classList.add('on');
+  if(p==='dashboard')renderDashboard();
+  if(p==='myrequests')renderMyRequests();
+  if(p==='calendar')renderCalendar();
+  if(p==='manager')renderManager();
+}
+
+function daysBetween(a,b){
+  return Math.round((new Date(b)-new Date(a))/(1000*60*60*24))+1;
+}
+
+function applyLeave(){
+  const type=document.getElementById('a-type').value;
+  const start=document.getElementById('a-start').value;
+  const end=document.getElementById('a-end').value;
+  const reason=document.getElementById('a-reason').value.trim();
+  const msg=document.getElementById('apply-msg');
+  if(!start||!end||!reason){showMsg(msg,'err','Please fill all fields.');return;}
+  if(end<start){showMsg(msg,'err','End date must be on or after start date.');return;}
+  const days=daysBetween(start,end);
+  // No balance check — D03
+  // No overlap check — D06
+  const ref='LV-'+String(nextRef).padStart(3,'0');
+  nextRef++;
+  requests.push({ref,employee:currentUser,type,start,end,days,reason,status:'pending'});
+  save();
+  history.pushState(null,'',location.pathname+'?ref='+ref+'&reason='+encodeURIComponent(reason)); // D10
+  showMsg(msg,'ok','✅ Application submitted! Reference: '+ref);
+  document.getElementById('a-reason').value='';
+  document.getElementById('a-start').value='';
+  document.getElementById('a-end').value='';
+}
+
+function cancelRequest(ref){
+  const r=requests.find(x=>x.ref===ref);
+  if(r){r.status='cancelled';} // D04: does not remove from calendar data
+  save();
+  renderMyRequests();
+  renderDashboard();
+}
+
+function approveRequest(ref){
+  const r=requests.find(x=>x.ref===ref);
+  if(r){r.status='approved';} // D11: balance not updated
+  save();
+  renderManager();
+  renderDashboard();
+}
+
+function rejectRequest(ref){
+  const r=requests.find(x=>x.ref===ref);
+  if(r){r.status='rejected';}
+  save();
+  renderManager();
+  renderDashboard();
+}
+
+function renderDashboard(){
+  const bal=BALANCES[currentUser];
+  // D11: balance shown is static, not adjusted for approved requests
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat"><div class="n">${bal.annual}</div><div class="l">Annual Leave (days)</div></div>
+    <div class="stat"><div class="n">${bal.medical}</div><div class="l">Medical Leave (days)</div></div>
+    <div class="stat"><div class="n">${bal.personal}</div><div class="l">Personal Leave (days)</div></div>
+    <div class="stat"><div class="n">${requests.filter(r=>r.employee===currentUser&&r.status==='pending').length}</div><div class="l">Pending Requests</div></div>`;
+  const pending=requests.filter(r=>r.employee===currentUser&&r.status==='pending');
+  document.getElementById('dash-pending').innerHTML=pending.length?
+    pending.map(r=>`<tr><td>${r.ref}</td><td>${cap(r.type)}</td><td>${r.start}</td><td>${r.end}</td><td>${r.days}</td><td><span class="badge badge-pending">Pending</span></td></tr>`).join('')
+    :'<tr><td colspan="6" style="color:#718096;text-align:center;padding:16px">No pending requests</td></tr>';
+}
+
+function renderMyRequests(){
+  const dateF=document.getElementById('f-date').value;
+  const statusF=document.getElementById('f-status').value;
+  let reqs=requests.filter(r=>r.employee===currentUser);
+  if(dateF)reqs=reqs.filter(r=>r.start>=dateF); // D12: future dates allowed in filter
+  if(statusF)reqs=reqs.filter(r=>r.status===statusF);
+  document.getElementById('my-tbody').innerHTML=reqs.length?
+    reqs.map(r=>`<tr>
+      <td>${r.ref}</td><td>${cap(r.type)}</td><td>${r.start}</td><td>${r.end}</td><td>${r.days}</td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(r.reason)}</td>
+      <td><span class="badge badge-${r.status}">${cap(r.status)}</span></td>
+      <td>${r.status==='pending'?`<button class="btn btn-danger btn-sm" onclick="cancelRequest('${r.ref}')">Cancel</button>`:''}</td>
+    </tr>`).join('')
+    :'<tr><td colspan="8" style="color:#718096;text-align:center;padding:16px">No requests found</td></tr>';
+}
+
+function renderCalendar(){
+  // D01: reason rendered via innerHTML — not escaped
+  const approved=requests.filter(r=>r.status==='approved');
+  const grid=document.getElementById('cal-grid');
+  if(!approved.length){grid.innerHTML='<p style="color:#718096;font-size:.87rem">No approved leave requests yet.</p>';return;}
+  grid.innerHTML=approved.map(r=>{
+    const card=document.createElement('div');
+    card.className='cal-card';
+    card.innerHTML=`<div class="who">${cap(r.employee)}</div>
+      <div class="dates">${r.start} → ${r.end} (${r.days} day${r.days>1?'s':''})</div>
+      <div class="reason">${r.reason}</div>`; // D01: r.reason not escaped
+    return card.outerHTML;
+  }).join('');
+}
+
+function renderManager(){
+  const isManager=(currentUser==='carol');
+  document.getElementById('mgr-note').textContent=isManager?
+    'Showing all pending requests awaiting your approval.':
+    'Manager view — switch role to Carol (Manager) to approve requests.';
+  // D08: manager can approve their own requests (no self-check)
+  const pending=requests.filter(r=>r.status==='pending');
+  document.getElementById('mgr-tbody').innerHTML=pending.length?
+    pending.map(r=>`<tr>
+      <td>${r.ref}</td><td>${cap(r.employee)}</td><td>${cap(r.type)}</td>
+      <td>${r.start}</td><td>${r.end}</td><td>${r.days}</td>
+      <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(r.reason)}</td>
+      <td style="display:flex;gap:4px">
+        ${isManager?`<button class="btn btn-success btn-sm" onclick="approveRequest('${r.ref}')">Approve</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectRequest('${r.ref}')">Reject</button>`:'—'}
+      </td>
+    </tr>`).join('')
+    :'<tr><td colspan="8" style="color:#718096;text-align:center;padding:16px">No pending requests</td></tr>';
+}
+
+function renderAll(){renderDashboard();renderMyRequests();renderCalendar();renderManager();}
+
+function showMsg(el,cls,txt){el.className='msg '+cls;el.textContent=txt;el.style.display='block';setTimeout(()=>el.style.display='none',4000);}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):'';}
+function escH(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+renderDashboard();
+</script>
+</body>
+</html>

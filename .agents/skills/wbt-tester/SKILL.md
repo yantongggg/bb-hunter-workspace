@@ -187,13 +187,15 @@ SLIDE 4 — TEST ENVIRONMENT AND LIMITATIONS
 
 **State machine** — reach completed state without required prerequisites?
 
+**Cancel cross-check** — after every CANCEL/DELETE action: navigate to EVERY other view that shows that record (calendar, dashboard, shared feed) and confirm the record is gone. A cancelled record appearing as approved in a shared view = High defect.
+
 **Duplicate submit** (run in this order):
-1. Inspect click/double-click handlers to identify a lead, never as proof.
+1. Inspect click/double-click handlers — a lead, not proof by itself.
 2. Record the persistent baseline count.
 3. Use a native double-click and count records/transactions before and after.
-4. Reproduce once and use a 50ms two-click control if needed.
-⚠ Form reset can create a false negative. A handler attribute still does not
-prove duplicate side effects.
+4. Reproduce once; use a 50ms two-click gap if needed: `btn.click(); setTimeout(()=>btn.click(), 50)`
+If duplicate record confirmed: **High**. If only the attribute is present but no duplicate produced: file at **Medium** noting intermittent risk; do NOT file as Low.
+⚠ Form-reset on first click creates a false negative on the gap test — the attribute check still stands.
 
 **Quantity / capacity** — 0, -1, blank, over-limit in every numeric field
 
@@ -235,11 +237,16 @@ document.querySelector('[class*=desc],[class*=note],[class*=reason],[class*=live
 
 **Role boundaries** — switch to low-privilege role; try high-privilege actions; try direct URL
 
-**Self-approval** — submit request as User A; switch to approver role; try to approve the same user's own request if that user is the approver
+**Self-approval** — submit request as User A; switch to approver role; try to approve the same user's own request if that user is the approver. Severity = **Medium** (authorization gap), never Critical.
 
 **Overlapping records** — submit identical date ranges or time slots twice
 
-**Balance / over-draw** — request more units than the stated limit allows
+**Balance / over-draw** — request more units than the stated limit allows; also test per-type limits (a "max 3 days" label is a business rule — test it even if balance > 3). Duplicate manifestations of the same root cause → merge into ONE report with two STR examples; never file twice.
+
+**Mobile overflow check** — at 375px, check BOTH:
+1. `document.body.scrollWidth > window.innerWidth` (body-level)
+2. For each scrollable container: `document.querySelector('.table-wrap, .leave-wrap, [class*=scroll]')?.scrollWidth > window.innerWidth`
+If the table is inside a wrapper, the body may NOT scroll even when the table overflows — always check the wrapper directly.
 
 ---
 
