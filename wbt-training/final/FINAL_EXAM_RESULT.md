@@ -65,5 +65,6 @@
 
 **One remaining gap to fix**: D02 double-click with form-reset bypass.
 
-Before the 50ms gap test, check: `page.evaluate("document.querySelector('[class*=submit],[class*=reserve],[type=submit]')?.getAttribute('ondblclick')")`  
-If this returns a non-null value → the button fires twice on a natural double-click → file without further testing.
+Before the 50ms gap test, inspect click/double-click handlers as a lead. Then
+record the baseline, perform a native double-click, and verify the persistent
+count delta. A non-null handler attribute is not sufficient evidence by itself.

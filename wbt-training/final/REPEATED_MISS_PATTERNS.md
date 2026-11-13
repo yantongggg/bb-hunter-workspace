@@ -16,10 +16,13 @@
 **Root cause of persistent miss**: The 50ms JS gap is necessary but not sufficient. A form that resets after submission blocks the gap test.
 
 **Event-day fix (H-06 addendum)**:
-1. Check the button for `ondblclick` attribute first: `page.evaluate("document.querySelector('#submit-btn')?.getAttribute('ondblclick')")`
-2. If present → it fires separately from onclick → file without further testing
-3. If absent → try Playwright native `page.dblclick('#submit-btn')` (fires both click and dblclick events on the element)
-4. 50ms gap is a last resort, not the first test
+1. Inspect the button for click/double-click handlers to identify a lead.
+2. Record the persistent baseline count.
+3. Use Playwright native `page.dblclick('#submit-btn')`.
+4. Re-count records/transactions and repeat once.
+5. Use a 50ms two-click control if needed.
+6. A handler attribute alone is not a defect; file only after observing duplicate
+   persistent side effects.
 
 ---
 

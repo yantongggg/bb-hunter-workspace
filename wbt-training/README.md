@@ -9,6 +9,17 @@ Six autonomous simulation rounds: APP BUILDER → TESTER → JUDGE → COACH.
 - **JUDGE**: compares findings to manifest, scores reports
 - **COACH**: extracts lessons, updates playbook
 
+## Evidence status and reuse
+
+- R01–R06 are contaminated historical exercises and are excluded from blind
+  performance claims.
+- R07–R15 are completed archives. Because their apps, findings, and manifests
+  now coexist in this repository, they must not be reused as blind exams.
+- New blind rounds must follow
+  [playbook/BLIND_TRAINING_PROTOCOL.md](playbook/BLIND_TRAINING_PROTOCOL.md):
+  physically separate tester and sealed-answer packages, freeze findings before
+  judging, and keep benchmark-only rules out of the event-day playbook.
+
 ## Rounds
 | # | Domain | Focus |
 |---|--------|-------|
@@ -22,4 +33,16 @@ Six autonomous simulation rounds: APP BUILDER → TESTER → JUDGE → COACH.
 ## Competition facts
 - **Malaysia Testing Cup 2026** — Sat 14 Nov 2026, 10:00–13:00 MYT
 - 3-hour surprise browser app; human judges; quality over quantity
-- Scoring: Planning 15 + Analysis/Design 15 + Execution 20 + Bug Reports 25 + NFR 10 + Summary 10 + AI use 5 = 100
+- Official scoring: Test Plan 20 + Analysis & Design 20 + Implementation 20 +
+  Execution & Bug Reporting 20 + Summary Test Report 20 + Non-Functional
+  Testing 20 + AI use 5 + Exceptional Performance 5 = 130.
+- Human judges reward the complete testing story, not raw defect count. Reserve
+  time for a concise stakeholder report.
+
+Official references:
+
+- Malaysia Testing Cup format and 130-point rubric:
+  https://mstb.org/testing-cup/
+- World’s Best Tester judging guidance (“quality beats quantity” and a
+  stakeholder-readable summary):
+  https://www.worldbesttester.com/info

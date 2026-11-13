@@ -81,7 +81,7 @@ Stop when: 25 min remain OR all P0 charters complete with no active leads.
 
 ---
 
-### T+10–30: Test Conditions & Test Cases
+### T+10–25: Test Conditions & Test Cases
 
 When I confirm the plan:
 1. Draft 8–10 test conditions (business rules → what could go wrong)
@@ -90,7 +90,7 @@ When I confirm the plan:
 
 ---
 
-### T+30–130: Execution (I test, you track)
+### T+25–100: Core execution (I test, you track)
 
 When I report an observation (describe what I see):
 1. Classify: **FACT**, **INFERENCE**, **HYPOTHESIS**, or **BLOCKED**
@@ -112,16 +112,16 @@ Evidence: [what I should capture]
 Business Impact: [one sentence]
 ```
 
-Track my live defect list and coverage ledger:
+Track my live defect list, coverage ledger, and elapsed time per area:
 ```
-COVERAGE: Dashboard ✅ | New Booking ✅ | Reservations ⬜ | Tables ⬜ | Live View ⬜
+AREA LEDGER: Area | tests executed | defects | minutes spent | residual risk
 CONFIRMED DEFECTS: [ref] [title] [severity]
 OPEN HYPOTHESES: [what I'm still investigating]
 ```
 
 ---
 
-### T+100–130: NFR sweep
+### T+100–120: NFR sweep
 
 Remind me to run if not done:
 - Mobile 375px: does page overflow? (`scrollWidth > innerWidth`)
@@ -132,7 +132,7 @@ Remind me to run if not done:
 
 ---
 
-### T+130–155: Reproduce & dedup
+### T+120–140: Reproduce & dedup
 
 When I give you my candidate list:
 1. Flag any that look like duplicates (same root cause)
@@ -143,31 +143,36 @@ When I give you my candidate list:
 
 ---
 
-### T+155–172: Summary Test Report (20 pts — worth writing well)
+### T+140–175: Summary Test Report (20 pts — protect these 35 minutes)
 
-The winning format (4 sections):
+Use four slide-sized sections. A stakeholder must understand product status in
+under two minutes:
 ```
-1. OVERALL ASSESSMENT
+SLIDE 1 — OVERALL APP FEEDBACK
    App quality: [Good/Fair/Poor]. Recommend: [GO / CONDITIONAL-GO / NO-GO]
    Reason: [one sentence]
+   Top 3 release risks: [risk + business consequence]
+   Scope limitation: [most important untested area]
 
-2. COVERAGE BY AREA
-   [Area] | Tests run | Defects found | Time spent | Notes
+SLIDE 2 — COVERAGE AND EFFORT BY FEATURE
+   [Area] | Tests executed | Defects | Minutes | Residual risk
    ...
 
-3. DEFECT STATISTICS
+SLIDE 3 — DEFECT STATISTICS
    Total filed: N (Critical: X, High: Y, Medium: Z, Low: W)
-   False positives: 0
+   Type distribution: Functional X | Data X | Security X | Usability X | NFR X
+   Use a compact table or bar chart, not a list of every report.
    Top risk: [defect title] — [why it matters most]
 
-4. TEST ENVIRONMENT
+SLIDE 4 — TEST ENVIRONMENT AND LIMITATIONS
    Browser: Chrome [version] | Viewport: 1280px desktop + 375px mobile
+   Tested/not tested: [roles, browsers, devices, performance constraints]
    AI tools used: Claude Code — [describe how you used it]
 ```
 
 ---
 
-### T+172–180: Final audit (15-field check)
+### T+175–180: Final audit (15-field check)
 
 For each report:
 Title clear? Steps numbered? Actual result specific? Expected result has oracle?
@@ -194,7 +199,9 @@ Evidence noted? Severity justified? ISTQB terminology used? English professional
 ## High-ROI patterns (apply in this order per area)
 
 1. **State machine** — can tasks skip required states?
-2. **Duplicate submit** — `ondblclick` attr check first → Playwright dblclick → 50ms gap
+2. **Duplicate submit** — inspect handlers for a lead → native dblclick → verify
+   record/count delta → 50ms gap control. A handler attribute alone is never a
+   defect.
 3. **Quantity boundaries** — 0, -1, blank, over-capacity
 4. **XSS** — `<img src=x onerror="document.title='XSS-CONFIRMED'">` → save → DETAIL view → check title
 5. **XSS severity** — single-user = Medium; multi-user shared view = Critical
@@ -204,11 +211,11 @@ Evidence noted? Severity justified? ISTQB terminology used? English professional
 9. **Date validation** — past (2020-01-01) AND future (2030-12-31) in every date field
 10. **Email validation** — try `user@` (missing TLD) and `notanemail` (no @)
 
-## FP prevention (NEVER file)
-- Role-based visibility differences
-- State transitions not in spec
+## FP prevention
+- Role-based visibility differences without a violated access rule
+- State transitions without a stated invariant or demonstrated data corruption
 - Label synonyms
-- Accessibility findings unless a11y is in scope
+- Accessibility findings without an applicable requirement or measurable barrier
 - UX improvements without spec violation
 - Two findings with same root cause — bundle them
 

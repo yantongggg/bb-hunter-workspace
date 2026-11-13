@@ -8,12 +8,12 @@
 | Phase | Time | Activity |
 |-------|------|----------|
 | Recon | T+00–10 | Product map, risk map, test charter |
-| Design | T+10–30 | Test conditions, top 10 risky test cases |
-| Core execution | T+30–100 | P0/P1 happy path → boundary → state transitions |
-| Depth/NFR | T+100–130 | Mobile, keyboard, perf, TZ, concurrency |
-| Reproduce & dedup | T+130–155 | Reproduce every candidate, kill duplicates |
-| Summary | T+155–172 | Write test summary draft |
-| Submission audit | T+172–180 | 15-field check on every report |
+| Design | T+10–25 | Test conditions, top 10 risky test cases |
+| Core execution | T+25–100 | P0/P1 tests; track tests, defects and minutes by area |
+| Depth/NFR | T+100–120 | Mobile, keyboard, perf, TZ, concurrency |
+| Reproduce & dedup | T+120–140 | Reproduce every candidate, kill duplicates |
+| Summary | T+140–175 | Build the four-slide stakeholder report |
+| Submission audit | T+175–180 | Final evidence and report check |
 
 ## 2. Priority System
 
@@ -312,7 +312,9 @@ result = page.evaluate("""
         .map(r => ({ selector: r.selectorText, outline: r.style.outline }))
 """)
 ```
-If `selector: "*"` or `selector: "button, input, a"` has `outline: none`, file as Medium.
+Treat a matching CSS rule as a lead. Keyboard-focus an affected control and
+inspect `:focus`/`:focus-visible` styles. File only when there is no visible
+replacement indicator and the barrier is reproducible.
 
 ### H-23: XSS severity calibration (R13)
 Stored XSS severity depends on the IMPACT BOUNDARY:
@@ -322,15 +324,23 @@ Stored XSS severity depends on the IMPACT BOUNDARY:
 
 Always check: "Is this rendered in a view that another user (staff, admin, manager) can see?"
 
-### H-12 strict addendum — DO NOT FILE unless manifest-mapped (R13)
-The following categories of findings are FP traps when not in the manifest:
-1. **Role-based visibility** (buttons hidden for Employee vs Manager) → skip unless spec says "all users see all actions"
-2. **State machine restrictions** (can't transition Approved→Rejected) → skip unless spec says transitions are bidirectional
+### H-12 strict addendum — require an explicit oracle (R13)
+There is no sealed manifest in the real competition. These categories are FP
+traps unless supported by a stated rule, invariant, standard, or measurable
+user barrier:
+1. **Role-based visibility** → file only when the requirement or access model
+   grants/forbids the action and the behavior violates it
+2. **State machine restrictions** → file only when a stated transition/invariant
+   is violated or persistent data becomes inconsistent
 3. **Label naming differences** ("Meals" vs "Food", "Travel" vs "Transport", "Sent" vs "Outstanding") → skip if functionally equivalent; spec name ≠ app name is NOT a defect
-4. **Accessibility findings** (labels, ARIA, contrast) → skip in non-accessibility-focused apps unless the app domain explicitly tests WCAG compliance
+4. **Accessibility findings** → file when NFR testing is in scope and a
+   reproducible user barrier or applicable criterion is demonstrated; do not
+   file from CSS/ARIA source text alone
 5. **UX improvements** (no confirm on delete, no undo) → skip unless spec explicitly requires confirmation
 
-The spec product brief is the ONLY oracle. If the brief doesn't say "these buttons must be visible to all roles", role visibility is an observation, not a defect.
+The product brief is the primary oracle. Applicable standards, internal
+consistency, and demonstrated data corruption can also support a finding. If no
+oracle can be named, keep it as an observation.
 
 ### H-24: Inline status toggle scan in table rows (R14)
 Before concluding no status-change is testable, check for inline controls inside table rows:

@@ -24,7 +24,7 @@
 
 ---
 
-## T+10–30 — Test Conditions & Cases (20 pts)
+## T+10–25 — Test Conditions & Cases (20 pts)
 
 - [ ] 8–10 test conditions derived from business rules
 - [ ] 5 test cases with numbered steps and Expected Results citing the spec
@@ -32,17 +32,18 @@
 
 ---
 
-## T+30–130 — Execution (20 pts)
+## T+25–100 — Core Execution (20 pts)
 
 - [ ] Happy path first on each charter
 - [ ] Every defect candidate: reproduce before writing up
 - [ ] Keep coverage ledger current (which pages tested)
+- [ ] Record tests executed, defects found, and minutes spent for each feature area
 - [ ] Screenshot evidence immediately on each find
 - [ ] After every create/cancel/update: re-check all stats/headers
 
 ---
 
-## T+100–130 — NFR Sweep (20 pts)
+## T+100–120 — NFR Sweep (20 pts)
 
 - [ ] Mobile: resize to 375px, check `scrollWidth > innerWidth` on every page
 - [ ] CSS scan: run focus-ring check in console
@@ -52,7 +53,7 @@
 
 ---
 
-## T+130–155 — Dedup & Confirm
+## T+120–140 — Dedup & Confirm
 
 - [ ] Every candidate reproduces? (3 FP rule: if 2 tries fail → HYPOTHESIS, don't file)
 - [ ] Any two findings share a root cause? → merge into one report
@@ -61,17 +62,17 @@
 
 ---
 
-## T+155–172 — Summary Report (20 pts)
+## T+140–175 — Summary Report (20 pts; protected time)
 
-Write the 4 sections:
-- [ ] Overall assessment + GO/NO-GO
-- [ ] Coverage by area (table)
-- [ ] Defect statistics (counts by severity)
-- [ ] Test environment + **AI use description** (earns +5 pts)
+Write four slide-sized sections:
+- [ ] Overall app feedback + GO/NO-GO + top risks
+- [ ] Each feature area: tests, defects, minutes, residual risk
+- [ ] Defect statistics by severity **and type**, with compact chart/table
+- [ ] Test environment, limitations, confidence + **AI use description**
 
 ---
 
-## T+172–180 — Final Audit
+## T+175–180 — Final Audit
 
 For each defect report:
 - [ ] Title names the broken behavior specifically

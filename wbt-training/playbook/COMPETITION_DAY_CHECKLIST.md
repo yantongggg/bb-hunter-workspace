@@ -28,33 +28,34 @@
 4. Write 3–5 test charters
 5. Lock the plan — do not change scope mid-competition
 
-### T+10–30: Design
+### T+10–25: Design
 1. 10 test conditions from risk map
 2. 5 test cases for P0 areas (numbered TC-001…)
 3. NFR checklist: which apply?
 
-### T+30–100: Core Execution
+### T+25–100: Core Execution
 - Happy path first (know the golden path before breaking it)
 - P0 risks → P1 risks
 - Document every surprising behavior (even if not a defect yet)
+- Track tests, confirmed defects, and minutes spent per feature area
 - Save screenshots continuously
 
-### T+100–130: Depth + NFR
+### T+100–120: Depth + NFR
 - Mobile 375px (Chrome DevTools device emulation)
 - Keyboard navigation
 - Performance: any freeze > 3 s?
 - Role boundary: try forbidden action as lower-privilege user
 
-### T+130–155: Reproduce + Dedup
+### T+120–140: Reproduce + Dedup
 - Reproduce every candidate defect
 - Merge any duplicates
 - Kill any false positives
 
-### T+155–172: Summary
+### T+140–175: Four-Slide Summary
 - Fill FINAL_SUMMARY_TEMPLATE.md
 - Recommendation: GO / CONDITIONAL-GO / NO-GO
 
-### T+172–180: Submission Audit
+### T+175–180: Submission Audit
 - Every report: 15 fields complete?
 - Severity: not inflated?
 - Evidence: real, attached?
@@ -63,8 +64,9 @@
 ## Two-Person Split Suggestion
 | Role | Yan Tong Chye | Rui Yi Hong |
 |------|--------------|-------------|
-| T+00–30 | Product map + risk rank | Charters + test cases |
-| T+30–100 | Exploratory (happy path + state) | Exploratory (permissions + data) |
-| T+100–130 | NFR (mobile + perf) | Report writing |
-| T+130–155 | Reproduce candidates | Dedup + summary draft |
-| T+155–180 | Final review + submit | Final review + submit |
+| T+00–25 | Product map + risk rank | Charters + test cases |
+| T+25–100 | Exploratory (happy path + state) | Exploratory (permissions + data) |
+| T+100–120 | NFR (mobile + perf) | Maintain feature/time ledger |
+| T+120–140 | Reproduce candidates | Dedup + evidence audit |
+| T+140–175 | Validate reports | Build four-slide summary |
+| T+175–180 | Final audit + submit | Final audit + submit |

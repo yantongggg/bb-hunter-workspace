@@ -25,12 +25,12 @@
 | When | What |
 |------|------|
 | T+00–10 | READ brief. MAP pages/roles/objects. Write TEST PLAN (20 pts). Lock charters. |
-| T+10–30 | 8–10 test conditions. 5 test cases with Expected Results citing spec. |
-| T+30–100 | Execute P0→P1 charters. Happy path first. Screenshot everything. |
-| T+100–130 | NFR sweep: mobile, keyboard, CSS scan, perf, PII in URL. |
-| T+130–155 | Reproduce every candidate. Kill duplicates. Kill FPs. |
-| T+155–172 | Write summary (use 4-section template). |
-| T+172–180 | 15-field audit on every report. Submit. |
+| T+10–25 | 8–10 test conditions. 5 test cases with Expected Results citing spec. |
+| T+25–100 | Execute P0→P1 charters. Track tests, defects, and minutes by area. |
+| T+100–120 | NFR sweep: mobile, keyboard, focus, perf, PII in URL. |
+| T+120–140 | Reproduce every candidate. Kill duplicates and unsupported claims. |
+| T+140–175 | Build the four-slide stakeholder summary. Protect this time. |
+| T+175–180 | Final report audit and submit. |
 
 ---
 
@@ -67,9 +67,10 @@ Stop testing when: 25 minutes remain OR all P0 charters exhausted.
 **State machines**: reach Done without required prerequisites?
 
 **Duplicate submit — in this order**:
-1. Check `ondblclick` attribute: `document.querySelector('[type=submit]')?.getAttribute('ondblclick')` → non-null = file immediately
-2. Try native `dblclick()` → count records
-3. Last resort: 50ms JS gap
+1. Inspect click/double-click handlers to identify a lead (not evidence).
+2. Record the baseline count; perform a native `dblclick()`; count again.
+3. Reproduce once more and use a 50ms two-click control if needed.
+4. File only when one user action produces more than one persistent side effect.
 
 **Quantity boundaries**: 0, -1, blank, max+1 in every numeric field.
 
@@ -83,7 +84,8 @@ Stop testing when: 25 minutes remain OR all P0 charters exhausted.
 
 **Mobile 375px**: `scrollWidth > innerWidth` → overflow.
 
-**Focus rings**: `Array.from(document.styleSheets).flatMap(s=>[...s.cssRules]).some(r=>r.cssText.includes('outline')&&r.cssText.includes('none'))` → true = file.
+**Focus rings**: inspect CSS, then keyboard-tab to the control and confirm there
+is no visible replacement indicator. CSS text alone is a lead, not a finding.
 
 **Stale aggregates**: after EVERY mutation (create, approve, cancel, **status change**) re-check ALL stats.
 
@@ -101,7 +103,10 @@ Stop testing when: 25 minutes remain OR all P0 charters exhausted.
 2. ✅ The difference is functionally significant (not a label synonym)
 3. ✅ The defect category is in scope for this app
 
-**NEVER FILE**: role visibility, undocumented state transitions, label synonyms, a11y unless in scope, UX opinions, two symptoms of one root cause.
+**NEVER FILE without an oracle**: role visibility, undocumented state
+transitions, label synonyms, UX opinions, or two symptoms of one root cause.
+Role, state, and accessibility defects are valid when a stated rule or measurable
+barrier is demonstrated.
 
 ---
 
@@ -147,23 +152,25 @@ Cosmetic, edge case?
 
 ---
 
-## Summary Report — Winning 4-Section Format
+## Summary Report — Winning Four-Slide Format
 
 ```
-1. OVERALL ASSESSMENT
+SLIDE 1 — OVERALL APP FEEDBACK
    App quality: [Good/Fair/Poor]
    Recommendation: GO / CONDITIONAL-GO / NO-GO
-   Reason: [one sentence]
+   Reason + top 3 release risks + key limitation
 
-2. COVERAGE BY AREA
-   Area | Tests | Defects | Time | Notes
+SLIDE 2 — FEATURE COVERAGE AND EFFORT
+   Area | Tests executed | Defects | Minutes | Residual risk
 
-3. DEFECT STATISTICS
+SLIDE 3 — DEFECT STATISTICS
    Total: N (Critical: X, High: Y, Medium: Z, Low: W)
-   FPs filed: 0
+   By type: Functional | Data | Security | Usability | NFR
+   Include one compact chart/table
 
-4. TEST ENVIRONMENT
+SLIDE 4 — TEST ENVIRONMENT AND LIMITATIONS
    Chrome [version] | desktop 1280px + mobile 375px
+   Tested/not tested, constraints, confidence
    AI: Claude — [describe how used — earns +5 pts]
 ```
 

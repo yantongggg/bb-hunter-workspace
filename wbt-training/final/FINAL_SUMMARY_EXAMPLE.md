@@ -1,82 +1,81 @@
-# Test Summary Example — Judge-Quality Stakeholder Report
+# Four-Slide Summary Example — ShopNow
+
+This example is intentionally short. It is designed for a human judge or product
+stakeholder to understand the release decision in under two minutes.
 
 ---
 
-## Test Summary Report — ShopNow E-Commerce Platform
+## Slide 1 — Overall App Feedback
 
-**Product**: ShopNow v2.3
-**Test Session**: Malaysia Testing Cup 2026 Simulation
-**Test Period**: 2026-11-14 10:00–13:00 MYT (3 hours)
-**Tester**: Team D3stiny (Yan Tong Chye + Rui Yi Hong)
-**Environment**: Chrome 130, macOS 15.1, 1280×800 desktop; Chrome 375px mobile emulation
+**Assessment**: Poor
+**Recommendation**: **CONDITIONAL-GO for desktop; NO-GO for mobile**
 
----
+The desktop purchase path works, but duplicate order creation, inventory
+enforcement, and mobile checkout create material financial and conversion risk.
 
-## 1. Coverage
+**Top release risks**
 
-| Area | Status | Notes |
-|------|--------|-------|
-| Product catalogue (browse, search, filter) | Fully tested | 2 defects |
-| Shopping cart (add, update qty, remove) | Fully tested | 3 defects |
-| Discount / coupon system | Fully tested | 2 defects |
-| Checkout flow (3 steps: contact, shipping, payment) | Fully tested | 4 defects |
-| Order management (create, view) | Tested | 1 defect |
-| Mobile responsive (375px) | Tested (Chrome DevTools emulation) | 1 defect |
-| Keyboard accessibility | Spot-checked (5 form fields) | 1 defect |
-| Performance | Not tested (no server available) | — |
-| Safari / Firefox | Out of scope (single-browser session) | — |
+1. Duplicate order on double-click — customers may be charged twice.
+2. Out-of-stock products can be ordered — fulfilment and refund risk.
+3. Checkout overflows at 375px — narrow-screen users may not complete payment.
+
+**Confidence**: Moderate. Chrome desktop and mobile emulation were covered;
+other browsers, real payment processing, and load behavior were not.
 
 ---
 
-## 2. Results Summary
+## Slide 2 — Feature Coverage and Effort
 
-| Severity | Count | Titles |
-|----------|-------|--------|
-| Critical | 0 | — |
-| High | 4 | Coupon stacking, Out-of-stock cart, Duplicate order, Mobile checkout blocked |
-| Medium | 7 | Email validation, Qty boundary, Stale cart total, Variant price, Rounding, Shipping hidden, Coupon label |
-| Low | 0 | — |
-| **Total filed** | **11** | |
+| Feature area | Tests executed | Defects | Minutes | Residual risk |
+|---|---:|---:|---:|---|
+| Catalogue / search | 8 | 1 | 12 | Low |
+| Cart / quantity / stock | 14 | 3 | 24 | Medium |
+| Coupons / totals | 12 | 2 | 22 | Medium |
+| Checkout / payment | 18 | 4 | 38 | High |
+| Orders / history | 7 | 1 | 13 | Medium |
+| Mobile / keyboard | 9 | 2 | 21 | High on mobile |
+| Reproduction / reporting | — | — | 40 | All filed defects reproduced |
 
-**Top 3 defects by business impact:**
-1. **Duplicate order on double-click** (High) — users charged twice; direct financial harm; no user-side workaround
-2. **Out-of-stock item can be added to cart** (High) — order fulfilment failures, customer disappointment, refund cost
-3. **Coupon stacking** (High) — unauthorized revenue loss; exploitable by any user; campaign cost multiplied
-
----
-
-## 3. Key Risks to Release
-
-1. **Payment duplicate (double-click + Back+resubmit)**: Two separate mechanisms can charge a customer twice. Combined risk is P0. No server-side idempotency guard.
-
-2. **Inventory boundary not enforced**: Adding out-of-stock variants to cart leads to orders that cannot be fulfilled. No stock check on form submission. Customer experience and operational cost impact.
-
-3. **Mobile checkout failure**: The checkout form is inaccessible at 375px. The Place Order button requires horizontal scroll. This blocks a significant proportion of mobile users from completing purchase.
+**Not covered**: Safari, Firefox, screen-reader operation, real payment gateway,
+and concurrent load.
 
 ---
 
-## 4. Recommendation
+## Slide 3 — Defect Statistics
 
-**✅ CONDITIONAL-GO for desktop users**
+**Total filed: 13**
 
-The core purchase flow works correctly on desktop Chrome. Eleven defects were found, all reproducible, none blocking desktop workflow.
+| Severity | Count | Visual |
+|---|---:|---|
+| Critical | 0 | |
+| High | 5 | █████ |
+| Medium | 8 | ████████ |
+| Low | 0 | |
 
-Recommended conditions before broad release:
-- Fix payment duplicate (double-click debounce) — P0
-- Fix out-of-stock cart enforcement — P0
-- Fix mobile checkout layout — P1
+| Type | Count |
+|---|---:|
+| Functional / business logic | 5 |
+| Data integrity / calculation | 3 |
+| Security / privacy | 1 |
+| Usability / accessibility | 2 |
+| Responsive / performance | 2 |
 
-**❌ NO-GO for mobile users until checkout layout is fixed.**
-
-Confidence: Moderate
-Limiting factor: Safari, Firefox, real screen reader, and performance not tested. Server-side behavior (actual payment processing, database integrity) not in scope.
+**Highest-impact defect**: Duplicate order creation — one user action creates
+two persistent orders with the same cart and amount.
 
 ---
 
-## 5. What Was Not Tested
+## Slide 4 — Test Environment and Limitations
 
-- **Safari / Firefox**: No cross-browser testing performed; layout and JS behavior may differ
-- **Performance / load testing**: No server infrastructure available; page load times and concurrent user handling untested
-- **Real payment processing**: Test environment only; actual charge deduplication at payment provider level not verified
-- **Internationalization**: Only English locale tested; MM/DD vs DD/MM date format not tested
-- **Screen reader with assistive technology**: DOM inspection only; real NVDA/VoiceOver behavior not confirmed
+- **Session**: 14 Nov 2026, 10:00–13:00 MYT
+- **Team**: D3stiny
+- **Browser / OS**: Chrome 130, macOS 15.1
+- **Viewports**: 1280×800 desktop; 375×812 mobile emulation
+- **Approach**: Risk-based exploratory testing with boundary-value analysis,
+  state-transition testing, error guessing, and targeted NFR checks
+- **Evidence**: Screenshots and exact observed values retained for every filed
+  defect
+- **AI use**: AI helped risk-rank areas, suggest controls, and edit report
+  structure. Human testers executed every test and verified every observation.
+- **Limitations**: No Safari/Firefox, real assistive technology, production
+  payment processing, or representative load test
