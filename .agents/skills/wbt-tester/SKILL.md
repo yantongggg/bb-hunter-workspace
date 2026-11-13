@@ -4,7 +4,7 @@ description: >
   Live competition copilot for World's Best Tester / Malaysia Testing Cup.
   Invoke at competition start. Guides all six judged deliverables:
   test plan, test design, test implementation, execution/bug reporting,
-  summary report, and NFR testing. Built from R01–R15 simulation evidence and
+  summary report, and NFR testing. Built from R01–R17 simulation evidence and
   an independently reviewed speed–accuracy protocol.
 user-invocable: true
 origin: learn
@@ -140,15 +140,69 @@ TP-01 | FAIL   | Past date accepted; LV-001 created | D-001
 TP-02 | PASS   | Error shown; no record created     | —
 ```
 
-### T+100–120 — NFR Sweep (20 pts)
+### T+100–130 — NFR Sweep (20 pts)
 
-Remind tester to run if not done:
-- **Mobile**: resize to 375px; `document.body.scrollWidth > window.innerWidth`
-- **CSS focus rings**: use a stylesheet scan only as a lead, then keyboard-tab
-  to the control and confirm there is no visible replacement indicator
-- **Keyboard**: tab through all form fields — any unreachable?
-- **PII in URL**: check URL after every form submit with phone/email/name
-- **Performance**: any action > 3s?
+Run all of these — they frequently hold High and Medium defects:
+
+**Mobile** (375px):
+```javascript
+// Step 1 — body-level overflow
+document.body.scrollWidth > window.innerWidth
+
+// Step 2 — table / card containers (body may NOT show overflow even when inner wraps do)
+document.querySelector('.table-wrap,.leave-wrap,.exp-wrap,[class*=wrap],[class*=scroll]')
+  ?.scrollWidth > window.innerWidth
+```
+Both checks required. If the table is inside a named wrapper, the body may NOT scroll even when the
+table overflows — always check the wrapper directly (R16 miss: `.leave-wrap` 680px min-width).
+
+**CSS focus rings**:
+```javascript
+// Quick structural scan — any outline:none? Then keyboard-verify each hit
+Array.from(document.styleSheets).flatMap(s=>{try{return[...s.cssRules]}catch(e){return[]}})
+  .filter(r=>r.selectorText?.includes(':focus')&&r.style?.outline==='none')
+  .map(r=>r.selectorText)
+```
+CSS absence alone is a lead — keyboard-tab to the control and confirm no visible replacement
+indicator exists before filing. Severity = Medium.
+
+**Keyboard nav**: tab through all form fields — any unreachable? Any tab-order skip?
+
+**PII in URL**: check address bar after every form submit containing phone, email, name, or ID.
+Also check response URLs: `location.href` after submit.
+
+**Performance**: any action > 3s?
+
+**Aria / color-only indicators** (accessibility — R12):
+```javascript
+// Date picker aria-hidden — check parent containers, not just top-level widget
+document.querySelector('[class*=date],[class*=picker]')?.getAttribute('aria-hidden')
+document.querySelectorAll('[aria-hidden=true]').length  // compare: too many = containers hidden
+
+// Color-only required field asterisk — check ::before pseudo-element
+getComputedStyle(document.querySelector('label[for]'), '::before').content
+// If content = '"*"' and color is red but no text label = colorblind inaccessible
+```
+
+**Grid at 768px** (R12):
+```javascript
+// Section heading must span full width — check gridColumn
+getComputedStyle(document.querySelector('h2,h3,[class*=section]')).gridColumn
+// Expected: "1 / -1" or spanning value; "1" alone = only-first-column = layout defect
+```
+
+**Select truncation** (R12):
+```javascript
+// Options cut off without title attribute = screen-reader / mouse-hover inaccessible
+document.querySelectorAll('select option').forEach(o=>{
+  if(o.textContent.trim().length > 20 && !o.closest('select').title)
+    console.warn('Truncation candidate:', o.textContent)
+})
+```
+
+**sessionStorage persistence** (R12):
+Fill every multi-step form, navigate away (browser Back), return — verify fields retained their
+values. Loss = Low–Medium depending on effort to re-enter.
 
 ### T+120–140 — Dedup & Confirm
 
@@ -185,68 +239,289 @@ SLIDE 4 — TEST ENVIRONMENT AND LIMITATIONS
 
 ## High-ROI heuristics (apply in this order per area)
 
-**State machine** — reach completed state without required prerequisites?
+### H-01 — Duplicate submit ⚠ ATTRIBUTE FIRST
 
-**Cancel cross-check** — after every CANCEL/DELETE action: navigate to EVERY other view that shows that record (calendar, dashboard, shared feed) and confirm the record is gone. A cancelled record appearing as approved in a shared view = High defect.
-
-**Duplicate submit** (run in this order):
-1. Inspect click/double-click handlers — a lead, not proof by itself.
-2. Record the persistent baseline count.
-3. Use a native double-click and count records/transactions before and after.
-4. Reproduce once; use a 50ms two-click gap if needed: `btn.click(); setTimeout(()=>btn.click(), 50)`
-If duplicate record confirmed: **High**. If only the attribute is present but no duplicate produced: file at **Medium** noting intermittent risk; do NOT file as Low.
-⚠ Form-reset on first click creates a false negative on the gap test — the attribute check still stands.
-
-**Quantity / capacity** — 0, -1, blank, over-limit in every numeric field
-
-**Past / future dates** — 2020-01-01 AND 2030-12-31 in every date field
-
-**XSS + render-view** (inject → submit → navigate to DETAIL/RENDER/LIVE view → verify):
+**Step 1 — run this BEFORE clicking anything:**
 ```javascript
-// Inject in every free-text field:
-// <img src=x onerror="document.title='XSS-CONFIRMED'">
-// Then navigate to the shared/detail view and check:
-document.title // should not be 'XSS-CONFIRMED'
-document.querySelector('[class*=desc],[class*=note],[class*=reason],[class*=live]')?.innerHTML
+document.querySelector('[type=submit],[id*=submit],[class*=submit],[class*=btn]')
+  ?.getAttribute('ondblclick')
+```
+- **Non-null result → file Medium immediately.** Do NOT wait for a confirmed duplicate.
+- Form-reset false negative: the button resets the form before the second click lands,
+  so a 50ms gap test returns +0 records. The DOM attribute IS the structural evidence.
+  Attribute present = file Medium as intermittent double-submit risk.
+
+**Step 2 — attempt confirmation (optional, upgrades to High if confirmed):**
+```javascript
+// 50ms gap test — record count BEFORE, then:
+await new Promise(r => { btn.click(); setTimeout(() => { btn.click(); r(); }, 50); });
+// If record count increases by 2: upgrade to High.
 ```
 
-**XSS severity** — single-user local demo = **Medium**; multi-user shared staff view = **Critical**
+**Step 3 — also test Back-button resubmit (R01):**
+Submit form → browser Back → browser Forward → check if a second record appears.
 
-**Severity calibration table**:
+Severity: confirmed duplicate = **High**; attribute present, no duplicate = **Medium**; neither = not filed.
+
+---
+
+### H-02 — State machine (skip prerequisites)
+
+Reach the completed/approved state without required prerequisites?
+- Skip approval step: open approved-record URL directly while only Pending
+- Skip balance check: apply for more than available
+- Skip role gate: low-privilege user tries privileged URL directly
+
+---
+
+### H-03 — Cancel cross-check
+
+After every CANCEL / DELETE / REJECT action: navigate to EVERY other view that shows that record
+(calendar, dashboard, shared feed, team overview, audit log) and confirm the record is gone.
+A cancelled record appearing as approved in a shared calendar/feed = **High**.
+
+---
+
+### H-04 — Quantity / capacity
+
+0, -1, blank, over-limit in every numeric field. Test per-type limits explicitly even when
+displayed balance > limit (a "max 3 days" label is a business rule — test it).
+Duplicate manifestations of the same root cause → merge into ONE report with two STR examples.
+
+---
+
+### H-05 — Past / future dates
+
+```
+Form fields: 2020-01-01 AND 9999-12-31 in EVERY date input (past and future)
+Filter fields: also 9999-12-31 — MANDATORY
+```
+
+**Filter no-max check** (R16/R17 persistent miss — 3 rounds in a row):
+```javascript
+// Run on every filter date input:
+document.querySelector('input[type=date]')?.getAttribute('max')
+// null → test with 9999-12-31 → if accepted with no error → Low defect
+// A filter with no upper bound accepts nonsensical future queries.
+```
+Both form AND filter fields — do not skip filter fields.
+
+---
+
+### H-06 — XSS + render-view
+
+Inject in every free-text field, then navigate to the DETAIL / RENDER / SHARED / LIVE view:
+```javascript
+// Payload (use event handler, NOT script tag — innerHTML strips script but fires onerror):
+// <img src=x onerror="document.title='XSS-CONFIRMED'">
+
+// After navigating to the detail/shared view:
+document.title  // should NOT be 'XSS-CONFIRMED'
+document.querySelector('[class*=desc],[class*=note],[class*=reason],[class*=live]')?.innerHTML
+```
+If the DETAIL view is never visited, XSS will not trigger — always visit it (R11 miss: detail view skipped).
+One finding per root cause — if the same un-escaped field renders in multiple views, file once with
+both locations as evidence (R09).
+
+**XSS severity**: single-user local demo = **Medium**; multi-user shared staff view (calendar, feed, dashboard) = **Critical**.
+
+---
+
+### H-07 — Stale aggregates
+
+After EVERY mutation (create, approve, cancel, reject, status-change, delete):
+immediately re-check ALL stat headers, dashboard counters, and total/balance displays.
+Stale display-only aggregate = **Low** (never Medium). (R16 calibration trap)
+After state-machine tests (archived project creation), also re-check dashboard active counts. (R10)
+
+---
+
+### H-08 — PII in URL
+
+Check address bar after every form submit containing phone, email, name, or ID.
+Also check: `location.href` after submit; network tab URL for GET parameters.
+PII exposed in URL = **Medium**. (R04, R15)
+
+---
+
+### H-09 — Email validation
+
+Try `user@` (missing TLD) — should be rejected.
+Control: `notanemail` (no @) must also be rejected.
+If `user@` is accepted = Medium.
+
+---
+
+### H-10 — Role boundaries
+
+Switch to low-privilege role; try high-privilege actions; try direct URL to privileged resource.
+XSS via shared view in multi-user context = **Critical**.
+
+---
+
+### H-11 — Self-approval
+
+Submit request as User A; switch to approver role that is ALSO User A; try to approve own request.
+Severity = **Medium** (authorization gap), **NEVER Critical**, **NEVER High**. (R16 calibration trap)
+
+---
+
+### H-12 — FP discipline (H-12 strict)
+
+**Never file** without passing all five FP gates (see FP section below).
+**Always skip**:
+- Role-based visibility the spec allows
+- Undocumented-but-internally-consistent state transitions (R11)
+- Label synonyms ("Closed" vs "Done" = same meaning) (R11, R13)
+- Accessibility claims with no demonstrated barrier (R12 — source text alone is not enough)
+- UX opinions without spec citation
+- Two symptoms sharing one root cause — file once (R09, R13)
+- Enhancement request with no spec violation
+
+---
+
+### H-13 — Overlapping records
+
+Submit identical date ranges or time slots twice. Concurrently in two tabs for booking conflicts. (R02)
+
+---
+
+### H-14 — Concurrent booking (two tabs)
+
+Open the same booking slot in two browser tabs simultaneously; submit both. (R02)
+Only one slot should be allocated — second submit should be rejected.
+
+---
+
+### H-15 — Special characters in text inputs
+
+Try `<script>`, `'OR 1=1--`, `%00`, `../`, `";DROP TABLE` in every free-text field. (R02)
+Filed as Medium (input validation bypass) if accepted and reflected unsanitized.
+
+---
+
+### H-16 — Non-member data isolation
+
+Switch to a user who is NOT assigned to a project/team/record; verify they cannot see or access it. (R03)
+Direct URL bypass attempt.
+
+---
+
+### H-17 — Type=number bypass
+
+For `input[type=number]` fields: use JS to change type before injecting non-numeric. (R05)
+```javascript
+let f = document.getElementById('fieldId');
+f.setAttribute('type', 'text');
+f.value = 'abc';
+// Now submit — server must still validate
+```
+
+---
+
+### H-18 — Idempotency / promo codes
+
+Apply the same coupon or promo code twice in the same session. (R08)
+Submit the same checkout/order twice (also test with Back button after success page). (R08)
+Expected: second application rejected or no double-discount applied.
+
+---
+
+### H-19 — Rounding (money apps)
+
+For any app handling money: test multiply / divide scenarios that produce fractions. (R13)
+Example: 3 items at $1.33 each = $3.99, not $4.00.
+Rounding discrepancy = **Medium** (financial impact).
+
+---
+
+### H-20 — Category / status initial state
+
+For every select/dropdown with status or category options: test each option, not just the default. (R13)
+Example: "Other" category may auto-approve when "Transport" requires manager sign-off.
+
+---
+
+### H-21 — Pagination off-by-one
+
+If the list has pagination: create enough items to fill 3 pages; verify the first item of page 3
+is the correct record (not duplicated from page 2, not skipped). (R13)
+
+---
+
+### H-22 — Focus ring (CSS scan then keyboard-verify)
+
+```javascript
+// Find rules that remove focus outline:
+Array.from(document.styleSheets).flatMap(s=>{try{return[...s.cssRules]}catch(e){return[]}})
+  .filter(r=>r.selectorText?.includes(':focus')&&r.style?.outline==='none')
+  .map(r=>r.selectorText)
+```
+CSS absence alone is NOT enough — keyboard-tab to each matching control and confirm no visible
+replacement ring exists (custom box-shadow counts as a valid ring). (R13)
+If truly missing: **Medium**.
+
+---
+
+### H-23 — XSS severity calibration
+
+| Context | Severity |
+|---|---|
+| Single-user local demo / only you can see it | **Medium** |
+| Multi-user shared staff view (team calendar, feed, dashboard) | **Critical** |
+
+---
+
+### H-24 — Role-switch audit log
+
+Mid-session: switch role, perform an action (approve, delete, create), then verify audit log
+attributes the action to the correct account — not "undefined" or the previous role. (R10)
+
+---
+
+### H-25 — Phone / ID in URL
+
+Specifically check for phone numbers, national IDs, and SSNs in URL after any profile / appointment
+/ patient form submit. (R15)
+
+---
+
+### H-26 — Inline status toggle scan
+
+Scan table rows for clickable status badges, toggle buttons, or inline controls. (R14)
+These are easy to miss during top-level navigation. After toggling status of a row item:
+re-check all header/summary counts (H-07 stale aggregate).
+
+---
+
+### H-27 — Mobile: test EVERY page (not just landing)
+
+At 375px: navigate to every page, not just the main view. (R08)
+Overflow in secondary pages (expense detail, leave history, admin panel) is commonly missed.
+
+---
+
+## Severity calibration table
+
 | Scenario | Severity |
 |---|---|
 | Data loss / corruption affecting multiple users | Critical |
 | XSS in multi-user shared view (staff calendar, feed) | Critical |
 | Business rule bypass (balance goes negative, skip approval) | High |
-| State machine skip (cancel doesn't remove; approve own request) | High |
+| State machine skip (cancel doesn't remove; approve skips prereq) | High |
 | Mobile layout makes a core action unreachable | High |
+| Duplicate submit — confirmed duplicate record | High |
 | Mobile overflow with a usable workaround | Medium |
 | XSS single-user only | Medium |
-| Unauthorized state-changing action / sensitive data access | High or Critical by impact |
-| Low-impact role presentation inconsistency | Low or observation only |
-| Privacy leak (PII in URL) | Medium |
+| Self-approval / authorization gap | **Medium — NEVER Critical** |
+| PII in URL | Medium |
 | Keyboard focus absent with no visible replacement | Medium |
-| Stale counter / display-only aggregate lag | Low |
-| Filter accepts unexpected input (no security impact) | Low |
-
-**Stale aggregates** — after EVERY mutation (create, approve, cancel, status-change): re-check ALL stat/header/dashboard counters
-
-**PII in URL** — check address bar after every form submit containing phone, email, or name
-
-**Email validation** — try `user@` (missing TLD); control: `notanemail` (no @) must be rejected
-
-**Role boundaries** — switch to low-privilege role; try high-privilege actions; try direct URL
-
-**Self-approval** — submit request as User A; switch to approver role; try to approve the same user's own request if that user is the approver. Severity = **Medium** (authorization gap), never Critical.
-
-**Overlapping records** — submit identical date ranges or time slots twice
-
-**Balance / over-draw** — request more units than the stated limit allows; also test per-type limits (a "max 3 days" label is a business rule — test it even if balance > 3). Duplicate manifestations of the same root cause → merge into ONE report with two STR examples; never file twice.
-
-**Mobile overflow check** — at 375px, check BOTH:
-1. `document.body.scrollWidth > window.innerWidth` (body-level)
-2. For each scrollable container: `document.querySelector('.table-wrap, .leave-wrap, [class*=scroll]')?.scrollWidth > window.innerWidth`
-If the table is inside a wrapper, the body may NOT scroll even when the table overflows — always check the wrapper directly.
+| Rounding discrepancy in money calculation | Medium |
+| Duplicate submit — ondblclick attribute present, no confirmed duplicate | Medium (intermittent) |
+| Stale counter / display-only aggregate lag | **Low — NEVER Medium** |
+| Filter accepts unexpected / future date input (no security impact) | Low |
+| sessionStorage loss on back-navigation | Low–Medium |
+| Select option truncation without title attribute | Low |
 
 ---
 
@@ -269,6 +544,8 @@ If the table is inside a wrapper, the body may NOT scroll even when the table ov
 - UX opinions ("button should be bigger")
 - Two symptoms that share the same root cause — file once, merge the rest
 - Enhancement request with no spec violation
+- Missing confirmation dialog unless spec requires one (R11)
+- Dashboard label naming mismatch unless semantically different and functionally impactful (R11, R13)
 
 R13 penalty reference: 4 FPs + 1 dup + 1 wrong Critical = −44 on 52% recall = score 8/100.
 
