@@ -1,6 +1,9 @@
 # RAPID REFERENCE — Competition Day Cheat Sheet
 *Print or pin this tab before 10:00 MYT*
 
+Also open `LIVE_LEDGER.md`. The summary must be assembled from live records,
+not reconstructed at the end.
+
 ---
 
 ## Real Scoring (130 pts)
@@ -31,6 +34,17 @@
 | T+120–140 | Reproduce every candidate. Kill duplicates and unsupported claims. |
 | T+140–175 | Build the four-slide stakeholder summary. Protect this time. |
 | T+175–180 | Final report audit and submit. |
+
+## Fast Control Loop
+
+- **8 minutes per micro-charter**; continue only with a strong lead.
+- **3 minutes per anomaly** to establish oracle, reproduction, control and
+  evidence; otherwise park it.
+- **Every 20 minutes, 2-minute check**: untested areas, score gaps, overdue
+  leads, single highest-value next action.
+- Explorer tests; Controller/Reporter logs, drafts and challenges evidence.
+- Never have both people explore the same area unless reproducing a Critical or
+  High finding.
 
 ---
 

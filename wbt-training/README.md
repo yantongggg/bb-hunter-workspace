@@ -46,3 +46,6 @@ Official references:
 - World’s Best Tester judging guidance (“quality beats quantity” and a
   stakeholder-readable summary):
   https://www.worldbesttester.com/info
+- Software Testing World Cup winners on their four-slide report and maintaining
+  structure under pressure:
+  https://www.todaysoftmag.com/article/1122/software-testing-world-cup

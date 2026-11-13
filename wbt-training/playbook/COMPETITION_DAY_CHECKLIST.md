@@ -17,6 +17,7 @@
 - [ ] Chrome: extensions disabled (no password manager autofill interference)
 - [ ] DevTools: Performance tab ready, Network tab ready
 - [ ] Text editor open for bug report drafts
+- [ ] `final/LIVE_LEDGER.md` open for coverage, time, evidence and AI-use logs
 - [ ] Timer app set to 180 minutes (starts at 10:00)
 
 ## At 10:00 MYT — Competition Start
@@ -38,6 +39,8 @@
 - P0 risks → P1 risks
 - Document every surprising behavior (even if not a defect yet)
 - Track tests, confirmed defects, and minutes spent per feature area
+- Eight-minute micro-charters; three-minute proof gate per anomaly
+- Two-minute score/coverage control check every 20 minutes
 - Save screenshots continuously
 
 ### T+100–120: Depth + NFR

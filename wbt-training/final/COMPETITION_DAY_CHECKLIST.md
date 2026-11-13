@@ -8,6 +8,7 @@
 - [ ] Open `EVENT_DAY_PROMPT.md` in a fresh Claude session and paste it
 - [ ] Open `RAPID_REFERENCE.md` in a pinned tab
 - [ ] Open `BUG_REPORT_TEMPLATE.md` in a pinned tab
+- [ ] Open `LIVE_LEDGER.md`; start feature, evidence and AI-use logs
 - [ ] Set browser to 1280px desktop
 - [ ] DevTools open (Console + Elements ready)
 - [ ] Timer started
@@ -38,6 +39,9 @@
 - [ ] Every defect candidate: reproduce before writing up
 - [ ] Keep coverage ledger current (which pages tested)
 - [ ] Record tests executed, defects found, and minutes spent for each feature area
+- [ ] Use 8-minute micro-charters; move when the timer expires without a lead
+- [ ] Use a 3-minute evidence gate for each anomaly; park unresolved leads
+- [ ] Run a 2-minute score/coverage control check every 20 minutes
 - [ ] Screenshot evidence immediately on each find
 - [ ] After every create/cancel/update: re-check all stats/headers
 
