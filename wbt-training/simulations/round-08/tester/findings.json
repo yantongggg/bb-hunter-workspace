@@ -1,0 +1,190 @@
+{
+  "findings": [
+    {
+      "id": "F01",
+      "title": "Out-of-stock item (USB-C Hub 7-port) can be added to cart and successfully ordered",
+      "severity": "High: Customers can purchase an item with zero stock, creating confirmed orders that cannot be fulfilled",
+      "area": "Cart / Inventory Guard",
+      "preconditions": "USB-C Hub (7-port) is displayed with 'Out of stock' label on the shop page",
+      "steps": [
+        "1. Load the shop page",
+        "2. Observe that USB-C Hub (7-port) shows 'Out of stock' beneath its price",
+        "3. Click the 'Add to Cart' button for USB-C Hub (7-port)",
+        "4. Observe cart count badge in navigation",
+        "5. Navigate to Cart tab",
+        "6. Enter a name and email and click Place Order",
+        "7. Navigate to Orders tab"
+      ],
+      "actual_result": "The 'Add to Cart' button for the out-of-stock item is NOT disabled (button.disabled=false, onclick=addToCart('P003')). Clicking it adds the item to the cart (cart count goes 0→1). The item appears in the cart as 'USB-C Hub (7-port) MYR 99.90 qty=1'. Checkout succeeds: 'Order ORD-1001 confirmed! Total: MYR 109.89'. Orders history shows: 'USB-C Hub (7-port) ×1 MYR 109.89 ✓ Confirmed'.",
+      "expected_result": "The 'Add to Cart' button should be disabled (or replaced with 'Out of Stock' text) for items with zero stock. The system should prevent out-of-stock items from being added to or checked out from the cart.",
+      "affected_scope": "All customers who attempt to purchase the USB-C Hub (7-port) while it is out of stock",
+      "evidence": {
+        "product_id": "P003",
+        "button_disabled": false,
+        "button_onclick": "addToCart('P003')",
+        "cart_count_before": 0,
+        "cart_count_after": 1,
+        "cart_body_after": "USB-C Hub (7-port)\tMYR 99.90\t\n−\n1\n+\n\tMYR 99.90\t✕",
+        "order_confirmation": "Order ORD-1001 confirmed! Total: MYR 109.89",
+        "order_history_row": "ORD-1001\t13/11/2026\tUSB-C Hub (7-port) ×1\tMYR 109.89\t✓ Confirmed",
+        "stock_label": "Out of stock"
+      }
+    },
+    {
+      "id": "F02",
+      "title": "Cart quantity can be increased beyond the product's available stock level with no enforcement",
+      "severity": "High: Customers can order more units than are in stock (e.g. 101 units of a product with 8 in stock), causing order fulfilment failures and incorrect inventory reporting",
+      "area": "Cart / Inventory Validation",
+      "preconditions": "Cable Organiser (In stock: 8) has been added to the cart (qty=1)",
+      "steps": [
+        "1. Add Cable Organiser (In stock: 8) to cart",
+        "2. Navigate to Cart tab",
+        "3. Click the '+' quantity button 10 times consecutively",
+        "4. Observe the resulting quantity and totals"
+      ],
+      "actual_result": "Quantity button '+' accepts unlimited clicks. After 10 clicks from qty=1, quantity reaches 11 (exceeds stock of 8). After 100 clicks from qty=1, quantity reaches 101. No error is shown. Totals update to reflect the inflated quantity: for qty=101 at MYR 9.99, Subtotal=MYR 1008.99, SST=MYR 100.90, Total=MYR 1109.89.",
+      "expected_result": "The '+' quantity button should be disabled when quantity reaches the available stock level (8 for Cable Organiser). The system should cap the quantity at the in-stock amount and show an informative message such as 'Maximum available quantity reached'.",
+      "affected_scope": "All customers using the cart quantity controls for any in-stock product",
+      "evidence": {
+        "product": "Cable Organiser",
+        "product_id": "P006",
+        "available_stock": 8,
+        "quantity_after_10_plus_clicks": 11,
+        "quantity_after_100_plus_clicks": 101,
+        "totals_at_qty_101": "Subtotal MYR 1008.99 / SST 10% MYR 100.90 / Total MYR 1109.89",
+        "button_onclick": "changeQty('P006',1)",
+        "max_attribute": null
+      }
+    },
+    {
+      "id": "F03",
+      "title": "Order history is lost when the page is refreshed — orders stored only in runtime memory",
+      "severity": "Medium: Customers cannot review their order history after a page reload, undermining trust and preventing post-purchase reference",
+      "area": "Data Persistence",
+      "preconditions": "At least one order has been successfully placed in the current session",
+      "steps": [
+        "1. Add an item (e.g. Mechanical Keyboard) to cart",
+        "2. Navigate to Cart tab, fill in name and email, click Place Order",
+        "3. Navigate to Orders tab and confirm the order row appears",
+        "4. Press F5 / browser reload to refresh the page",
+        "5. Navigate back to Orders tab"
+      ],
+      "actual_result": "Before refresh: Orders tab shows the order row (e.g. 'ORD-1001 13/11/2026 Mechanical Keyboard ×1 MYR 163.90 ✓ Confirmed'). After refresh: Orders tab shows only 'No orders yet'. All order history is gone.",
+      "expected_result": "Order history should persist across page reloads. The app should use localStorage (or equivalent) to save orders client-side so customers can reference them after refreshing or returning to the page.",
+      "affected_scope": "All customers who place an order and then refresh or navigate away and return",
+      "evidence": {
+        "orders_before_refresh": 1,
+        "orders_after_refresh": 0,
+        "sample_order_before": "ORD-1001\t13/11/2026\tMechanical Keyboard ×1\tMYR 163.90\t✓ Confirmed",
+        "orders_text_after": "No orders yet",
+        "localStorage_used": false
+      }
+    },
+    {
+      "id": "F04",
+      "title": "Stock level is not decremented when an order is placed — inventory always shows pre-purchase quantity",
+      "severity": "High: After any purchase the product stock level displayed to all customers remains unchanged, allowing the system to sell beyond actual inventory and providing false availability information",
+      "area": "Inventory / Order Processing",
+      "preconditions": "Monitor Arm shows 'In stock (2)' on the shop page",
+      "steps": [
+        "1. Load the shop page and note Monitor Arm stock: 'In stock (2)'",
+        "2. Click Add to Cart for Monitor Arm",
+        "3. Navigate to Cart tab, fill in checkout form, click Place Order",
+        "4. Confirm the order success message",
+        "5. Navigate back to Shop tab",
+        "6. Observe Monitor Arm stock level"
+      ],
+      "actual_result": "Order placed successfully: 'Order ORD-1001 confirmed! Total: MYR 207.90'. After returning to the shop, Monitor Arm still shows 'In stock (2)' — identical to the value before the order. Stock for every product remains unchanged after any purchase.",
+      "expected_result": "Placing an order for 1 unit of Monitor Arm (stock=2) should reduce its displayed stock to 'In stock (1)'. The stock level should decrease by the ordered quantity on each successful order placement.",
+      "affected_scope": "All products after any purchase; affects every customer browsing product availability",
+      "evidence": {
+        "product": "Monitor Arm",
+        "product_id": "P004",
+        "stock_before_order": "In stock (2)",
+        "stock_after_order": "In stock (2)",
+        "order_confirmation": "Order ORD-1001 confirmed! Total: MYR 207.90",
+        "all_stocks_unchanged": true,
+        "stocks_snapshot_before": ["Cable Organiser In stock (8)", "Desk Mat In stock (10)", "Mechanical Keyboard In stock (5)", "Monitor Arm In stock (2)", "Wireless Mouse In stock (3)"],
+        "stocks_snapshot_after": ["Cable Organiser In stock (8)", "Desk Mat In stock (10)", "Mechanical Keyboard In stock (5)", "Monitor Arm In stock (2)", "Wireless Mouse In stock (3)"]
+      }
+    },
+    {
+      "id": "F05",
+      "title": "Quantity can be reduced to 0 via the minus button; the zero-quantity item persists in cart and can be ordered for MYR 0.00",
+      "severity": "High: The minus button at qty=1 reduces quantity to 0 instead of removing the item. The cart then shows an item at MYR 0.00, the cart-count badge stays at 1, and clicking Place Order creates a confirmed order for zero items at MYR 0.00 — a free-order exploit and data integrity violation",
+      "area": "Cart Quantity Controls / Checkout Validation",
+      "preconditions": "Cable Organiser has been added to the cart (qty=1)",
+      "steps": [
+        "1. Add Cable Organiser (MYR 9.99) to cart",
+        "2. Navigate to Cart tab",
+        "3. Click the '−' (minus) quantity button once",
+        "4. Observe the cart row, quantity, subtotal, and cart-count badge",
+        "5. Fill in checkout name and email",
+        "6. Click Place Order",
+        "7. Navigate to Orders tab"
+      ],
+      "actual_result": "After one click of '−' from qty=1: row still shows 'Cable Organiser MYR 9.99 qty=0 MYR 0.00 ✕'. Cart-count badge still shows '1' (incorrect — should be 0 or the item should have been removed). Totals show Subtotal MYR 0.00 / SST MYR 0.00 / Total MYR 0.00. Checkout succeeds: 'Order ORD-1001 confirmed! Total: MYR 0.00'. Orders tab shows: 'Cable Organiser ×0 MYR 0.00 ✓ Confirmed'.",
+      "expected_result": "Clicking '−' when quantity is already 1 should either (a) remove the item from the cart, or (b) disable the minus button at qty=1. Items with quantity 0 must never remain in the cart. Checkout must require every cart item to have qty ≥ 1 and overall total > MYR 0.00 before allowing an order to be placed.",
+      "affected_scope": "All customers using the cart quantity minus button; any customer can exploit this to submit a confirmed MYR 0.00 order",
+      "evidence": {
+        "product": "Cable Organiser",
+        "qty_before_minus_click": 1,
+        "qty_after_minus_click": 0,
+        "cart_count_badge_after": "1",
+        "cart_body_after": "Cable Organiser\tMYR 9.99\t\n−\n0\n+\n\tMYR 0.00\t✕",
+        "totals_after": "Subtotal MYR 0.00 / SST 10% MYR 0.00 / Total MYR 0.00",
+        "order_confirmation": "Order ORD-1001 confirmed! Total: MYR 0.00",
+        "order_history_row": "Cable Organiser ×0\tMYR 0.00\t✓ Confirmed"
+      }
+    },
+    {
+      "id": "F06",
+      "title": "Buttons have no visible focus ring — keyboard navigation users cannot identify the focused control",
+      "severity": "Low: Violates WCAG 2.1 SC 2.4.7 (Focus Visible); keyboard-only users and users with motor impairments cannot see which button is currently selected during Tab navigation",
+      "area": "Accessibility / Keyboard Navigation",
+      "preconditions": "App is loaded in a standard browser with default stylesheet",
+      "steps": [
+        "1. Load the app",
+        "2. Press Tab to cycle through interactive elements",
+        "3. Observe the visible focus indicator (or lack thereof) on buttons such as 'Add to Cart' and 'Place Order'"
+      ],
+      "actual_result": "Button elements have CSS outline-style: none applied, suppressing the browser's default focus ring. When a button receives keyboard focus, there is no visible outline or other focus indicator. Only the sort <select> element retains a browser-default focus ring (outline-style: auto, blue outline).",
+      "expected_result": "All interactive elements, including buttons, must display a clearly visible focus indicator when they receive keyboard focus (e.g. a 2px or thicker contrasting outline). The CSS rule that sets outline:none on buttons must be removed or replaced with a custom high-contrast focus style.",
+      "affected_scope": "Keyboard-only users, users relying on assistive technology, and users navigating with the Tab key",
+      "evidence": {
+        "place_order_btn_outline_style": "none",
+        "place_order_btn_outline_width": "3px",
+        "add_to_cart_btn_outline_style": "none",
+        "sort_select_outline_style": "auto",
+        "sort_select_has_focus_ring": true,
+        "wcag_criterion": "2.4.7 Focus Visible (Level AA)"
+      }
+    }
+  ],
+  "final_summary": {
+    "scope_tested": "Full anonymous-customer workflow on CartPro: product browsing (all 6 products) and sort controls; add-to-cart for all in-stock and out-of-stock items; cart quantity controls (+, −, remove); coupon codes SAVE10 and SAVE20 plus ~15 invalid codes; SST 10% calculation across all prices and quantities including rounding edge cases; checkout form validation (empty name, empty email, invalid email); Place Order idempotency (double-click); order history display and persistence; stock-level display before and after ordering; mobile viewport (375×812) horizontal overflow; keyboard focus visibility; XSS in customer name field (HTML tags, img onerror); coupon stacking.",
+    "defects_filed": {
+      "Critical": 0,
+      "High": 4,
+      "Medium": 1,
+      "Low": 1,
+      "Total": 6
+    },
+    "top_3_risks": [
+      "F01 (High) — Out-of-stock USB-C Hub can be added and ordered: customers can place confirmed orders for items that cannot be shipped, causing fulfilment failures and customer-service overhead. Combined with F04 (stock never decrements), every product is effectively permanently orderable regardless of real availability.",
+      "F05 (High) — Qty=0 checkout for MYR 0.00: the minus button does not remove an item at qty=1; it leaves a zero-quantity row that the checkout system accepts, producing a confirmed order at MYR 0.00. This is both a data-integrity violation and a potential free-order exploit.",
+      "F02 + F04 (High, combined) — Quantity has no stock ceiling and stock is never decremented: a customer can order 101 units of a product stocked at 8 and no inventory is ever reduced. These two defects together mean the inventory system is non-functional."
+    ],
+    "not_tested": [
+      "Backend / server-side processing (app is fully client-side)",
+      "SAVE20 coupon on a price where 20% produces a 3+ dp intermediate (e.g. MYR 9.99 × 20% = 1.998)",
+      "Applying two different valid coupons sequentially to verify the second replaces (not stacks on) the first",
+      "Very long strings (>255 chars) in name/email fields",
+      "Browser Back button after order placement on the Cart tab",
+      "Order total display in Order History vs checkout total (cross-tab consistency)",
+      "Concurrent sessions / multiple browser tabs",
+      "ARIA labels and screen-reader compatibility beyond focus-ring check"
+    ],
+    "recommendation": "NO-GO — four High defects are present that directly break core business flows: out-of-stock items can be purchased (F01), arbitrary quantities can be ordered regardless of stock (F02), placed orders do not reduce stock (F04), and qty=0 checkout creates MYR 0.00 orders (F05). These must all be fixed before the app is usable as a real storefront. The Medium defect (F03, order history lost on refresh) and Low defect (F06, missing focus rings) should also be addressed but are not blockers on their own."
+  }
+}

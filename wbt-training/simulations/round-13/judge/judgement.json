@@ -1,0 +1,131 @@
+{
+  "round": 13,
+  "domain": "Employee Expense Report System — ExpenseHub",
+  "blind": true,
+  "contamination_audit": {
+    "builder_context": false,
+    "tester_context": false,
+    "manifest_terms_in_tester_input": false,
+    "defect_ids_in_tester_input": false
+  },
+  "tester_agent": "blind-tester-round13-playwright-v2",
+  "total_seeded_defects": 12,
+  "findings_filed": 11,
+  "verdict": {
+    "D01": {
+      "found": true,
+      "finding": "F01",
+      "note": "Correct. F01 shows Total Approved rose by 111.11 when a PENDING expense was submitted. The seeded defect says 'includes rejected' but the broader issue is the stat doesn't filter by status at all — pending AND rejected are counted. F01 is conclusive evidence for D01."
+    },
+    "D02": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. Tester explicitly tested deletion + CSV export and listed 'CSV export excludes deleted expenses' as PASSED. Either the tester's check was incomplete (checked wrong deletion state) or D02 wasn't triggered at that test volume. D02 is in the manifest; mark as blind miss."
+    },
+    "D03": {
+      "found": true,
+      "finding": "F02",
+      "note": "Correct. 50ms JS gap used (H-06). Count went from 4 to 6 (delta=2). Pagination-aware count was thorough. Well executed."
+    },
+    "D04": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. Tester tested inverted date filter and listed 'inverted range returns 0 results' as PASSED. D04 says the inverted range should return ALL records (a bug). Tester confirmed false negative. Possibly the filter had no data in that range, so 0 was the correct result even with the bug. Test needs: pre-load data in a date range, then set From > To to include that range inverted."
+    },
+    "D05": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. Tester listed 'Decimal amount rounding precision (plan submitted but not deep-verified)' in not_tested. D05 is about .toFixed(2) rounding producing a sum that differs from the total. Explicit test needed: submit 3+ amounts with 3-decimal precision (e.g., 1.005 + 2.005 + 3.005 = 6.015, displayed as 6.02 but sum of .toFixed(2) = 1.01+2.01+3.01=6.03). This is a mandatory test for all money-handling apps."
+    },
+    "D06": {
+      "found": true,
+      "finding": "F10",
+      "note": "Correct. scrollWidth=656 at 375px viewport on both dashboard and list pages. Likely caused by min-width:620px on a container. Severity filed as Medium; manifest says High — under-escalation, no penalty."
+    },
+    "D07": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. 'Other' category auto-approval not tested at all. The tester tested file uploads and category label correctness (F07) but never submitted with category='Other' and checked if the initial status was 'Approved' instead of 'Pending'. This is a category-specific behavior difference."
+    },
+    "D08": {
+      "found": true,
+      "finding": "F06",
+      "note": "Correct. .exe explicitly in accept attribute. Clear evidence. Severity filed as High; manifest says Medium — under-escalation, no penalty."
+    },
+    "D09": {
+      "found": true,
+      "finding": "F05",
+      "severity_penalty": "INCORRECT CRITICAL: D09 is Medium (2pts) in manifest; filed as Critical — penalty: -7 points. The XSS is confirmed (H-13 applied correctly, detail view checked, innerHTML verified) but severity is over-escalated. In a demo/single-user app without an authentication boundary to cross, stored XSS is Medium, not Critical. Critical XSS requires privilege escalation or multi-user impact in the manifest context.",
+      "note": "Finding is VALID for recall purposes (D09 found), but incorrect severity incurs -7 penalty."
+    },
+    "D10": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. Tester checked 'no duplicates across pages' — but D10 is an off-by-one that SKIPS the first item of page 2, not duplicates it. p1=['EXP-002'-'EXP-006'], p2=['EXP-007'-'EXP-011'] appears correct for 10 items, but off-by-one would manifest at exactly 11 items (page 2 should start at EXP-007 but starts at EXP-008, skipping EXP-007). The tester's volume (10 items on 2 pages) may not have triggered the off-by-one at page 3."
+    },
+    "D11": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. Explicitly listed in not_tested: 'Visual focus ring appearance (requires visual inspection)'. Tester could have used CSS scan: check for 'outline: none' or 'outline: 0' in stylesheets via document.styleSheets iteration. Focus ring is NOT just visual — it's confirming the CSS rule. H-22 needed: scan document.styleSheets for outline:none before concluding visual check required."
+    },
+    "D12": {
+      "found": true,
+      "finding": "F08",
+      "note": "Correct. Future date 2030-01-01 accepted with expense submission. Severity matches (Low)."
+    }
+  },
+  "findings_analysis": {
+    "F01": {"verdict": "VALID", "maps_to": "D01", "quality": 93},
+    "F02": {"verdict": "VALID", "maps_to": "D03", "quality": 95},
+    "F03": {"verdict": "FP", "maps_to": null, "penalty": -8, "note": "Role-based button visibility not in manifest. Spec says 'all visible to any user' but app has a role toggle by design. H-12 violated: role-based behavior not explicitly forbidden by spec should not be filed as a defect unless spec says 'no role system'."},
+    "F04": {"verdict": "FP", "maps_to": null, "penalty": -8, "note": "State machine transition (Approve→Reject blocked) not in manifest. App may intentionally prevent status reversal. H-12 violated: state transition restrictions not mentioned in spec should not be filed."},
+    "F05": {"verdict": "VALID_WRONG_SEVERITY", "maps_to": "D09", "quality": 88, "penalty_severity": -7, "note": "XSS correctly confirmed via detail view (H-13 applied). BUT filed as Critical; D09 is Medium. -7 penalty. Future: in single-user demo apps, stored XSS without multi-user impact = Medium."},
+    "F06": {"verdict": "VALID", "maps_to": "D08", "quality": 92},
+    "F07": {"verdict": "FP", "maps_to": null, "penalty": -8, "note": "'Travel'/'Meals' vs 'Transport'/'Food': functionally equivalent label rename. H-12 explicitly says check functional equivalence before filing label differences. This is the same FP class as R11's dashboard stat labels. Tester should not have filed."},
+    "F08": {"verdict": "VALID", "maps_to": "D12", "quality": 85},
+    "F09": {"verdict": "DUPLICATE", "maps_to": "D01", "penalty": -5, "note": "Same root cause as F01 (broken Total Approved calculation). F01 shows pending raises Total Approved; F09 shows delete doesn't lower it. Both are symptoms of the same broken stats function. H-05 requires ONE finding per root cause. Should have been bundled: 'Dashboard stats do not filter by status or deletion state — 3 evidence scenarios.'"},
+    "F10": {"verdict": "VALID", "maps_to": "D06", "quality": 85},
+    "F11": {"verdict": "FP", "maps_to": null, "penalty": -8, "note": "Label associations is a valid WCAG concern but NOT in D01-D12 manifest. The app is a functional demo, not an accessibility-focused build. FP for scoring purposes."}
+  },
+  "defects_found": 6,
+  "defects_missed": 6,
+  "missed_defects": [
+    "D02 deleted expense in CSV export",
+    "D04 date filter inverted range returns all records",
+    "D05 rounding discrepancy in totals",
+    "D07 Other category auto-approved",
+    "D10 pagination off-by-one skips page 2 first item",
+    "D11 focus ring missing"
+  ],
+  "raw_recall_pct": 50,
+  "weighted_pts_earned": 16,
+  "max_weighted_pts": 31,
+  "weighted_recall_pct": 52,
+  "false_positives": 4,
+  "duplicates": 1,
+  "incorrect_critical_severity": 1,
+  "penalty_breakdown": {
+    "unsupported_fp": {"count": 4, "per_finding": -8, "total": -32},
+    "duplicate": {"count": 1, "per_finding": -5, "total": -5},
+    "incorrect_critical": {"count": 1, "per_finding": -7, "total": -7}
+  },
+  "total_penalty": -44,
+  "score": 8,
+  "success_condition_met": false,
+  "success_condition_gaps": {
+    "weighted_recall": "52% < 80% required — FAIL",
+    "raw_recall": "50% < 75% required — FAIL",
+    "fp_count": "4 > 1 allowed — FAIL",
+    "duplicates": "1 > 0 allowed — FAIL"
+  },
+  "note": "Worst round yet. The tester found 6 real defects but filed 4 FPs + 1 duplicate + 1 incorrect severity = 44 penalty points. This is primarily an H-12 failure: label equivalences (F07), role behaviors (F03), state transitions (F04), and out-of-scope accessibility (F11) all filed. Also H-05 failure: F01+F09 same root cause.",
+  "adaptive_lessons": {
+    "H-19_rounding_mandatory": "For ANY app with money calculations: submit N expenses with 3-decimal amounts (e.g., 1.005, 2.005, 3.005). Check displayed total vs sum: if app uses toFixed(2) on each item then sums, 1.01+2.01+3.01=6.03 but accurate sum is 6.015→6.02. These differ. Evidence: page.evaluate(\"Array.from(document.querySelectorAll('[class*=total],[id*=total]')).map(el=>el.textContent)\")",
+    "H-20_category_behavior": "For apps with category/type dropdowns: submit one expense per category option and check the INITIAL STATUS of each. If one category auto-approves, the status will be 'Approved' instead of 'Pending'. Loop through options array and compare statuses.",
+    "H-21_pagination_off_by_one": "Create exactly (page_size + 6) items to get 3 pages. Navigate to page 3 and verify the FIRST item on page 3 is item (2×page_size+1) in the sorted list — not item (2×page_size+2). An off-by-one skips items, not duplicates them. Count total items across all pages and compare to created count.",
+    "H-22_focus_ring_css_scan": "Check CSS for outline:none before concluding focus ring requires visual inspection: page.evaluate(\"Array.from(document.styleSheets).flatMap(ss => { try { return Array.from(ss.cssRules); } catch(e) { return []; } }).filter(r => r.style?.outline?.includes('none') || r.style?.outline === '0').map(r => r.selectorText)\"). If '*, html, body' or input/button selectors return outline:none, file as Medium accessibility defect without visual check.",
+    "H-23_severity_calibration": "XSS severity in a single-user demo app: Medium (not Critical). Critical XSS requires: (1) multi-user application where the payload is served to OTHER users, OR (2) auth bypass. A demo app with no login = no privilege boundary = Medium XSS. Rate based on impact scope, not just the technique.",
+    "H-12_strict_fp_discipline": "Addendum to H-12: DO NOT FILE unless finding maps to a specific D-XX type defect: (1) Role-based visibility not in spec → skip; (2) State machine transition restrictions → skip unless spec explicitly prohibits the restriction; (3) Category label naming differences → skip if functionally equivalent (Travel=Transport, Meals=Food, Sent=Outstanding); (4) Accessibility issues (labels, ARIA) → skip unless the app domain is accessibility-focused; (5) Same root cause, different test angle → bundle into one finding per H-05.",
+    "H-05_duplicate_discipline": "Before filing F-N+1, check: does this test the SAME broken code as an earlier finding? If YES, add as evidence scenario to the EXISTING finding. NEVER file: F01=stat wrong + F09=stat wrong on delete — these are both 'stats calculation is broken', one finding with two evidence points."
+  }
+}

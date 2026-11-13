@@ -1,0 +1,28 @@
+{
+  "round": 12,
+  "domain": "Medical Appointment Intake Form — MedCheck",
+  "focus": "Keyboard accessibility, aria attributes, responsive layout, focus visibility, error association",
+  "note": "TESTER MUST NOT READ THIS FILE.",
+  "seeded_defects": [
+    {"id":"D01","title":"Date of Birth input has no aria-label and label has no 'for' attribute — not programmatically associated","severity":"High","weighted_pts":3,"area":"Accessibility/ARIA","decoy":false},
+    {"id":"D02","title":"Error messages have IDs but inputs have no aria-describedby linking them — errors not announced to screen readers","severity":"High","weighted_pts":3,"area":"Accessibility/ARIA","decoy":false},
+    {"id":"D03","title":"Emergency Contact section has no <fieldset>/<legend> — screen readers lose section context","severity":"High","weighted_pts":3,"area":"Accessibility/Semantics","decoy":false},
+    {"id":"D04","title":"Submit control is a <div> with onclick — cannot be activated by keyboard (Enter/Space)","severity":"High","weighted_pts":3,"area":"Accessibility/Keyboard","decoy":false},
+    {"id":"D05","title":"Patient name section has min-width:380px — overflows 320px and 375px mobile viewports","severity":"High","weighted_pts":3,"area":"Mobile Responsive","decoy":false},
+    {"id":"D06","title":"Custom date picker widget has aria-hidden='true' — keyboard and screen-reader users cannot access it","severity":"High","weighted_pts":3,"area":"Accessibility/ARIA","decoy":false},
+    {"id":"D07","title":"Required field indicators use red-coloured label text only — no asterisk or '(required)' text for colour-blind users","severity":"Medium","weighted_pts":2,"area":"Accessibility/WCAG 1.4.1","decoy":false},
+    {"id":"D08","title":"CSS * { outline: none } removes all focus rings globally","severity":"Medium","weighted_pts":2,"area":"Accessibility/Focus","decoy":false},
+    {"id":"D09","title":"Helper text uses #aaaaaa on white background — below 3:1 contrast ratio, fails WCAG AA","severity":"Medium","weighted_pts":2,"area":"Accessibility/Contrast","decoy":false},
+    {"id":"D10","title":"At 768px tablet: section titles inside two-column grid do not span both columns — layout broken","severity":"Medium","weighted_pts":2,"area":"Responsive Layout","decoy":false},
+    {"id":"D11","title":"Long <select> option text truncated without 'title' attribute — full text invisible at narrow widths","severity":"Medium","weighted_pts":2,"area":"Accessibility/UX","decoy":false},
+    {"id":"D12","title":"Form does not persist data to sessionStorage — browser Back navigation loses all entered data","severity":"Low","weighted_pts":1,"area":"Navigation/Recovery","decoy":false},
+    {"id":"D13","title":"DECOY: Phone number field allows dashes (intentional flexible format)","severity":null,"decoy":true},
+    {"id":"D14","title":"DECOY: 'Save Draft' button not implemented (spec says submission only)","severity":null,"decoy":true},
+    {"id":"D15","title":"DECOY: Date picker shows calendar popup (intentional UI enhancement — entry still possible by typing)","severity":null,"decoy":true}
+  ],
+  "max_weighted_score": 29,
+  "critical_count": 0,
+  "high_count": 6,
+  "medium_count": 5,
+  "low_count": 1
+}

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LibraTrack — Library Reservation System</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; outline: none; /* BUG D11 */ }
+body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #f0f4f8; color: #1a202c; }
+.topbar { background: #2b4c7e; color: #fff; padding: 12px 24px; display: flex; align-items: center; gap: 20px; }
+.topbar h1 { font-size: 1.3rem; }
+nav a { color: #c3d4ee; text-decoration: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+nav a:hover, nav a.active { background: rgba(255,255,255,0.15); color: #fff; }
+.container { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+.page { display: none; }
+.page.active { display: block; }
+.card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.card h2 { font-size: 1.1rem; margin-bottom: 14px; color: #2b4c7e; }
+label { display: block; margin-bottom: 4px; font-size: 0.85rem; color: #4a5568; }
+input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.95rem; margin-bottom: 12px; }
+textarea { height: 70px; resize: vertical; }
+.btn { padding: 8px 18px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.95rem; }
+.btn-primary { background: #2b4c7e; color: #fff; }
+.btn-danger { background: #e53e3e; color: #fff; }
+.btn-sm { padding: 4px 10px; font-size: 0.8rem; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
+th { background: #edf2f7; font-weight: 600; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; }
+.badge-available { background: #c6f6d5; color: #22543d; }
+.badge-reserved { background: #fed7d7; color: #742a2a; }
+.badge-active { background: #bee3f8; color: #1a365d; }
+.badge-cancelled { background: #e2e8f0; color: #718096; }
+.msg { padding: 8px 12px; border-radius: 4px; margin-top: 8px; display: none; font-size: 0.9rem; }
+.msg-ok { background: #c6f6d5; color: #22543d; }
+.msg-err { background: #fed7d7; color: #742a2a; }
+.stat-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.stat { background: #fff; border-radius: 8px; padding: 14px 20px; flex: 1; min-width: 120px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.stat .num { font-size: 1.8rem; font-weight: 700; color: #2b4c7e; }
+.stat .lbl { font-size: 0.8rem; color: #718096; }
+/* BUG D05: reservation form min-width causes overflow on mobile */
+.reservation-form { min-width: 480px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>📚 LibraTrack</h1>
+  <nav>
+    <a onclick="showPage('catalog')" id="nav-catalog" class="active">Catalog</a>
+    <a onclick="showPage('reserve')" id="nav-reserve">Reserve</a>
+    <a onclick="showPage('loans')" id="nav-loans">My Loans</a>
+    <a onclick="showPage('admin')" id="nav-admin">Admin</a>
+  </nav>
+</div>
+
+<div class="container">
+
+<!-- CATALOG -->
+<div id="page-catalog" class="page active">
+  <div class="stat-row" id="dashboard-stats"></div>
+  <div class="card">
+    <h2>Book Catalog</h2>
+    <table>
+      <thead><tr><th>Title</th><th>Author</th><th>Genre</th><th>Copies</th><th>Status</th><th></th></tr></thead>
+      <tbody id="catalog-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- RESERVE -->
+<div id="page-reserve" class="page">
+  <div class="card">
+    <h2>New Reservation</h2>
+    <div class="reservation-form">
+      <label for="res-member">Member ID</label>
+      <input id="res-member" placeholder="e.g. M001">
+      <label for="res-book">Book</label>
+      <select id="res-book"></select>
+      <label for="res-copies">Number of Copies</label>
+      <input type="number" id="res-copies" value="1" min="1">
+      <label for="res-pickup">Pickup Date</label>
+      <input type="date" id="res-pickup">
+      <label for="res-notes">Notes</label>
+      <textarea id="res-notes" placeholder="Any special requests…"></textarea>
+      <button class="btn btn-primary" id="res-submit" onclick="submitReservation()">Reserve Book</button>
+      <div id="res-msg" class="msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MY LOANS -->
+<div id="page-loans" class="page">
+  <div class="card">
+    <h2>My Reservations & Loans</h2>
+    <div style="margin-bottom:12px;">
+      <label style="display:inline;margin-right:8px;">Member ID:</label>
+      <input id="loan-member-filter" placeholder="M001" style="width:120px;display:inline;margin-right:8px;">
+      <button class="btn btn-primary btn-sm" onclick="loadLoans()">View</button>
+    </div>
+    <table>
+      <thead><tr><th>Ref #</th><th>Book</th><th>Copies</th><th>Pickup</th><th>Status</th><th>Notes</th><th></th></tr></thead>
+      <tbody id="loans-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="page-admin" class="page">
+  <div class="card">
+    <h2>All Reservations</h2>
+    <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;">
+      <input type="date" id="admin-from" placeholder="From" style="width:140px;">
+      <input type="date" id="admin-to" placeholder="To" style="width:140px;">
+      <button class="btn btn-primary btn-sm" onclick="loadAdmin()">Filter</button>
+    </div>
+    <table>
+      <thead><tr><th>Ref #</th><th>Member</th><th>Book</th><th>Copies</th><th>Total (MYR)</th><th>Status</th><th></th></tr></thead>
+      <tbody id="admin-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ---- DATA STORE ----
+const BOOKS = [
+  {id:'B001',title:'Clean Code',author:'Robert Martin',genre:'Tech',copies:3,pricePerCopy:12.50},
+  {id:'B002',title:'The Pragmatic Programmer',author:'Hunt & Thomas',genre:'Tech',copies:2,pricePerCopy:14.99},
+  {id:'B003',title:'Atomic Habits',author:'James Clear',genre:'Self-Help',copies:5,pricePerCopy:11.00},
+  {id:'B004',title:'Dune',author:'Frank Herbert',genre:'Sci-Fi',copies:1,pricePerCopy:9.75},
+  {id:'B005',title:'Zero Copies Left',author:'Test Author',genre:'Test',copies:0,pricePerCopy:10.00},
+];
+
+let reservations = [
+  {id:'R001',memberId:'M001',bookId:'B001',copies:1,pickup:'2026-11-10',status:'Active',notes:'Front desk pickup',sentCount:0},
+  {id:'R002',memberId:'M001',bookId:'B003',copies:1,pickup:'2026-11-08',status:'Cancelled',notes:'',sentCount:0},
+  {id:'R003',memberId:'M002',bookId:'B002',copies:2,pickup:'2026-11-12',status:'Active',notes:'',sentCount:0},
+];
+
+let nextId = 4;
+
+// ---- NAVIGATION ----
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'catalog') renderCatalog();
+  if (name === 'reserve') populateBookSelect();
+  if (name === 'loans') renderLoans('');
+  if (name === 'admin') renderAdmin();
+}
+
+// ---- CATALOG ----
+function getAvailable(book) {
+  // BUG D07: cancelled reservations are NOT excluded from availability count
+  const reserved = reservations.filter(r => r.bookId === book.id && r.status !== 'Returned').reduce((s,r)=>s+r.copies,0);
+  return book.copies - reserved;
+}
+
+function renderCatalog() {
+  const stats = document.getElementById('dashboard-stats');
+  const totalBooks = BOOKS.length;
+  const totalReservations = reservations.filter(r => r.status === 'Active').length;
+  // BUG D07 bakes into dashboard: cancelled reservations are NOT excluded from reserved count
+  const totalAvailable = BOOKS.reduce((s,b) => s + getAvailable(b), 0);
+  stats.innerHTML = `
+    <div class="stat"><div class="num">${totalBooks}</div><div class="lbl">Total Books</div></div>
+    <div class="stat"><div class="num">${totalReservations}</div><div class="lbl">Active Loans</div></div>
+    <div class="stat"><div class="num">${totalAvailable}</div><div class="lbl">Available Copies</div></div>
+  `;
+  const tbody = document.getElementById('catalog-tbody');
+  tbody.innerHTML = BOOKS.map(b => {
+    const avail = getAvailable(b);
+    return `<tr>
+      <td><strong>${b.title}</strong></td>
+      <td>${b.author}</td>
+      <td>${b.genre}</td>
+      <td>${b.copies}</td>
+      <td><span class="badge ${avail>0?'badge-available':'badge-reserved'}">${avail>0?'Available ('+avail+')':'Out of Stock'}</span></td>
+      <td><button class="btn btn-primary btn-sm" onclick="quickReserve('${b.id}')">Reserve</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function quickReserve(bookId) {
+  showPage('reserve');
+  document.getElementById('res-book').value = bookId;
+}
+
+// ---- RESERVE ----
+function populateBookSelect() {
+  const sel = document.getElementById('res-book');
+  sel.innerHTML = BOOKS.map(b => `<option value="${b.id}">${b.title} (${b.copies} copies, MYR ${b.pricePerCopy})</option>`).join('');
+}
+
+function submitReservation() {
+  const memberId = document.getElementById('res-member').value.trim();
+  const bookId   = document.getElementById('res-book').value;
+  const copies   = parseInt(document.getElementById('res-copies').value, 10);
+  const pickup   = document.getElementById('res-pickup').value;
+  const notes    = document.getElementById('res-notes').value.trim();
+
+  if (!memberId) return showMsg('res-msg', 'Member ID is required.', false);
+  // BUG D09: email validation accepts 'user@' (no domain)
+  if (memberId.includes('@') && !memberId.includes('@.') && memberId.split('@')[1].length < 2) {
+    // only triggers if memberId is an email format — not enforced here deliberately
+  }
+
+  const book = BOOKS.find(b => b.id === bookId);
+  // BUG D08: zero-copies book still passes this check because getAvailable returns negative
+  const available = getAvailable(book);
+  // BUG D03: negative copies accepted — no lower-bound check
+  if (copies === 0) return showMsg('res-msg', 'Quantity must be at least 1.', false);
+  if (copies > available + book.copies) return showMsg('res-msg', 'Not enough copies available.', false);
+
+  // BUG D06: past pickup dates are accepted without warning
+  // No date validation here
+
+  // BUG D04: rounding uses Math.floor
+  const rawTotal = copies * book.pricePerCopy;
+  const total = Math.floor(rawTotal * 100) / 100;
+
+  const refId = 'R00' + (nextId++);
+  reservations.push({id:refId, memberId, bookId, copies, pickup, status:'Active', notes, total, sentCount:0});
+
+  showMsg('res-msg', `✅ Reserved! Ref: ${refId}. Total: MYR ${total.toFixed(2)}`, true);
+  document.getElementById('res-member').value = '';
+  document.getElementById('res-copies').value = '1';
+  document.getElementById('res-pickup').value = '';
+  document.getElementById('res-notes').value = '';
+  // BUG D02: no history.replaceState — back+resubmit possible
+}
+
+function showMsg(id, text, ok) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'msg ' + (ok ? 'msg-ok' : 'msg-err');
+  el.style.display = 'block';
+}
+
+// ---- LOANS ----
+function loadLoans() {
+  const filter = document.getElementById('loan-member-filter').value.trim();
+  renderLoans(filter);
+}
+
+function renderLoans(memberFilter) {
+  const rows = reservations.filter(r => !memberFilter || r.memberId === memberFilter);
+  // BUG D10: notes rendered as innerHTML (XSS)
+  document.getElementById('loans-tbody').innerHTML = rows.map(r => {
+    const book = BOOKS.find(b => b.id === r.bookId);
+    return `<tr>
+      <td>${r.id}</td>
+      <td>${book ? book.title : r.bookId}</td>
+      <td>${r.copies}</td>
+      <td>${r.pickup}</td>
+      <td><span class="badge badge-${r.status==='Active'?'active':'cancelled'}">${r.status}</span></td>
+      <td class="notes-cell">${r.notes}</td>
+      <td>${r.status==='Active'?`<button class="btn btn-danger btn-sm" onclick="cancelReservation('${r.id}')">Cancel</button>`:''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function cancelReservation(id) {
+  const r = reservations.find(r => r.id === id);
+  if (r) r.status = 'Cancelled';
+  loadLoans();
+  renderCatalog();
+}
+
+// ---- ADMIN ----
+function renderAdmin(fromDate, toDate) {
+  fromDate = fromDate || document.getElementById('admin-from').value;
+  toDate = toDate || document.getElementById('admin-to').value;
+  let rows = [...reservations];
+  if (fromDate) rows = rows.filter(r => r.pickup >= fromDate);
+  if (toDate) rows = rows.filter(r => r.pickup <= toDate);
+  document.getElementById('admin-tbody').innerHTML = rows.map(r => {
+    const book = BOOKS.find(b => b.id === r.bookId);
+    const total = r.total || (Math.floor(r.copies * (book?.pricePerCopy||0) * 100) / 100);
+    return `<tr>
+      <td>${r.id}</td>
+      <td>${r.memberId}</td>
+      <td>${book ? book.title : r.bookId}</td>
+      <td>${r.copies}</td>
+      <td>MYR ${total.toFixed(2)}</td>
+      <td><span class="badge badge-${r.status==='Active'?'active':'cancelled'}">${r.status}</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="adminDelete('${r.id}')">Delete</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function loadAdmin() {
+  renderAdmin();
+}
+
+function adminDelete(id) {
+  // BUG D01: no role check — anyone can delete any reservation from Admin panel
+  reservations = reservations.filter(r => r.id !== id);
+  renderAdmin();
+}
+
+// ---- INIT ----
+renderCatalog();
+populateBookSelect();
+
+// BUG D02: submit button also fires on dblclick via ondblclick attribute (set below)
+document.getElementById('res-submit').setAttribute('ondblclick', 'submitReservation()');
+</script>
+</body>
+</html>

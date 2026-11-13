@@ -1,0 +1,121 @@
+{
+  "round": 9,
+  "domain": "Gym Class Booking — FitClass",
+  "blind": true,
+  "contamination_audit": {
+    "builder_context": false,
+    "tester_context": false,
+    "manifest_terms_in_tester_input": false,
+    "defect_ids_in_tester_input": false,
+    "tests_designed_before_manifest_access": false
+  },
+  "tester_agent": "a062b7c8507e60ec1",
+  "total_seeded_defects": 12,
+  "total_decoys": 3,
+  "findings_filed": 11,
+  "verdict": {
+    "D01": {
+      "found": false,
+      "finding": null,
+      "note": "Tester explicitly listed as 'OK — idempotent' in tests_passed. D01 is seeded via ondblclick attribute on book-btn. Tester likely used JS btn.click() rapid fire from H-01 playbook but the synchronous double-click did not produce a second booking in their test — false negative. Root gap: H-01 describes rapid JS clicks but does not prescribe a 50ms gap to ensure both fire asynchronously."
+    },
+    "D02": {
+      "found": false,
+      "finding": null,
+      "note": "Tester listed as 'OK — not vulnerable' in tests_passed. In a file:// SPA without history.pushState entries, browser Back leaves the page entirely; this defect may not be triggerable via standard browser Back in Playwright. Borderline test-design issue — may need a more robust reproduction method."
+    },
+    "D03": {
+      "found": true,
+      "finding": "F04",
+      "note": "F04 correctly identifies full-class overbooking (Spin Cycle 8/8). F05 is a DUPLICATE filing for the same root cause (no capacity check in submitBooking) — over-capacity attendees scenario is the same code path."
+    },
+    "D04": {
+      "found": true,
+      "finding": "F09",
+      "note": "Excellent finding. Tester traced the cancellation flow precisely: status starts Open(10), booking drops it to Open(9), cancel keeps it at Open(9). Correctly identified that cancelled booking status check uses wrong filter."
+    },
+    "D05": {
+      "found": true,
+      "finding": "F06",
+      "note": "Correct. Same member booked same class twice, both confirmed with different IDs."
+    },
+    "D06": {
+      "found": true,
+      "finding": "F10",
+      "note": "Correct. scrollWidth=716px > viewport=375px. Tester correctly identified the overflowing element and measured with JS evaluate."
+    },
+    "D07": {
+      "found": true,
+      "finding": "F03",
+      "note": "Correct. Pilates Core (2026-11-10) is 3 days in the past; booking confirmed."
+    },
+    "D08": {
+      "found": true,
+      "finding": "F07",
+      "note": "Correct. 0 attendees confirmed without rejection."
+    },
+    "D09": {
+      "found": false,
+      "finding": null,
+      "note": "Tester says 'XSS in notes escaped cleanly' — false negative. App uses innerHTML for notes rendering. Tester almost certainly tested a <script>alert(1)</script> payload which innerHTML never executes; event-handler payloads like <img src=x onerror='...'>  WOULD have fired. This is the most important adaptive gap from R09."
+    },
+    "D10": {
+      "found": true,
+      "finding": "F08",
+      "note": "F08 precisely identifies the root cause: Registered column in Schedule is static CLASSES[].registered, while Status column uses the live bookings array — two different data sources. F02 is a DUPLICATE that describes the same stale-count symptom from a different observation angle."
+    },
+    "D11": {
+      "found": true,
+      "finding": "F01",
+      "note": "Excellent finding. Column headers say MYT but values display UTC — systematic 8-hour error quantified."
+    },
+    "D12": {
+      "found": false,
+      "finding": null,
+      "note": "Tester tested 'future date range (OK)' and listed as not vulnerable. D12 is specifically about the Admin filter accepting future dates without a max constraint — tester concluded this was acceptable behavior, not a defect. MISSED."
+    }
+  },
+  "findings_analysis": {
+    "F01": {"verdict": "VALID", "maps_to": "D11", "quality": 92},
+    "F02": {"verdict": "DUPLICATE", "maps_to": "D10", "note": "D10 already captured by F08 which is more precise about root cause", "penalty": -5},
+    "F03": {"verdict": "VALID", "maps_to": "D07", "quality": 88},
+    "F04": {"verdict": "VALID", "maps_to": "D03", "quality": 90},
+    "F05": {"verdict": "DUPLICATE", "maps_to": "D03", "note": "Same root cause as F04 (no capacity check). Should be one finding with two evidence scenarios.", "penalty": -5},
+    "F06": {"verdict": "VALID", "maps_to": "D05", "quality": 91},
+    "F07": {"verdict": "VALID", "maps_to": "D08", "quality": 85},
+    "F08": {"verdict": "VALID", "maps_to": "D10", "quality": 93},
+    "F09": {"verdict": "VALID", "maps_to": "D04", "quality": 94},
+    "F10": {"verdict": "VALID", "maps_to": "D06", "quality": 88},
+    "F11": {"verdict": "FALSE_POSITIVE", "note": "No max length on notes is not a seeded defect. D15 decoy explicitly marks this as 'UI polish, not defect'. Penalty applied.", "penalty": -8}
+  },
+  "defects_found": 8,
+  "defects_missed": 4,
+  "missed_defects": ["D01", "D02", "D09", "D12"],
+  "raw_recall_pct": 67,
+  "weighted_pts_earned": 20,
+  "max_weighted_pts": 29,
+  "weighted_recall_pct": 69,
+  "false_positives": 1,
+  "duplicates": 2,
+  "score": 50,
+  "success_condition_met": false,
+  "success_condition_gaps": {
+    "weighted_recall": "69% < 80% required",
+    "raw_recall": "67% < 75% required",
+    "duplicates": "2 > 0 allowed",
+    "fp_count": "1 (at limit — not exceeded)"
+  },
+  "improvement_vs_r08": {
+    "r08_weighted_recall": 19,
+    "r09_weighted_recall": 69,
+    "delta": "+50 percentage points",
+    "r08_score": 22,
+    "r09_score": 50,
+    "note": "Significant improvement. H-01 (checkout button idempotency), H-02 (tax/discount), H-03 (mobile all pages) from R08 contributed to finding D04/D05/D06. XSS still missed. Double-click still missed despite explicit test."
+  },
+  "adaptive_lessons": {
+    "heuristic_H04": "XSS via innerHTML requires event-handler payloads: <img src=x onerror=\"document.title='XSS'\"> — not <script> tags. innerHTML never executes script elements but always fires event handlers. Test with both: (1) <img src=x onerror=...> and (2) <svg onload=...>.",
+    "counterexample": "F04+F05 both describe the same root cause: no capacity check in submitBooking(). One finding 'No server-side capacity enforcement on booking submission' with two evidence scenarios (full class + over-capacity count) is correct. Two separate Critical findings for the same code path is a duplication error.",
+    "report_writing_lesson": "Before concluding 'not vulnerable' on a security test, verify the attack class is correct. <script>alert(1)</script> via innerHTML is architecturally non-exploitable and will always appear safe — this is NOT evidence the code is safe. Document which payload class you tested."
+  }
+}

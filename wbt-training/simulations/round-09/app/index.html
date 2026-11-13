@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitClass — Gym Class Booking</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;outline:none}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f0fdf4;color:#1a202c}
+.bar{background:#276749;color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px}
+.bar h1{font-size:1.2rem}
+nav a{color:#9ae6b4;text-decoration:none;padding:6px 12px;border-radius:4px;cursor:pointer}
+nav a:hover,nav a.on{background:rgba(255,255,255,.18);color:#fff}
+.wrap{max-width:960px;margin:24px auto;padding:0 16px}
+.page{display:none}.page.on{display:block}
+.card{background:#fff;border-radius:8px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card h2{font-size:1.05rem;margin-bottom:14px;color:#276749}
+label{display:block;font-size:.85rem;color:#4a5568;margin-bottom:4px}
+input,select,textarea{width:100%;padding:8px;border:1px solid #cbd5e0;border-radius:4px;font-size:.9rem;margin-bottom:10px}
+.btn{padding:8px 16px;border:none;border-radius:4px;cursor:pointer;font-size:.9rem}
+.btn-primary{background:#276749;color:#fff}.btn-danger{background:#e53e3e;color:#fff}.btn-sm{padding:4px 10px;font-size:.8rem}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e2e8f0;font-size:.88rem}
+th{background:#f0fdf4;font-weight:600}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.75rem;font-weight:600}
+.badge-open{background:#c6f6d5;color:#22543d}
+.badge-full{background:#fed7d7;color:#742a2a}
+.badge-confirmed{background:#bee3f8;color:#1a365d}
+.badge-cancelled{background:#e2e8f0;color:#718096}
+.msg{padding:8px 12px;border-radius:4px;margin:8px 0;font-size:.9rem;display:none}
+.ok{background:#c6f6d5;color:#22543d}.err{background:#fed7d7;color:#742a2a}
+/* BUG D06 — class schedule table forces horizontal scroll on mobile */
+.schedule-wrap{min-width:680px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>🏋️ FitClass</h1>
+  <nav>
+    <a onclick="go('schedule')" id="n-schedule" class="on">Schedule</a>
+    <a onclick="go('book')" id="n-book">Book</a>
+    <a onclick="go('mybookings')" id="n-mybookings">My Bookings</a>
+    <a onclick="go('admin')" id="n-admin">Admin</a>
+  </nav>
+</div>
+<div class="wrap">
+
+<!-- SCHEDULE -->
+<div id="page-schedule" class="page on">
+  <div class="card">
+    <h2>Class Schedule</h2>
+    <div class="schedule-wrap">
+      <table>
+        <thead><tr><th>Class</th><th>Instructor</th><th>Date</th><th>Start (MYT)</th><th>End (MYT)</th><th>Capacity</th><th>Registered</th><th>Status</th><th></th></tr></thead>
+        <tbody id="schedule-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- BOOK -->
+<div id="page-book" class="page">
+  <div class="card">
+    <h2>Book a Class</h2>
+    <label for="b-member">Member ID</label>
+    <input id="b-member" placeholder="e.g. M001">
+    <label for="b-class">Class</label>
+    <select id="b-class"></select>
+    <label for="b-attendees">Attendees</label>
+    <input type="number" id="b-attendees" value="1" min="1">
+    <label for="b-notes">Notes (optional)</label>
+    <textarea id="b-notes" placeholder="Any dietary requirements?"></textarea>
+    <button class="btn btn-primary" id="book-btn" onclick="submitBooking()">Confirm Booking</button>
+    <div id="book-msg" class="msg"></div>
+  </div>
+</div>
+
+<!-- MY BOOKINGS -->
+<div id="page-mybookings" class="page">
+  <div class="card">
+    <h2>My Bookings</h2>
+    <div style="margin-bottom:12px;display:flex;gap:8px;align-items:center">
+      <input id="mb-filter" placeholder="Member ID" style="width:120px;margin:0">
+      <button class="btn btn-primary btn-sm" onclick="loadMyBookings()">View</button>
+    </div>
+    <table>
+      <thead><tr><th>Ref</th><th>Class</th><th>Date</th><th>Attendees</th><th>Status</th><th>Notes</th><th></th></tr></thead>
+      <tbody id="mb-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="page-admin" class="page">
+  <div class="card">
+    <h2>All Bookings (Admin)</h2>
+    <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <input type="date" id="adm-from" style="width:140px;margin:0">
+      <input type="date" id="adm-to" style="width:140px;margin:0">
+      <button class="btn btn-primary btn-sm" onclick="loadAdmin()">Filter</button>
+    </div>
+    <table>
+      <thead><tr><th>Ref</th><th>Member</th><th>Class</th><th>Attendees</th><th>Status</th></tr></thead>
+      <tbody id="adm-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+<script>
+// BUG D11: Times stored and displayed as UTC strings without MYT label
+const CLASSES = [
+  {id:'C001',name:'Morning Yoga',instructor:'Sarah',date:'2026-11-14',start:'08:00 UTC',end:'09:00 UTC',capacity:15,registered:14},
+  {id:'C002',name:'HIIT Blast',instructor:'Mike',date:'2026-11-14',start:'10:00 UTC',end:'11:00 UTC',capacity:10,registered:0},
+  {id:'C003',name:'Spin Cycle',instructor:'Lena',date:'2026-11-15',start:'07:00 UTC',end:'08:00 UTC',capacity:8,registered:8},
+  {id:'C004',name:'Pilates Core',instructor:'Rachel',date:'2026-11-10',start:'09:00 UTC',end:'10:00 UTC',capacity:12,registered:5},
+  {id:'C005',name:'Zumba Fiesta',instructor:'Carlos',date:'2026-11-16',start:'18:00 UTC',end:'19:00 UTC',capacity:20,registered:3},
+];
+
+let bookings = [
+  {id:'BK001',memberId:'M001',classId:'C001',attendees:1,status:'Confirmed',notes:'Front row please'},
+  {id:'BK002',memberId:'M002',classId:'C003',attendees:8,status:'Confirmed',notes:''},
+  {id:'BK003',memberId:'M001',classId:'C004',attendees:2,status:'Cancelled',notes:''},
+];
+let bkId = 4;
+
+function go(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('on'));
+  document.getElementById('page-'+page).classList.add('on');
+  document.getElementById('n-'+page).classList.add('on');
+  if(page==='schedule') renderSchedule();
+  if(page==='book') fillClassSelect();
+  if(page==='admin') loadAdmin();
+}
+
+function getAvailable(cls) {
+  // BUG D04: cancelled bookings are NOT excluded — available count is wrong
+  const booked = bookings.filter(b=>b.classId===cls.id && b.status!=='Returned')
+                         .reduce((s,b)=>s+b.attendees,0);
+  return cls.capacity - booked;
+}
+
+function renderSchedule() {
+  document.getElementById('schedule-tbody').innerHTML = CLASSES.map(c=>{
+    const avail = getAvailable(c);
+    const isFull = avail <= 0;
+    return `<tr>
+      <td><strong>${c.name}</strong></td><td>${c.instructor}</td><td>${c.date}</td>
+      <td>${c.start}</td><td>${c.end}</td><td>${c.capacity}</td>
+      <td>${c.registered}</td>
+      <td><span class="badge ${isFull?'badge-full':'badge-open'}">${isFull?'Full':'Open ('+avail+')'}</span></td>
+      <td><button class="btn btn-primary btn-sm" onclick="quickBook('${c.id}')">Book</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function quickBook(cid){go('book');document.getElementById('b-class').value=cid;}
+
+function fillClassSelect(){
+  document.getElementById('b-class').innerHTML=CLASSES.map(c=>`<option value="${c.id}">${c.name} (${c.date} ${c.start})</option>`).join('');
+}
+
+function submitBooking(){
+  const memberId = document.getElementById('b-member').value.trim();
+  const classId  = document.getElementById('b-class').value;
+  const attendees= parseInt(document.getElementById('b-attendees').value,10);
+  const notes    = document.getElementById('b-notes').value.trim();
+  const cls      = CLASSES.find(c=>c.id===classId);
+
+  if(!memberId) return showMsg('book-msg','Member ID required.',false);
+  // BUG D08: 0 attendees bypasses this check because attendees===0 is falsy
+  // parseInt('0',10) is 0, and !0 is true — but only if the user manually sets to 0
+  // Actually the check below allows 0 through:
+  if(attendees < 0) return showMsg('book-msg','Attendees must be at least 1.',false);
+
+  // BUG D03: no capacity check — can book more than available spots
+  // BUG D07: no past-date check — C004 (2026-11-10) is still bookable today (2026-11-13)
+
+  // BUG D05: same member can book same class multiple times — no duplicate guard
+
+  const ref = 'BK00'+bkId++;
+  bookings.push({id:ref,memberId,classId,attendees,status:'Confirmed',notes});
+  // Note: CLASSES[].registered is NOT updated after booking (stale display — D10)
+  showMsg('book-msg','✅ Booking '+ref+' confirmed!',true);
+  document.getElementById('b-member').value='';
+  document.getElementById('b-attendees').value='1';
+  document.getElementById('b-notes').value='';
+  // BUG D02: no history.replaceState — back+resubmit creates duplicate booking
+}
+
+function showMsg(id,text,ok){
+  const el=document.getElementById(id);
+  el.textContent=text;el.className='msg '+(ok?'ok':'err');el.style.display='block';
+}
+
+function cancelBooking(id){
+  const bk=bookings.find(b=>b.id===id);
+  if(bk) bk.status='Cancelled';
+  loadMyBookings();
+}
+
+function loadMyBookings(){
+  const filter=document.getElementById('mb-filter').value.trim();
+  const rows=bookings.filter(b=>!filter||b.memberId===filter);
+  // BUG D09: notes rendered via innerHTML — XSS
+  document.getElementById('mb-tbody').innerHTML=rows.map(r=>{
+    const cls=CLASSES.find(c=>c.id===r.classId)||{};
+    return `<tr>
+      <td>${r.id}</td><td>${cls.name||r.classId}</td><td>${cls.date||''}</td>
+      <td>${r.attendees}</td>
+      <td><span class="badge badge-${r.status==='Confirmed'?'confirmed':'cancelled'}">${r.status}</span></td>
+      <td>${r.notes}</td>
+      <td>${r.status==='Confirmed'?`<button class="btn btn-danger btn-sm" onclick="cancelBooking('${r.id}')">Cancel</button>`:''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function loadAdmin(){
+  const from=document.getElementById('adm-from').value;
+  const to  =document.getElementById('adm-to').value;
+  // BUG D12: future dates accepted in filter with no max constraint
+  let rows=[...bookings];
+  if(from||to){
+    rows=rows.filter(r=>{
+      const cls=CLASSES.find(c=>c.id===r.classId);
+      if(!cls) return true;
+      if(from && cls.date<from) return false;
+      if(to && cls.date>to) return false;
+      return true;
+    });
+  }
+  document.getElementById('adm-tbody').innerHTML=rows.map(r=>{
+    const cls=CLASSES.find(c=>c.id===r.classId)||{};
+    return `<tr><td>${r.id}</td><td>${r.memberId}</td><td>${cls.name||r.classId}</td><td>${r.attendees}</td>
+      <td><span class="badge badge-${r.status==='Confirmed'?'confirmed':'cancelled'}">${r.status}</span></td></tr>`;
+  }).join('');
+}
+
+// BUG D01: Book button fires on both onclick and ondblclick
+document.addEventListener('DOMContentLoaded',()=>{
+  renderSchedule();fillClassSelect();
+  document.getElementById('book-btn').setAttribute('ondblclick','submitBooking()');
+});
+</script>
+</body>
+</html>

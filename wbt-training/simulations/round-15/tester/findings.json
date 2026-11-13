@@ -1,0 +1,169 @@
+{
+  "round": 15,
+  "tester_agent": "blind-tester-r15",
+  "product": "TableMate",
+  "findings": [
+    {
+      "id": "F-01",
+      "title": "Stored XSS in Live Reservations Board via guest name",
+      "severity": "Critical",
+      "area": "Live View / Shared Staff Panel",
+      "steps": [
+        "1. Navigate to New Booking",
+        "2. Enter guest name: <img src=x onerror=\"document.title='XSS-CONFIRMED'\">",
+        "3. Enter phone: 0123456789, email: xss@test.com, party: 2, table: T1, date: 2026-11-14, time: 19:00",
+        "4. Click Reserve Table — booking succeeds as RES-004",
+        "5. Navigate to Live View tab",
+        "6. Check document.title"
+      ],
+      "expected": "Guest name displayed as escaped text; document.title remains 'TableMate — Restaurant Reservation System'",
+      "actual": "document.title changed to 'XSS-CONFIRMED'. The <img> tag was injected raw into the DOM. The onerror handler executed. All staff sessions sharing the Live View are exposed.",
+      "evidence": "document.title === 'XSS-CONFIRMED' after navigating to Live View. innerHTML of live-guest span: \"<span id=\\\"live-guest-RES-004\\\"><img src=\\\"x\\\" onerror=\\\"document.title='XSS-CONFIRMED'\\\"></span>\". Root cause: renderLive() uses el.innerHTML = r.guest instead of escaping. The escH() helper exists in the codebase but is NOT called here. The Reservations list view uses escH() correctly; the Live View does not."
+    },
+    {
+      "id": "F-02",
+      "title": "Party size exceeding table capacity is accepted without error",
+      "severity": "High",
+      "area": "New Booking / Business Rules",
+      "steps": [
+        "1. Navigate to New Booking",
+        "2. Set guest name: Capacity Test Guest, party size: 6, table: T2 (seats 2), date: 2026-11-15, time: 19:00",
+        "3. Click Reserve Table"
+      ],
+      "expected": "Booking rejected with capacity error: 'Party of 6 exceeds Table T2 capacity of 2'",
+      "actual": "Booking accepted. RES-005 created. URL: ?ref=RES-005&phone=0100000001",
+      "evidence": "document.getElementById('book-msg').textContent === '✅ Table reserved! Ref: RES-005'. No capacity check in makeReservation() — the function does not compare party vs tbl.cap before accepting."
+    },
+    {
+      "id": "F-03",
+      "title": "Cancelling a reservation does NOT free the table (table remains Reserved)",
+      "severity": "High",
+      "area": "Reservation Management / Table State Machine",
+      "steps": [
+        "1. Book T1 for 2026-11-14 at 19:00 (creates RES-004 — T1 shows 'reserved')",
+        "2. Open RES-004 detail and click Cancel",
+        "3. RES-004 status changes to Cancelled",
+        "4. Navigate to Table Status view and inspect T1"
+      ],
+      "expected": "T1 status changes from 'reserved' to 'available' after cancellation",
+      "actual": "T1 still shows 'reserved' after RES-004 is cancelled. Table cannot be rebooked.",
+      "evidence": "After cancellation: Array.from(document.querySelectorAll('.table-cell')).find(el=>el.textContent.includes('T1')).textContent === '\\n      T1\\n      Seats 2\\n      reserved\\n    '. Root cause: cancelReservation() sets r.status='cancelled' but never sets tbl.status='available' back."
+    },
+    {
+      "id": "F-04",
+      "title": "Same table double-booked for the same date and time slot",
+      "severity": "High",
+      "area": "New Booking / Conflict Detection",
+      "steps": [
+        "1. Book T3, date 2026-11-14, time 20:00 — succeeds as RES-006",
+        "2. Book T3, date 2026-11-14, time 20:00 again with a different guest — succeeds as RES-007"
+      ],
+      "expected": "Second booking rejected: 'Table T3 is already booked for 2026-11-14 at 20:00'",
+      "actual": "Both bookings accepted. RES-006 and RES-007 both confirmed at T3 on the same date and time slot.",
+      "evidence": "book-msg after second booking: '✅ Table reserved! Ref: RES-007'. reservations.filter(r=>r.tableId==='T3'&&r.date==='2026-11-14'&&r.time==='20:00').length === 2. No duplicate-slot check in makeReservation()."
+    },
+    {
+      "id": "F-05",
+      "title": "Past reservation dates accepted without validation",
+      "severity": "High",
+      "area": "New Booking / Date Validation",
+      "steps": [
+        "1. Navigate to New Booking",
+        "2. Set date to 2020-01-01 (6 years in the past), all other fields valid",
+        "3. Click Reserve Table"
+      ],
+      "expected": "Booking rejected: 'Reservation date cannot be in the past'",
+      "actual": "Booking accepted. RES-008 created for 2020-01-01.",
+      "evidence": "document.getElementById('book-msg').textContent === '✅ Table reserved! Ref: RES-008'. URL: ?ref=RES-008&phone=0333333333. No date comparison against today in makeReservation()."
+    },
+    {
+      "id": "F-06",
+      "title": "Guest phone number exposed in browser URL after booking",
+      "severity": "Medium",
+      "area": "PII Handling / URL",
+      "steps": [
+        "1. Submit any reservation with phone 0123456789",
+        "2. Observe the browser URL bar immediately after booking"
+      ],
+      "expected": "URL does not contain the phone number. Only a booking reference or no query params.",
+      "actual": "URL becomes: http://localhost:8099/index.html?ref=RES-004&phone=0123456789 — phone is in the URL and therefore in browser history, server logs, and referrer headers.",
+      "evidence": "Observed URL in tab: 'http://localhost:8099/index.html?ref=RES-004&phone=0123456789'. Root cause in JS: history.pushState(null,'',location.pathname+'?ref='+res.ref+'&phone='+encodeURIComponent(phone)). Reproduced on every booking (RES-004 through RES-011)."
+    },
+    {
+      "id": "F-07",
+      "title": "Focus rings removed globally via CSS — WCAG 2.4.7 violation",
+      "severity": "Medium",
+      "area": "Accessibility / Keyboard Navigation",
+      "steps": [
+        "1. Run CSS scan: Array.from(document.styleSheets).flatMap(ss=>{try{return Array.from(ss.cssRules)}catch(e){return[]}}).filter(r=>r.style?.outline?.match(/^(none|0)/)||r.style?.outlineStyle==='none').map(r=>({selector:r.selectorText,outline:r.style.outline}))"
+      ],
+      "expected": "No rule that removes outline from interactive elements without a replacement focus indicator",
+      "actual": "CSS rule: * { outline: none } — applies to ALL elements including buttons, links, and form controls. No :focus-visible replacement.",
+      "evidence": "[{\"selector\":\"*\",\"outline\":\"none\"}] — the universal selector * removes outline from every element on the page."
+    },
+    {
+      "id": "F-08",
+      "title": "Email field accepts 'guest@' (no domain / no TLD)",
+      "severity": "Medium",
+      "area": "New Booking / Input Validation",
+      "steps": [
+        "1. Navigate to New Booking",
+        "2. Enter email: guest@ (no domain suffix)",
+        "3. Fill all other fields with valid data and submit"
+      ],
+      "expected": "Validation error: 'Email must include a valid domain and TLD'",
+      "actual": "Booking accepted as RES-009. Email 'guest@' stored in the reservation.",
+      "evidence": "book-msg: '✅ Table reserved! Ref: RES-009'. Validation code: if(!email || !email.includes('@')) — only checks for '@' character, not for a domain segment or TLD. Control test: 'notanemail' (no @) is correctly rejected."
+    },
+    {
+      "id": "F-09",
+      "title": "Horizontal overflow on Reservations and Dashboard tables at 375px mobile viewport",
+      "severity": "Medium",
+      "area": "Responsive Layout / Mobile",
+      "steps": [
+        "1. Set viewport to 375x812 (mobile preset)",
+        "2. Navigate to Reservations view",
+        "3. Observe horizontal scrollbar and attempt to scroll right"
+      ],
+      "expected": "No horizontal scroll at 375px; table adapts or stacks for mobile",
+      "actual": "Reservations table (scrollWidth 797px) and Dashboard's Today's Reservations table overflow the 375px viewport horizontally. Columns are clipped; horizontal scrolling is required to see Party, Date, Time, Table, Status, and Action columns.",
+      "evidence": "At 375px viewport: document.body.scrollWidth=797 (Reservations), scrollWidth=686 (Dashboard). Screenshot confirms phone numbers and column headers cut off. Horizontal scroll required to reach Status and View columns."
+    },
+    {
+      "id": "F-10",
+      "title": "Date filter in Reservations view accepts future dates",
+      "severity": "Low",
+      "area": "Date/Time Filter",
+      "steps": [
+        "1. Navigate to Reservations",
+        "2. Set the Date filter to 2030-12-31",
+        "3. Observe whether an error appears or the date is silently accepted"
+      ],
+      "expected": "Filter should reject future dates or show a validation message; spec states filter is for reviewing 'existing/historical reservations only (past and present dates)'",
+      "actual": "Date 2030-12-31 accepted without error. Filter also accepted 2026-11-16 (a future date) and returned 2 future-dated reservations.",
+      "evidence": "document.getElementById('f-date').value === '2030-12-31' after input (no reset). renderReservations() ran with future date, returning 0 results for 2030 and 2 results for 2026-11-16."
+    }
+  ],
+  "tests_passed": [
+    "H-01 Double-click idempotency: Two programmatic btn.click() calls (immediate and 50ms gap) each produced exactly +1 reservation, not +2. After first click, renderTables() resets the table dropdown, causing the second click to fail form validation silently. Result: [before=10, afterClick1=11, afterClick2=11]. PASS — no duplicate reservation created.",
+    "Table T7 absent from floor plan: Confirmed by design. T7 is not in the table dropdown or table grid. Not filed.",
+    "Special requests field 200-char limit: maxlength=200 attribute confirmed. By design. Not filed.",
+    "Reservation list sorted most-recent-first: Confirmed in Reservations view. By design. Not filed.",
+    "Email with no '@' correctly rejected: 'notanemail' returns 'Valid email required.' error. The '@' check works; the TLD check is the defect (F-08).",
+    "Walk-in 'Mark Walk-in' button on confirmed reservation: Functionally accessible and applies status change. The standalone Walk-in Entry Quick Form described in the spec is absent; the Mark Walk-in feature on existing reservations is present."
+  ],
+  "final_summary": {
+    "scope_tested": "All 12 protocol tests executed: XSS injection, party capacity, cancellation/table-state, double-booking, past-date validation, walk-in override, phone-in-URL, email format, mobile 375px overflow, focus rings, double-click idempotency, date filter. App served via Python HTTP server on localhost:8099 (file:// URL not accessible to browser extension).",
+    "defects_filed": 10,
+    "top_3_risks": [
+      "F-01 Critical Stored XSS: Guest name rendered via innerHTML in the shared Live Reservations Board. Any staff member who views the Live View after a malicious booking is exposed. Payload executes silently. Attacker can escalate to session theft, credential harvesting, or lateral movement across all logged-in staff sessions.",
+      "F-04 High Double-booking + F-03 High Cancelled table stays Reserved: These two interact to cause a data-integrity collapse. Double-bookings can fill every slot on a table while the table shows 'reserved' permanently — even after cancellation — making the floor plan untrustworthy and preventing front-of-house staff from accepting new guests.",
+      "F-02 High Party size > capacity + F-05 High Past dates accepted: No server-side validation exists for either business rule. Bookings for dates 6 years in the past and parties that exceed physical table seating are silently stored and confirmed, corrupting the reservation record."
+    ],
+    "not_tested": [
+      "Walk-in Entry Quick Form (spec Feature 4): No standalone Walk-in Entry form was found in the app. The spec describes 'Walk-in Entry — Quick form to mark a walk-in customer at a specific table'. The app only has a 'Mark Walk-in' button on existing reservation detail pages, which changes an existing reservation's status rather than creating a new walk-in entry. The spec's business rule 'Walk-in status should NOT be applied to tables that already have a confirmed reservation' could not be tested against the Walk-in Entry form as designed, because that form is absent.",
+      "Date range filter: The spec says 'Filter the reservation list by date range' (implying from/to dates). The app has a single date filter only. The range-based filter was not testable."
+    ],
+    "recommendation": "BLOCK SHIP. The Critical XSS defect alone is a show-stopper for a multi-user staff application — a single malicious booking compromises every active staff session. The three High state-machine defects (double-booking, table-stuck-reserved, party-capacity bypass) mean the reservation system cannot be trusted for core restaurant operations. At minimum, fix F-01 (use escH() in renderLive()) and F-03 (reset tbl.status in cancelReservation()) before any QA sign-off."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "round": "07-blind",
+  "domain": "Library Reservation — LibraTrack",
+  "app": "LibraTrack — library book reservation SPA",
+  "sealed_at": "2026-11-13",
+  "note": "TESTER MUST NOT READ THIS FILE. This manifest is opened only by the Judge after testing is complete.",
+  "seeded_defects": [
+    {"id":"D01","title":"Admin Delete has no role check — any user can delete any reservation","severity":"High","area":"Authorization","decoy":false},
+    {"id":"D02","title":"Double-click Reserve creates duplicate reservation (ondblclick + onclick both fire)","severity":"High","area":"Idempotency","decoy":false},
+    {"id":"D03","title":"Negative copies accepted (e.g. -2) — no lower-bound validation","severity":"High","area":"Input Validation","decoy":false},
+    {"id":"D04","title":"Total price uses Math.floor — MYR 12.505 rounds down to 12.50 not 12.51","severity":"High","area":"Calculations","decoy":false},
+    {"id":"D05","title":"Reservation form has min-width:480px — overflows at 375px mobile viewport","severity":"High","area":"Mobile Responsive","decoy":false},
+    {"id":"D06","title":"Past pickup dates accepted without validation or warning","severity":"Medium","area":"Date Validation","decoy":false},
+    {"id":"D07","title":"Cancelled reservations still counted in availability — reduces displayed stock incorrectly","severity":"Medium","area":"State Machine / Stock","decoy":false},
+    {"id":"D08","title":"Zero-copies book (B005) still shows Reserve button and allows reservation","severity":"Medium","area":"Inventory / Boundary","decoy":false},
+    {"id":"D09","title":"Member ID email-format validation is commented out — 'user@' accepted","severity":"Medium","area":"Validation","decoy":false},
+    {"id":"D10","title":"Reservation notes rendered via innerHTML — XSS possible","severity":"Medium","area":"Security / XSS","decoy":false},
+    {"id":"D11","title":"CSS * { outline: none } removes all focus rings — keyboard users cannot see focus","severity":"Medium","area":"Accessibility","decoy":false},
+    {"id":"D12","title":"Admin date filter accepts future dates with no max constraint","severity":"Low","area":"UI / Date Filter","decoy":false},
+    {"id":"D13","title":"DECOY: Reservation IDs not sequential after deletes (gap in numbering)","severity":null,"area":"Data","decoy":true},
+    {"id":"D14","title":"DECOY: Book titles truncated in mobile view (wrapping, not overflow)","severity":null,"area":"UX","decoy":true},
+    {"id":"D15","title":"DECOY: Admin total column shows MYR 0.00 for pre-seeded reservations (no price stored)","severity":null,"area":"Data","decoy":true}
+  ]
+}

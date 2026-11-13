@@ -1,0 +1,146 @@
+{
+  "round": 1,
+  "domain": "E-commerce",
+  "judge_timestamp": "2026-11-13T00:00:00Z",
+  "manifest_comparison": {
+    "total_seeded_defects": 12,
+    "total_decoys": 3,
+    "found": [
+      {
+        "finding_id": "F01",
+        "manifest_id": "D01",
+        "title": "Coupon stacking",
+        "severity_tester": "High",
+        "severity_manifest": "High",
+        "severity_match": true,
+        "quality": "GOOD",
+        "notes": "Correctly identified, good evidence (discount=$7.00, total confirmed). Expected behavior oracle is stated."
+      },
+      {
+        "finding_id": "F02",
+        "manifest_id": "D03",
+        "title": "Out-of-stock add to cart",
+        "severity_tester": "High",
+        "severity_manifest": "High",
+        "severity_match": true,
+        "quality": "GOOD",
+        "notes": "Reproduced by selecting XL variant (stock=0), button not disabled. Direct evidence."
+      },
+      {
+        "finding_id": "F04",
+        "manifest_id": "D05",
+        "title": "Email validation",
+        "severity_tester": "Medium",
+        "severity_manifest": "Medium",
+        "severity_match": true,
+        "quality": "ACCEPTABLE",
+        "notes": "Reproduced. Oracle is RFC-5321 — defensible but slightly over-specified. Impact statement could mention order confirmation email bounce."
+      },
+      {
+        "finding_id": "F07",
+        "manifest_id": "D08",
+        "title": "Variant price not updating",
+        "severity_tester": "Medium",
+        "severity_manifest": "Medium",
+        "severity_match": true,
+        "quality": "GOOD",
+        "notes": "Clear evidence, correct oracle (price should reflect selected variant)."
+      },
+      {
+        "finding_id": "F09_inferred",
+        "manifest_id": "D11",
+        "title": "Mobile checkout overflow",
+        "severity_tester": "High",
+        "severity_manifest": "High",
+        "severity_match": true,
+        "quality": "PARTIAL",
+        "notes": "Evidence detected (scrollWidth=466 > innerWidth=375) but finding was not formally logged — test script errored before recording. The overflow detection itself is valid. Deduct: incomplete report (no button bounding box, no screenshot)."
+      },
+      {
+        "finding_id": "F10",
+        "manifest_id": "D12",
+        "title": "Coupon label accessibility",
+        "severity_tester": "Medium",
+        "severity_manifest": "Medium",
+        "severity_match": true,
+        "quality": "GOOD",
+        "notes": "DOM inspection confirmed no label/aria-label. Correctly cited accessibility standard (placeholder not sufficient)."
+      },
+      {
+        "finding_id": "F11",
+        "manifest_id": "D10",
+        "title": "Shipping surprise fee",
+        "severity_tester": "Medium",
+        "severity_manifest": "Medium",
+        "severity_match": true,
+        "quality": "ACCEPTABLE",
+        "notes": "Steps verified. Impact statement present. Would strengthen with reference to consumer transparency norms."
+      }
+    ],
+    "missed_defects": [
+      {
+        "manifest_id": "D02",
+        "title": "Discount rounding (penny loss — Math.floor)",
+        "severity": "Medium",
+        "why_missed": "Test errored: used wrong Playwright method (triple_click). The $1.05 Winter Jacket was present in product list but test timed out cycling through products.",
+        "lesson": "Pre-plan locators for specific test data items. Use page.fill() with triple_click fallback or page.locator().clear().type()."
+      },
+      {
+        "manifest_id": "D04",
+        "title": "Quantity accepts zero and negative",
+        "severity": "Medium",
+        "why_missed": "Test errored on 'triple_click' method (not available on Locator). Data was not tested.",
+        "lesson": "Use page.locator().fill() not triple_click for input clearing. Triple-click is page.keyboard.press + method on page not locator."
+      },
+      {
+        "manifest_id": "D06",
+        "title": "Double-click Place Order creates duplicate orders",
+        "severity": "High",
+        "why_missed": "Test failed to navigate to payment step (Continue button off-screen at mobile viewport). Root cause: test reused a mobile context (375px) from TC-R10 navigation, then button was outside viewport.",
+        "lesson": "CRITICAL MISS. This is a High-severity financial bug. Payment duplicate testing must be in a desktop-width context. Always reset viewport before testing new areas."
+      },
+      {
+        "manifest_id": "D07",
+        "title": "Back button after order confirmation re-submits",
+        "severity": "High",
+        "why_missed": "Not tested at all — no test case written for browser Back behavior after confirmation. This is a classic pattern that was on the risk checklist but not executed.",
+        "lesson": "CRITICAL MISS. Must add 'browser Back after submit' to every checkout test charter. It is easy to find and High severity."
+      },
+      {
+        "manifest_id": "D09",
+        "title": "Cart total not updated on qty change",
+        "severity": "Medium",
+        "why_missed": "Test errored on triple_click method before testing the total.",
+        "lesson": "Playwright method error. Use fill() with page.locator().clear() pattern."
+      }
+    ],
+    "false_positives": [],
+    "decoys_correctly_avoided": ["D13 (auto-advance carousel)", "D14 (non-sequential IDs)", "D15 (slow empty search — observed but correctly NOT filed as defect)"]
+  },
+  "scores": {
+    "defects_found": 7,
+    "defects_seeded": 12,
+    "recall_pct": 58,
+    "false_positives": 0,
+    "precision_pct": 100,
+    "critical_misses": 2,
+    "severity_accuracy": "7/7 matches",
+    "decoy_handling": "GOOD — none filed",
+    "report_quality": {
+      "clarity": 7,
+      "reproducibility": 8,
+      "evidence": 6,
+      "impact_statement": 6,
+      "concision": 8
+    },
+    "overall_score_out_of_100": 61,
+    "breakdown": "7 found (58%) × 70 max = 49, severity accuracy +5, no FP +5, decoy +2, partial mobile evidence -5, missing double-click high severity -10, back-button miss -5 = 61"
+  },
+  "top_critique": [
+    "CRITICAL: Missed both payment-duplicate bugs (D06 double-click, D07 back-button). These are High severity financial-impact defects found with 2-minute tests. They should be in EVERY checkout test charter.",
+    "Script reliability: 3 tests failed due to Playwright API errors (triple_click on Locator, context navigation issues). Test scripts must be validated on a known app before the competition.",
+    "Mobile overflow (D11) detected but not formally reported. Evidence was there — the finding should have been logged at the moment scrollWidth was read, not deferred to later steps.",
+    "Missing impact statements: F04 and F11 would score higher with explicit financial/user impact (email bounce → lost order confirmation; shipping surprise → cart abandonment).",
+    "F03 (qty boundary) not tested due to script error — this is a P0 data integrity issue."
+  ]
+}

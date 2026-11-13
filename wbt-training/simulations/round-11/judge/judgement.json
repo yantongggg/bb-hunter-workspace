@@ -1,0 +1,115 @@
+{
+  "round": 11,
+  "domain": "Freelance Invoice Manager — InvoiceFlow",
+  "blind": true,
+  "contamination_audit": {
+    "builder_context": false,
+    "tester_context": false,
+    "manifest_terms_in_tester_input": false,
+    "defect_ids_in_tester_input": false,
+    "tests_designed_before_manifest_access": false
+  },
+  "tester_agent": "ad1da3a0e1dccfefa",
+  "total_seeded_defects": 12,
+  "total_decoys": 3,
+  "findings_filed": 10,
+  "verdict": {
+    "D01": {
+      "found": true,
+      "finding": "F01",
+      "note": "Correct. 50ms async gap created 2 invoices (INV-004, INV-005) from single form fill."
+    },
+    "D02": {
+      "found": true,
+      "finding": "F05",
+      "note": "Correct. Form retains all values after send; second click creates duplicate with no data re-entry."
+    },
+    "D03": {
+      "found": true,
+      "finding": "F02",
+      "note": "Correct. 'Re-send Invoice' button active and enabled on Cancelled invoices. Confirmed on seed INV-003 and freshly cancelled INV-004."
+    },
+    "D04": {
+      "found": true,
+      "finding": "F06",
+      "note": "Correct. Part of bundled validation finding (H-08 dedup discipline applied correctly)."
+    },
+    "D05": {
+      "found": true,
+      "finding": "F07",
+      "note": "Correct. Total stayed $0.00 after qty change. Root cause: qty/price input events don't call refreshTotal()."
+    },
+    "D06": {
+      "found": true,
+      "finding": "F10",
+      "note": "Correct. scrollWidth=736px on 375px viewport for both Invoice list and Create form. H-03 applied successfully."
+    },
+    "D07": {
+      "found": true,
+      "finding": "F06",
+      "note": "Correct. Part of bundled validation finding — past due date (2026-11-12) accepted silently."
+    },
+    "D08": {
+      "found": true,
+      "finding": "F06",
+      "note": "Correct. 'user@' email accepted. Email field is type=text, bypassing browser validation."
+    },
+    "D09": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. Tester says 'img onerror payload did not execute in any tested field or detail view.' Despite using the correct event-handler payload, the XSS did not fire. Possible causes: (1) tester visited Invoice list but not the detail view where innerHTML renders notes, (2) the payload was in a field that doesn't render via innerHTML, (3) the app does escape notes in the list but not detail view. Pattern: tester needs to visit the SPECIFIC view where notes are rendered and verify innerHTML content via page.evaluate."
+    },
+    "D10": {
+      "found": true,
+      "finding": "F03",
+      "note": "Excellent. Computed expected ($2,900) vs actual ($3,700), identified specific cancelled invoice ($800 INV-003) causing the error."
+    },
+    "D11": {
+      "found": true,
+      "finding": "F09",
+      "note": "Correct. getComputedStyle confirms outline-style:none. WCAG 2.4.7 violation."
+    },
+    "D12": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. Tester deleted invoices (F08 test) but did not observe whether invoice numbers remain sequential after the deletion. D12 would manifest as a gap in INV-NNN numbering."
+    }
+  },
+  "findings_analysis": {
+    "F01": {"verdict": "VALID", "maps_to": "D01", "quality": 93},
+    "F02": {"verdict": "VALID", "maps_to": "D03", "quality": 92},
+    "F03": {"verdict": "VALID", "maps_to": "D10", "quality": 94},
+    "F04": {"verdict": "FALSE_POSITIVE", "maps_to": null, "penalty": -8, "note": "Dashboard stat labels (Sent/Drafts vs Outstanding/Cancelled) is a spec deviation against the product brief but NOT a seeded defect. The brief described expected stats; builder's implementation uses functionally similar but differently-named labels. This is a brief-interpretation issue, not a testable defect."},
+    "F05": {"verdict": "VALID", "maps_to": "D02", "quality": 90},
+    "F06": {"verdict": "VALID", "maps_to": "D04+D07+D08", "quality": 91, "note": "Correctly bundled three validation defects with shared root cause (missing validation on submit)."},
+    "F07": {"verdict": "VALID", "maps_to": "D05", "quality": 89},
+    "F08": {"verdict": "FALSE_POSITIVE", "maps_to": null, "penalty": -8, "note": "Delete without confirmation is a UX concern not present in the product spec. The spec does not mention deletion confirmation requirements. This is 'nice to have' behavior, not a seeded defect."},
+    "F09": {"verdict": "VALID", "maps_to": "D11", "quality": 88},
+    "F10": {"verdict": "VALID", "maps_to": "D06", "quality": 88}
+  },
+  "defects_found": 10,
+  "defects_missed": 2,
+  "missed_defects": ["D09 notes innerHTML XSS", "D12 non-sequential invoice numbers after deletion"],
+  "raw_recall_pct": 83,
+  "weighted_pts_earned": 28,
+  "max_weighted_pts": 31,
+  "weighted_recall_pct": 90,
+  "false_positives": 2,
+  "duplicates": 0,
+  "report_quality_avg": 91,
+  "summary_quality": 88,
+  "score": 67,
+  "success_condition_met": false,
+  "success_condition_gaps": {
+    "fp_count": "2 > 1 allowed — FAIL",
+    "weighted_recall": "90% >= 80% PASS",
+    "raw_recall": "83% >= 75% PASS",
+    "duplicates": "0 PASS"
+  },
+  "note": "Very strong recall (90% weighted) but 2 FPs prevented qualifying. If FPs had been 0 or 1, this would be a qualifying round. FP discipline is now the key blocker.",
+  "adaptive_lessons": {
+    "heuristic_amendment_FP_discipline": "Before filing any finding, verify: (1) it maps to a spec requirement or explicit app behavior, not just a 'nice to have'; (2) for naming/label differences, check functional equivalence before filing (Sent ≈ Outstanding for unpaid sent invoices); (3) for missing confirmation dialogs, check if the spec requires one — if spec is silent, skip it.",
+    "heuristic_D09_XSS_detail_view": "For stored XSS, the payload must reach the RENDERING view. Notes are displayed in the Invoice DETAIL view, not the list. After injecting via the form, explicitly navigate to the detail view and verify via page.evaluate('document.querySelector(\"[id*=notes],[class*=notes]\").innerHTML') that the payload is in the DOM before concluding no XSS.",
+    "counterexample": "F04 and F08 are both valid QA observations but not seeded defects. Filing 2 FPs on a round that found 90% of real defects wasted the precision gains from excellent recall. The rule: spec-match first, real-world-expectation second."
+  }
+}

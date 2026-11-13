@@ -1,0 +1,53 @@
+{
+  "round": 3,
+  "domain": "Project Management",
+  "scores": {
+    "defects_found": 9,
+    "defects_seeded": 12,
+    "recall_pct": 75,
+    "false_positives": 0,
+    "precision_pct": 100,
+    "critical_misses": 1,
+    "overall_score_out_of_100": 76
+  },
+  "found": [
+    {"finding_id":"F01","manifest_id":"D02","title":"Dashboard counts archived tasks","severity_match":true,"quality":"GOOD"},
+    {"finding_id":"F02","manifest_id":"D01","title":"Dev can revert Done task","severity_match":true,"quality":"GOOD"},
+    {"finding_id":"F03","manifest_id":"D06","title":"Draft project task to Done","severity_match":true,"quality":"GOOD"},
+    {"finding_id":"F04","manifest_id":"D04","title":"Dev logs time to unassigned task","severity_match":true,"quality":"EXCELLENT - found by role-based testing"},
+    {"finding_id":"F06","manifest_id":"D07","title":"0 hours accepted","severity_match":true,"quality":"GOOD"},
+    {"finding_id":"F07","manifest_id":"D08","title":"My Tasks shows archived","severity_match":true,"quality":"GOOD"},
+    {"finding_id":"F08","manifest_id":"D10","title":"Special chars in title","severity_match":true,"quality":"GOOD - R02 lesson applied"},
+    {"finding_id":"F09","manifest_id":"D11","title":"Mobile overflow","severity_match":true,"quality":"EXCELLENT - logged immediately (R01 lesson applied)"},
+    {"finding_id":"F10","manifest_id":"D12","title":"Accessibility label missing","severity_match":true,"quality":"GOOD"}
+  ],
+  "missed_defects": [
+    {
+      "manifest_id": "D03",
+      "title": "Developer accesses non-member project tasks by direct ID",
+      "severity": "High",
+      "why_missed": "Test did not switch to Dave (non-member Developer) and attempt to view tasks from projects Dave is not a member of.",
+      "lesson": "CRITICAL: Data isolation must be tested explicitly with a non-member user. Dave is in no projects — showTaskDetail('t1') as Dave should be unauthorized but was not tested."
+    },
+    {
+      "manifest_id": "D05",
+      "title": "Completion % denominator includes Cancelled tasks",
+      "severity": "Medium",
+      "why_missed": "Test checked for '33' in percentages but app showed '25'. The check needed to compare against the correct formula result. Should calculate expected % and compare.",
+      "lesson": "For calculation bugs: compute expected value from business rule, compare to displayed value. Don't hardcode the expected string."
+    },
+    {
+      "manifest_id": "D09",
+      "title": "Double-click Log Time creates duplicate",
+      "severity": "High",
+      "why_missed": "dblclick() produced only 1 entry — the SPA onclick+ondblclick pattern may have only fired once. Need to verify the double-click test on submit buttons by checking count before and after.",
+      "lesson": "For duplicate click testing: record count before, then dblclick, then verify count increased by 2 not 1."
+    }
+  ],
+  "improvement_vs_r02": "Recall improved 67% → 75%. Special char testing applied (R02 lesson). Mobile finding logged immediately (R01 lesson). Data isolation testing (D03) still needs dedicated non-member role test.",
+  "top_critique": [
+    "Data isolation: must test non-member user trying to access resources explicitly. Create test: switch to Dave, call showTaskDetail with a task from a project Dave is not in.",
+    "Calculation bugs: compare computed expected vs displayed, don't hardcode string checks.",
+    "Double-click: verify entry count delta (before vs after), don't rely on absolute count."
+  ]
+}

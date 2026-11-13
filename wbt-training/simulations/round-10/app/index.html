@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskBoard — Project Task Manager</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;outline:none}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#fafafa;color:#1a202c}
+.bar{background:#553c9a;color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.bar h1{font-size:1.1rem}
+nav a{color:#d6bcfa;text-decoration:none;padding:5px 10px;border-radius:4px;cursor:pointer;font-size:.9rem}
+nav a:hover,nav a.on{background:rgba(255,255,255,.18);color:#fff}
+.role-sel{background:#553c9a;border:1px solid #d6bcfa;color:#fff;padding:4px 8px;border-radius:4px;font-size:.85rem}
+.wrap{max-width:960px;margin:24px auto;padding:0 16px}
+.page{display:none}.page.on{display:block}
+.card{background:#fff;border-radius:8px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card h2{font-size:1rem;margin-bottom:12px;color:#553c9a}
+label{display:block;font-size:.8rem;color:#4a5568;margin-bottom:3px}
+input,select,textarea{width:100%;padding:7px;border:1px solid #cbd5e0;border-radius:4px;font-size:.9rem;margin-bottom:9px}
+.btn{padding:7px 14px;border:none;border-radius:4px;cursor:pointer;font-size:.88rem}
+.btn-primary{background:#553c9a;color:#fff}.btn-danger{background:#e53e3e;color:#fff}.btn-sm{padding:3px 8px;font-size:.8rem}
+/* BUG D06: task list table forces mobile overflow */
+.task-wrap{min-width:640px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #e2e8f0;font-size:.87rem}
+th{background:#faf5ff;font-weight:600}
+.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:.72rem;font-weight:600}
+.badge-todo{background:#e9d8fd;color:#44337a}.badge-inprogress{background:#bee3f8;color:#1a365d}
+.badge-done{background:#c6f6d5;color:#22543d}.badge-blocked{background:#fed7d7;color:#742a2a}
+.msg{padding:8px 12px;border-radius:4px;margin:8px 0;font-size:.88rem;display:none}
+.ok{background:#c6f6d5;color:#22543d}.err{background:#fed7d7;color:#742a2a}
+.stat-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.stat{background:#fff;border-radius:8px;padding:12px 18px;flex:1;min-width:110px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.stat .n{font-size:1.6rem;font-weight:700;color:#553c9a}.stat .l{font-size:.77rem;color:#718096}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>📋 TaskBoard</h1>
+  <nav>
+    <a onclick="go('dashboard')" id="n-dashboard" class="on">Dashboard</a>
+    <a onclick="go('tasks')" id="n-tasks">Tasks</a>
+    <a onclick="go('create')" id="n-create">New Task</a>
+    <a onclick="go('audit')" id="n-audit">Audit Log</a>
+  </nav>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+    <span style="font-size:.8rem">Role:</span>
+    <select class="role-sel" id="role-sel" onchange="switchRole()">
+      <option value="pm">Project Manager</option>
+      <option value="dev">Developer (Alice)</option>
+      <option value="dev2">Developer (Bob)</option>
+      <option value="viewer">Viewer</option>
+    </select>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page on">
+  <div class="stat-row" id="dash-stats"></div>
+  <div class="card"><h2>Recent Tasks</h2><div class="task-wrap"><table>
+    <thead><tr><th>Title</th><th>Assignee</th><th>Project</th><th>Status</th><th>Priority</th></tr></thead>
+    <tbody id="dash-tbody"></tbody>
+  </table></div></div>
+</div>
+
+<!-- TASKS -->
+<div id="page-tasks" class="page">
+  <div class="card">
+    <h2>All Tasks</h2>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <select id="filter-project" onchange="renderTasks()" style="width:160px;margin:0">
+        <option value="">All projects</option>
+      </select>
+      <select id="filter-status" onchange="renderTasks()" style="width:130px;margin:0">
+        <option value="">All statuses</option>
+        <option value="To Do">To Do</option><option value="In Progress">In Progress</option>
+        <option value="Done">Done</option><option value="Blocked">Blocked</option>
+      </select>
+    </div>
+    <div class="task-wrap"><table>
+      <thead><tr><th>Title</th><th>Assignee</th><th>Project</th><th>Status</th><th>Priority</th><th></th></tr></thead>
+      <tbody id="tasks-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- CREATE -->
+<div id="page-create" class="page">
+  <div class="card"><h2>Create / Edit Task</h2>
+    <label>Title</label><input id="t-title" placeholder="Task title">
+    <label>Project</label>
+    <select id="t-project">
+      <option value="P001">Alpha</option>
+      <option value="P002">Beta (Archived)</option>
+      <option value="P003">Gamma</option>
+    </select>
+    <label>Assignee</label>
+    <select id="t-assignee">
+      <option value="Alice">Alice (Dev)</option>
+      <option value="Bob">Bob (Dev)</option>
+      <option value="Carol">Carol (Dev)</option>
+    </select>
+    <label>Status</label>
+    <select id="t-status">
+      <option value="To Do">To Do</option><option value="In Progress">In Progress</option>
+      <option value="Done">Done</option><option value="Blocked">Blocked</option>
+    </select>
+    <label>Priority</label>
+    <select id="t-priority">
+      <option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option>
+    </select>
+    <label>Description</label>
+    <textarea id="t-desc" placeholder="Task details…" style="height:70px"></textarea>
+    <input type="hidden" id="t-edit-id">
+    <button class="btn btn-primary" id="save-task-btn" onclick="saveTask()">Save Task</button>
+    <div id="task-msg" class="msg"></div>
+  </div>
+</div>
+
+<!-- AUDIT -->
+<div id="page-audit" class="page">
+  <div class="card"><h2>Audit Log</h2>
+    <table><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Object</th></tr></thead>
+    <tbody id="audit-tbody"></tbody>
+  </table></div>
+</div>
+
+</div>
+<script>
+const PROJECTS = {
+  P001:{name:'Alpha',status:'Active',ownedBy:'pm'},
+  P002:{name:'Beta',status:'Archived',ownedBy:'pm'},
+  P003:{name:'Gamma',status:'Active',ownedBy:'pm'}
+};
+
+let tasks = [
+  {id:'T001',title:'Design login page',project:'P001',assignee:'Alice',status:'Done',priority:'High',desc:'Create Figma mockup',createdBy:'pm'},
+  {id:'T002',title:'Implement auth API',project:'P001',assignee:'Bob',status:'In Progress',priority:'High',desc:'JWT endpoints',createdBy:'pm'},
+  {id:'T003',title:'Write unit tests',project:'P003',assignee:'Alice',status:'To Do',priority:'Medium',desc:'Coverage > 80%',createdBy:'pm'},
+  {id:'T004',title:'Deploy to staging',project:'P001',assignee:'Carol',status:'Blocked',priority:'High',desc:'Waiting on infra',createdBy:'pm'},
+  {id:'T005',title:'Archive old docs',project:'P002',assignee:'Bob',status:'Done',priority:'Low',desc:'Beta project cleanup',createdBy:'pm'},
+];
+let tId = 6;
+
+let auditLog = [
+  {time:'09:00',actor:'PM',action:'Created',obj:'T001 - Design login page'},
+  {time:'09:05',actor:'PM',action:'Created',obj:'T002 - Implement auth API'},
+];
+
+let currentRole = 'pm';
+
+function switchRole() {
+  currentRole = document.getElementById('role-sel').value;
+  renderDashboard();
+  renderTasks();
+}
+
+function getRoleLabel() {
+  return {pm:'Project Manager',dev:'Alice (Dev)',dev2:'Bob (Dev)',viewer:'Viewer'}[currentRole];
+}
+
+function getRoleAssignee() {
+  return {pm:null,dev:'Alice',dev2:'Bob',viewer:null}[currentRole];
+}
+
+// ---- DASHBOARD ----
+function renderDashboard() {
+  // BUG D05: deleted tasks are excluded from list but NOT from count
+  const total = tasks.length;
+  const done = tasks.filter(t=>t.status==='Done').length;
+  // BUG D10: archived project tasks included in active task count
+  const active = tasks.filter(t=>t.status!=='Done').length;
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat"><div class="n">${total}</div><div class="l">Total Tasks</div></div>
+    <div class="stat"><div class="n">${active}</div><div class="l">Active Tasks</div></div>
+    <div class="stat"><div class="n">${done}</div><div class="l">Completed</div></div>
+  `;
+  const recent = [...tasks].slice(-5).reverse();
+  document.getElementById('dash-tbody').innerHTML = recent.map(taskRow).join('');
+}
+
+function taskRow(t) {
+  const p = PROJECTS[t.project]||{};
+  const statusClass = {Done:'done','In Progress':'inprogress','To Do':'todo',Blocked:'blocked'}[t.status]||'todo';
+  return `<tr>
+    <td><a href="#" onclick="editTask('${t.id}');return false">${t.title}</a></td>
+    <td>${t.assignee}</td><td>${p.name||t.project}</td>
+    <td><span class="badge badge-${statusClass}">${t.status}</span></td>
+    <td>${t.priority}</td>
+  </tr>`;
+}
+
+// ---- TASKS ----
+function renderTasks() {
+  const fp = document.getElementById('filter-project').value;
+  const fs = document.getElementById('filter-status').value;
+  let list = tasks;
+  if(fp) list = list.filter(t=>t.project===fp);
+  if(fs) list = list.filter(t=>t.status===fs);
+  const statusClass = {Done:'done','In Progress':'inprogress','To Do':'todo',Blocked:'blocked'};
+  document.getElementById('tasks-tbody').innerHTML = list.map(t=>{
+    const p = PROJECTS[t.project]||{};
+    const sc = statusClass[t.status]||'todo';
+    // BUG D03: viewer and dev roles can see tasks from all projects including restricted ones
+    // BUG D01: dev can edit/reassign tasks they don't own (no ownership check)
+    return `<tr>
+      <td>${t.title}</td><td>${t.assignee}</td><td>${p.name||t.project}</td>
+      <td><span class="badge badge-${sc}">${t.status}</span></td>
+      <td>${t.priority}</td>
+      <td>
+        <button class="btn btn-primary btn-sm" onclick="editTask('${t.id}')">Edit</button>
+        ${currentRole==='pm'?`<button class="btn btn-danger btn-sm" onclick="deleteTask('${t.id}')">Del</button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+  // Populate project filter
+  const psel = document.getElementById('filter-project');
+  if(psel.options.length<=1){
+    Object.entries(PROJECTS).forEach(([k,v])=>{
+      const o=document.createElement('option');o.value=k;o.textContent=v.name;psel.appendChild(o);
+    });
+  }
+}
+
+function editTask(id) {
+  const t = tasks.find(x=>x.id===id);
+  if(!t) return;
+  // BUG D04: Archived project (P002) tasks can still be edited — no project status check
+  document.getElementById('t-title').value = t.title;
+  document.getElementById('t-project').value = t.project;
+  document.getElementById('t-assignee').value = t.assignee;
+  document.getElementById('t-status').value = t.status;
+  document.getElementById('t-priority').value = t.priority;
+  // BUG D09: description rendered as innerHTML when editing (shown back via inner value — not XSS in input, but set via innerHTML in desc display)
+  document.getElementById('t-desc').value = t.desc;
+  document.getElementById('t-edit-id').value = id;
+  go('create');
+}
+
+function saveTask() {
+  const title = document.getElementById('t-title').value.trim();
+  const project = document.getElementById('t-project').value;
+  const assignee = document.getElementById('t-assignee').value;
+  const status = document.getElementById('t-status').value;
+  const priority = document.getElementById('t-priority').value;
+  const desc = document.getElementById('t-desc').value.trim();
+  const editId = document.getElementById('t-edit-id').value;
+
+  if(!title) return showTaskMsg('Title required.', false);
+
+  // BUG D07: No role check — Viewer and Developer can create/edit tasks
+  // BUG D04: No archived project check — can create tasks in archived Beta project
+
+  if(editId) {
+    const t = tasks.find(x=>x.id===editId);
+    if(t) { Object.assign(t,{title,project,assignee,status,priority,desc}); }
+    logAudit(getRoleLabel(),'Updated','Task '+editId+': '+title);
+  } else {
+    const id = 'T00'+tId++;
+    tasks.push({id,title,project,assignee,status,priority,desc,createdBy:currentRole});
+    logAudit(getRoleLabel(),'Created','Task '+id+': '+title);
+  }
+  document.getElementById('t-edit-id').value = '';
+  showTaskMsg('✅ Task saved.', true);
+  renderDashboard();
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(t=>t.id!==id);
+  // BUG D05: dashboard stats not recalculated after delete (requires re-render)
+  logAudit(getRoleLabel(),'Deleted','Task '+id);
+  renderTasks();
+  // Dashboard stats are stale until user manually navigates there
+}
+
+function showTaskMsg(text, ok) {
+  const el = document.getElementById('task-msg');
+  el.textContent = text; el.className = 'msg '+(ok?'ok':'err'); el.style.display = 'block';
+}
+
+// BUG D08: Audit log missing entries for status changes (only create/update/delete tracked)
+function logAudit(actor, action, obj) {
+  const time = new Date().toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'});
+  auditLog.unshift({time,actor,action,obj});
+}
+
+function renderAudit() {
+  document.getElementById('audit-tbody').innerHTML = auditLog.map(a=>
+    `<tr><td>${a.time}</td><td>${a.actor}</td><td>${a.action}</td>
+     <td>${a.obj}</td></tr>`).join('');
+}
+
+function go(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('on'));
+  document.getElementById('page-'+page).classList.add('on');
+  document.getElementById('n-'+page).classList.add('on');
+  if(page==='dashboard') renderDashboard();
+  if(page==='tasks') renderTasks();
+  if(page==='audit') renderAudit();
+  if(page==='create') {/* form stays as-is */}
+}
+
+// BUG D02: Save Task button also fires on dblclick
+document.addEventListener('DOMContentLoaded',()=>{
+  renderDashboard();renderTasks();
+  document.getElementById('save-task-btn').setAttribute('ondblclick','saveTask()');
+});
+</script>
+</body>
+</html>

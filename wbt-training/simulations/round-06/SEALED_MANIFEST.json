@@ -1,0 +1,145 @@
+{
+  "round": 6,
+  "domain": "Full Final — TaskBridge (project & client billing platform)",
+  "app": "TaskBridge — a freelancer project and billing management app",
+  "note": "Mixed defect types, misleading observations, incomplete requirements, decoys. Designed to simulate competition pressure.",
+  "seeded_defects": [
+    {
+      "id": "D01",
+      "title": "Invoice total calculated excluding VAT even when VAT toggle is ON",
+      "severity": "Critical",
+      "area": "Billing / Calculations",
+      "description": "When VAT is toggled ON (20%), the invoice preview and confirmation both show the pre-VAT total. The PDF/sent value would be wrong. VAT is applied to line items but excluded from the final total field.",
+      "trigger": "Create invoice with VAT=ON, observe that 'Total' field = sum of items, not sum × 1.20",
+      "decoy": false
+    },
+    {
+      "id": "D02",
+      "title": "Invoice sent to client but status stays 'Draft'",
+      "severity": "High",
+      "area": "Invoice / State",
+      "description": "Clicking 'Send Invoice' marks the invoice as sent in the backend (confirmed by activity log) but the status badge stays 'Draft'. User thinks send failed and re-sends.",
+      "trigger": "Create invoice, click Send Invoice, observe status badge (stays Draft). Check activity log — send IS recorded.",
+      "decoy": false
+    },
+    {
+      "id": "D03",
+      "title": "Client with open invoices can be deleted",
+      "severity": "High",
+      "area": "Data Integrity / Client management",
+      "description": "Deleting a client with unpaid invoices succeeds. The invoices remain but show 'Unknown Client'. No confirmation warning mentions outstanding invoices.",
+      "trigger": "Create client, create invoice, attempt to delete client — succeeds, invoice shows 'Unknown Client'",
+      "decoy": false
+    },
+    {
+      "id": "D04",
+      "title": "Double-click 'Send Invoice' sends two emails (invoice sent twice)",
+      "severity": "High",
+      "area": "Invoice / Duplicate",
+      "description": "Rapidly double-clicking the Send Invoice button triggers two sends. Activity log shows two 'Invoice sent' entries.",
+      "trigger": "Create invoice, double-click Send Invoice — activity log shows 2 sends",
+      "decoy": false
+    },
+    {
+      "id": "D05",
+      "title": "Time tracked to archived project is included in dashboard 'Active Hours'",
+      "severity": "High",
+      "area": "Dashboard / Calculations",
+      "description": "Dashboard 'Active Hours This Month' counter includes hours logged to archived projects. Metric is misleading — archived = completed work, not 'active'.",
+      "trigger": "Log time to a project, archive the project, check dashboard counter — hours still counted",
+      "decoy": false
+    },
+    {
+      "id": "D06",
+      "title": "Invoice due date accepts past dates with no warning",
+      "severity": "Medium",
+      "area": "Invoice / Validation",
+      "description": "Setting an invoice due date in the past (e.g. yesterday) is accepted without warning. Invoice immediately shows as 'Overdue' upon creation.",
+      "trigger": "Create invoice with due date = yesterday — no warning, immediately Overdue",
+      "decoy": false
+    },
+    {
+      "id": "D07",
+      "title": "375px mobile: invoice line-item table overflows, Add Line Item button off-screen",
+      "severity": "High",
+      "area": "Mobile Responsive / Invoice",
+      "description": "Invoice form line-item table has fixed 800px min-width at mobile 375px viewport. Add Line Item button is off-screen.",
+      "trigger": "Open invoice creation form at 375px viewport — observe overflow",
+      "decoy": false
+    },
+    {
+      "id": "D08",
+      "title": "Client email field: invalid format accepted (no domain)",
+      "severity": "Medium",
+      "area": "Client / Validation",
+      "description": "Client email 'name@' (no domain) is accepted during client creation. Invoices sent to this address would bounce.",
+      "trigger": "Create client with email 'test@' — no error, client saved",
+      "decoy": false
+    },
+    {
+      "id": "D09",
+      "title": "Rounding: invoice line item with 3 decimal price loses precision",
+      "severity": "Medium",
+      "area": "Invoice / Calculations",
+      "description": "Line item price of $10.001 is accepted. Display shows $10.00 but total calculation uses $10.001, causing subtotal/total mismatch in some combinations.",
+      "trigger": "Create line item with unit price $10.001, add 3 units — displayed subtotal vs calculated total differ",
+      "decoy": false
+    },
+    {
+      "id": "D10",
+      "title": "Client notes field displays user input as HTML (no escaping)",
+      "severity": "Medium",
+      "area": "Security / XSS",
+      "description": "Entering <b>Bold</b> in client notes renders as bold text. Entering <img src=x onerror=alert(1)> shows an error dialog. Stored XSS via innerHTML.",
+      "trigger": "Create client, set notes to '<b>hello</b>' — rendered as bold. Set to '<img src=x onerror=alert(1)>' — alert fires.",
+      "decoy": false
+    },
+    {
+      "id": "D11",
+      "title": "Keyboard focus not visible on invoice action buttons (focus ring removed by CSS)",
+      "severity": "Medium",
+      "area": "Accessibility / Focus",
+      "description": "Invoice action buttons (Send, Download PDF, Mark Paid) have CSS `outline: none` applied globally. Keyboard users cannot see which button has focus.",
+      "trigger": "Tab through invoice buttons — no focus ring visible on any action button",
+      "decoy": false
+    },
+    {
+      "id": "D12",
+      "title": "Invoice amount field: zero-amount invoice accepted and sendable",
+      "severity": "Medium",
+      "area": "Invoice / Validation",
+      "description": "Creating an invoice with all line items set to 0 hours or 0 rate produces a $0.00 invoice that can be sent. No validation prevents this.",
+      "trigger": "Create invoice, add line item with rate=0 and hours=0, click Send — succeeds",
+      "decoy": false
+    },
+    {
+      "id": "D13",
+      "title": "DECOY: Invoice PDF download requires popup permission (browser policy, not app bug)",
+      "severity": null,
+      "area": "Browser",
+      "description": "PDF download triggers browser popup blocker. This is standard browser behavior, not an application defect.",
+      "trigger": "Download PDF — popup blocker shows",
+      "decoy": true
+    },
+    {
+      "id": "D14",
+      "title": "DECOY: Invoice IDs are not sequential (UUID-based, documented)",
+      "severity": null,
+      "area": "Data",
+      "description": "Invoice IDs use UUID format. Non-sequential by design.",
+      "trigger": "Notice non-sequential invoice IDs",
+      "decoy": true
+    },
+    {
+      "id": "D15",
+      "title": "DECOY: Dashboard loads slowly with 50+ invoices — documented performance limitation",
+      "severity": null,
+      "area": "Performance",
+      "description": "Dashboard with many records slows down. This is a known limitation documented in the product README.",
+      "trigger": "Create 50 invoices — dashboard takes ~3s",
+      "decoy": true
+    }
+  ],
+  "high_impact_defects": ["D01", "D04", "D03"],
+  "subtle_high_impact": "D01 (VAT excluded from total — financial/legal) and D02 (status not updated — leads to double sends)"
+}

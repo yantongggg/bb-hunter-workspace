@@ -1,0 +1,122 @@
+[
+  {
+    "id": "F01",
+    "title": "Admin panel accessible without authentication",
+    "severity": "Critical",
+    "area": "Authorization / Security",
+    "steps": "1. Open the app without logging in. 2. Click the 'Admin' navigation link in the top nav. 3. Observe that the full Admin panel renders immediately.",
+    "actual": "The Admin panel ('All Reservations' table with filter controls and Delete buttons) renders in full for any anonymous visitor with no login prompt.",
+    "expected": "The Admin panel should require authentication and role verification before rendering any admin content.",
+    "evidence": "Clicking #nav-admin shows #page-admin with reservation table and Delete buttons. No login wall, no 'unauthorized' message, no redirect."
+  },
+  {
+    "id": "F02",
+    "title": "Any visitor can delete any reservation via Admin panel (no authentication)",
+    "severity": "Critical",
+    "area": "Authorization / Security",
+    "steps": "1. Open the app (no login). 2. Click 'Admin'. 3. Click 'Delete' on any reservation row. 4. Observe row is permanently removed.",
+    "actual": "Delete button in Admin panel permanently removes reservations for any anonymous user. Row count decreases from 4 to 3 without authentication.",
+    "expected": "Delete operations should require admin authentication. Unauthenticated users must not be able to delete records.",
+    "evidence": "Admin rows before delete=4, after=3. Button text='Delete', no confirmation dialog, no auth required."
+  },
+  {
+    "id": "F03",
+    "title": "Out-of-stock book can be successfully reserved",
+    "severity": "Critical",
+    "area": "Inventory / Stock Validation",
+    "steps": "1. Navigate to Reserve tab. 2. Select 'The Pragmatic Programmer' (shown as 'Out of Stock' in catalog). 3. Enter Member ID, 1 copy, future date. 4. Click Reserve Book.",
+    "actual": "Reservation succeeds with confirmation message '✅ Reserved! Ref: R004. Total: MYR 14.99' even though the book is out of stock.",
+    "expected": "Reservation should be rejected with an error message when the book has 0 available copies.",
+    "evidence": "Book 'The Pragmatic Programmer' shows status 'Out of Stock' in catalog. Reserve call returns success message. Same behavior for 'Zero Copies Left' (0 copies, Out of Stock)."
+  },
+  {
+    "id": "F04",
+    "title": "HTML/JavaScript injection (XSS) via img onerror in Notes field",
+    "severity": "Critical",
+    "area": "Security / XSS",
+    "steps": "1. Reserve tab. 2. Enter '<img src=x onerror=alert(\"IMGXSS\")>' in the Notes field. 3. Click Reserve Book. 4. Navigate to My Loans and view the reservation.",
+    "actual": "The <img> tag is inserted into the DOM unsanitized as innerHTML. The onerror handler executes: Playwright's dialog handler was auto-triggered ('Cannot dismiss dialog which is already handled!' exception confirms the alert fired). innerHTML of notes cell: <img src=\"x\" onerror=\"alert(&quot;IMGXSS&quot;)\">",
+    "expected": "User input must be HTML-escaped before display (e.g. &lt;img&gt;). No JavaScript from user data should ever execute.",
+    "evidence": "My Loans #loans-tbody td innerHTML: <img src=\"x\" onerror=\"alert(&quot;IMGXSS&quot;)\">. Playwright exception 'Cannot dismiss dialog which is already handled!' confirms onerror fired."
+  },
+  {
+    "id": "F05",
+    "title": "HTML injection in Notes field renders as HTML in My Loans table",
+    "severity": "High",
+    "area": "Security / XSS",
+    "steps": "1. Reserve tab. 2. Enter '<b>BOLDTEST</b>' in the Notes field. 3. Submit reservation. 4. Open My Loans and view the Notes column.",
+    "actual": "The <b> tag renders as bold HTML. #loans-tbody td innerHTML is '<b>BOLDTEST</b>' and document.querySelectorAll('b') returns ['BOLDTEST'] — the text appears in bold.",
+    "expected": "User input must be HTML-escaped; <b> should display as literal text '&lt;b&gt;BOLDTEST&lt;/b&gt;'.",
+    "evidence": "innerHTML: '<b>BOLDTEST</b>', bold elements in loans table: ['BOLDTEST']"
+  },
+  {
+    "id": "F06",
+    "title": "Reserve button active and clickable on Out-of-Stock books",
+    "severity": "High",
+    "area": "Inventory / Stock Validation",
+    "steps": "1. Open Book Catalog. 2. Find 'The Pragmatic Programmer' (Out of Stock) or 'Zero Copies Left' (0 copies, Out of Stock). 3. Observe the Reserve button in that row.",
+    "actual": "The 'Reserve' button is fully enabled and clickable on books with Out of Stock status or 0 copies. No disabled state, no tooltip.",
+    "expected": "The Reserve button should be disabled (grayed out, non-clickable) or hidden when a book has 0 available copies.",
+    "evidence": "Catalog row for 'Zero Copies Left': cells=['Zero Copies Left', 'Test Author', 'Test', '0', 'Out of Stock', 'Reserve'], btns=['Reserve']"
+  },
+  {
+    "id": "F07",
+    "title": "Negative number of copies accepted — reservation created with negative total",
+    "severity": "High",
+    "area": "Input Validation",
+    "steps": "1. Reserve tab. 2. Select any available book (e.g. Clean Code). 3. Enter '-1' programmatically in Number of Copies (bypassing min=1 HTML attribute). 4. Click Reserve Book.",
+    "actual": "Reservation created with confirmation '✅ Reserved! Ref: R004. Total: MYR -12.50'. A negative quantity was accepted and computed a negative price.",
+    "expected": "Server/JS validation must enforce copies >= 1 and reject negative values regardless of HTML min attribute.",
+    "evidence": "Message: '✅ Reserved! Ref: R004. Total: MYR -12.50'. HTML min=1 is bypassable via programmatic form fill or direct API calls."
+  },
+  {
+    "id": "F08",
+    "title": "Book stock not restored after reservation cancellation",
+    "severity": "High",
+    "area": "State Machine / Inventory",
+    "steps": "1. Note 'Atomic Habits' has 'Available (4)'. 2. Reserve 1 copy. 3. Confirm catalog shows 'Available (3)'. 4. Cancel the reservation via My Loans. 5. Recheck catalog.",
+    "actual": "After cancellation, catalog still shows 'Available (3)' instead of restoring to 'Available (4)'. The cancelled copy is never returned to stock.",
+    "expected": "Cancelling a reservation should increment the available copy count back to its pre-reservation value.",
+    "evidence": "Initial='Available (4)', after reserve='Available (3)', after cancel='Available (3)'. Delta never recovered."
+  },
+  {
+    "id": "F09",
+    "title": "Past pickup date accepted in reservation",
+    "severity": "Medium",
+    "area": "Date Validation",
+    "steps": "1. Reserve tab. 2. Fill in reservation form for any available book. 3. Set Pickup Date to '2000-01-01' (a date 25 years in the past). 4. Click Reserve Book.",
+    "actual": "Reservation succeeds with message '✅ Reserved! Ref: R004. Total: MYR 12.50'. No error about the pickup date being in the past.",
+    "expected": "Pickup date should be validated to be today or a future date. Past dates should be rejected.",
+    "evidence": "pickup_date='2000-01-01', message='✅ Reserved! Ref: R004. Total: MYR 12.50'"
+  },
+  {
+    "id": "F10",
+    "title": "Global CSS rule removes all focus outlines (keyboard navigation inaccessible)",
+    "severity": "Medium",
+    "area": "Accessibility",
+    "steps": "1. Open the app. 2. Use Tab key to navigate through form fields and buttons. 3. Observe whether a focus ring is visible.",
+    "actual": "No focus indicator appears on any focused element. All focus outlines are suppressed by a global CSS rule.",
+    "expected": "Focused interactive elements must display a visible focus ring to meet WCAG 2.4.7 Focus Visible.",
+    "evidence": "CSS rule found: '* { box-sizing: border-box; margin: 0px; padding: 0px; outline: none; }'"
+  },
+  {
+    "id": "F11",
+    "title": "Horizontal overflow on all tabs at 375px mobile viewport",
+    "severity": "Medium",
+    "area": "Responsive Design / Mobile",
+    "steps": "1. Set browser viewport to 375x812 (iPhone SE / mobile). 2. Open the app. 3. Click each tab (Catalog, Reserve, My Loans, Admin). 4. Measure document.documentElement.scrollWidth vs window.innerWidth.",
+    "actual": "Every tab overflows horizontally: document.scrollWidth=524px vs window.innerWidth=375px. Catalog table is the main offender (TABLE scrollWidth=488px, container DIV scrollWidth=508px).",
+    "expected": "Page and all tabs must fit within 375px with no horizontal scrollbar (no content wider than viewport).",
+    "evidence": "docScrollWidth=524, vw=375. Overflowing elements: HTML(sw=524), BODY(sw=524), DIV.container(sw=524), DIV#page-catalog(sw=508), TABLE(sw=488)"
+  },
+  {
+    "id": "F12",
+    "title": "My Loans 'Member ID:' label has no 'for' attribute — not associated with its input",
+    "severity": "Low",
+    "area": "Accessibility",
+    "steps": "1. Open the app. 2. Click 'My Loans' tab. 3. Inspect the 'Member ID:' label element in the filter section.",
+    "actual": "The <label> with text 'Member ID:' has no 'for' attribute (for=None), so it is not programmatically associated with the #loan-member-filter input.",
+    "expected": "Every visible form label should use <label for='inputId'> that matches the target input's id, enabling screen readers to announce the label when the input is focused.",
+    "evidence": "label text='Member ID:', for=None. The Reserve section's labels (for=res-member, res-book, etc.) correctly use for= attributes; only the My Loans label is missing it."
+  }
+]

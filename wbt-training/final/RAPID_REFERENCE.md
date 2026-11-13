@@ -1,0 +1,206 @@
+# RAPID REFERENCE — Competition Day Cheat Sheet
+*Print or pin this tab before 10:00 MYT*
+
+---
+
+## Real Scoring (130 pts)
+
+| # | Criterion | Pts | Your job |
+|---|-----------|-----|---------|
+| 1 | Test Plan | 20 | Write it in the first 10 min |
+| 2 | Test Analysis & Design | 20 | Conditions from brief; test cases with expected results |
+| 3 | Test Implementation | 20 | Numbered, reproducible procedures |
+| 4 | Test Execution & Bug Reporting | 20 | ISTQB reports, evidence, 0 FPs |
+| 5 | Summary Test Report | 20 | Coverage + stats + GO/NO-GO |
+| 6 | Non-Functional Testing | 20 | Mobile, keyboard, a11y, perf |
+| — | AI use bonus | +5 | Document every Claude interaction |
+| — | Exceptional bonus | +5 | — |
+
+**Finding bugs is 1 of 6 criteria.** A great plan + 4 solid reports beats 15 thin ones.
+
+---
+
+## Three-Hour Clock
+
+| When | What |
+|------|------|
+| T+00–10 | READ brief. MAP pages/roles/objects. Write TEST PLAN (20 pts). Lock charters. |
+| T+10–30 | 8–10 test conditions. 5 test cases with Expected Results citing spec. |
+| T+30–100 | Execute P0→P1 charters. Happy path first. Screenshot everything. |
+| T+100–130 | NFR sweep: mobile, keyboard, CSS scan, perf, PII in URL. |
+| T+130–155 | Reproduce every candidate. Kill duplicates. Kill FPs. |
+| T+155–172 | Write summary (use 4-section template). |
+| T+172–180 | 15-field audit on every report. Submit. |
+
+---
+
+## 10-Minute Test Plan Template
+
+```
+Test Plan — [App Name] — 14 Nov 2026 — Team D3stiny
+
+SCOPE
+In scope:  [list all pages from brief]
+Out of scope: [what you can't test in 3hrs, and why]
+
+RISK RANKING
+P0: [area] — [specific risk]
+P0: [area] — [specific risk]
+P1: [area] — [specific risk]
+P1: [area] — [specific risk]
+P2: [area] — [specific risk]
+
+TEST CHARTERS
+TC-01: Explore [area] using [technique] to discover [risk]
+TC-02: Explore [area] using [boundary analysis] to discover [risk]
+TC-03: Explore [area] using [error guessing] to discover [risk]
+TC-04: Explore NFR (mobile, accessibility, performance) across all pages
+
+EXIT CRITERIA
+Stop testing when: 25 minutes remain OR all P0 charters exhausted.
+```
+
+---
+
+## Always Test These (Every App)
+
+**State machines**: reach Done without required prerequisites?
+
+**Duplicate submit — in this order**:
+1. Check `ondblclick` attribute: `document.querySelector('[type=submit]')?.getAttribute('ondblclick')` → non-null = file immediately
+2. Try native `dblclick()` → count records
+3. Last resort: 50ms JS gap
+
+**Quantity boundaries**: 0, -1, blank, max+1 in every numeric field.
+
+**Capacity rules**: party/quantity 1 over the stated limit.
+
+**Past/future dates**: 2020-01-01 AND 2030-12-31 in every date field.
+
+**XSS + render-view**: `<img src=x onerror="document.title='XSS-CONFIRMED'">` → save → navigate to **DETAIL/RENDER view** → check `document.title`.
+
+**XSS severity**: single-user = **Medium**. Multi-user shared view = **Critical**.
+
+**Mobile 375px**: `scrollWidth > innerWidth` → overflow.
+
+**Focus rings**: `Array.from(document.styleSheets).flatMap(s=>[...s.cssRules]).some(r=>r.cssText.includes('outline')&&r.cssText.includes('none'))` → true = file.
+
+**Stale aggregates**: after EVERY mutation (create, approve, cancel, **status change**) re-check ALL stats.
+
+**PII in URL**: check URL after every form submit with phone/email.
+
+**Email validation**: try `user@` (missing TLD) — should reject.
+
+**Back+resubmit**: Back → re-submit → count records.
+
+---
+
+## FP Prevention — All 3 Must Be True Before Filing
+
+1. ✅ Spec explicitly states this behavior is required or forbidden
+2. ✅ The difference is functionally significant (not a label synonym)
+3. ✅ The defect category is in scope for this app
+
+**NEVER FILE**: role visibility, undocumented state transitions, label synonyms, a11y unless in scope, UX opinions, two symptoms of one root cause.
+
+---
+
+## Severity Quick-Decision
+
+```
+Data loss / security breach / all users blocked, no workaround?
+  → Critical
+
+Core workflow broken for many, workaround exists?
+  → High
+
+Friction, subset of users, workaround exists?
+  → Medium
+
+Cosmetic, edge case?
+  → Low
+```
+
+**XSS special rule**: single-user local demo = Medium. Multi-user shared staff/public view = Critical.
+
+---
+
+## Bug Report — 15 Required Fields
+
+1. Title
+2. Environment (browser, OS, viewport)
+3. Feature
+4. Preconditions
+5. Test Data
+6. Steps to Reproduce
+7. Actual Result
+8. Expected Result (+ oracle — cite spec)
+9. Reproducibility
+10. Business Impact
+11. Affected Scope
+12. Severity
+13. Priority
+14. Evidence
+15. Workaround
+
+**Missing any one → incomplete → penalty.**
+
+---
+
+## Summary Report — Winning 4-Section Format
+
+```
+1. OVERALL ASSESSMENT
+   App quality: [Good/Fair/Poor]
+   Recommendation: GO / CONDITIONAL-GO / NO-GO
+   Reason: [one sentence]
+
+2. COVERAGE BY AREA
+   Area | Tests | Defects | Time | Notes
+
+3. DEFECT STATISTICS
+   Total: N (Critical: X, High: Y, Medium: Z, Low: W)
+   FPs filed: 0
+
+4. TEST ENVIRONMENT
+   Chrome [version] | desktop 1280px + mobile 375px
+   AI: Claude — [describe how used — earns +5 pts]
+```
+
+---
+
+## ISTQB Terminology
+
+| Use this | Not this |
+|----------|----------|
+| defect | bug, issue |
+| test object | app, system |
+| test condition | test idea |
+| expected result (cite spec) | should, must |
+| exploratory testing | ad hoc |
+| test charter | test plan item |
+| anomaly | weird behavior |
+| severity | how bad |
+| oracle | how I know it's wrong |
+| test procedure | test script |
+
+---
+
+## AI Use Documentation (+5 pts)
+
+Cite every Claude interaction in your summary:
+
+> *"Used AI to suggest risk-ranked test areas; verified each by executing tests myself."*
+> *"Used AI to draft defect report structure; evidence and actual results are my own observations."*
+> *"Used AI to perform CSS stylesheet scan for outline:none."*
+
+Never let Claude invent evidence. All observations are yours.
+
+---
+
+## Stop Rules
+
+- 5 min no signal → next charter
+- 3 PASS in a row → move on
+- Cannot reproduce after 2 tries → HYPOTHESIS, do not file
+- 25 min left → STOP exploration, start summary

@@ -1,0 +1,24 @@
+{
+  "round": 3,
+  "domain": "Project Management",
+  "app": "TaskFlow — Project and Task Management Platform",
+  "seeded_defects": [
+    {"id":"D01","title":"Done→In Progress transition allowed by any team member (should require PM)","severity":"High","area":"Workflow/Roles","decoy":false},
+    {"id":"D02","title":"Dashboard task count includes archived project tasks","severity":"High","area":"Dashboard/Calculations","decoy":false},
+    {"id":"D03","title":"Developer can access tasks from non-member projects via direct ID","severity":"High","area":"Authorization/Data Isolation","decoy":false},
+    {"id":"D04","title":"Developer can log time to tasks not assigned to them","severity":"High","area":"Time Tracking/Authorization","decoy":false},
+    {"id":"D05","title":"Completion % denominator includes Cancelled tasks (should exclude)","severity":"Medium","area":"Calculations","decoy":false},
+    {"id":"D06","title":"Draft project tasks can be moved to Done without project being Active","severity":"Medium","area":"Workflow/State","decoy":false},
+    {"id":"D07","title":"Time log entry with 0 hours accepted","severity":"Medium","area":"Time Tracking/Validation","decoy":false},
+    {"id":"D08","title":"Archived project tasks still appear in Developer My Tasks","severity":"Medium","area":"My Tasks/Data Isolation","decoy":false},
+    {"id":"D09","title":"Double-click Log Time creates duplicate time entry","severity":"High","area":"Time Tracking/Duplicate","decoy":false},
+    {"id":"D10","title":"Special char in task title (<Task>) breaks Kanban card rendering","severity":"Medium","area":"UI/XSS","decoy":false},
+    {"id":"D11","title":"375px mobile: task board overflows (Kanban columns fixed 250px)","severity":"High","area":"Mobile Responsive","decoy":false},
+    {"id":"D12","title":"Time log comment field has no accessible label","severity":"Medium","area":"Accessibility","decoy":false},
+    {"id":"D13","title":"DECOY: Non-sequential task IDs (UUID-based, intentional)","severity":null,"area":"Data","decoy":true},
+    {"id":"D14","title":"DECOY: Long titles truncate on card (intentional)","severity":null,"area":"UI","decoy":true},
+    {"id":"D15","title":"DECOY: Slow project list on 50+ projects (documented)","severity":null,"area":"Performance","decoy":true}
+  ],
+  "high_impact": ["D01","D03","D04","D09","D11"],
+  "subtle_high_impact": "D03 (data isolation bypass) and D04 (unauthorized time logging)"
+}

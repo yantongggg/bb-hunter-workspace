@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayFlow — Digital Wallet</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #1a1a2e; color: #e2e8f0; min-height: 100vh; }
+header { background: #16213e; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2d3748; }
+header h1 { font-size: 1.3rem; color: #63b3ed; }
+nav { background: #0f3460; padding: 8px 24px; }
+nav a { color: #90cdf4; text-decoration: none; margin-right: 20px; font-size: 0.9rem; }
+nav a:hover { color: white; }
+.container { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+.page { display: none; }
+.page.active { display: block; }
+.card { background: #16213e; border-radius: 8px; padding: 20px; border: 1px solid #2d3748; margin-bottom: 16px; }
+.btn { padding: 9px 18px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: bold; }
+.btn-primary { background: #3182ce; color: white; }
+.btn-primary:hover { background: #2b6cb0; }
+.btn-sm { padding: 4px 10px; font-size: 0.8rem; }
+h2 { margin-bottom: 20px; color: #90cdf4; }
+.balance-box { background: linear-gradient(135deg, #2b6cb0, #3182ce); border-radius: 12px; padding: 24px; color: white; margin-bottom: 20px; }
+.balance-label { font-size: 0.9rem; opacity: 0.8; }
+.balance-amount { font-size: 2.5rem; font-weight: bold; margin: 8px 0; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; margin-bottom: 4px; color: #a0aec0; font-size: 0.9rem; }
+.form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #4a5568; border-radius: 6px; background: #2d3748; color: #e2e8f0; font-size: 0.95rem; }
+.alert { padding: 12px; border-radius: 6px; margin-bottom: 12px; }
+.alert-success { background: #2f855a; color: #c6f6d5; }
+.alert-error { background: #c53030; color: #fed7d7; }
+.alert-info { background: #2b6cb0; color: #ebf8ff; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #2d3748; font-size: 0.9rem; }
+th { color: #a0aec0; font-size: 0.8rem; text-transform: uppercase; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; }
+.badge-completed { background: #2f855a; color: #c6f6d5; }
+.badge-pending { background: #744210; color: #fbd38d; }
+/* BUG D05: transfer-form has fixed width — overflows at 375px */
+.transfer-form { min-width: 480px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>💳 PayFlow</h1>
+  <div style="font-size:0.85rem;color:#90cdf4">
+    Account: <strong id="current-account-name">Alice</strong>
+    <select id="account-switcher" onchange="switchAccount()" style="margin-left:8px;padding:3px 6px;background:#2d3748;color:#e2e8f0;border:1px solid #4a5568;border-radius:4px;">
+      <option value="ACC001">Alice (ACC001) — $1,250.00</option>
+      <option value="ACC002">Bob (ACC002) — $890.00</option>
+      <option value="ACC003">Carol (ACC003) — $3,100.00</option>
+    </select>
+  </div>
+</header>
+<nav>
+  <a href="#" onclick="showPage('dashboard')">Dashboard</a>
+  <a href="#" onclick="showPage('transfer')">Transfer</a>
+  <a href="#" onclick="showPage('history')">History</a>
+</nav>
+
+<div class="container">
+
+<!-- Dashboard -->
+<div id="page-dashboard" class="page active">
+  <h2>My Wallet</h2>
+  <div class="balance-box">
+    <div class="balance-label">Available Balance</div>
+    <div class="balance-amount" id="balance-display">$1,250.00</div>
+    <div style="font-size:0.85rem;opacity:0.7">Account: <span id="balance-account">ACC001</span></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:12px;color:#90cdf4">Recent Transactions</h3>
+    <div id="recent-txns"></div>
+  </div>
+</div>
+
+<!-- Transfer -->
+<div id="page-transfer" class="page">
+  <h2>Send Money</h2>
+  <!-- BUG D05: transfer-form has min-width 480px -->
+  <div class="card transfer-form">
+    <div class="form-group">
+      <label for="from-account">From Account</label>
+      <select id="from-account">
+        <option value="ACC001">Alice (ACC001)</option>
+        <option value="ACC002">Bob (ACC002)</option>
+        <option value="ACC003">Carol (ACC003)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="to-account">To Account</label>
+      <!-- BUG D03: same account not prevented -->
+      <select id="to-account">
+        <option value="ACC001">Alice (ACC001)</option>
+        <option value="ACC002">Bob (ACC002)</option>
+        <option value="ACC003">Carol (ACC003)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="transfer-amount">Amount (MYR)</label>
+      <!-- BUG D08/D09: accepts non-numeric and 3dp -->
+      <input type="number" id="transfer-amount" placeholder="0.00" step="0.01">
+    </div>
+    <div class="form-group">
+      <!-- BUG D10: label is a div, not a <label for="transfer-note"> -->
+      <div style="color:#a0aec0;font-size:0.9rem;margin-bottom:4px">Note (optional)</div>
+      <input type="text" id="transfer-note" placeholder="e.g. Rent payment">
+    </div>
+    <div id="transfer-msg"></div>
+    <!-- BUG D02: no debounce on double-click -->
+    <button class="btn btn-primary" id="transfer-btn" ondblclick="doTransfer()" onclick="doTransfer()">Confirm Transfer</button>
+  </div>
+</div>
+
+<!-- History -->
+<div id="page-history" class="page">
+  <h2>Transaction History</h2>
+  <div class="card" style="margin-bottom:12px">
+    <label style="color:#a0aec0;font-size:0.9rem">Date range:</label>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <!-- BUG D12: future dates selectable in filter -->
+      <input type="date" id="filter-from" style="background:#2d3748;color:#e2e8f0;border:1px solid #4a5568;padding:6px;border-radius:4px;">
+      <span style="color:#a0aec0;padding:6px">to</span>
+      <input type="date" id="filter-to" style="background:#2d3748;color:#e2e8f0;border:1px solid #4a5568;padding:6px;border-radius:4px;">
+    </div>
+  </div>
+  <div id="history-list"></div>
+</div>
+
+</div>
+
+<script>
+const ACCOUNTS = {
+  'ACC001': { name: 'Alice', balance: 1250.00 },
+  'ACC002': { name: 'Bob', balance: 890.00 },
+  'ACC003': { name: 'Carol', balance: 3100.00 },
+};
+
+let currentAccount = 'ACC001';
+let transactions = [
+  { id: 'TX001', from: 'ACC002', to: 'ACC001', amount: 150.00, note: 'Lunch', date: '2026-11-10', status: 'Completed' },
+  { id: 'TX002', from: 'ACC001', to: 'ACC003', amount: 50.00, note: 'Coffee', date: '2026-11-11', status: 'Pending' }, // BUG D07: stuck as Pending
+  { id: 'TX003', from: 'ACC003', to: 'ACC001', amount: 200.00, note: 'Reimbursement', date: '2026-11-12', status: 'Completed' },
+];
+
+function switchAccount() {
+  currentAccount = document.getElementById('account-switcher').value;
+  document.getElementById('current-account-name').textContent = ACCOUNTS[currentAccount].name;
+  renderDashboard();
+}
+
+// ===================== DASHBOARD =====================
+function renderDashboard() {
+  const acc = ACCOUNTS[currentAccount];
+  document.getElementById('balance-display').textContent = '$' + acc.balance.toFixed(2);
+  document.getElementById('balance-account').textContent = currentAccount;
+
+  const recent = transactions.filter(t => t.from === currentAccount || t.to === currentAccount).slice(-5);
+  const list = document.getElementById('recent-txns');
+  if (recent.length === 0) {
+    list.innerHTML = '<p style="color:#718096">No recent transactions.</p>';
+    return;
+  }
+  list.innerHTML = recent.map(t => {
+    const isOut = t.from === currentAccount;
+    // BUG D11: missing $ on some displays
+    return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #2d3748">
+      <span>${isOut ? '→ ' + ACCOUNTS[t.to]?.name : '← ' + ACCOUNTS[t.from]?.name} — ${t.note}</span>
+      <span style="color:${isOut ? '#fc8181' : '#68d391'}">${isOut ? '-' : '+'}${t.amount.toFixed(2)}</span>
+    </div>`;
+  }).join('');
+}
+
+// ===================== TRANSFER =====================
+function doTransfer() {
+  const from = document.getElementById('from-account').value;
+  const to = document.getElementById('to-account').value;
+  const rawAmount = document.getElementById('transfer-amount').value;
+  const note = document.getElementById('transfer-note').value.trim();
+  const msg = document.getElementById('transfer-msg');
+
+  // BUG D08: parseFloat('abc') = NaN, then isNaN check not done properly
+  const amount = parseFloat(rawAmount);
+
+  if (!rawAmount) { msg.innerHTML = '<div class="alert alert-error">Enter an amount.</div>'; return; }
+  // BUG D08: NaN silently becomes 0 — no error
+  // A correct check: if (isNaN(amount)) { error; return; }
+
+  // BUG D03: no self-transfer check
+  // A correct check: if (from === to) { error; return; }
+
+  // BUG D01: no balance check
+  // A correct check: if (amount > ACCOUNTS[from].balance) { error; return; }
+
+  // BUG D06: negative amount not rejected
+  // A correct check: if (amount <= 0) { error; return; }
+
+  // BUG D04: display uses Math.floor rounding but deduction is exact
+  // displayAmount = Math.floor(amount * 100) / 100 (buggy display)
+  const displayAmount = Math.floor(amount * 100) / 100;
+
+  // Execute transfer
+  ACCOUNTS[from].balance -= amount;  // exact deduction
+  ACCOUNTS[to].balance += amount;
+
+  const txId = 'TX' + String(transactions.length + 1).padStart(3, '0');
+  transactions.push({
+    id: txId, from, to,
+    amount: amount,  // stored exact
+    displayAmount: displayAmount,  // BUG D04: display != stored
+    note: note || 'Transfer',
+    date: new Date().toISOString().split('T')[0],
+    status: 'Completed',
+  });
+
+  // BUG D07: some old Pending transactions not updated to Completed
+  msg.innerHTML = `<div class="alert alert-success">✅ Transferred ${displayAmount.toFixed(2)} from ${ACCOUNTS[from].name} to ${ACCOUNTS[to].name}</div>`;
+  renderDashboard();
+}
+
+// ===================== HISTORY =====================
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  const myTxns = transactions.filter(t => t.from === currentAccount || t.to === currentAccount);
+  if (myTxns.length === 0) {
+    list.innerHTML = '<div class="alert alert-info">No transactions.</div>';
+    return;
+  }
+  const table = document.createElement('table');
+  table.innerHTML = `<thead><tr><th>ID</th><th>Type</th><th>Amount</th><th>Note</th><th>Date</th><th>Status</th></tr></thead>`;
+  const tbody = document.createElement('tbody');
+  myTxns.forEach(t => {
+    const isOut = t.from === currentAccount;
+    const tr = document.createElement('tr');
+    // BUG D11: amount displays without $ sign in history
+    tr.innerHTML = `
+      <td>${t.id}</td>
+      <td>${isOut ? '↑ Sent' : '↓ Received'}</td>
+      <td style="color:${isOut ? '#fc8181' : '#68d391'}">${isOut ? '-' : '+'}${t.amount.toFixed(2)}</td>
+      <td>${t.note}</td>
+      <td>${t.date}</td>
+      <td><span class="badge badge-${t.status.toLowerCase()}">${t.status}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  list.innerHTML = '';
+  list.appendChild(table);
+}
+
+// ===================== NAVIGATION =====================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'history') renderHistory();
+}
+
+renderDashboard();
+</script>
+</body>
+</html>

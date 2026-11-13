@@ -1,0 +1,335 @@
+{
+  "findings": [
+    {
+      "id": "F01",
+      "title": "Schedule column headers say 'MYT' but time values display as 'UTC'",
+      "severity": "High",
+      "severity_rationale": "Every class time is displayed with an 8-hour error: a member reading '08:00 MYT' will show up at 08:00 local time, but the class actually starts at 16:00 MYT (since the stored value is UTC+0). This is a systematic scheduling failure for all classes.",
+      "area": "Schedule / Timezone Display",
+      "preconditions": "Open the Schedule page.",
+      "steps": [
+        "1. Navigate to the Schedule page.",
+        "2. Read the column header for start time and end time.",
+        "3. Read the actual time value displayed in any row."
+      ],
+      "actual_result": "Column headers read 'Start (MYT)' and 'End (MYT)', but cell values show '08:00 UTC', '10:00 UTC', etc. (UTC timezone, not MYT).",
+      "expected_result": "Time values must match the label. Either display times in MYT (UTC+8) so '08:00 UTC' becomes '16:00 MYT', or rename the column headers to 'Start (UTC)' / 'End (UTC)'.",
+      "affected_scope": "All five schedule rows, booking confirmation display, any downstream notifications",
+      "evidence": {
+        "start_header": "Start (MYT)",
+        "end_header": "End (MYT)",
+        "sample_start_value": "08:00 UTC",
+        "sample_end_value": "09:00 UTC",
+        "myt_equivalent": "16:00 MYT for 08:00 UTC \u2014 8-hour systematic error"
+      }
+    },
+    {
+      "id": "F02",
+      "title": "Status column '(N)' shows wrong available-spots count \u2014 seed registered count ignored in display",
+      "severity": "High",
+      "severity_rationale": "Three of five classes show incorrect available spots: Morning Yoga shows 'Open (14)' when only 1 spot remains, Zumba Fiesta shows 'Open (20)' when only 17 remain. Members may book more seats than actually exist.",
+      "area": "Schedule / Capacity Display",
+      "preconditions": "Open the Schedule page.",
+      "steps": [
+        "1. Navigate to the Schedule page.",
+        "2. For each class, compute expected available = Capacity \u2212 Registered.",
+        "3. Compare to the number shown in parentheses in the Status column."
+      ],
+      "actual_result": "Morning Yoga (Cap=15, Reg=14): Status shows 'Open (14)' \u2014 available should be 1 not 14. Pilates Core (Cap=12, Reg=5): Status shows 'Open (10)' \u2014 available should be 7. Zumba Fiesta (Cap=20, Reg=3): Status shows 'Open (20)' \u2014 available should be 17. The status number represents the initial/stale count, not Capacity\u2212Registered.",
+      "expected_result": "Status '(N)' must equal Capacity minus Registered for all rows at all times.",
+      "affected_scope": "Schedule table all rows with non-zero seed Registered count",
+      "evidence": {
+        "discrepancies": [
+          {
+            "class": "Morning Yoga",
+            "capacity": 15,
+            "registered": 14,
+            "expected_available": 1,
+            "status_shown": "Open (14)",
+            "shown_number": 14
+          },
+          {
+            "class": "Pilates Core",
+            "capacity": 12,
+            "registered": 5,
+            "expected_available": 7,
+            "status_shown": "Open (10)",
+            "shown_number": 10
+          },
+          {
+            "class": "Zumba Fiesta",
+            "capacity": 20,
+            "registered": 3,
+            "expected_available": 17,
+            "status_shown": "Open (20)",
+            "shown_number": 20
+          }
+        ],
+        "correct_row": {
+          "class": "HIIT Blast",
+          "capacity": 10,
+          "registered": 0,
+          "expected_available": 10,
+          "status_shown": "Open (10)",
+          "shown_number": 10
+        }
+      }
+    },
+    {
+      "id": "F03",
+      "title": "Past-date class can be booked \u2014 no date validation on booking form",
+      "severity": "High",
+      "severity_rationale": "Members can book a class that already occurred, creating phantom registrations that inflate the registered count and confuse capacity management.",
+      "area": "Booking / Date Validation",
+      "preconditions": "Pilates Core has date 2026-11-10 (3 days in the past; today is 2026-11-13). Class shows Status=Open.",
+      "steps": [
+        "1. Navigate to the Book page.",
+        "2. Set Member ID='PAST_C6', select class 'Pilates Core (2026-11-10 09:00 UTC)', Attendees=1.",
+        "3. Click Confirm Booking."
+      ],
+      "actual_result": "Booking BK004 confirmed for Pilates Core on 2026-11-10. Booking appears in My Bookings with Status='Confirmed'.",
+      "expected_result": "System should reject: 'This class has already taken place and cannot be booked.'",
+      "affected_scope": "Booking form for all past-dated classes, Admin booking records",
+      "evidence": {
+        "class": "Pilates Core",
+        "class_date": "2026-11-10",
+        "today": "2026-11-13",
+        "booking_confirmed": true,
+        "my_bookings_verified": true,
+        "booking_status_in_my_bookings": "Confirmed"
+      }
+    },
+    {
+      "id": "F04",
+      "title": "Full class 'Spin Cycle' can be overbooked \u2014 capacity hard limit not enforced",
+      "severity": "Critical",
+      "severity_rationale": "Overbooking a class already at capacity (8/8) is the core data-integrity failure of a booking platform; physical space is finite and members will be turned away at the door.",
+      "area": "Booking / Capacity Enforcement",
+      "preconditions": "Spin Cycle shows Capacity=8, Registered=8, Status='Full'.",
+      "steps": [
+        "1. Navigate to Schedule; note Spin Cycle shows Status=Full.",
+        "2. Navigate to Book page.",
+        "3. Select Member ID='FULL_C5', class='Spin Cycle (2026-11-15 07:00 UTC)', Attendees=1.",
+        "4. Click Confirm Booking.",
+        "5. Navigate to My Bookings, enter 'FULL_C5', click View."
+      ],
+      "actual_result": "Booking BK004 confirmed for Spin Cycle. My Bookings shows 'BK004 | Spin Cycle | 2026-11-15 | 1 | Confirmed'.",
+      "expected_result": "System should reject: 'This class is full \u2014 no spots available.'",
+      "affected_scope": "Booking form, all classes at or above capacity, real-world class attendance",
+      "evidence": {
+        "class": "Spin Cycle",
+        "capacity": 8,
+        "registered": 8,
+        "status": "Full",
+        "booking_id_in_my_bookings": "BK004",
+        "my_bookings_row": "BK004 | Spin Cycle | 2026-11-15 | 1 | Confirmed | Cancel",
+        "booking_confirmed": true
+      }
+    },
+    {
+      "id": "F05",
+      "title": "Booking accepted for more attendees than available spots \u2014 over-capacity not enforced",
+      "severity": "Critical",
+      "severity_rationale": "Requesting more attendees than remaining capacity should be an immediate hard rejection; accepting it overbooksthe class and wastes the remaining capacity for other members.",
+      "area": "Booking / Capacity Enforcement",
+      "preconditions": "Morning Yoga has Capacity=15, Registered=14, leaving approximately 1 available spot.",
+      "steps": [
+        "1. Navigate to Book page.",
+        "2. Set Member ID='OVERCAP', class='Morning Yoga (2026-11-14 08:00 UTC)', Attendees=3 (more than the ~1 remaining spot).",
+        "3. Click Confirm Booking."
+      ],
+      "actual_result": "Booking BK004 confirmed for 3 attendees in Morning Yoga, which only had 1 spot remaining. No capacity error shown.",
+      "expected_result": "System should reject: 'Only 1 spot(s) available; cannot book 3 attendees.'",
+      "affected_scope": "Booking form attendee count, all classes near or at capacity",
+      "evidence": {
+        "class": "Morning Yoga",
+        "capacity": 15,
+        "seed_registered": 14,
+        "available_at_test_time": 1,
+        "attendees_requested": 3,
+        "booking_confirmed": true
+      }
+    },
+    {
+      "id": "F06",
+      "title": "Duplicate booking allowed \u2014 same member can book same class multiple times",
+      "severity": "High",
+      "severity_rationale": "A member with two bookings for the same class holds two spots, depleting capacity for other members; accidental double-booking also results in confusion and unnecessary cancellation effort.",
+      "area": "Booking / Duplicate Prevention",
+      "preconditions": "Member 'DUPV3' has already booked HIIT Blast once (BK004) in the current session.",
+      "steps": [
+        "1. Book 'HIIT Blast' as 'DUPV3', 1 attendee. Note booking ID BK004.",
+        "2. Immediately navigate to Book again (without refreshing).",
+        "3. Book 'HIIT Blast' as 'DUPV3', 1 attendee again.",
+        "4. Navigate to My Bookings, enter 'DUPV3', click View."
+      ],
+      "actual_result": "Second booking BK005 confirmed without any error. My Bookings shows two rows: 'BK004 | HIIT Blast | Confirmed | Cancel' and 'BK005 | HIIT Blast | Confirmed | Cancel'.",
+      "expected_result": "System should warn: 'You already have an active booking for HIIT Blast on 2026-11-14' and prevent creation of the second booking.",
+      "affected_scope": "Booking form, all classes, member booking records",
+      "evidence": {
+        "first_booking_id": "BK004",
+        "second_booking_id": "BK005",
+        "has_error_on_second": false,
+        "my_bookings_rows": [
+          "BK004 | HIIT Blast | 2026-11-14 | 1 | Confirmed | Cancel",
+          "BK005 | HIIT Blast | 2026-11-14 | 1 | Confirmed | Cancel"
+        ]
+      }
+    },
+    {
+      "id": "F07",
+      "title": "Zero attendees accepted \u2014 booking confirmed with 0 attendees",
+      "severity": "High",
+      "severity_rationale": "A booking for 0 attendees has no valid use case; it corrupts the capacity arithmetic (registered count changes by 0) and wastes a booking record.",
+      "area": "Booking / Input Validation",
+      "preconditions": "Book form loaded.",
+      "steps": [
+        "1. Navigate to Book page.",
+        "2. Set Member ID='BADATT', class='HIIT Blast', Attendees=0.",
+        "3. Click Confirm Booking."
+      ],
+      "actual_result": "Booking BK004 confirmed with 0 attendees. No error shown.",
+      "expected_result": "System should reject: 'Attendees must be at least 1.'",
+      "affected_scope": "Booking form attendee number field",
+      "evidence": {
+        "attendees": 0,
+        "booking_confirmed": true,
+        "html5_min_attribute_bypassed": "The HTML5 min=1 constraint (if present) is bypassable; server-side validation must enforce it."
+      }
+    },
+    {
+      "id": "F08",
+      "title": "Schedule 'Registered' column does not update when new bookings are made",
+      "severity": "High",
+      "severity_rationale": "Members and admins see a stale registered count that never reflects in-session bookings, undermining any capacity-planning decisions based on the schedule view.",
+      "area": "Schedule / State Management",
+      "preconditions": "HIIT Blast starts at Registered=0. A booking of 2 attendees is then confirmed.",
+      "steps": [
+        "1. Note HIIT Blast shows Registered=0, Status=Open(10) on Schedule.",
+        "2. Book HIIT Blast with Member ID='REGTEST_C1', Attendees=2.",
+        "3. Navigate back to Schedule.",
+        "4. Read the Registered column for HIIT Blast."
+      ],
+      "actual_result": "Registered column still shows 0 after a confirmed 2-attendee booking. Status column correctly updates to 'Open (8)', showing the attendees were counted for the status display but NOT for the Registered column.",
+      "expected_result": "Registered column should show 2 after a 2-attendee booking is confirmed.",
+      "affected_scope": "Schedule table Registered column for all classes",
+      "evidence": {
+        "class": "HIIT Blast",
+        "initial_registered": 0,
+        "attendees_booked": 2,
+        "registered_after_booking": 0,
+        "status_before": "Open (10)",
+        "status_after": "Open (8)",
+        "note": "Status column correctly decremented; Registered column did not update \u2014 these two columns use different data sources."
+      }
+    },
+    {
+      "id": "F09",
+      "title": "Cancelling a booking does not restore available capacity in the Schedule status",
+      "severity": "High",
+      "severity_rationale": "After a cancellation, the freed spot is never shown as available again; seats disappear permanently once booked, even after cancellation, causing the system to show fewer available spots than actually exist.",
+      "area": "Cancellation / Capacity State Update",
+      "preconditions": "HIIT Blast starts at Status=Open(10). A booking of 1 attendee is confirmed and then cancelled.",
+      "steps": [
+        "1. Confirm HIIT Blast is Open(10) on Schedule.",
+        "2. Book HIIT Blast as 'CANCEL_C2', 1 attendee. Status becomes Open(9).",
+        "3. Navigate to My Bookings, click View for 'CANCEL_C2'.",
+        "4. Click Cancel on the booking.",
+        "5. Navigate back to Schedule and read HIIT Blast status."
+      ],
+      "actual_result": "After cancellation, Status remains 'Open (9)' instead of reverting to 'Open (10)'. The cancelled seat is not returned to available inventory.",
+      "expected_result": "Cancelling a booking should restore the capacity: Status should revert to 'Open (10)'.",
+      "affected_scope": "Schedule status display for all classes; available capacity management",
+      "evidence": {
+        "class": "HIIT Blast",
+        "status_initial": "Open (10)",
+        "status_after_booking": "Open (9)",
+        "status_after_cancel": "Open (9)",
+        "booking_in_my_bookings": "BK004 | Cancelled",
+        "note": "Booking is correctly marked Cancelled in My Bookings, but capacity is not freed in Schedule."
+      }
+    },
+    {
+      "id": "F10",
+      "title": "Horizontal layout overflow at 375px mobile viewport \u2014 schedule table bleeds off-screen",
+      "severity": "Medium",
+      "severity_rationale": "Mobile users (a likely majority of gym members accessing bookings on the go) cannot see all schedule columns without unexpected horizontal scrolling, degrading the core scheduling use case.",
+      "area": "UI / Responsive Design",
+      "preconditions": "Browser viewport set to 375\u00d7812px (iPhone-sized).",
+      "steps": [
+        "1. Set browser viewport to 375\u00d7812px.",
+        "2. Load the app.",
+        "3. Observe whether horizontal scrollbar appears or content is cut off."
+      ],
+      "actual_result": "document.body.scrollWidth = 716px > window.innerWidth = 375px. The Schedule table overflows, requiring horizontal scrolling to see Class, Date, Start, End, Capacity, Registered, Status, and Book columns.",
+      "expected_result": "No horizontal overflow; page should be fully usable at 375px with responsive design (table columns stack or scroll within a contained viewport).",
+      "affected_scope": "Schedule table on all screen widths below ~700px",
+      "evidence": {
+        "body_scroll_width": 716,
+        "inner_width": 375,
+        "overflowing_elements": [
+          {
+            "tag": "TABLE",
+            "right": 716,
+            "inner_width": 375
+          }
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "title": "No maximum length enforced on booking Notes field \u2014 2001-character input accepted",
+      "severity": "Low",
+      "severity_rationale": "Unbounded free-text input can cause database column truncation, display layout breaks, or storage issues at scale; a reasonable limit (e.g., 500 chars) should be enforced.",
+      "area": "Booking / Input Validation",
+      "preconditions": "Book form loaded.",
+      "steps": [
+        "1. Navigate to Book page.",
+        "2. Fill in Notes with a 2001-character string ('A' \u00d7 2001).",
+        "3. Click Confirm Booking."
+      ],
+      "actual_result": "Booking BK004 confirmed with 2001-character notes. No length error shown.",
+      "expected_result": "System should reject or truncate at a documented limit (e.g., 'Notes must not exceed 500 characters').",
+      "affected_scope": "Booking form notes field, database storage, Admin notes display",
+      "evidence": {
+        "notes_length": 2001
+      }
+    }
+  ],
+  "final_summary": {
+    "scope_tested": [
+      "Schedule display: timezone labels (MYT headers vs UTC values), status/available-count column accuracy, registered column updates",
+      "Booking form: past-date class validation, full-class capacity enforcement, over-capacity attendees, zero attendees, empty Member ID, notes XSS, large notes input",
+      "Idempotency: double-click on Confirm Booking button (OK \u2014 idempotent)",
+      "Duplicate booking: same member booking same class twice within one session",
+      "Cancellation: booking marked Cancelled in My Bookings; Schedule capacity state after cancellation",
+      "Admin date range filter: reversed range (From > To) returned 0 results (OK); future date range (OK)",
+      "Mobile viewport 375\u00d7812px horizontal overflow check",
+      "Full-class Book button UI state (enabled on full class)",
+      "XSS in notes field \u2014 HTML tags escaped in My Bookings and Admin (OK \u2014 not vulnerable)",
+      "Back+resubmit navigation \u2014 form does not repopulate (OK \u2014 not vulnerable)"
+    ],
+    "defects_filed": {
+      "Critical": 2,
+      "High": 7,
+      "Medium": 1,
+      "Low": 1
+    },
+    "top_3_risks": [
+      "Full class (Spin Cycle) can be overbooked: a member books into an already-full class and receives confirmation, violating the core capacity contract (F04)",
+      "More attendees than remaining spots accepted: booking 3 attendees for 1 remaining spot in Morning Yoga is confirmed with no rejection (F05)",
+      "Duplicate booking: same member books the same class twice with different booking IDs; My Bookings shows both active bookings (F06)"
+    ],
+    "not_tested": [
+      "Concurrent/race-condition bookings (two simultaneous requests for the last spot)",
+      "Session/authentication (no login mechanism present in app)",
+      "Direct API or localStorage manipulation bypassing the form",
+      "SQL injection in text inputs (Member ID, Notes)",
+      "Very long Member ID strings",
+      "Admin class management (create/edit/delete classes \u2014 not visible in UI)",
+      "Print or export of booking records",
+      "Email/notification delivery for booking confirmations"
+    ],
+    "recommendation": "IMMEDIATE (before any production use): Fix the two Critical findings \u2014 enforce capacity limits server-side so full classes and over-capacity bookings are rejected regardless of how the form is submitted. HIGH PRIORITY: Add server-side date validation to block past-class bookings (F03); fix the status '(N)' column to compute Capacity minus Registered correctly from live data (F02); restore capacity after cancellation (F09); update the Registered column on new bookings (F08); add per-member duplicate booking detection (F06); fix the MYT/UTC label mismatch (F01); validate attendees >= 1 server-side (F07). MEDIUM: Make the schedule table responsive for mobile viewports (F10). LOW: Add a Notes max-length constraint (F11). All business-rule validations (capacity, dates, duplicates) must be enforced server-side."
+  }
+}

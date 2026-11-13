@@ -1,0 +1,192 @@
+{
+  "round": 6,
+  "domain": "Full Final \u2014 TaskBridge",
+  "findings_count": 11,
+  "findings": [
+    {
+      "id": "F01",
+      "title": "Invoice VAT toggle ON but total shows pre-VAT amount",
+      "area": "Billing / Calculations",
+      "severity": "Critical",
+      "steps": [
+        "Create invoice with $100 line item",
+        "Enable VAT (20%) toggle",
+        "Observe Total field"
+      ],
+      "actual": "Subtotal=$100.00, VAT=$20.00 shown but Total=$100.00 (pre-VAT). Expected $120.00.",
+      "expected": "When VAT is enabled, the Total field must include VAT amount (subtotal + VAT = $120.00 for $100 + 20%).",
+      "evidence": "subtotal=$100.00, vat=$20.00, total=$100.00"
+    },
+    {
+      "id": "F02",
+      "title": "Invoice status remains \"Draft\" after clicking Send Invoice",
+      "area": "Invoice / State",
+      "severity": "High",
+      "steps": [
+        "Create an invoice",
+        "Click \"Send\" button",
+        "Observe status badge"
+      ],
+      "actual": "Status badge shows \"draft\" after send. Activity log confirms send was recorded.",
+      "expected": "After sending, invoice status should change from Draft to Sent.",
+      "evidence": "status_badge=draft"
+    },
+    {
+      "id": "F03",
+      "title": "Client with unpaid invoices can be deleted \u2014 invoices become orphaned",
+      "area": "Data Integrity / Client",
+      "severity": "High",
+      "steps": [
+        "Create a client with an open invoice",
+        "Navigate to Clients",
+        "Delete the client"
+      ],
+      "actual": "Client deleted successfully. 1 invoice(s) now show \"Unknown Client\".",
+      "expected": "Deleting a client with open invoices should be blocked with an error message.",
+      "evidence": "invoice_count=1, inv_text_after=\n      INV-YLYD\n      Unknown Client\n      $100.00\n      2026-12-01\n      draft\n"
+    },
+    {
+      "id": "F04",
+      "title": "Double-click \"Send Invoice\" sends invoice twice",
+      "area": "Invoice / Duplicate",
+      "severity": "High",
+      "steps": [
+        "Create an invoice",
+        "Double-click the \"Send\" button rapidly"
+      ],
+      "actual": "Send triggered 3 times. Activity log shows: 5:24:56 PM \u2014 Invoice INV-1H2D sent (send #3).5:24:56 PM \u2014 Invoice INV-1H2D sent (send #2).5:24:56 PM",
+      "expected": "The Send button should be disabled after the first click to prevent duplicate sends.",
+      "evidence": "dialog_count=3, activity=5:24:56 PM \u2014 Invoice INV-1H2D sent (send #3).5:24:56 PM \u2014 Invoice INV-1H2D sent (send #2).5:24:56 PM"
+    },
+    {
+      "id": "F05",
+      "title": "Archived project hours still counted in Dashboard \"Active Hours\"",
+      "area": "Dashboard / Calculations",
+      "severity": "High",
+      "steps": [
+        "Log 5 hours to a project",
+        "Archive the project",
+        "Check Dashboard \"Active Hours\""
+      ],
+      "actual": "Hours before archive: 5h, after: 5h. Hours from archived project still included.",
+      "expected": "\"Active Hours This Month\" should only count hours from active (non-archived) projects.",
+      "evidence": "hours_before=5h, hours_after=5h"
+    },
+    {
+      "id": "F06",
+      "title": "Invoice created with past due date immediately shows as Overdue \u2014 no warning",
+      "area": "Invoice / Validation",
+      "severity": "Medium",
+      "steps": [
+        "Create invoice with due date 2020-01-01 (past)",
+        "Click Create Invoice"
+      ],
+      "actual": "Invoice created and immediately shows status \"overdue\" with no warning to the user.",
+      "expected": "Setting a past due date should show a warning: \"This due date is in the past.\"",
+      "evidence": "due_date=2020-01-01, status=overdue"
+    },
+    {
+      "id": "F07",
+      "title": "Invoice creation form overflows at 375px \u2014 line-item table cuts off",
+      "area": "Mobile Responsive / Invoice",
+      "severity": "High",
+      "steps": [
+        "Set viewport to 375\u00d7812",
+        "Navigate to Invoices"
+      ],
+      "actual": "Page overflows: scrollWidth=448 > innerWidth=375. Line-item table has fixed 800px min-width.",
+      "expected": "Invoice form must be fully usable at 375px mobile viewport.",
+      "evidence": "scrollWidth=448, innerWidth=375"
+    },
+    {
+      "id": "F08",
+      "title": "Client email \"test@\" (no domain) accepted without validation error",
+      "area": "Client / Validation",
+      "severity": "Medium",
+      "steps": [
+        "Navigate to Clients",
+        "Enter email: \"test@\" (no domain)",
+        "Click Add Client"
+      ],
+      "actual": "Client created successfully with email \"test@\". 1 client(s) now in list.",
+      "expected": "Email field should validate for a complete address including domain (e.g., user@domain.com).",
+      "evidence": "client_rows=1"
+    },
+    {
+      "id": "F09",
+      "title": "Client notes field renders HTML markup (potential stored XSS)",
+      "area": "Security / XSS",
+      "severity": "Medium",
+      "steps": [
+        "Create client with notes: \"<b>bold test</b>\"",
+        "View client in Clients list"
+      ],
+      "actual": "Notes rendered as HTML. <b> element present in DOM, text renders as bold.",
+      "expected": "User input in notes field must be HTML-escaped before display. innerHTML assignment should use textContent.",
+      "evidence": "bold_in_dom=True"
+    },
+    {
+      "id": "F10",
+      "title": "Focus ring removed from all elements by global CSS \u2014 keyboard navigation invisible",
+      "area": "Accessibility / Focus",
+      "severity": "Medium",
+      "steps": [
+        "Tab to any button in the application",
+        "Observe focus indicator"
+      ],
+      "actual": "CSS rule \"* { outline: none }\" removes focus ring from all interactive elements. Computed outline: rgb(255, 255, 255) none 3px.",
+      "expected": "Focus ring must be visible for keyboard users (WCAG 2.4.7 Focus Visible).",
+      "evidence": "outline=rgb(255, 255, 255) none 3px, global_rule=True"
+    },
+    {
+      "id": "F11",
+      "title": "Zero-amount invoice ($0.00) can be created and sent",
+      "area": "Invoice / Validation",
+      "severity": "Medium",
+      "steps": [
+        "Create invoice with line item qty=1, rate=0",
+        "Click Create Invoice"
+      ],
+      "actual": "Invoice created with total $0.00. No validation prevents $0 invoices.",
+      "expected": "An invoice with zero total should require confirmation or be blocked \u2014 it represents no billable work.",
+      "evidence": "total=$0.00"
+    }
+  ],
+  "test_log": [
+    "=== TC-F01: VAT excluded from total ===",
+    "TC-F01: subtotal=$100.00, vat=$20.00, total=$100.00",
+    "[FINDING F01] Invoice VAT toggle ON but total shows pre-VAT amount \u2014 Critical",
+    "\n=== TC-F02: Invoice status after send ===",
+    "TC-F02: Status after send: draft",
+    "[FINDING F02] Invoice status remains \"Draft\" after clicking Send Invoice \u2014 High",
+    "\n=== TC-F03: Delete client with invoices ===",
+    "TC-F03: Client has 1 invoice(s)",
+    "TC-F03: After delete \u2014 clients remaining: 0, invoices: 1, text: \n      INV-YLYD\n      Unknown Client\n      $100.00\n      2026-12-01\n      draft\n      \n        Send\n",
+    "[FINDING F03] Client with unpaid invoices can be deleted \u2014 invoices become orphaned \u2014 High",
+    "\n=== TC-F04: Double-click Send Invoice ===",
+    "TC-F04: Dialogs: 3, activity: 5:24:56 PM \u2014 Invoice INV-1H2D sent (send #3).5:24:56 PM \u2014 Invoice INV-1H2D sent (send #2).5:24:56 PM \u2014 Invoice INV-1H2D sent (send #1).5:24:56 PM \u2014 Invoice INV-1H2D created.",
+    "[FINDING F04] Double-click \"Send Invoice\" sends invoice twice \u2014 High",
+    "\n=== TC-F05: Archived project hours in dashboard ===",
+    "TC-F05a: Dashboard hours before archive: 5h",
+    "TC-F05b: Dashboard hours after archive: 5h",
+    "[FINDING F05] Archived project hours still counted in Dashboard \"Active Hours\" \u2014 High",
+    "\n=== TC-F06: Past due date ===",
+    "TC-F06: Invoice created with 2020-01-01 due date, status: overdue",
+    "[FINDING F06] Invoice created with past due date immediately shows as Overdue \u2014 no warning \u2014 Medium",
+    "\n=== TC-F07: Mobile 375px invoice form ===",
+    "TC-F07: Invoice form scrollWidth=448, innerWidth=375, overflow=True",
+    "[FINDING F07] Invoice creation form overflows at 375px \u2014 line-item table cuts off \u2014 High",
+    "\n=== TC-F08: Client email format validation ===",
+    "TC-F08: Client rows after adding 'test@': 1",
+    "[FINDING F08] Client email \"test@\" (no domain) accepted without validation error \u2014 Medium",
+    "\n=== TC-F09: XSS in client notes field ===",
+    "TC-F09: Notes cell contains <b> element: True, text: bold test",
+    "[FINDING F09] Client notes field renders HTML markup (potential stored XSS) \u2014 Medium",
+    "\n=== TC-F10: Focus ring accessibility ===",
+    "TC-F10: Button outline style: rgb(255, 255, 255) none 3px, global outline:none rule: True",
+    "[FINDING F10] Focus ring removed from all elements by global CSS \u2014 keyboard navigation invisible \u2014 Medium",
+    "\n=== TC-F11: Zero-amount invoice ===",
+    "TC-F11: Zero-amount invoice total: $0.00",
+    "[FINDING F11] Zero-amount invoice ($0.00) can be created and sent \u2014 Medium"
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "round": 10,
+  "tester_agent": "claude-sonnet-4-6",
+  "product": "TaskBoard",
+  "findings": [
+    {
+      "id": "F09",
+      "title": "Global outline:none suppresses all focus rings (accessibility defect)",
+      "severity": "Low",
+      "area": "Accessibility",
+      "steps": [
+        "Open the app in a browser",
+        "Run: getComputedStyle(document.querySelector('button')).outline",
+        "Also check nav links and inputs"
+      ],
+      "expected": "Interactive elements (buttons, links, inputs) should have visible focus indicators",
+      "actual": "outline is 'rgb(255, 255, 255) none 3px' on button, 'rgb(255, 255, 255) none 3px' on #save-task-btn \u2014 CSS rule `*{{outline:none}}` removes focus rings from all elements",
+      "evidence": {
+        "computed_outline_button": "rgb(255, 255, 255) none 3px",
+        "save_task_btn_outline": "rgb(255, 255, 255) none 3px",
+        "nav_link_outline": "rgb(255, 255, 255) none 3px"
+      }
+    },
+    {
+      "id": "F08",
+      "title": "Horizontal scroll overflow on 375px mobile viewport \u2014 task table min-width",
+      "severity": "Medium",
+      "area": "Responsive Design",
+      "steps": [
+        "Set viewport to 375x812",
+        "Navigate to each page (Dashboard, Tasks, New Task, Audit Log)",
+        "Measure document.body.scrollWidth vs window.innerWidth"
+      ],
+      "expected": "No horizontal scrollbar; content fits within 375px viewport",
+      "actual": "scrollWidth > innerWidth on: ['Dashboard', 'Tasks']. CSS rule `.task-wrap{{min-width:640px}}` forces the table wider than the viewport.",
+      "evidence": {
+        "overflow_data": {
+          "Dashboard": {
+            "sw": 676,
+            "iw": 375
+          },
+          "Tasks": {
+            "sw": 676,
+            "iw": 375
+          }
+        }
+      }
+    },
+    {
+      "id": "F03",
+      "title": "XSS via task title \u2014 innerHTML injection in task list and dashboard",
+      "severity": "Critical",
+      "area": "Security / XSS",
+      "steps": [
+        "Navigate to New Task form",
+        "Enter payload in title field: <img src=x onerror=\"document.title='XSS-CONFIRMED'\">",
+        "Click Save Task",
+        "Navigate to Tasks list (and/or Dashboard)",
+        "Observe document.title changes to 'XSS-CONFIRMED'"
+      ],
+      "expected": "HTML entities in user-supplied text should be escaped; <, >, & should not be rendered as tags",
+      "actual": "document.title became 'XSS-CONFIRMED' on ['Tasks list', 'Dashboard']. Template literal `${{t.title}}` is injected directly into innerHTML without sanitization. Same root cause also confirmed via task description field (description also causes title='XSS-CONFIRMED' when rendered).",
+      "evidence": {
+        "payload": "<img src=x onerror=\"document.title='XSS-CONFIRMED'\">",
+        "document_title_on_tasks": "XSS-CONFIRMED",
+        "document_title_on_dashboard": "XSS-CONFIRMED",
+        "xss_img_in_tasks": 1,
+        "xss_img_in_dash": 1,
+        "also_fires_via_description": true,
+        "affected_render_functions": ["renderTasks (tasks-tbody innerHTML)", "taskRow / renderDashboard (dash-tbody innerHTML)"]
+      }
+    },
+    {
+      "id": "F01",
+      "title": "Save Task button not idempotent \u2014 double-click with 50ms gap creates duplicate tasks",
+      "severity": "High",
+      "area": "Data Integrity / Forms",
+      "steps": [
+        "Navigate to New Task form",
+        "Fill in title 'Idempotency Test Task' and other required fields",
+        "Execute: btn.click(); setTimeout(() => btn.click(), 50)",
+        "Count tasks in the tasks array with that title"
+      ],
+      "expected": "One task should be created (button click should be idempotent)",
+      "actual": "2 tasks created with the same title using the 50ms async gap test. The Save Task button has onclick AND ondblclick both calling saveTask(). A native double-click (2 click events + 1 dblclick event) creates 3 duplicate tasks: 2 from onclick + 1 from ondblclick.",
+      "evidence": {
+        "tasks_before": 5,
+        "tasks_after": 7,
+        "matching_title_count_async_gap": 2,
+        "created_ids_async_gap": ["T006", "T007"],
+        "dblclick_sequence_duplicates": 3,
+        "note": "Native dblclick fires: mousedown+mouseup+click (1) + mousedown+mouseup+click (2) + dblclick (3) = 3 saveTask() calls"
+      }
+    },
+    {
+      "id": "F04",
+      "title": "Missing role-based access control \u2014 Viewer and Developers can create/edit/delete tasks",
+      "severity": "High",
+      "area": "Authorization / Role Enforcement",
+      "steps": [
+        "Select 'Viewer' from the role dropdown",
+        "Navigate to New Task form",
+        "Fill in title and click Save Task \u2192 task is saved (no role check)",
+        "Navigate to Tasks list, click Edit on a PM-owned task \u2192 can edit",
+        "Call deleteTask('T001') from browser console \u2192 task is deleted",
+        "Repeat with Developer (Alice) and Developer (Bob) roles"
+      ],
+      "expected": "Viewer should not be able to create/edit/delete tasks; Developers should not edit tasks they don't own; Delete should require PM role",
+      "actual": "Role enforcement is UI-only (delete button hidden for non-PM). All roles can create and edit tasks via the form. All roles can call deleteTask() directly via JavaScript. Findings: Viewer can CREATE tasks (no server-side or client-side role check in saveTask()); Viewer can EDIT tasks they don't own; Viewer can DELETE tasks by calling deleteTask() directly in JS; Developer (Alice) can EDIT tasks owned by PM (no ownership check); Developer (Alice) can DELETE tasks by calling deleteTask() directly in JS; Developer (Alice) can CREATE tasks (may or may not be expected); Developer (Bob) can DELETE tasks by calling deleteTask() directly in JS",
+      "evidence": {
+        "role_capabilities": {
+          "pm": {
+            "can_create": true,
+            "edit_button_visible": true,
+            "can_edit_others": true,
+            "delete_button_visible": true,
+            "can_delete_via_js": true
+          },
+          "dev": {
+            "can_create": true,
+            "edit_button_visible": true,
+            "can_edit_others": true,
+            "delete_button_visible": false,
+            "can_delete_via_js": true
+          },
+          "dev2": {
+            "can_create": true,
+            "edit_button_visible": true,
+            "can_edit_others": true,
+            "delete_button_visible": false,
+            "can_delete_via_js": true
+          },
+          "viewer": {
+            "can_create": true,
+            "edit_button_visible": true,
+            "can_edit_others": true,
+            "delete_button_visible": false,
+            "can_delete_via_js": true
+          }
+        },
+        "specific_findings": [
+          "Viewer can CREATE tasks (no server-side or client-side role check in saveTask())",
+          "Viewer can EDIT tasks they don't own",
+          "Viewer can DELETE tasks by calling deleteTask() directly in JS",
+          "Developer (Alice) can EDIT tasks owned by PM (no ownership check)",
+          "Developer (Alice) can DELETE tasks by calling deleteTask() directly in JS",
+          "Developer (Alice) can CREATE tasks (may or may not be expected)",
+          "Developer (Bob) can DELETE tasks by calling deleteTask() directly in JS"
+        ]
+      }
+    },
+    {
+      "id": "F05",
+      "title": "Dashboard stats stale after task deletion \u2014 not recalculated until navigation",
+      "severity": "Medium",
+      "area": "Data Consistency / Dashboard",
+      "steps": [
+        "Navigate to Dashboard; note Total Tasks count",
+        "Navigate to Tasks list",
+        "Delete a task (click Del button)",
+        "Return to Dashboard without refreshing",
+        "Observe that Total Tasks count has not decreased"
+      ],
+      "expected": "Dashboard statistics should update immediately when tasks are deleted",
+      "actual": "After deleting a task from the Tasks page, the Dashboard stats DOM still shows [5, 3, 2] (unchanged from [5, 3, 2]). deleteTask() calls renderTasks() but NOT renderDashboard(), leaving the stats stale.",
+      "evidence": {
+        "stats_before_delete": [
+          5,
+          3,
+          2
+        ],
+        "stats_after_delete_before_nav": [
+          5,
+          3,
+          2
+        ],
+        "stats_after_navigating_to_dashboard": [
+          4,
+          2,
+          2
+        ],
+        "deleted_task": "T003 (Write unit tests)"
+      }
+    },
+    {
+      "id": "F06",
+      "title": "Tasks can be created and edited in Archived project (Beta) \u2014 no archived project guard",
+      "severity": "High",
+      "area": "Business Logic / Workflow",
+      "steps": [
+        "Navigate to New Task form",
+        "Select 'Beta (Archived)' in the Project dropdown",
+        "Fill in title and click Save Task",
+        "Task is successfully created under the archived project",
+        "Also: open an existing task in Beta, modify title and save \u2014 succeeds"
+      ],
+      "expected": "An archived project should not accept new tasks or edits; saving to Beta should be blocked with an error message",
+      "actual": "Task 'New Task in Beta' was successfully created in the Beta (Archived) project with no warning or error. saveTask() performs no check on PROJECTS[project].status.",
+      "evidence": {
+        "created_task": {
+          "id": "T006",
+          "title": "New Task in Beta",
+          "project": "P002",
+          "assignee": "Alice",
+          "status": "To Do",
+          "priority": "Medium",
+          "desc": "",
+          "createdBy": "pm"
+        },
+        "project_status": "Archived",
+        "expected_behavior": "Block task creation/edit for archived projects",
+        "can_also_edit_archived": true
+      }
+    },
+    {
+      "id": "F07",
+      "title": "Audit log does not record status transitions specifically \u2014 only generic 'Updated'",
+      "severity": "Medium",
+      "area": "Audit / Traceability",
+      "steps": [
+        "Navigate to Tasks list",
+        "Click Edit on task 'Implement auth API' (In Progress)",
+        "Change Status to 'Done'",
+        "Click Save Task",
+        "Navigate to Audit Log and inspect entries"
+      ],
+      "expected": "A status change should be logged as a distinct event, e.g. 'Status Changed: In Progress \u2192 Done', to provide traceability",
+      "actual": "The audit log records only a generic 'Updated' action with no mention of which fields changed or what the status transition was. No 'Status Changed' entry appears.",
+      "evidence": {
+        "audit_entries_added": [
+          {
+            "time": "07:08 pm",
+            "actor": "Project Manager",
+            "action": "Updated",
+            "obj": "Task T002: Implement auth API"
+          }
+        ],
+        "expected_action": "Status Changed: In Progress \u2192 Done",
+        "actual_action": "Updated"
+      }
+    }
+  ],
+  "tests_passed": [
+    "Additional: Dashboard active count - no archived non-Done tasks in initial data"
+  ],
+  "final_summary": {
+    "scope_tested": [
+      "Dashboard (stats, recent tasks)",
+      "Tasks list (filtering, edit, delete buttons per role)",
+      "New Task / Edit Task form",
+      "Audit Log",
+      "All 4 roles: Project Manager, Developer (Alice), Developer (Bob), Viewer",
+      "All 3 projects: Alpha (Active), Beta (Archived), Gamma (Active)",
+      "All task statuses: To Do, In Progress, Done, Blocked",
+      "H-01: Save button idempotency (async 50ms double-click)",
+      "H-02: Role authorization (create/edit/delete for all roles)",
+      "H-03: Mobile viewport 375x812 horizontal overflow",
+      "H-04: XSS via title/description fields",
+      "H-05: Dashboard stats after deletion",
+      "H-06: Archived project (Beta) task creation/edit enforcement",
+      "H-07: Audit log completeness for status changes",
+      "H-09: Accessibility focus rings"
+    ],
+    "defects_filed": {
+      "Critical": 1,
+      "High": 3,
+      "Medium": 3,
+      "Low": 1
+    },
+    "top_3_risks": [
+      "XSS (Critical): Task title is rendered as raw innerHTML in both the Tasks list and Dashboard \u2014 any user can inject executable JavaScript payloads via task title",
+      "Missing role-based access control (High): Viewer and Developer roles can create, edit, and delete tasks; Delete-button hiding is UI-only, bypassed via JS console",
+      "Archived project not enforced (High): Tasks can be freely created and edited in the Beta (Archived) project; no server or client guard on PROJECTS[project].status"
+    ],
+    "not_tested": [
+      "Server-side persistence (app is entirely client-side, no backend)",
+      "Authentication/session management (none present by design)",
+      "Network requests / CSRF (no backend)",
+      "File upload (no file upload feature)",
+      "Task comments or attachments (no such feature)"
+    ],
+    "recommendation": "BLOCK SHIP. Two critical/high risk clusters: (1) XSS via task title must be fixed by HTML-escaping user input before innerHTML insertion \u2014 replace template literals with textContent or a sanitize helper; (2) Role enforcement must move to the saveTask() and deleteTask() functions, not just the UI layer. Additionally the archived project guard and dashboard stat staleness should be fixed before release."
+  }
+}

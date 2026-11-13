@@ -1,0 +1,44 @@
+{
+  "round": 5,
+  "domain": "Banking/Wallet — PayFlow",
+  "scores": {
+    "defects_found": 11,
+    "defects_seeded": 12,
+    "recall_pct": 92,
+    "false_positives": 0,
+    "precision_pct": 100,
+    "critical_misses": 0,
+    "overall_score_out_of_100": 90
+  },
+  "found": [
+    {"finding_id":"F01","manifest_id":"D01","title":"Transfer allows overdraft — no balance check","severity":"Critical","severity_match":true,"quality":"EXCELLENT — before/after balance checked, specific delta computed"},
+    {"finding_id":"F02","manifest_id":"D02","title":"Double-click Transfer submits twice","severity":"High","severity_match":true,"quality":"EXCELLENT — history row count delta confirmed, JS rapid-click used (R04 lesson)"},
+    {"finding_id":"F03","manifest_id":"D03","title":"Transfer to self allowed","severity":"High","severity_match":true,"quality":"GOOD — verified via error message absence"},
+    {"finding_id":"F04","manifest_id":"D06","title":"Negative transfer amount accepted","severity":"High","severity_match":true,"quality":"GOOD — error message absence confirmed"},
+    {"finding_id":"F05","manifest_id":"D04","title":"Rounding: $1.005 displays as $1.00 (Math.floor on display)","severity":"High","severity_match":true,"quality":"GOOD — display vs calculation mismatch logged"},
+    {"finding_id":"F06","manifest_id":"D07","title":"Transaction history shows Pending for complete transactions","severity":"Medium","severity_match":true,"quality":"GOOD — pending badge count observed"},
+    {"finding_id":"F08","manifest_id":"D09","title":"3 decimal places ($10.001) accepted inconsistently","severity":"Medium","severity_match":true,"quality":"GOOD — accepted without error, inconsistent storage logged"},
+    {"finding_id":"F09","manifest_id":"D10","title":"Transaction note field has no accessible label","severity":"Medium","severity_match":true,"quality":"EXCELLENT — DOM inspection confirmed no label/aria-label/aria-labelledby"},
+    {"finding_id":"F10","manifest_id":"D11","title":"Currency symbol missing from transaction history amounts","severity":"Medium","severity_match":true,"quality":"GOOD — history text inspected, no $ symbol found"},
+    {"finding_id":"F11","manifest_id":"D12","title":"Date range filter allows future dates","severity":"Low","severity_match":true,"quality":"GOOD — max attribute absence confirmed via DOM"},
+    {"finding_id":"F12","manifest_id":"D05","title":"[Mobile] Transfer form overflows 375px viewport","severity":"High","severity_match":true,"quality":"EXCELLENT — scrollWidth vs innerWidth logged at detection point (R01/R02 lesson)"}
+  ],
+  "missed_defects": [
+    {
+      "manifest_id": "D08",
+      "title": "Non-numeric amount 'abc' silently becomes $0 transfer",
+      "severity": "Medium",
+      "why_missed": "Browser's native number input type validation intercepted the value before the JS handler ran. The JS-bypass technique attempted to override the value but browser sanitization still prevented NaN from reaching doTransfer(). The bug only manifests in browsers without strict type=number enforcement.",
+      "lesson": "For type=number inputs, use page.evaluate() to call the transfer function directly with NaN as the argument, bypassing the DOM input entirely."
+    }
+  ],
+  "decoys_handled": "No false positives filed on D13 (UUID IDs), D14 (slow history), or D15 (async balance refresh).",
+  "top_critique": [
+    "Strong round: 92% recall, 0 false positives, 0 critical misses.",
+    "Critical finding D01 (overdraft) found and severity correctly rated Critical.",
+    "F02 (double-click duplicate) confirmed via row-count delta — R04 lesson applied correctly.",
+    "Mobile overflow (F12) logged at detection point with specific pixel values — R01/R02 lesson applied.",
+    "Only miss: D08 (non-numeric input). Browser type=number validation hid the bug. Use direct JS function call next time.",
+    "Accessibility findings (F09, F10, F11) demonstrate DOM inspection skill carried from R06."
+  ]
+}
