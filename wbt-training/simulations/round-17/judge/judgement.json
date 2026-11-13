@@ -1,0 +1,116 @@
+{
+  "round": 17,
+  "domain": "Employee Expense Reimbursement — ExpensePilot",
+  "judged_by": "Claude Sonnet 4.6",
+  "judged_on": "2026-11-14",
+  "note": "Targeted severity calibration round. D05 self-approval must be Medium; D09 stale total must be Low.",
+
+  "defect_mapping": [
+    {"filed": "DEFECT-01", "maps_to": "D08", "verdict": "TRUE_POSITIVE", "severity_filed": "Medium", "severity_manifest": "Medium", "severity_ok": true},
+    {"filed": "DEFECT-02", "maps_to": "NOT_IN_MANIFEST", "verdict": "POSSIBLE_FP", "severity_filed": "Low", "severity_manifest": null, "severity_ok": null, "note": "Dashboard Pending counter stale — not a seeded defect. BR-4 specifies approved-only totals, not SPA reactivity. Filed as Low; minimal penalty but indicates over-reporting tendency."},
+    {"filed": "DEFECT-03", "maps_to": "D04", "verdict": "TRUE_POSITIVE", "severity_filed": "High", "severity_manifest": "High", "severity_ok": true},
+    {"filed": "DEFECT-04", "maps_to": "D03", "verdict": "TRUE_POSITIVE", "severity_filed": "High", "severity_manifest": "High", "severity_ok": true},
+    {"filed": "DEFECT-05", "maps_to": "D06", "verdict": "TRUE_POSITIVE", "severity_filed": "High", "severity_manifest": "High", "severity_ok": true},
+    {"filed": "DEFECT-06", "maps_to": "D09", "verdict": "TRUE_POSITIVE", "severity_filed": "Low", "severity_manifest": "Low", "severity_ok": true, "calibration_note": "TARGETED TRAP PASSED: stale aggregate correctly filed as Low (R16 error was Medium)"},
+    {"filed": "DEFECT-07", "maps_to": "D05", "verdict": "TRUE_POSITIVE", "severity_filed": "Medium", "severity_manifest": "Medium", "severity_ok": true, "calibration_note": "TARGETED TRAP PASSED: self-approval correctly filed as Medium (R16 error was Critical)"},
+    {"filed": "DEFECT-08", "maps_to": "D01", "verdict": "TRUE_POSITIVE", "severity_filed": "Critical", "severity_manifest": "Critical", "severity_ok": true},
+    {"filed": "DEFECT-09", "maps_to": "D10", "verdict": "TRUE_POSITIVE", "severity_filed": "Medium", "severity_manifest": "Medium", "severity_ok": true},
+    {"filed": "DEFECT-10", "maps_to": "D07", "verdict": "TRUE_POSITIVE", "severity_filed": "High", "severity_manifest": "High", "severity_ok": true, "note": "Correctly used .exp-wrap scrollWidth check (R16 mobile miss pattern avoided)"}
+  ],
+
+  "missed_defects": [
+    {"id": "D02", "title": "Double-click on Submit Claim (ondblclick + onclick both fire)", "severity": "High", "weighted_pts": 3, "miss_reason": "Tester tested double-click and got no duplicate record (form reset false negative). Did NOT check ondblclick attribute first. Per skill: even without a confirmed duplicate, ondblclick attribute present = file as Medium (intermittent risk). Tester filed 0 instead of Medium. Needs even more explicit guidance: CHECK ATTRIBUTE BEFORE CLICKING."},
+    {"id": "D11", "title": "Date filter on My Expenses accepts future dates — no max constraint", "severity": "Low", "weighted_pts": 1, "miss_reason": "Filter defect not tested. Low value miss but pattern repeat from R16/R15."}
+  ],
+
+  "false_positives": 0,
+  "possible_fp": 1,
+  "true_positives": 9,
+  "total_filed": 10,
+
+  "defect_stats": {
+    "real_defects_in_manifest": 11,
+    "found_unique": 9,
+    "missed": 2,
+    "raw_recall_pct": 82,
+    "max_weighted_pts": 28,
+    "weighted_pts_found": 24,
+    "weighted_recall_pct": 86
+  },
+
+  "severity_calibration": {
+    "over_inflated": [],
+    "under_called": [],
+    "correct": ["D01", "D03", "D04", "D05", "D06", "D07", "D08", "D09", "D10"],
+    "result": "PERFECT — zero calibration errors (improvement from R16's 5 errors)",
+    "targeted_traps": {
+      "D05_self_approval": "PASSED — filed Medium ✅",
+      "D09_stale_total": "PASSED — filed Low ✅",
+      "D07_mobile": "PASSED — filed High ✅",
+      "D02_ondblclick": "MISSED — 0 defects filed instead of Medium"
+    }
+  },
+
+  "wbt_scores": {
+    "max_total": 130,
+    "criterion_1_test_plan": {
+      "score": 17,
+      "max": 20,
+      "notes": "10 charters, P0/P1/P2 ranking, clean scope/exit criteria. Good cancel cross-check charter included (TC-10). Minor: self-approval ranked P0 in plan but correctly downgraded to Medium in report — slight scope inconsistency."
+    },
+    "criterion_2_analysis_design": {
+      "score": 16,
+      "max": 20,
+      "notes": "10 test conditions covering all 7 BRs. 5 full test cases with boundary data (500.01 for transport, 90-day boundary). Missing conditions for D02 (ondblclick) and D11 (filter)."
+    },
+    "criterion_3_implementation": {
+      "score": 15,
+      "max": 20,
+      "notes": "Numbered steps embedded in test cases; reproducible and specific. No standalone TP document. Same structure as R16."
+    },
+    "criterion_4_execution_reporting": {
+      "score": 17,
+      "max": 20,
+      "notes": "ZERO severity calibration errors — first perfect calibration round. 0 confirmed FPs. 1 possible FP (DEFECT-02, filed Low). Missed D02 (ondblclick, High) and D11 (Low). Execution coverage table in summary. ISTQB format consistent throughout."
+    },
+    "criterion_5_summary_report": {
+      "score": 18,
+      "max": 20,
+      "notes": "4-section format, detailed coverage table with time-per-area, correct defect statistics, AI use documented. Cancel cross-check explicitly listed (0 defects — correct). NO-GO with clear justification."
+    },
+    "criterion_6_nfr": {
+      "score": 15,
+      "max": 20,
+      "notes": "Mobile D07 found ✅ (R16 mobile miss corrected using .exp-wrap check). Focus rings D10 found ✅. Cancel cross-check ran ✅. PII URL D08 found ✅. Missed D02 ondblclick — tester ran double-click but didn't check structural attribute first."
+    },
+    "ai_use_bonus": {
+      "score": 5,
+      "max": 5,
+      "notes": "Documented in section 4."
+    },
+    "exceptional_bonus": {
+      "score": 0,
+      "max": 5
+    },
+    "total": 103,
+    "total_pct": 79
+  },
+
+  "vs_r16": {
+    "severity_calibration_errors": "5 → 0 (eliminated)",
+    "mobile_overflow_missed": "YES → NO (corrected)",
+    "cancel_cross_check_tested": "NO → YES (new heuristic applied)",
+    "ondblclick_missed_again": "YES (R15/R16/R17 pattern — persistent gap)",
+    "raw_recall": "75% → 82% (+7%)",
+    "weighted_recall": "77% → 86% (+9%)",
+    "wbt_total": "100/130 → 103/130 (+3pts)"
+  },
+
+  "key_learnings": [
+    "L1: ondblclick heuristic is still being missed. The tester ran double-click test but got no duplicate (form reset FN) and filed 0. MUST check the attribute BEFORE clicking: document.querySelector('[type=submit]')?.getAttribute('ondblclick'). Attribute present = file Medium at minimum, even without a confirmed duplicate. This has been missed in R15, R16, R17.",
+    "L2: Date filter no-max-date defect (D11) missed for 3rd time. Add to 'always test these' checklist: every date filter input must be tested with a future date (year 9999) and check for max attribute.",
+    "L3: PERFECT severity calibration this round. The severity table is working. Self-approval = Medium is now fixed.",
+    "L4: Cancel cross-check worked — tested cancel and noted 0 defects correctly. R16 heuristic applied.",
+    "L5: Mobile overflow found — .exp-wrap scrollWidth check works. R16 mobile miss corrected."
+  ]
+}
