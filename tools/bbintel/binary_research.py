@@ -15,7 +15,7 @@ def inspect_elf(path: Path) -> dict:
     header = subprocess.run(["readelf", "-h", str(path)], capture_output=True, text=True,
                             timeout=10, check=True).stdout
     symbols = subprocess.run(["nm", "--defined-only", str(path)], capture_output=True, text=True,
-                             timeout=10, check=False).stdout
+                             timeout=30, check=False).stdout
     functions = sorted(set(re.findall(r"^[0-9a-fA-F]+ [Tt] (\S+)$", symbols, re.MULTILINE)))
     return {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
             "elf_class": (re.search(r"Class:\s*(\S+)", header) or [None, "unknown"])[1],
