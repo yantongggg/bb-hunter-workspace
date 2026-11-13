@@ -1,0 +1,13 @@
+{
+  "schema": "bbintel.external_identity_status.v1",
+  "candidate_commit": "e5a9625489a8b35f43998512577da1e9d053999d",
+  "candidate_digest": "92e5acbfdb46ae3f6a89f18526e6f65e574469104e0c0bca74aceee2e7e482e7",
+  "checked_utc": "2026-11-06T08:34:30Z",
+  "status": "BLOCKED",
+  "github_pull_request": 21,
+  "external_reviews": 0,
+  "branch_protection_available": false,
+  "repository_rulesets_available": false,
+  "reason": "No independently attributable GitHub approval exists for the exact candidate, and the private repository plan returns HTTP 403 for branch protection and rulesets. Local Claude receipts, Git author metadata and builder-authored JSON are not treated as enforceable identity proof.",
+  "required_resolution": "Obtain an exact-SHA approval through an enforceable external identity boundary before merge. Do not self-approve or translate a local model receipt into a GitHub approval."
+}

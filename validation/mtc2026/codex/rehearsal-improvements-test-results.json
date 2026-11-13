@@ -1,0 +1,40 @@
+{
+  "schema": "bbintel.builder_test_results.v1",
+  "candidate_commit": "0741b9282cc7916757749af2612c6049e757c224",
+  "executed_utc": "2026-11-05T22:27:47Z",
+  "status": "PASS",
+  "environment": {
+    "host": "macOS arm64",
+    "python": "3.11",
+    "isolation": "disposable full clone outside active worktrees"
+  },
+  "focused": {
+    "command": "PYTHONPATH=tools python3.11 -m unittest tests.test_competition_mode tests.test_skill_harness.UatMatrixTests -q",
+    "tests_run": 23,
+    "skipped": 0,
+    "returncode": 0
+  },
+  "full_regression": {
+    "command": "PYTHONPATH=tools python3.11 -m unittest discover -s tests -v",
+    "tests_run": 222,
+    "skipped": 6,
+    "duration_seconds": 33.728,
+    "returncode": 0,
+    "log": "validation/mtc2026/codex/logs/rehearsal-integrity-0741b92-isolated.log",
+    "log_sha256": "e64e62e93b72eaa63394ed1c6f4a62f14cddf0681ae4ca2c3d877d8fb526dfe5",
+    "generated_dirty_paths_in_disposable_clone": 16
+  },
+  "verified_behaviors": [
+    "Primary evidence must be reviewed at native resolution and bound to an existing claim",
+    "Reproduced and rejected defect transitions require aligned or contradictory evidence respectively",
+    "Reclassification preserves prior status, count and evidence references and can reconcile a linked execution",
+    "Finalization fails before freeze, for a wrong-run manifest, changed files or uncovered local evidence",
+    "External Competition Mode roots work through the public CLI",
+    "PASS, FAIL, BLOCKED, INCONCLUSIVE and UNTESTED outcomes remain separate"
+  ],
+  "limitations": [
+    "Repository regression success does not establish unfamiliar-application finding quality",
+    "No DeepSeek or Claude independent reviewer was invoked for this follow-up candidate",
+    "The full suite still mutates synthetic fixture state, so its disposable clone must not be reused as a candidate"
+  ]
+}

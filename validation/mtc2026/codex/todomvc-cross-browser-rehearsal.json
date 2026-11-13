@@ -1,0 +1,69 @@
+{
+  "schema": "bbintel.compatibility_rehearsal_receipt.v1",
+  "run_id": "MTC-COMPAT-001",
+  "validated_utc": "2026-11-06T00:21:47Z",
+  "status": "PASS",
+  "authorization": "Public Playwright TodoMVC training fixture; isolated owned localStorage contexts; no load, destructive or cross-user testing",
+  "workflow": "Create unique Unicode task, reload exact readback, keyboard completion, Completed filter, localStorage check and 375x812 document-overflow measurement",
+  "planning_baseline": {
+    "status": "FROZEN",
+    "integrity": "PASS",
+    "plan_sha256": "87be16314c19c13eca614ca6c1d5821a0258a51c4216ddae57c2c56fb93fefe5",
+    "design_sha256": "636fd402ce179974914780505413c8c6a6533222281c2cd99348c2155938ca04"
+  },
+  "engines": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.80",
+      "case_id": "TC-101",
+      "runs": 2,
+      "outcomes": ["PASS", "PASS"],
+      "durations_ms": [4156, 2834],
+      "all_six_invariants_consistent": true
+    },
+    {
+      "engine": "firefox",
+      "version": "159.0",
+      "case_id": "TC-102",
+      "runs": 2,
+      "outcomes": ["PASS", "PASS"],
+      "durations_ms": [5104, 3190],
+      "all_six_invariants_consistent": true
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "case_id": "TC-103",
+      "runs": 2,
+      "outcomes": ["PASS", "PASS"],
+      "durations_ms": [8574, 2569],
+      "all_six_invariants_consistent": true
+    }
+  ],
+  "outcomes": {
+    "PASS": 3,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "INCONCLUSIVE": 0,
+    "verified_executions": 3,
+    "reproduced_defects": 0,
+    "readiness_categories": 6
+  },
+  "external_evidence_hashes": {
+    "pass1_json": "c822e941802e45544c1fdfa0356db355c8069ab55f23b228b66b021261240079",
+    "pass2_json": "f512170d5d1c791dd9420b63ec29a868217c6117b70fc59f20de31f2f099f7cf",
+    "run_json": "7f7b652ecab7b4ff87f8d9fd21ba9771a3384debd212e6d87cae8814acf70b2a",
+    "report_md": "6f419162701df011aeed1b94f21081399ac8e7b8b4264b8a779d14c054266b33",
+    "chromium_screenshot": "0bef57869a20b77b65677552532f021ea7e4cc5652faceb6e12e811f709f5d5e",
+    "firefox_screenshot": "3e0cfb160179c507da134fd664006a4680bf7390ae657cf0ba49ca8045bbe7fd",
+    "webkit_screenshot": "4d41ec50cb42cb6a5e5c55d789b775e667bc50fa64b8c5e8882e07e42f650247"
+  },
+  "performance_classification": "Observation only; no SLA or controlled performance baseline was supplied",
+  "release_recommendation": "CONDITIONAL-GO",
+  "limitations": [
+    "Playwright WebKit is not proof of behavior in the installed Safari build",
+    "The run covered one client-side workflow, not broad application compatibility",
+    "Zoom, orientation changes, assistive technology, storage exhaustion, network recovery and server behavior were not tested",
+    "The two executions are evidence for repeatability in this environment, not a statistical performance study"
+  ]
+}

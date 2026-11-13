@@ -1,0 +1,40 @@
+{
+  "schema": "bbintel.reviewer_adversarial_reproduction.v1",
+  "candidate_commit": "7635f3edf213ee70b17e1fa988265c60e765f7fd",
+  "executed_utc": "2026-11-06T07:28:58Z",
+  "status": "FAIL",
+  "meaning": "The frozen implementation failed the reviewed security invariants.",
+  "reproductions": [
+    {
+      "id": "ARBITRARY-RESOLUTION-EVIDENCE",
+      "reproduced": true,
+      "observation": "An unrelated existing file with a matching hash satisfied _resolution_valid."
+    },
+    {
+      "id": "EMPTY-CASE-FAIL-REWRITE",
+      "reproduced": true,
+      "observation": "A defect with empty case_ids reconciled an unrelated VERIFIED FAIL to PASS and made the execution gate PASS."
+    },
+    {
+      "id": "NONFAIL-VERIFIED-REWRITE",
+      "reproduced": true,
+      "observation": "A VERIFIED INCONCLUSIVE execution was rewritten to VERIFIED PASS without contradictory evidence."
+    },
+    {
+      "id": "OBJECT-CRITICAL-DROPPED",
+      "reproduced": true,
+      "observation": "An object-valued critical finding was ignored; the critical gate and final verdict both became GO."
+    }
+  ],
+  "logs": [
+    {
+      "classification": "first probe retained with harness error on the fourth case",
+      "sha256": "964d64013f61ef941b1729753a989fbed5d648fbef0d3ed1d84a099c8d8d9f19"
+    },
+    {
+      "classification": "corrected fourth-case probe",
+      "sha256": "9125d27a170e2499883abb5d6a433cf5524708c79c998b8b6c5e00c79f7da5fe"
+    }
+  ],
+  "raw_logs": "private validation-artifacts; not committed"
+}

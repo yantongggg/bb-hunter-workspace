@@ -1,0 +1,16 @@
+{
+  "schema": "bbintel.reviewer_attempt_history.v1",
+  "candidate_commit": "7635f3edf213ee70b17e1fa988265c60e765f7fd",
+  "attempts": [
+    {
+      "checked_utc": "2026-11-06T06:52:56Z",
+      "status": "BLOCKED",
+      "reason": "The required macOS Keychain credential could not be read."
+    },
+    {
+      "checked_utc": "2026-11-06T07:19:45Z",
+      "status": "BLOCKED",
+      "reason": "The expected Keychain item metadata existed, but the non-interactive secret read returned exit code 36 and the real transport remained unavailable. No alternate credential path was used."
+    }
+  ]
+}

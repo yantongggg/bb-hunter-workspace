@@ -1,0 +1,95 @@
+{
+  "schema": "bbintel.validation_manifest.v1",
+  "repository": "https://github.com/yantongggg/bb-hunter-workspace.git",
+  "candidate_commit": "e2e2f910c95d29cab4a5f76aa97e518374578a02",
+  "frozen_utc": "2026-11-06T00:46:25Z",
+  "training_environment": "macOS arm64; Python 3.11.15; disposable full clone; authorised local Mattermost, shop, crAPI, Nextcloud, TodoMVC and Juice Shop fixtures",
+  "fixture_version": "retest-catalog-v2; Mattermost 12.0.1; planning-first and cross-browser TodoMVC; Juice Shop recovery; acceptance-report integrity candidate e2e2f91",
+  "artifacts": [
+    {
+      "kind": "fixture",
+      "path": "validation/mtc2026/retest-catalog.json",
+      "sha256": "60aec8ce079d025ddbb8925047f4a426f8330669721962809899f7b793451d44",
+      "bytes": 1187
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/competition-results.json",
+      "sha256": "2cc060ed55049756533ee3fc3a2da5de33f980c3f1fbb794a11c96269c44e003",
+      "bytes": 2803
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/juice-shop-error-recovery-rehearsal.json",
+      "sha256": "a2503177f8fa436822125dc77d26f0b0fb9a0bd77a5a4220b5f0afee83575cf1",
+      "bytes": 3835
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/logs/acceptance-report-e2e2f91-isolated.log",
+      "sha256": "14f4942cea2b19e052d3aaeea28f4e5f1001c79a2a7461126a44febcb1fcebc6",
+      "bytes": 40066
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/logs/clean-run-1d8776a-isolated.log",
+      "sha256": "2eaa3c6b17c201ba9a5529edd78e6a9bd5628fa0c0763d988bfa69436b94eb47",
+      "bytes": 39865
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/logs/planning-freeze-d524b7f-isolated.log",
+      "sha256": "ec5fcc5eb9f85bfc4d8b0970519f7e00c681f6c50d313c03d041dac40276b411",
+      "bytes": 4888
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/logs/rehearsal-integrity-0741b92-isolated.log",
+      "sha256": "e64e62e93b72eaa63394ed1c6f4a62f14cddf0681ae4ca2c3d877d8fb526dfe5",
+      "bytes": 38552
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/mattermost-180m-rehearsal.json",
+      "sha256": "c28dd1a44e239aaf5bb426c97e1863178090527370d67410d8c4d9feb683178e",
+      "bytes": 1890
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/planning-freeze-test-results.json",
+      "sha256": "4a2d4c069e66cd2421e248e18c1a1e687a73a9bd2102c292621f4bdb952c4d3d",
+      "bytes": 1636
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/shop-integrity-30m-rehearsal.json",
+      "sha256": "1f272b2441a7b0dbf1c7dbda8fef59349dbf38d9015bfdfac7dad1f7d3e1cec7",
+      "bytes": 2682
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/submission-packet-validation.json",
+      "sha256": "3cd7ba841af1e0ec66ea006d705ac34f16f9b395e57ae3fceddfa83d8941701c",
+      "bytes": 2146
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/test-results.json",
+      "sha256": "f4be6ef3276e1faa21eab75116b77c4fad2988ee647dca9405ca5b103249a26c",
+      "bytes": 1916
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/todomvc-cross-browser-rehearsal.json",
+      "sha256": "73da3acaa9d2938bdcbb83c255aa8d29d1e78a6cf4130bfc353ae4847b1ab79c",
+      "bytes": 2852
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/codex/todomvc-planning-first-rehearsal.json",
+      "sha256": "9347f6c19226fb63249227fb53eb4ef5422cfd6e67c4642c27538696d1ca984d",
+      "bytes": 2551
+    }
+  ],
+  "candidate_digest": "d1f64ce01e0d7be692a0a1599f3cb4a8c8520f2808748a618c86cd4b6a7192af"
+}

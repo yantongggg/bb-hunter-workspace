@@ -1,0 +1,22 @@
+{
+  "schema": "bbintel.reviewer_attempt_history.v1",
+  "candidate_commit": "7635f3edf213ee70b17e1fa988265c60e765f7fd",
+  "attempts": [
+    {
+      "checked_utc": "2026-11-06T06:55:18Z",
+      "status": "BLOCKED",
+      "reason": "Claude CLI timed out after 120 seconds before the loader repair."
+    },
+    {
+      "checked_utc": "2026-11-06T07:20:58Z",
+      "status": "BLOCKED",
+      "reason": "Existing wrapper received fenced JSON and rejected it as invalid structured output."
+    },
+    {
+      "checked_utc": "2026-11-06T07:28:58Z",
+      "status": "PASS",
+      "recommendation": "NO-GO",
+      "reason": "Schema-bound review completed against the complete untruncated code diff."
+    }
+  ]
+}

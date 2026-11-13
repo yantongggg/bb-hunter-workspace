@@ -1,0 +1,43 @@
+{
+  "schema": "bbintel.testing_cup_candidate_evidence.v1",
+  "implementation_candidate": "7635f3edf213ee70b17e1fa988265c60e765f7fd",
+  "base_main": "14bdcbfcb6965f70f75dd4bd79c01e6c13fc6bf3",
+  "sources": {
+    "pr19_head": "26dfe16354bba4800ff1e9cc6e741bb3d9b33f04",
+    "pr21_head": "c037204fec60256a9c5ea3d7cb52909c711c0d97"
+  },
+  "historical_no_go_preserved": true,
+  "red_green": {
+    "old_pr19_with_pr21_adversarial_tests": {
+      "tests_run": 57,
+      "failures": 14,
+      "errors": 4,
+      "log_sha256": "299fd726183c0d5bc9da6ab3b9cba0240e1ed23ad502ee080449b036c5f4f1bc"
+    },
+    "pr21_exact_head": {
+      "tests_run": 57,
+      "failures": 0,
+      "errors": 0,
+      "log_sha256": "6004d09468d53e84802363d6db4c3192c7d558d0eac1581066d19d75e1ccb23c"
+    }
+  },
+  "latest_main_candidate": {
+    "focused": {
+      "tests_run": 75,
+      "failures": 0,
+      "errors": 0,
+      "log_sha256": "ecf9f4f578474438f67e6ec6fbb3d59c956985607db91edff293d5c38c027bce"
+    },
+    "full": {
+      "tests_run": 262,
+      "skipped": 6,
+      "failures": 0,
+      "errors": 0,
+      "log_sha256": "bc843df95b5f513789a40739359a7536f1cab0ecf48986492596ae4e1458a324"
+    },
+    "git_status_diff_bytes": 0,
+    "research_state_diff_bytes": 0
+  },
+  "scope": "authorized localhost fixtures only",
+  "canonical_dirty_checkout_modified": false
+}

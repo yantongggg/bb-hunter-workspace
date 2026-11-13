@@ -1,0 +1,45 @@
+{
+  "schema": "bbintel.historical_review_summary.v1",
+  "reviewer": "claude",
+  "candidate_commit": "729b6b2fbd5cecca3fa7837a4af643c8012b4e6f",
+  "candidate_digest": "164dd7680531d46936eafb3776ae87cc1e30287d2a9c2130470b2f9bf172b37c",
+  "model": "claude-opus-5-5",
+  "requested_model_alias": "claude-opus-4-1",
+  "session_id": "5710a6ec-893b-4136-9536-3e82bb74241e",
+  "status": "PASS",
+  "recommendation": "NO-GO",
+  "review_packet": {
+    "base": "14bdcbfcb6965f70f75dd4bd79c01e6c13fc6bf3",
+    "sha256": "7b7a313d1f7d0d86de2cab0b2e5e32329b2852425d3ffe455afa077ca6306124",
+    "truncated": false,
+    "included_files": 20,
+    "excluded_files": 47
+  },
+  "prior_critical_assessment": {
+    "UNRELATED-EVIDENCE-RESOLUTION": "FIXED",
+    "EMPTY-CASE-IDS-FAIL-REWRITE": "FIXED",
+    "INCONCLUSIVE-TO-VERIFIED-PASS": "FIXED",
+    "STRUCTURED-CRITICAL-DROPPED": "FIXED"
+  },
+  "new_critical_findings": [
+    "FORGED-RECEIPT-GO",
+    "UNBOUND-RETEST-CATALOG"
+  ],
+  "selected_test_ids": [
+    "MMV-UNIT",
+    "EVIDENCE-INTEGRITY",
+    "SURFACE-MINIFIED-ROUTES",
+    "FULL-REGRESSION"
+  ],
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 108725,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8518,
+    "thinking_tokens": 5654,
+    "cost_usd": 1.040168,
+    "duration_api_ms": 86131
+  },
+  "raw_response": "schema-review-raw.json",
+  "note": "This is an index of the preserved raw response, not a replacement reviewer receipt. The raw response is authoritative for the model wording."
+}

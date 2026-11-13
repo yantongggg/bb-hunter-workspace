@@ -33,6 +33,11 @@ Patterns that show up in write-ups:
 - Array wrap / duplicate keys (`id[]=`, JSON `"id": ["B"]`) against parsers that authorize the first value and use the second.
 - UUID/hash IDs: still test with B’s *real* ID from the second account. Obscurity is not authorization.
 
+Run valid-other-user, no-token, and invalid-token controls separately for each
+operation. If only the valid other user succeeds, the evidence supports a
+horizontal authorization failure rather than a public endpoint. A denied write
+does not validate the adjacent read path, or vice versa.
+
 Always use two self-owned fixtures. Do not brute-force stranger IDs.
 
 ## Information disclosure
@@ -83,6 +88,20 @@ Treat tools as APIs. Indirect prompt injection lives in data the agent reads (ti
 The playbook is the method. `tools/bbctl.py` stores the model, hypotheses, reviews, chains, and confirmation gate so Grok and Codex resume the same work. See `docs/RESEARCH_ENGINE.md`.
 
 HTTP desync, cache poisoning, and source-assisted variant hunting are Layer 3 techniques (`TECH-HTTP-DESYNC`, `TECH-CACHE-KEY`) plus `$source-assisted-hunter`. They are unverified until reproduced on a lab or in-scope target.
+
+## Non-functional competition sweep
+
+Freeze the NFR oracles before opening the target. For keyboard traversal, record
+the browser's actual initial `activeElement` before the first Tab; autofocus is
+part of the sequence. Validate computed/native semantics (associated labels,
+button text, roles, and the accessibility tree), not the presence of `aria-*`
+attributes alone. Independently confirm that every planned control is selected:
+a passing assertion over the wrong selector is unsupported coverage. Preserve
+harness failures separately from product failures, and do not turn local timing
+samples into a performance defect without an SLA or controlled baseline.
+Synthetic fixtures are test inputs too: keep their size, format, encoding, and
+state within the target's valid boundary, then retain any invalid-fixture run as
+harness evidence rather than misclassifying it as a product failure.
 
 ## Reporting
 

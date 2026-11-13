@@ -116,6 +116,24 @@ reasoning, knowledge curation and false-positive validation.
 `$ctf-solver` and the ScopeWeaver integration are separate capabilities.
 ScopeWeaver is not running merely because its operator Skill is installed.
 
+## Software testing competition and independent validation
+
+`bbctl competition` provides a deadline-aware artifact workflow for risk-based
+test planning, black-box design, execution evidence, reproduced defects,
+non-functional observations and a final test summary. It is separate from the
+security finding-confirmation gate.
+
+`bbctl validation` freezes a candidate commit, fixture and sanitized evidence,
+then tracks independent DeepSeek evaluation, Claude review, isolated Claude-
+selected retests, regressions and final readiness. Reviewer recommendations are
+advisory and displayed separately from host-verified test outcomes. Missing or
+unavailable reviewers block GO; no command merges or deploys the candidate.
+
+See [competition mode](docs/SOFTWARE_TESTING_COMPETITION_MODE.md),
+[multi-model validation](docs/MULTI_MODEL_VALIDATION.md), and the
+[MTC 2026 capability audit](docs/MTC2026_CAPABILITY_AUDIT.md) and
+[Software Testing Competition Mode](docs/SOFTWARE_TESTING_COMPETITION_MODE.md).
+
 ## Evidence and reporting boundary
 
 - Lab findings may be machine-confirmed against fixture ground truth.

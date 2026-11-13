@@ -1,0 +1,35 @@
+{
+  "schema": "bbintel.validation_manifest.v1",
+  "repository": "https://github.com/yantongggg/bb-hunter-workspace.git",
+  "candidate_commit": "e5a9625489a8b35f43998512577da1e9d053999d",
+  "frozen_utc": "2026-11-06T08:19:09Z",
+  "training_environment": "fresh disposable full clone; Python 3.11.15; deterministic local regressions",
+  "fixture_version": "testing-cup-critical-remediation-v2",
+  "artifacts": [
+    {
+      "kind": "fixture",
+      "path": "tests/test_competition_mode.py",
+      "sha256": "ac7f83a2082a89cdf753ae7d9921df7cb28ea824a206b7306d06f40dcb61c4ef",
+      "bytes": 39426
+    },
+    {
+      "kind": "fixture",
+      "path": "tests/test_multi_model_validation.py",
+      "sha256": "532e600441d9033fe536ad58778dfb2381a26476006b8178fdba76e3b0b0549b",
+      "bytes": 34700
+    },
+    {
+      "kind": "fixture",
+      "path": "validation/mtc2026/retest-catalog.json",
+      "sha256": "49acfc7d24e8d313c08d0ce75b44ee1036d69fabbac2cd90ba2cca83b29d152b",
+      "bytes": 1199
+    },
+    {
+      "kind": "evidence",
+      "path": "validation/mtc2026/candidates/e5a9625489a8/engineering-results.json",
+      "sha256": "1d310f8ff83d6fe2cb7951aab5bd74c745427f79e8df28288d6c429f08f5fa7e",
+      "bytes": 2517
+    }
+  ],
+  "candidate_digest": "92e5acbfdb46ae3f6a89f18526e6f65e574469104e0c0bca74aceee2e7e482e7"
+}

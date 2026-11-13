@@ -108,7 +108,7 @@ class UatMatrixTests(unittest.TestCase):
         self.assertIn("| AUTHZ-001 |", md)
         self.assertIn("| AUTHZ-002 |", md)
         self.assertIn("| untested |", md)
-        self.assertIn("ran: 2", md)
+        self.assertIn("ran (pass + fail + inconclusive): 2", md)
         self.assertIn("failed: 1", md)
         self.assertIn("blocked: 0", md)
         self.assertNotIn("pass", md.split("AUTHZ-002")[1].split("\n")[0])
@@ -116,6 +116,24 @@ class UatMatrixTests(unittest.TestCase):
     def test_untested_is_not_pass(self):
         row = uat_matrix.normalize_result({"observed": "", "result": "pass"})
         self.assertEqual(row, "untested")
+
+    def test_summary_reports_every_outcome_and_counts_inconclusive_as_ran(self):
+        rows = self.SAMPLE + [{
+            "id": "AUTHZ-004", "actor": "B", "object": "profile-A", "operation": "DELETE",
+            "expected": "403", "observed": "connection reset", "persisted": "unknown",
+            "result": "inconclusive",
+        }, {
+            "id": "AUTHZ-005", "actor": "B", "object": "profile-A", "operation": "EXPORT",
+            "expected": "403", "observed": "test account unavailable", "persisted": "unknown",
+            "result": "blocked",
+        }]
+        md = uat_matrix.render(rows)
+        self.assertIn("ran (pass + fail + inconclusive): 3", md)
+        self.assertIn("passed: 1", md)
+        self.assertIn("failed: 1", md)
+        self.assertIn("inconclusive: 1", md)
+        self.assertIn("blocked: 1", md)
+        self.assertIn("untested: 1", md)
 
     def test_write_appends_and_preserves_prior_file(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -140,7 +158,7 @@ class UatMatrixTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 0)
             text = out.read_text(encoding="utf-8")
             self.assertIn("| AUTHZ-001 |", text)
-            self.assertIn("ran: 2", text)
+            self.assertIn("ran (pass + fail + inconclusive): 2", text)
 
 
 class CollectorProjectRootsTests(unittest.TestCase):

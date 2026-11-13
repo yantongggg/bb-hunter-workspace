@@ -1,0 +1,53 @@
+{
+  "schema": "bbintel.competition_rehearsal_receipt.v1",
+  "run_id": "MTC-TODOMVC-001",
+  "executed_utc": "2026-11-06T00:07:17Z",
+  "application": "Playwright TodoMVC public training demo",
+  "authorization": "Public browser-training fixture; isolated owned localStorage context; no load, destructive or cross-user testing",
+  "environment": "Google Chrome 156 headless; 1280x800 and 375x812 viewports",
+  "planning_order": [
+    "RUN_INITIALIZED",
+    "TEST_PLAN_RECORDED",
+    "TEST_DESIGN_RECORDED",
+    "PLANNING_BASELINE_FROZEN",
+    "TEST_EXECUTED"
+  ],
+  "planning_baseline": {
+    "status": "FROZEN",
+    "integrity": "PASS",
+    "plan_sha256": "4fd28c4638cd18f55852a72eddb918a9b00cc753b06766709c1bc9b3c2019b99",
+    "design_sha256": "ea0b75865cae40d4946891a96c693433a16d5cb3392ffc757287e4bf893d0d63"
+  },
+  "results": {
+    "designed": 4,
+    "verified": 4,
+    "PASS": 4,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "INCONCLUSIVE": 0,
+    "reproduced_defects": 0,
+    "nonfunctional_observations": 1,
+    "readiness_categories_after_fix": 6
+  },
+  "tested_risks": [
+    "empty and whitespace-only task values",
+    "Unicode text and active-state persistence across reload",
+    "keyboard-only completion and filtering",
+    "375x812 responsive layout without horizontal document overflow"
+  ],
+  "release_recommendation": "CONDITIONAL-GO",
+  "confidence": "Moderate for the four tested client-side behaviors only",
+  "external_evidence_hashes": {
+    "browser_results_json": "c2c233ede3bd858c7e8b2649c73b91436b514f0c678bf528c6036730c245b6d3",
+    "run_json": "fafd9d96cc8a8070588da151062c41786557156728bd7202a96dfe930449bb03",
+    "competition_report_md": "b1ab194ad446042645ba4d51ecb5bd39dacb6b818420f2384be0ab86bbeba5e9",
+    "mobile_screenshot_png": "4e4bc3cf6ee502a6d6c45c942b624f2e33f0074984b0c647d25ce19ae91a4f3c"
+  },
+  "observed_tool_failure": "Before the fix, a verified 4/4 clean run was held at 5/6 readiness because execution_and_bug_reporting required a reproduced defect even when no case failed.",
+  "fix_verification": "After candidate 1d8776a, the same unchanged run reports 6/6 readiness; a separate regression test keeps a verified FAIL without a reproduced defect INCONCLUSIVE.",
+  "limitations": [
+    "The rehearsal was intentionally short and did not reach the deadline-based finalize window",
+    "Other browsers, assistive technologies, concurrency, storage exhaustion and server behavior were not tested",
+    "External detailed artifacts remain in the authorised local lab and are represented here by hashes only"
+  ]
+}

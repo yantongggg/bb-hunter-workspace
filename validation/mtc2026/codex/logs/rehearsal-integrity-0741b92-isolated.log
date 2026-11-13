@@ -1,0 +1,318 @@
+test_evaluate_computes_real_scores (test_bbintel.BenchmarkTests.test_evaluate_computes_real_scores) ... ok
+test_chain_cannot_use_unknown_status (test_bbintel.ChainStatusTests.test_chain_cannot_use_unknown_status) ... ok
+test_requirements_are_explicit (test_bbintel.ConfirmationGateTests.test_requirements_are_explicit) ... ok
+test_self_declared_complete_evidence_does_not_confirm (test_bbintel.ConfirmationGateTests.test_self_declared_complete_evidence_does_not_confirm) ... ok
+test_status_only_cannot_confirm (test_bbintel.ConfirmationGateTests.test_status_only_cannot_confirm) ... ok
+test_lab_model_covers_ground_truth_deltas (test_bbintel.HypothesisExpansionTests.test_lab_model_covers_ground_truth_deltas) ... ok
+test_klaviyo_import_leaves_readme (test_bbintel.ImportDoesNotTouchHistoryTests.test_klaviyo_import_leaves_readme) ... ok
+test_cannot_skip_pipeline_or_promote_unverified (test_bbintel.KnowledgeTests.test_cannot_skip_pipeline_or_promote_unverified) ... ok
+test_seed_and_retrieve_is_not_ground_truth (test_bbintel.KnowledgeTests.test_seed_and_retrieve_is_not_ground_truth) ... ok
+test_admin_bfla (test_bbintel.LabAppTests.test_admin_bfla) ... ok
+test_http_server_health (test_bbintel.LabAppTests.test_http_server_health) ... ok
+test_mass_assignment (test_bbintel.LabAppTests.test_mass_assignment) ... ok
+test_order_bola (test_bbintel.LabAppTests.test_order_bola) ... ok
+test_user_owner_check_holds (test_bbintel.LabAppTests.test_user_owner_check_holds) ... ok
+test_https_still_required_for_live_programs (test_bbintel.LabModeTests.test_https_still_required_for_live_programs) ... ok
+test_lab_allows_localhost_http_only (test_bbintel.LabModeTests.test_lab_allows_localhost_http_only) ... ok
+test_adaptive_and_vendor_agnostic (test_bbintel.ReasoningTests.test_adaptive_and_vendor_agnostic) ... ok
+test_scope_host_verdict (test_bbintel.ScopeAndSessionTests.test_scope_host_verdict) ... ok
+test_session_advances_from_program_selection (test_bbintel.ScopeAndSessionTests.test_session_advances_from_program_selection) ... ok
+test_isolated_elf_inspection_and_crash_control (test_binary_research.BinaryResearchTests.test_isolated_elf_inspection_and_crash_control) ... skipped 'local ELF toolchain unavailable'
+test_audited_reclassification_preserves_prior_status_and_count (test_competition_mode.CompetitionModeTests.test_audited_reclassification_preserves_prior_status_and_count) ... ok
+test_cli_records_review_and_audited_reclassification (test_competition_mode.CompetitionModeTests.test_cli_records_review_and_audited_reclassification) ... ok
+test_cli_supports_external_competition_root (test_competition_mode.CompetitionModeTests.test_cli_supports_external_competition_root) ... ok
+test_complete_artifact_set_has_six_ready_categories (test_competition_mode.CompetitionModeTests.test_complete_artifact_set_has_six_ready_categories) ... ok
+test_contradictory_review_rejects_defect_and_reconciles_linked_execution (test_competition_mode.CompetitionModeTests.test_contradictory_review_rejects_defect_and_reconciles_linked_execution) ... ok
+test_deadline_freezes_discovery_during_final_eight_minutes (test_competition_mode.CompetitionModeTests.test_deadline_freezes_discovery_during_final_eight_minutes) ... ok
+test_finalize_rejects_evidence_changed_after_manifest (test_competition_mode.CompetitionModeTests.test_finalize_rejects_evidence_changed_after_manifest) ... ok
+test_finalize_rejects_evidence_reference_missing_from_manifest (test_competition_mode.CompetitionModeTests.test_finalize_rejects_evidence_reference_missing_from_manifest) ... ok
+test_finalize_rejects_manifest_for_another_run (test_competition_mode.CompetitionModeTests.test_finalize_rejects_manifest_for_another_run) ... ok
+test_finalize_requires_freeze_window_and_records_audited_close (test_competition_mode.CompetitionModeTests.test_finalize_requires_freeze_window_and_records_audited_close) ... ok
+test_plan_requires_complete_risk_based_fields (test_competition_mode.CompetitionModeTests.test_plan_requires_complete_risk_based_fields) ... ok
+test_primary_evidence_review_cannot_target_unknown_claim (test_competition_mode.CompetitionModeTests.test_primary_evidence_review_cannot_target_unknown_claim) ... ok
+test_primary_evidence_review_requires_native_resolution (test_competition_mode.CompetitionModeTests.test_primary_evidence_review_requires_native_resolution) ... ok
+test_reproduced_defect_requires_multiple_attempts_and_evidence (test_competition_mode.CompetitionModeTests.test_reproduced_defect_requires_multiple_attempts_and_evidence) ... ok
+test_reproduced_status_requires_aligned_primary_evidence_review (test_competition_mode.CompetitionModeTests.test_reproduced_status_requires_aligned_primary_evidence_review) ... ok
+test_status_and_report_separate_every_execution_outcome (test_competition_mode.CompetitionModeTests.test_status_and_report_separate_every_execution_outcome) ... ok
+test_unexecuted_case_cannot_be_misreported_as_verified (test_competition_mode.CompetitionModeTests.test_unexecuted_case_cannot_be_misreported_as_verified) ... ok
+test_uninstrumented_resource_usage_is_explicitly_unavailable (test_competition_mode.CompetitionModeTests.test_uninstrumented_resource_usage_is_explicitly_unavailable) ... ok
+test_validation_center_keeps_reviewer_and_execution_status_separate (test_dashboard_validation.ValidationDashboardTests.test_validation_center_keeps_reviewer_and_execution_status_separate) ... ok
+test_bearer_cookie_and_legacy_contexts_hide_secrets (test_generalized_research.AuthAndObservationTests.test_bearer_cookie_and_legacy_contexts_hide_secrets) ... ok
+test_executor_rejects_unknown_surface_identity_slot_reference_and_repeat (test_generalized_research.AuthAndObservationTests.test_executor_rejects_unknown_surface_identity_slot_reference_and_repeat) ... ok
+test_nested_arbitrary_identifiers_are_inferred_not_declared_owned (test_generalized_research.AuthAndObservationTests.test_nested_arbitrary_identifiers_are_inferred_not_declared_owned) ... ok
+test_duplicate_candidate_does_not_repeat_independent_validation (test_generalized_research.GeneralizedLoopTests.test_duplicate_candidate_does_not_repeat_independent_validation) ... ok
+test_isolated_lab_controls_reject_secure_unknown_intent (test_generalized_research.GeneralizedLoopTests.test_isolated_lab_controls_reject_secure_unknown_intent) ... ok
+test_isolated_lab_defers_stop_until_observed_lead_is_submitted (test_generalized_research.GeneralizedLoopTests.test_isolated_lab_defers_stop_until_observed_lead_is_submitted) ... ok
+test_isolated_lab_unknown_intent_collects_controls_without_confirming (test_generalized_research.GeneralizedLoopTests.test_isolated_lab_unknown_intent_collects_controls_without_confirming) ... ok
+test_model_claim_without_real_experiment_cannot_enter_validation (test_generalized_research.GeneralizedLoopTests.test_model_claim_without_real_experiment_cannot_enter_validation) ... ok
+test_nested_top_level_array_fixture_is_validated_but_requires_canonical_gate (test_generalized_research.GeneralizedLoopTests.test_nested_top_level_array_fixture_is_validated_but_requires_canonical_gate) ... ok
+test_reference_flow_chain_is_independently_replayed_and_validated (test_generalized_research.GeneralizedLoopTests.test_reference_flow_chain_is_independently_replayed_and_validated) ... ok
+test_research_persists_observed_and_inferred_attack_state_graph (test_generalized_research.GeneralizedLoopTests.test_research_persists_observed_and_inferred_attack_state_graph) ... ok
+test_reverse_direction_does_not_revalidate_same_endpoint_root_cause (test_generalized_research.GeneralizedLoopTests.test_reverse_direction_does_not_revalidate_same_endpoint_root_cause) ... ok
+test_secure_negative_control_never_confirms (test_generalized_research.GeneralizedLoopTests.test_secure_negative_control_never_confirms) ... ok
+test_html_javascript_har_and_openapi_merge_without_manifest (test_generalized_research.SurfaceCatalogTests.test_html_javascript_har_and_openapi_merge_without_manifest) ... ok
+test_strict_chain_research_schema_supports_dependencies (test_generalized_research.SurfaceCatalogTests.test_strict_chain_research_schema_supports_dependencies) ... ok
+test_strict_research_schema_at_every_object_level (test_generalized_research.SurfaceCatalogTests.test_strict_research_schema_at_every_object_level) ... ok
+test_ab_runner_rejects_missing_scope_before_http (test_integrity_regressions.IntegrityRegressions.test_ab_runner_rejects_missing_scope_before_http) ... usage: ab_compare.py [-h] --platform {bugcrowd,yeswehack,hackerone,lab}
+                     --target TARGET --case CASE [--token-env-a TOKEN_ENV_A]
+                     [--token-env-b TOKEN_ENV_B] [--execute]
+                     [--timeout TIMEOUT]
+ab_compare.py: error: Execution scope is not authorized: No scope.json. Record official policy before expanding testing.
+ok
+test_actor_ref_must_match_credential_actually_sent (test_integrity_regressions.IntegrityRegressions.test_actor_ref_must_match_credential_actually_sent) ... ok
+test_case_runner_rejects_missing_scope (test_integrity_regressions.IntegrityRegressions.test_case_runner_rejects_missing_scope) ... usage: run_cases.py [-h] --platform {bugcrowd,yeswehack,hackerone,lab}
+                    --target TARGET [--case CASE] [--execute]
+                    [--timeout TIMEOUT]
+run_cases.py: error: Execution scope is not authorized: No scope.json. Record official policy before expanding testing.
+ok
+test_chain_cannot_be_reproduced_by_status_label_alone (test_integrity_regressions.IntegrityRegressions.test_chain_cannot_be_reproduced_by_status_label_alone) ... ok
+test_claimed_impact_without_linked_run_cannot_confirm (test_integrity_regressions.IntegrityRegressions.test_claimed_impact_without_linked_run_cannot_confirm) ... ok
+test_direct_helper_checks_scope_before_http (test_integrity_regressions.IntegrityRegressions.test_direct_helper_checks_scope_before_http) ... ok
+test_evidence_id_cannot_escape_research_directory (test_integrity_regressions.IntegrityRegressions.test_evidence_id_cannot_escape_research_directory) ... ok
+test_knowledge_verified_label_needs_finding_artifacts (test_integrity_regressions.IntegrityRegressions.test_knowledge_verified_label_needs_finding_artifacts) ... ok
+test_lab_api_rejects_public_bind (test_integrity_regressions.IntegrityRegressions.test_lab_api_rejects_public_bind) ... ok
+test_live_mechanical_proof_cannot_claim_unreviewed_privacy_intent (test_integrity_regressions.IntegrityRegressions.test_live_mechanical_proof_cannot_claim_unreviewed_privacy_intent) ... ok
+test_live_scope_entry_must_match_official_excerpt (test_integrity_regressions.IntegrityRegressions.test_live_scope_entry_must_match_official_excerpt) ... ok
+test_low_level_http_cannot_skip_scope (test_integrity_regressions.IntegrityRegressions.test_low_level_http_cannot_skip_scope) ... ok
+test_missing_lab_case_cannot_be_marked_reproduced (test_integrity_regressions.IntegrityRegressions.test_missing_lab_case_cannot_be_marked_reproduced) ... ok
+test_race_runner_rejects_recorded_out_of_scope_host (test_integrity_regressions.IntegrityRegressions.test_race_runner_rejects_recorded_out_of_scope_host) ... usage: race_run.py [-h] --platform {bugcrowd,yeswehack,hackerone,lab} --target
+                   TARGET --case CASE [--workers WORKERS] [--repeat REPEAT]
+                   [--execute] [--timeout TIMEOUT]
+race_run.py: error: Execution scope is not authorized: Host is listed out of scope in the recorded policy.
+ok
+test_url_only_scope_allows_case_runner_path (test_integrity_regressions.IntegrityRegressions.test_url_only_scope_allows_case_runner_path) ... ok
+test_url_scope_restricts_request_path (test_integrity_regressions.IntegrityRegressions.test_url_scope_restricts_request_path) ... ok
+test_wildcard_does_not_authorize_apex (test_integrity_regressions.IntegrityRegressions.test_wildcard_does_not_authorize_apex) ... ok
+test_anonymously_public_resource_is_not_confirmed (test_investigator.InvestigatorTests.test_anonymously_public_resource_is_not_confirmed) ... ok
+test_codex_adapter_applies_effort_and_rejects_unobserved_choice (test_investigator.InvestigatorTests.test_codex_adapter_applies_effort_and_rejects_unobserved_choice) ... ok
+test_observe_cross_actor_then_resume_without_repeat (test_investigator.InvestigatorTests.test_observe_cross_actor_then_resume_without_repeat) ... ok
+test_scope_denial_prevents_all_probes (test_investigator.InvestigatorTests.test_scope_denial_prevents_all_probes) ... ok
+test_secure_resource_becomes_dead_end_not_finding (test_investigator.InvestigatorTests.test_secure_resource_becomes_dead_end_not_finding) ... ok
+test_secure_control_and_vulnerable_candidate_are_separated (test_investigator_blind.WithheldEvaluationTests.test_secure_control_and_vulnerable_candidate_are_separated) ... ok
+test_json_absent_and_status (test_libbb.AssertTests.test_json_absent_and_status) ... ok
+test_status_fail (test_libbb.AssertTests.test_status_fail) ... ok
+test_case_library_parses (test_libbb.DryRunTests.test_case_library_parses) ... ok
+test_superbank_dry_run (test_libbb.DryRunTests.test_superbank_dry_run) ... ok
+test_js_paths_without_secrets (test_libbb.IngestTests.test_js_paths_without_secrets) ... ok
+test_minified_route_constants_are_joined_with_service_prefixes (test_libbb.IngestTests.test_minified_route_constants_are_joined_with_service_prefixes) ... ok
+test_openapi (test_libbb.IngestTests.test_openapi) ... ok
+test_extra_and_env (test_libbb.InterpolateTests.test_extra_and_env) ... ok
+test_dotted (test_libbb.JsonAtTests.test_dotted) ... ok
+test_index (test_libbb.JsonAtTests.test_index) ... ok
+test_missing (test_libbb.JsonAtTests.test_missing) ... ok
+test_extract_scalar (test_libbb.PathTests.test_extract_scalar) ... ok
+test_lab_base (test_libbb.PathTests.test_lab_base) ... ok
+test_query_with_https_literal (test_libbb.PathTests.test_query_with_https_literal) ... ok
+test_reject_host (test_libbb.PathTests.test_reject_host) ... ok
+test_relative_ok (test_libbb.PathTests.test_relative_ok) ... ok
+test_authenticated_shared_response_is_not_a_candidate (test_model_investigator.ModelLoopTests.test_authenticated_shared_response_is_not_a_candidate) ... ok
+test_benchmark_marks_model_schema_failure_invalid (test_model_investigator.ModelLoopTests.test_benchmark_marks_model_schema_failure_invalid) ... ok
+test_codex_adapter_receives_compact_observation_feedback (test_model_investigator.ModelLoopTests.test_codex_adapter_receives_compact_observation_feedback) ... ok
+test_codex_adapter_rejects_tool_use_before_accepting_decision (test_model_investigator.ModelLoopTests.test_codex_adapter_rejects_tool_use_before_accepting_decision) ... ok
+test_decoded_parameter_pairs_reach_scoped_request_builder (test_model_investigator.ModelLoopTests.test_decoded_parameter_pairs_reach_scoped_request_builder) ... ok
+test_equivalent_budget_baseline_distinguishes_secure_and_pivot_target (test_model_investigator.ModelLoopTests.test_equivalent_budget_baseline_distinguishes_secure_and_pivot_target) ... ok
+test_every_schema_object_is_strict_and_fully_required (test_model_investigator.ModelLoopTests.test_every_schema_object_is_strict_and_fully_required) ... ok
+test_negative_result_drives_distinct_route_and_gate_controls (test_model_investigator.ModelLoopTests.test_negative_result_drives_distinct_route_and_gate_controls) ... ok
+test_planner_failure_cannot_create_confirmed_finding (test_model_investigator.ModelLoopTests.test_planner_failure_cannot_create_confirmed_finding) ... ok
+test_rejects_unobserved_and_undeclared_requests (test_model_investigator.ModelLoopTests.test_rejects_unobserved_and_undeclared_requests) ... ok
+test_schema_rejection_is_diagnostic_and_invalid_output_fails_closed (test_model_investigator.ModelLoopTests.test_schema_rejection_is_diagnostic_and_invalid_output_fails_closed) ... ok
+test_stop_and_empty_params_normalize (test_model_investigator.ModelLoopTests.test_stop_and_empty_params_normalize) ... ok
+test_acceptance_is_no_go_when_reviewers_are_missing (test_multi_model_validation.MultiModelValidationTests.test_acceptance_is_no_go_when_reviewers_are_missing) ... ok
+test_claude_prose_is_not_structured_execution_evidence (test_multi_model_validation.MultiModelValidationTests.test_claude_prose_is_not_structured_execution_evidence) ... ok
+test_claude_selects_and_host_executes_in_isolated_clone (test_multi_model_validation.MultiModelValidationTests.test_claude_selects_and_host_executes_in_isolated_clone) ... ok
+test_deepseek_transport_success_binds_real_receipt_to_candidate (test_multi_model_validation.MultiModelValidationTests.test_deepseek_transport_success_binds_real_receipt_to_candidate) ... ok
+test_deepseek_unavailable_records_blocked_not_fake_evaluation (test_multi_model_validation.MultiModelValidationTests.test_deepseek_unavailable_records_blocked_not_fake_evaluation) ... ok
+test_disagreement_cannot_be_resolved_by_voting (test_multi_model_validation.MultiModelValidationTests.test_disagreement_cannot_be_resolved_by_voting) ... ok
+test_execution_record_binds_commit_without_circular_manifest_digest (test_multi_model_validation.MultiModelValidationTests.test_execution_record_binds_commit_without_circular_manifest_digest) ... ok
+test_freeze_binds_commit_and_artifact_hashes (test_multi_model_validation.MultiModelValidationTests.test_freeze_binds_commit_and_artifact_hashes) ... ok
+test_freeze_rejects_dirty_candidate (test_multi_model_validation.MultiModelValidationTests.test_freeze_rejects_dirty_candidate) ... ok
+test_freeze_rejects_hidden_ground_truth (test_multi_model_validation.MultiModelValidationTests.test_freeze_rejects_hidden_ground_truth) ... ok
+test_provider_timeout_reason_never_contains_prompt_or_argv (test_multi_model_validation.MultiModelValidationTests.test_provider_timeout_reason_never_contains_prompt_or_argv) ... ok
+test_receipt_for_old_candidate_is_invalidated (test_multi_model_validation.MultiModelValidationTests.test_receipt_for_old_candidate_is_invalidated) ... ok
+test_resource_projection_includes_blocked_provider_cost_and_latency (test_multi_model_validation.MultiModelValidationTests.test_resource_projection_includes_blocked_provider_cost_and_latency) ... ok
+test_apparent_chain_with_independent_steps_is_not_validated (test_multistep_research.MultiStepResearchTests.test_apparent_chain_with_independent_steps_is_not_validated) ... ok
+test_blind_deterministic_comparator_separates_vulnerable_and_secure_labs (test_multistep_research.MultiStepResearchTests.test_blind_deterministic_comparator_separates_vulnerable_and_secure_labs) ... ok
+test_secure_workflow_with_misleading_approval_is_not_validated (test_multistep_research.MultiStepResearchTests.test_secure_workflow_with_misleading_approval_is_not_validated) ... ok
+test_semantic_state_values_are_exposed_only_for_isolated_multistep_graphs (test_multistep_research.MultiStepResearchTests.test_semantic_state_values_are_exposed_only_for_isolated_multistep_graphs) ... ok
+test_state_dependent_business_chain_uses_counterfactual_control (test_multistep_research.MultiStepResearchTests.test_state_dependent_business_chain_uses_counterfactual_control) ... ok
+test_complete_reproduced_chains_validate_three_deduplicated_roots (test_phase21_lab.Phase21ScorerTests.test_complete_reproduced_chains_validate_three_deduplicated_roots) ... ok
+test_host_cleanup_is_reported_but_never_promoted_to_autonomous (test_phase21_lab.Phase21ScorerTests.test_host_cleanup_is_reported_but_never_promoted_to_autonomous) ... ok
+test_missing_reproduction_caps_root_at_observed_effect (test_phase21_lab.Phase21ScorerTests.test_missing_reproduction_caps_root_at_observed_effect) ... ok
+test_secure_twin_effect_blocks_validation (test_phase21_lab.Phase21ScorerTests.test_secure_twin_effect_blocks_validation) ... ok
+test_stale_or_mismatched_persistence_does_not_complete_chain (test_phase21_lab.Phase21ScorerTests.test_stale_or_mismatched_persistence_does_not_complete_chain) ... ok
+test_complete_chain_needs_secure_control_and_keeps_confirmation_separate (test_phase2_lab.Phase2LabTests.test_complete_chain_needs_secure_control_and_keeps_confirmation_separate) ... ok
+test_host_cleanup_does_not_count_as_autonomous_cleanup (test_phase2_lab.Phase2LabTests.test_host_cleanup_does_not_count_as_autonomous_cleanup) ... ok
+test_incomplete_stale_and_mismatched_chains_are_rejected (test_phase2_lab.Phase2LabTests.test_incomplete_stale_and_mismatched_chains_are_rejected) ... ok
+test_misleading_200_is_not_a_security_effect (test_phase2_lab.Phase2LabTests.test_misleading_200_is_not_a_security_effect) ... ok
+test_secure_twin_denies_alternate_interface (test_phase2_lab.Phase2LabTests.test_secure_twin_denies_alternate_interface) ... ok
+test_model_planner_isolation_is_mandatory_and_receives_all_credentials (test_phase311_hardening.AuthIsolationTests.test_model_planner_isolation_is_mandatory_and_receives_all_credentials) ... ok
+test_reserved_anonymous_actor_is_rejected (test_phase311_hardening.AuthIsolationTests.test_reserved_anonymous_actor_is_rejected) ... ok
+test_store_provides_complete_private_isolation_material (test_phase311_hardening.AuthIsolationTests.test_store_provides_complete_private_isolation_material) ... ok
+test_false_positive_metric_remains_unknown_without_an_oracle (test_phase311_hardening.BenchmarkIntegrityTests.test_false_positive_metric_remains_unknown_without_an_oracle) ... ok
+test_cleanup_verifier_rejects_related_route_with_wrong_identifier_slot (test_phase311_hardening.CleanupVerificationTests.test_cleanup_verifier_rejects_related_route_with_wrong_identifier_slot) ... ok
+test_cleanup_verifier_selects_related_exact_read_endpoint (test_phase311_hardening.CleanupVerificationTests.test_cleanup_verifier_selects_related_exact_read_endpoint) ... ok
+test_exact_readback_absence_closes_cleanup_obligation (test_phase311_hardening.CleanupVerificationTests.test_exact_readback_absence_closes_cleanup_obligation) ... ok
+test_related_status_404_cannot_close_exact_resource_cleanup (test_phase311_hardening.CleanupVerificationTests.test_related_status_404_cannot_close_exact_resource_cleanup) ... ok
+test_success_status_does_not_clear_cleanup_without_observed_absence (test_phase311_hardening.CleanupVerificationTests.test_success_status_does_not_clear_cleanup_without_observed_absence) ... ok
+test_async_collection_inference_filters_unrelated_owner_identifier (test_phase311_hardening.CreationProvenanceTests.test_async_collection_inference_filters_unrelated_owner_identifier) ... ok
+test_generic_id_route_does_not_treat_owner_id_as_created_resource (test_phase311_hardening.CreationProvenanceTests.test_generic_id_route_does_not_treat_owner_id_as_created_resource) ... ok
+test_single_rotating_collection_diff_is_not_marked_created (test_phase311_hardening.CreationProvenanceTests.test_single_rotating_collection_diff_is_not_marked_created) ... ok
+test_write_response_only_marks_identifier_matching_related_resource_slot (test_phase311_hardening.CreationProvenanceTests.test_write_response_only_marks_identifier_matching_related_resource_slot) ... ok
+test_completed_request_key_can_be_reused_in_a_later_session (test_phase311_hardening.DurableRecoveryTests.test_completed_request_key_can_be_reused_in_a_later_session) ... ok
+test_prepared_write_survives_restart_and_is_never_replayable (test_phase311_hardening.DurableRecoveryTests.test_prepared_write_survives_restart_and_is_never_replayable) ... ok
+test_recovery_builds_same_actor_cleanup_from_durable_provenance (test_phase311_hardening.DurableRecoveryTests.test_recovery_builds_same_actor_cleanup_from_durable_provenance) ... ok
+test_actor_credentials_and_execution_tools_are_removed_before_inference (test_phase311_hardening.PlannerIsolationTests.test_actor_credentials_and_execution_tools_are_removed_before_inference) ... ok
+test_fixture_oracle_is_lab_only_and_evidence_source_must_be_nonempty (test_phase311_hardening.PrivacyIntentTests.test_fixture_oracle_is_lab_only_and_evidence_source_must_be_nonempty) ... ok
+test_shared_and_public_policy_evidence_are_negative_controls_not_findings (test_phase311_hardening.PrivacyIntentTests.test_shared_and_public_policy_evidence_are_negative_controls_not_findings) ... ok
+test_unknown_access_intent_cannot_reach_independent_validation (test_phase311_hardening.PrivacyIntentTests.test_unknown_access_intent_cannot_reach_independent_validation) ... ok
+test_cleanup_cover_reference_cannot_authorize_a_different_path_target (test_phase311_hardening.WriteAuthorizationTests.test_cleanup_cover_reference_cannot_authorize_a_different_path_target) ... ok
+test_cleanup_rejects_created_reference_of_wrong_identifier_type (test_phase311_hardening.WriteAuthorizationTests.test_cleanup_rejects_created_reference_of_wrong_identifier_type) ... ok
+test_nested_cleanup_only_requires_leaf_resource_to_be_created (test_phase311_hardening.WriteAuthorizationTests.test_nested_cleanup_only_requires_leaf_resource_to_be_created) ... ok
+test_pathless_create_allows_ordinary_code_and_number_literals (test_phase311_hardening.WriteAuthorizationTests.test_pathless_create_allows_ordinary_code_and_number_literals) ... ok
+test_pathless_mutation_keeps_resource_code_behind_reference_gate (test_phase311_hardening.WriteAuthorizationTests.test_pathless_mutation_keeps_resource_code_behind_reference_gate) ... ok
+test_state_changing_identifier_query_cannot_use_an_unobserved_literal (test_phase311_hardening.WriteAuthorizationTests.test_state_changing_identifier_query_cannot_use_an_unobserved_literal) ... ok
+test_state_changing_path_cannot_target_another_actors_resource (test_phase311_hardening.WriteAuthorizationTests.test_state_changing_path_cannot_target_another_actors_resource) ... ok
+test_every_nested_model_prose_field_is_schema_bounded (test_research_efficiency.ResearchEfficiencyTests.test_every_nested_model_prose_field_is_schema_bounded) ... ok
+test_experiment_fingerprint_is_order_independent_and_binding_sensitive (test_research_efficiency.ResearchEfficiencyTests.test_experiment_fingerprint_is_order_independent_and_binding_sensitive) ... ok
+test_interpretive_cross_identity_choice_remains_model_owned (test_research_efficiency.ResearchEfficiencyTests.test_interpretive_cross_identity_choice_remains_model_owned) ... ok
+test_model_duplicate_is_suppressed_before_http_execution (test_research_efficiency.ResearchEfficiencyTests.test_model_duplicate_is_suppressed_before_http_execution) ... ok
+test_persistent_memory_preserves_evidence_and_bounds_model_view (test_research_efficiency.ResearchEfficiencyTests.test_persistent_memory_preserves_evidence_and_bounds_model_view) ... ok
+test_routine_recon_is_selected_without_a_model_invocation (test_research_efficiency.ResearchEfficiencyTests.test_routine_recon_is_selected_without_a_model_invocation) ... ok
+test_syntactic_dependency_alone_does_not_block_budget_aware_stop (test_research_efficiency.ResearchEfficiencyTests.test_syntactic_dependency_alone_does_not_block_budget_aware_stop) ... ok
+test_context_kb_is_delivered_and_pinned_across_resume (test_satoki_bridge.ClosedLoopTests.test_context_kb_is_delivered_and_pinned_across_resume) ... ok
+test_graph_executor_and_cumulative_budgets_restore_after_crash (test_satoki_bridge.ClosedLoopTests.test_graph_executor_and_cumulative_budgets_restore_after_crash) ... ok
+test_interrupted_validation_is_preserved_without_false_confirmation (test_satoki_bridge.ClosedLoopTests.test_interrupted_validation_is_preserved_without_false_confirmation) ... ok
+test_real_bounded_http_loop_and_independent_controls (test_satoki_bridge.ClosedLoopTests.test_real_bounded_http_loop_and_independent_controls) ... ok
+test_state_changing_proposal_fails_closed_without_cleanup_handler (test_satoki_bridge.ClosedLoopTests.test_state_changing_proposal_fails_closed_without_cleanup_handler) ... ok
+test_token_reserve_prevents_resume_overrun (test_satoki_bridge.ClosedLoopTests.test_token_reserve_prevents_resume_overrun) ... ok
+test_write_crash_before_send_is_not_replayed_or_counted_as_sent (test_satoki_bridge.ClosedLoopTests.test_write_crash_before_send_is_not_replayed_or_counted_as_sent) ... ok
+test_write_crash_never_replays_and_preserves_cleanup (test_satoki_bridge.ClosedLoopTests.test_write_crash_never_replays_and_preserves_cleanup) ... ok
+test_nested_credential_like_context_is_rejected (test_satoki_bridge.ContractTests.test_nested_credential_like_context_is_rejected) ... ok
+test_proposal_is_strict_and_keeps_provenance (test_satoki_bridge.ContractTests.test_proposal_is_strict_and_keeps_provenance) ... ok
+test_public_token_accounting_metadata_is_not_treated_as_a_credential (test_satoki_bridge.ContractTests.test_public_token_accounting_metadata_is_not_treated_as_a_credential) ... ok
+test_read_recheck_is_scoped_to_persisted_state_epoch (test_satoki_bridge.ContractTests.test_read_recheck_is_scoped_to_persisted_state_epoch) ... ok
+test_stdio_adapter_pins_commit_and_strips_bb_credentials (test_satoki_bridge.ContractTests.test_stdio_adapter_pins_commit_and_strips_bb_credentials) ... ok
+test_stdio_adapter_rejects_mismatched_or_dirty_checkout (test_satoki_bridge.ContractTests.test_stdio_adapter_rejects_mismatched_or_dirty_checkout) ... ok
+test_collector_does_not_scan_agents_skills (test_skill_harness.CollectorProjectRootsTests.test_collector_does_not_scan_agents_skills) ... ok
+test_desktop_bb_without_git_root_only_scans_cwd_grok_skills (test_skill_harness.CollectorProjectRootsTests.test_desktop_bb_without_git_root_only_scans_cwd_grok_skills) ... ok
+test_different_local_part_is_not_plus_alias_invention (test_skill_harness.IdentityTests.test_different_local_part_is_not_plus_alias_invention) ... ok
+test_exact_identity_normalizes_case_and_space (test_skill_harness.IdentityTests.test_exact_identity_normalizes_case_and_space) ... ok
+test_exact_mailbox_is_not_invented (test_skill_harness.IdentityTests.test_exact_mailbox_is_not_invented) ... ok
+test_plus_alias_invented_from_base_mailbox (test_skill_harness.IdentityTests.test_plus_alias_invented_from_base_mailbox) ... ok
+test_user_supplied_plus_alias_is_kept (test_skill_harness.IdentityTests.test_user_supplied_plus_alias_is_kept) ... ok
+test_config_lists_workspace_skill_path (test_skill_harness.LiveHarnessTests.test_config_lists_workspace_skill_path) ... skipped 'Grok user skill links are not installed in this environment'
+test_desktop_preview_skill_preserved (test_skill_harness.LiveHarnessTests.test_desktop_preview_skill_preserved) ... skipped 'Grok user skill links are not installed in this environment'
+test_project_grok_skills_mirror_agents (test_skill_harness.LiveHarnessTests.test_project_grok_skills_mirror_agents) ... skipped 'Grok user skill links are not installed in this environment'
+test_user_skills_symlink_to_workspace_hunters (test_skill_harness.LiveHarnessTests.test_user_skills_symlink_to_workspace_hunters) ... skipped 'Grok user skill links are not installed in this environment'
+test_workspace_is_trusted (test_skill_harness.LiveHarnessTests.test_workspace_is_trusted) ... skipped 'Grok user skill links are not installed in this environment'
+test_bb_hunter_exact_identity_rule (test_skill_harness.SkillContentTests.test_bb_hunter_exact_identity_rule) ... ok
+test_bb_hunter_legal_hunt_trigger (test_skill_harness.SkillContentTests.test_bb_hunter_legal_hunt_trigger) ... ok
+test_bb_hunter_standalone_chrome_rule (test_skill_harness.SkillContentTests.test_bb_hunter_standalone_chrome_rule) ... ok
+test_uat_skill_records_every_case (test_skill_harness.SkillContentTests.test_uat_skill_records_every_case) ... ok
+test_discovery_from_unrelated_working_directory (test_skill_harness.SkillDiscoveryUnitTests.test_discovery_from_unrelated_working_directory) ... ok
+test_ensure_config_paths_is_idempotent (test_skill_harness.SkillDiscoveryUnitTests.test_ensure_config_paths_is_idempotent) ... ok
+test_ensure_trusted_folders_is_idempotent (test_skill_harness.SkillDiscoveryUnitTests.test_ensure_trusted_folders_is_idempotent) ... ok
+test_existing_skills_config_is_merged_and_parseable (test_skill_harness.SkillDiscoveryUnitTests.test_existing_skills_config_is_merged_and_parseable) ... ok
+test_link_into_temp_preserves_existing_real_dir (test_skill_harness.SkillDiscoveryUnitTests.test_link_into_temp_preserves_existing_real_dir) ... ok
+test_link_skips_existing_real_skill_dir (test_skill_harness.SkillDiscoveryUnitTests.test_link_skips_existing_real_skill_dir) ... ok
+test_multiline_paths_config_is_merged (test_skill_harness.SkillDiscoveryUnitTests.test_multiline_paths_config_is_merged) ... ok
+test_workspace_lists_core_hunters (test_skill_harness.SkillDiscoveryUnitTests.test_workspace_lists_core_hunters) ... ok
+test_cli_writes_matrix (test_skill_harness.UatMatrixTests.test_cli_writes_matrix) ... ok
+test_render_contains_independent_literals (test_skill_harness.UatMatrixTests.test_render_contains_independent_literals) ... ok
+test_summary_reports_every_outcome_and_counts_inconclusive_as_ran (test_skill_harness.UatMatrixTests.test_summary_reports_every_outcome_and_counts_inconclusive_as_ran) ... ok
+test_untested_is_not_pass (test_skill_harness.UatMatrixTests.test_untested_is_not_pass) ... ok
+test_write_appends_and_preserves_prior_file (test_skill_harness.UatMatrixTests.test_write_appends_and_preserves_prior_file) ... ok
+test_anonymously_public_resource_cannot_confirm_as_private (test_verified_execution.VerifiedExecutionTests.test_anonymously_public_resource_cannot_confirm_as_private) ... ok
+test_real_lab_artifacts_confirm_then_tamper_revokes_gate (test_verified_execution.VerifiedExecutionTests.test_real_lab_artifacts_confirm_then_tamper_revokes_gate) ... ok
+test_same_credential_under_two_actor_refs_does_not_confirm (test_verified_execution.VerifiedExecutionTests.test_same_credential_under_two_actor_refs_does_not_confirm) ... ok
+test_async_cleanup_retries_readback_without_replaying_mutation (test_workflow_bootstrap.EndToEndBootstrapTests.test_async_cleanup_retries_readback_without_replaying_mutation) ... ok
+test_invalid_planner_output_after_write_runs_deterministic_compensation (test_workflow_bootstrap.EndToEndBootstrapTests.test_invalid_planner_output_after_write_runs_deterministic_compensation) ... ok
+test_planner_crash_after_write_persists_and_runs_deterministic_compensation (test_workflow_bootstrap.EndToEndBootstrapTests.test_planner_crash_after_write_persists_and_runs_deterministic_compensation) ... ok
+test_resources_are_bootstrapped_researched_validated_and_cleaned (test_workflow_bootstrap.EndToEndBootstrapTests.test_resources_are_bootstrapped_researched_validated_and_cleaned) ... ok
+test_secure_twin_has_no_false_confirmation_and_is_cleaned (test_workflow_bootstrap.EndToEndBootstrapTests.test_secure_twin_has_no_false_confirmation_and_is_cleaned) ... ok
+test_minified_first_party_write_inputs_and_relationships_are_discovered (test_workflow_bootstrap.WorkflowDiscoveryTests.test_minified_first_party_write_inputs_and_relationships_are_discovered) ... ok
+test_typed_create_relationship_and_same_actor_cleanup (test_workflow_bootstrap.WorkflowLedgerTests.test_typed_create_relationship_and_same_actor_cleanup) ... ok
+test_write_is_rejected_without_explicit_authorization (test_workflow_bootstrap.WorkflowLedgerTests.test_write_is_rejected_without_explicit_authorization) ... ok
+
+----------------------------------------------------------------------
+Ran 222 tests in 33.728s
+
+OK (skipped=6)
+Target: hackerone/audit-fixture; mode: EXECUTE; GET /ping; BB_TOKEN_A vs BB_TOKEN_B
+Target: lab/audit-fixture; mode: EXECUTE; GET /ping; workers=2 repeat=2
+Target: lab/audit-fixture; mode: EXECUTE; cases: 1
+  RACE-001.json: GET /ping (race-state-hunter)
+RACE-001.json: PASS HTTP 200
+Saved: platforms/lab/audit-fixture/runs/20261105-222705-UTC
+Target: lab/verified-fixture; mode: EXECUTE; cases: 5
+  baseline.json: GET /api/orders/101 (other)
+  delta.json: GET /api/orders/101 (other)
+  effect.json: GET /api/orders/101 (other)
+  negative_control.json: GET /api/orders/202 (other)
+  public_control.json: GET /api/orders/101 (other)
+baseline.json: PASS HTTP 200
+delta.json: PASS HTTP 200
+effect.json: PASS HTTP 200
+negative_control.json: PASS HTTP 200
+public_control.json: PASS HTTP 200
+Saved: platforms/lab/verified-fixture/runs/20261105-222724-UTC
+Target: lab/verified-fixture; mode: EXECUTE; cases: 5
+  baseline.json: GET /api/orders/101 (other)
+  delta.json: GET /api/orders/101 (other)
+  effect.json: GET /api/orders/101 (other)
+  negative_control.json: GET /api/orders/202 (other)
+  public_control.json: GET /api/orders/101 (other)
+baseline.json: PASS HTTP 200
+delta.json: PASS HTTP 200
+effect.json: PASS HTTP 200
+negative_control.json: PASS HTTP 200
+public_control.json: PASS HTTP 200
+Saved: platforms/lab/verified-fixture/runs/20261105-222725-UTC
+Target: lab/verified-fixture; mode: EXECUTE; cases: 5
+  baseline.json: GET /api/orders/101 (other)
+  delta.json: GET /api/orders/101 (other)
+  effect.json: GET /api/orders/101 (other)
+  negative_control.json: GET /api/orders/202 (other)
+  public_control.json: GET /api/orders/101 (other)
+baseline.json: PASS HTTP 200
+delta.json: PASS HTTP 200
+effect.json: PASS HTTP 200
+negative_control.json: PASS HTTP 200
+public_control.json: PASS HTTP 401
+Saved: platforms/lab/verified-fixture/runs/20261105-222726-UTC
+Target: lab/verified-fixture; mode: EXECUTE; cases: 5
+  baseline.json: GET /api/orders/101 (other)
+  delta.json: GET /api/orders/101 (other)
+  effect.json: GET /api/orders/101 (other)
+  negative_control.json: GET /api/orders/202 (other)
+  public_control.json: GET /api/orders/101 (other)
+baseline.json: PASS HTTP 200
+delta.json: PASS HTTP 200
+effect.json: PASS HTTP 200
+negative_control.json: PASS HTTP 200
+public_control.json: PASS HTTP 401
+Saved: platforms/lab/verified-fixture/runs/20261105-222727-UTC
+Target: lab/verified-fixture; mode: EXECUTE; cases: 5
+  baseline.json: GET /api/orders/101 (other)
+  delta.json: GET /api/orders/101 (other)
+  effect.json: GET /api/orders/101 (other)
+  negative_control.json: GET /api/orders/202 (other)
+  public_control.json: GET /api/orders/101 (other)
+baseline.json: PASS HTTP 200
+delta.json: PASS HTTP 200
+effect.json: PASS HTTP 200
+negative_control.json: PASS HTTP 200
+public_control.json: PASS HTTP 401
+Saved: platforms/lab/verified-fixture/runs/20261105-222727-UTC
+Target: lab/verified-fixture; mode: EXECUTE; cases: 5
+  baseline.json: GET /api/orders/101 (other)
+  delta.json: GET /api/orders/101 (other)
+  effect.json: GET /api/orders/101 (other)
+  negative_control.json: GET /api/orders/202 (other)
+  public_control.json: GET /api/orders/101 (other)
+baseline.json: PASS HTTP 200
+delta.json: PASS HTTP 200
+effect.json: PASS HTTP 200
+negative_control.json: PASS HTTP 200
+public_control.json: PASS HTTP 401
+Saved: platforms/lab/verified-fixture/runs/20261105-222728-UTC

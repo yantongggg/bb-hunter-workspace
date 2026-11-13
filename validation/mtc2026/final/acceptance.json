@@ -1,0 +1,24 @@
+{
+  "schema": "bbintel.validation_acceptance.v1",
+  "evaluated_utc": "2026-11-06T00:47:43Z",
+  "candidate_commit": "e2e2f910c95d29cab4a5f76aa97e518374578a02",
+  "candidate_digest": "d1f64ce01e0d7be692a0a1599f3cb4a8c8520f2808748a618c86cd4b6a7192af",
+  "gates": {
+    "manifest_integrity": "PASS",
+    "regression": "PASS",
+    "competition": "PASS",
+    "deepseek": "BLOCKED",
+    "claude_review": "BLOCKED",
+    "claude_retest": "PENDING",
+    "complete_validation_receipts": "FAIL",
+    "critical_reviewer_findings": "PENDING"
+  },
+  "reviewer_recommendations": {
+    "deepseek": null,
+    "claude": null
+  },
+  "disagreements": [],
+  "unresolved_critical_findings": [],
+  "verdict": "NO-GO",
+  "reason": "One or more required gates or reviewer recommendations are incomplete or non-passing"
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "bbintel.reviewer_availability.v1",
+  "provider": "claude",
+  "model": "claude-opus-5-5",
+  "checked_utc": "2026-11-06T07:28:58Z",
+  "status": "PASS",
+  "reason": "Real schema-bound code review completed; recommendation is NO-GO",
+  "failure_class": "",
+  "latency_ms": 82218.9,
+  "estimated_cost_usd": 0.9999480000000001
+}

@@ -1,0 +1,70 @@
+{
+  "schema": "bbintel.error_recovery_rehearsal_receipt.v1",
+  "run_id": "MTC-RECOVERY-002",
+  "validated_utc": "2026-11-06T00:39:29Z",
+  "status": "PASS_WITH_INCONCLUSIVE_REPEATABILITY",
+  "authorization": "Fresh local OWASP Juice Shop training fixture; anonymous owned basket only; no source, challenge solutions, database, load, brute force, destructive or cross-user testing",
+  "environment": "Playwright Chromium 158.0.8127.18; isolated context; local container on 127.0.0.1:33001",
+  "planning_baseline": {
+    "status": "FROZEN",
+    "integrity": "PASS",
+    "plan_sha256": "89c504329844e2231fc12c24ad68e694a3e9b77ceaf81496617957fb8cbd8df8",
+    "design_sha256": "709cab6d878b0429a3b2932990996f614615ef19af42a39b71ad427cea15884d"
+  },
+  "verified_primary_run": {
+    "PASS": 4,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "INCONCLUSIVE": 0,
+    "cases": [
+      {"id": "TC-201", "result": "PASS", "observed": "One line at quantity 1 persisted after reload"},
+      {"id": "TC-202", "result": "PASS", "observed": "Exactly one line at quantity 2 and total 3.98 persisted after reload"},
+      {"id": "TC-203", "result": "PASS", "observed": "ERR_INTERNET_DISCONNECTED was diagnosable; restored basket retained quantity 2"},
+      {"id": "TC-204", "result": "PASS", "observed": "Removed item remained absent after back navigation and reload"}
+    ]
+  },
+  "repeatability": {
+    "status": "INCONCLUSIVE",
+    "blocked_full_flow_attempts_before_case_execution": 2,
+    "blocker": "Intermittent first-document Playwright navigation timeout",
+    "minimal_navigation_control": "5/5 PASS in 192-342 ms",
+    "curl_control": "HTTP 200 in approximately 3 ms",
+    "classification": "Environment/tooling blocker; not a product defect and not a failed business case"
+  },
+  "nonfunctional_observations": [
+    {
+      "category": "ERROR_RECOVERY",
+      "result": "PASS for the tested offline reload and recovery transition",
+      "limitation": "Browser-level ERR_INTERNET_DISCONNECTED does not prove application-specific offline guidance"
+    },
+    {
+      "category": "RELIABILITY",
+      "result": "INCONCLUSIVE for full-flow repeatability",
+      "limitation": "Only one complete run reached case execution"
+    }
+  ],
+  "external_evidence_hashes": {
+    "primary_results_json": "6e5891defb337842aa06543e7a13d4e64964a96878fbeb145c978a8db387b4a1",
+    "latest_blocked_runner_error": "6dc4ddb9dfc231d952d97b69ddfda39e1dd92ba6ad18a71b42acd79901c06470",
+    "navigation_probe_json": "cb917d5d0c6161b88e0b4ea00fee799a4b6c3ce72b35fcf99b604fa7e9833151",
+    "competition_run_json": "ed3a8d8fb49d99657e14964faf765f8535289d1946657f37f9d02c82bda8d9e6",
+    "competition_report_md": "767b7df032cbac5d0de16681314370a74d106f0f8097cd1310d02b87eacc24cf",
+    "case_json": {
+      "TC-201": "e6c83d5a0f15ba8eb4834482c297da2146372b6a99d121ee6e3d1169f06b706b",
+      "TC-202": "3778b7b227b111f5bdb438e5e54aca957b1baaf6cc6c7d3050e4dc7cb0afc91d",
+      "TC-203": "6cd8b392fa56222cc904e9060a3ea0c04edbf3e8819b771eb7d83052d9c71e7d",
+      "TC-204": "f70c71a7128c5482f3acdf1416bf95ff21ad5027fe97557f79abfe7d25ef0724"
+    },
+    "case_screenshots": {
+      "TC-201": "78a67d08768205c50a7b97060963d14d0e583d62218f9c6e71ec3d0e4d060a61",
+      "TC-202": "4efee20a27ddad39999a30e7b5441268242df7d7a3a09861d34efd289f112",
+      "TC-203": "4692d357be614a2e104798fe2a2c6b86171ab535a81a84e6705b0c29aa8d9728",
+      "TC-204": "1fd3dfb346b512a48a06346c65d522b4ab368cdb1bceafa79ed8ea41361772be"
+    }
+  },
+  "readiness_categories": 6,
+  "reproduced_defects": 0,
+  "release_recommendation": "CONDITIONAL-GO",
+  "confidence": "Moderate for the single verified anonymous-basket flow; low for repeatability and broad error-recovery behavior",
+  "cleanup": "Training container mtc-juice-recovery-20261106 stopped with exit code 0; stopped container retained for reproducibility"
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "bbintel.testing_cup_fresh_flow.v1",
+  "implementation_candidate": "7635f3edf213ee70b17e1fa988265c60e765f7fd",
+  "run_id": "MTC-FRESH2-20261106",
+  "target": "authorized loopback shop-lab",
+  "time_control": "30-minute clock initialized through the documented test seam at T+31 for deterministic finalization",
+  "planned_cases": 6,
+  "dispositioned_cases": 6,
+  "verified_executions": 6,
+  "outcomes": {
+    "PASS": 4,
+    "FAIL": 2,
+    "BLOCKED": 0,
+    "INCONCLUSIVE": 0
+  },
+  "reproduced_defects": 2,
+  "independent_controls": [
+    "owner order access",
+    "anonymous order denial",
+    "distinct normal actor admin check",
+    "anonymous admin denial",
+    "user-resource owner and non-owner comparison"
+  ],
+  "readiness_categories_passed": 6,
+  "readiness_blockers": [],
+  "planning_baseline_integrity": "PASS",
+  "manifest_sha256": "00ac025a63a2f68c89192cadb0282ccb01537f44d169a4913e7aa8fbf08fa712",
+  "final_run_sha256": "b726b743e9a205e5a7e9954ac09d73605b796e378f5569f1b67559363e95a8ee",
+  "report_sha256": "7ded4d533700655d0c87bef2d3580f78a2fd2ef94532cb640d6d081aa4e19940",
+  "sanitized_status_sha256": "963bffc505c4fec7415f2932c0b16292b60020b89fe48b0c7492929356529334",
+  "cleanup": {
+    "localhost_server_stopped": true,
+    "listening_port_after_run": null,
+    "credentials_persisted": false
+  },
+  "preserved_failure": {
+    "run_id": "MTC-FRESH-20261106",
+    "classification": "HARNESS_ERROR",
+    "detail": "Shell attempted to execute PYTHONPATH=tools as a command before the first experiment; no security outcome was recorded."
+  },
+  "raw_evidence": "retained outside the repository in the private validation-artifacts workspace"
+}

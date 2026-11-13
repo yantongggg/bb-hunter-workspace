@@ -1,0 +1,33 @@
+{
+  "schema": "bbintel.validation_acceptance.v1",
+  "evaluated_utc": "2026-11-06T08:35:25Z",
+  "candidate_commit": "e5a9625489a8b35f43998512577da1e9d053999d",
+  "candidate_digest": "92e5acbfdb46ae3f6a89f18526e6f65e574469104e0c0bca74aceee2e7e482e7",
+  "gates": {
+    "manifest_integrity": "PASS",
+    "candidate_binding": "PASS",
+    "retest_catalog_binding": "PASS",
+    "regression": "PASS",
+    "competition": "PASS",
+    "deepseek": "BLOCKED",
+    "claude_review": "PASS",
+    "claude_retest": "PASS",
+    "complete_validation_receipts": "FAIL",
+    "critical_reviewer_findings": "PENDING",
+    "enforceable_reviewer_identity": "BLOCKED"
+  },
+  "reviewer_recommendations": {
+    "deepseek": null,
+    "claude": "NO-GO"
+  },
+  "disagreements": [],
+  "unresolved_critical_findings": [
+    {
+      "reviewer": "deepseek",
+      "finding": "{\"malformed_assessment\":null}",
+      "finding_sha256": "8116f6a9e50c86cb93c70c00d51f6dc66b34c5f55b0801655402978ad47eda5e"
+    }
+  ],
+  "verdict": "NO-GO",
+  "reason": "One or more required gates or reviewer recommendations are incomplete or non-passing"
+}
