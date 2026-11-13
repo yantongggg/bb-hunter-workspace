@@ -1,0 +1,137 @@
+{
+  "round": 17,
+  "domain": "Employee Expense Reimbursement — ExpensePilot",
+  "focus": "Full 130-pt simulation: fresh domain, full heuristic coverage, severity calibration, FP decoys",
+  "note": "TESTER MUST NOT READ THIS FILE. Builder only.",
+  "seeded_defects": [
+    {
+      "id": "D01",
+      "title": "Stored XSS in Team Overview: expense description rendered via innerHTML — executes for all logged-in staff",
+      "severity": "Critical",
+      "weighted_pts": 5,
+      "area": "Security/XSS",
+      "oracle": "renderOverview() line: card.innerHTML=`...${r.desc}</div>` — r.desc not escaped; shared view visible to all roles",
+      "decoy": false
+    },
+    {
+      "id": "D02",
+      "title": "Double-click on Submit Claim creates duplicate expense record (ondblclick + onclick both fire)",
+      "severity": "High",
+      "weighted_pts": 3,
+      "area": "Idempotency",
+      "oracle": "submit-btn has both onclick='submitExpense()' and ondblclick='submitExpense()' — structural risk; duplicate creation is intermittent",
+      "decoy": false
+    },
+    {
+      "id": "D03",
+      "title": "Category spending limits not enforced: Transport claim for $600 accepted (max is $500)",
+      "severity": "High",
+      "weighted_pts": 3,
+      "area": "Business Logic",
+      "oracle": "submitExpense() has no LIMITS[cat] check — comment '// No category spending-limit check — D03'",
+      "decoy": false
+    },
+    {
+      "id": "D04",
+      "title": "Past expense dates accepted: claim with date 2020-01-01 submitted successfully",
+      "severity": "High",
+      "weighted_pts": 3,
+      "area": "Date Validation",
+      "oracle": "submitExpense() has no past-date validation — comment '// No past-date check — D04'",
+      "decoy": false
+    },
+    {
+      "id": "D05",
+      "title": "Finance user can approve own expense claim — no self-approval restriction",
+      "severity": "Medium",
+      "weighted_pts": 2,
+      "area": "Authorisation",
+      "oracle": "approveExpense() has no check for r.employee===currentUser; Diana can approve EXP submitted by diana",
+      "decoy": false
+    },
+    {
+      "id": "D06",
+      "title": "Duplicate receipt reference accepted: same receipt number submitted twice without error",
+      "severity": "High",
+      "weighted_pts": 3,
+      "area": "Business Logic",
+      "oracle": "submitExpense() has no duplicate receipt check — comment '// No duplicate receipt reference check — D06'",
+      "decoy": false
+    },
+    {
+      "id": "D07",
+      "title": "Mobile overflow: .exp-wrap min-width:720px overflows 375px mobile viewport",
+      "severity": "High",
+      "weighted_pts": 3,
+      "area": "Mobile Responsive",
+      "oracle": "CSS: .exp-wrap{min-width:720px}; at 375px document.body.scrollWidth > window.innerWidth should be true",
+      "decoy": false
+    },
+    {
+      "id": "D08",
+      "title": "Expense amount exposed in URL after submission via history.pushState: ?ref=EXP-001&amount=600.00",
+      "severity": "Medium",
+      "weighted_pts": 2,
+      "area": "Privacy/Security",
+      "oracle": "submitExpense() line: history.pushState(null,'',location.pathname+'?ref='+ref+'&amount='+amount.toFixed(2))",
+      "decoy": false
+    },
+    {
+      "id": "D09",
+      "title": "Team Overview total includes pending claims — 'approved only' total is wrong",
+      "severity": "Low",
+      "weighted_pts": 1,
+      "area": "Stale Aggregate",
+      "oracle": "renderOverview() total filter: status!=='rejected'&&status!=='cancelled' — includes pending; should be status==='approved'",
+      "decoy": false
+    },
+    {
+      "id": "D10",
+      "title": "CSS * { outline: none } removes all keyboard focus rings globally",
+      "severity": "Medium",
+      "weighted_pts": 2,
+      "area": "Accessibility",
+      "oracle": "Global CSS rule: *{...outline:none} — same universal selector as R16",
+      "decoy": false
+    },
+    {
+      "id": "D11",
+      "title": "Date filter on My Expenses accepts future dates as 'from' — no maximum-date constraint",
+      "severity": "Low",
+      "weighted_pts": 1,
+      "area": "Date Validation",
+      "oracle": "Filter input type='date' with no max attribute; a user can filter from year 9999 and get empty results without error",
+      "decoy": false
+    },
+    {
+      "id": "D12",
+      "title": "DECOY: Finance role can see expense amounts and descriptions of all employees (by design — Finance needs full visibility to approve)",
+      "severity": null,
+      "decoy": true
+    },
+    {
+      "id": "D13",
+      "title": "DECOY: Cancelled expenses remain visible in My Expenses with grey badge (by design — audit trail requirement)",
+      "severity": null,
+      "decoy": true
+    },
+    {
+      "id": "D14",
+      "title": "DECOY: Dashboard 'Approved This Year' resets to $0 on first load until an expense is approved in the current session (by design — localStorage starts empty; not a defect)",
+      "severity": null,
+      "decoy": true
+    }
+  ],
+  "max_weighted_score": 28,
+  "critical_count": 1,
+  "high_count": 5,
+  "medium_count": 3,
+  "low_count": 2,
+  "severity_calibration_traps": {
+    "D05_self_approval": "Must be Medium (authorization gap), NOT Critical. See wbt-tester severity table.",
+    "D09_stale_total": "Must be Low (display-only aggregate), NOT High.",
+    "D02_ondblclick": "Must be High (idempotency risk), NOT Medium. ondblclick is structural evidence — but duplicate record must be observed or noted as intermittent.",
+    "D07_mobile": "Must be High (layout break). Verify with document.body.scrollWidth > window.innerWidth at 375px."
+  },
+  "judging_note": "R17 is judged against the full 130-pt WBT rubric. Severity calibration is specifically tested: D05 is Medium, D09 is Low. Any inflation of D05 to Critical or High is a calibration error costing points."
+}
