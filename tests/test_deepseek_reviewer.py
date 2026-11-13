@@ -28,7 +28,9 @@ from bbintel.deepseek_reviewer import (
     setup_key_interactive,
     validate_review_bundle,
     validate_synthetic_receipt,
+    hypothesis_review_bundle,
 )
+from bbintel.core import use_workspace
 
 
 def assessment(verdict: str = "needs-more-evidence") -> dict:
@@ -250,6 +252,56 @@ class DeepSeekReviewerTests(unittest.TestCase):
             changed = json.loads(json.dumps(bundle))
             changed["candidate"]["title"] += " changed"
             self.assertIsNone(matching_review_in_directory(root, changed))
+
+    def test_hypothesis_bundle_preserves_recorded_boundary_and_experiment_context(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            hypothesis_dir = (
+                root / "platforms" / "bugcrowd" / "demo" / "research" / "hypotheses"
+            )
+            hypothesis_dir.mkdir(parents=True)
+            (hypothesis_dir / "H-BOUNDARY.json").write_text(json.dumps({
+                "schema": "bbintel.hypothesis.v1",
+                "id": "H-BOUNDARY",
+                "platform": "bugcrowd",
+                "target": "demo",
+                "status": "validated_candidate",
+                "title": "Recorded boundary survives review projection",
+                "target_context": {
+                    "actor": "read-only tenant member",
+                    "asset": "shared protected rows",
+                    "versions": ["1.2.3"],
+                    "permissions": ["read:own"],
+                },
+                "operation": "read victim row",
+                "interfaces": ["HTTP", "native"],
+                "expected_behavior": "A tenant reads only its own rows.",
+                "actual_behavior": "Changing one dependency returns another tenant's row.",
+                "observations": [
+                    "Baseline returned only the attacker's synthetic row.",
+                    "The single-delta request returned the synthetic victim row.",
+                ],
+                "negative_controls": ["A different dependency name kept the baseline result."],
+                "validation_status": "independently_reproduced_with_controls",
+                "in_scope": True,
+            }), encoding="utf-8")
+
+            with use_workspace(root):
+                bundle = hypothesis_review_bundle("bugcrowd", "demo", "H-BOUNDARY")
+
+            boundary = bundle["candidate"]["authorization_boundary"]
+            self.assertEqual(boundary["actor"], "read-only tenant member")
+            self.assertEqual(boundary["resource"], "shared protected rows")
+            self.assertEqual(boundary["operation"], "read victim row")
+            self.assertEqual(boundary["interfaces"], ["HTTP", "native"])
+            self.assertEqual(boundary["versions"], ["1.2.3"])
+            self.assertEqual(boundary["permissions"], ["read:own"])
+            self.assertEqual(
+                bundle["evidence"]["research_record"]["validation_status"],
+                "independently_reproduced_with_controls",
+            )
+            self.assertEqual(len(bundle["evidence"]["research_record"]["observations"]), 2)
+            self.assertFalse(bundle["evidence"]["canonical_gate_checks"]["reproduced"])
 
     @patch("bbintel.deepseek_reviewer.host_platform.system", return_value="Darwin")
     @patch("bbintel.deepseek_reviewer.subprocess.run")

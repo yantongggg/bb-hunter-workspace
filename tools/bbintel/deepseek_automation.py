@@ -84,6 +84,10 @@ def run_sweep(
     force: bool = False,
 ) -> dict[str, Any]:
     """Run one bounded automation cycle and persist observable worker health."""
+    # Retained for config compatibility only. Review age is not new evidence: an
+    # exact input/model/contract match remains current until the bundle changes
+    # or an operator explicitly requests --force.
+    _ = max_review_age_hours
     previous = read_json(state_path, default={})
     try:
         balance = client.balance()
@@ -156,7 +160,7 @@ def run_sweep(
                 candidate.hypothesis_id,
                 bundle,
                 expected_model=client.model,
-                max_age_hours=max_review_age_hours,
+                max_age_hours=None,
             )
             if existing:
                 current += 1

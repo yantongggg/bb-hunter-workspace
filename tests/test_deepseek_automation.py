@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -16,6 +18,12 @@ from bbintel.deepseek_automation import (
     install_automation,
     run_sweep,
     sweep_candidates,
+)
+from bbintel.core import use_workspace
+from bbintel.deepseek_reviewer import (
+    REVIEW_CONTRACT,
+    hypothesis_review_bundle,
+    review_input_sha256,
 )
 
 
@@ -78,6 +86,81 @@ class DeepSeekAutomationTests(unittest.TestCase):
             self.assertEqual(first["status"], "balance-exhausted")
             self.assertEqual(second["status"], "balance-exhausted")
             self.assertEqual(len(notifications), 1)
+
+    def test_unchanged_old_review_is_reused_without_another_model_call(self):
+        class NoRepeatClient:
+            model = "deepseek-v4-pro"
+
+            def balance(self):
+                return {"is_available": True, "balance_infos": []}
+
+            def review(self, _bundle):
+                raise AssertionError("unchanged evidence must not trigger another paid review")
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            hypothesis_dir = (
+                root / "platforms" / "bugcrowd" / "demo" / "research" / "hypotheses"
+            )
+            review_dir = hypothesis_dir.parent / "reviews"
+            hypothesis_dir.mkdir(parents=True)
+            review_dir.mkdir()
+            (hypothesis_dir / "H-READY.json").write_text(json.dumps({
+                "schema": "bbintel.hypothesis.v1",
+                "id": "H-READY",
+                "platform": "bugcrowd",
+                "target": "demo",
+                "status": "validated_candidate",
+                "expected_behavior": "Only the owner reads the object.",
+                "actual_behavior": "A non-owner read the synthetic object.",
+                "claim_provenance": [{
+                    "claim_type": "OBSERVED",
+                    "source_id": "RUN-1:CASE-1",
+                }],
+            }), encoding="utf-8")
+            with use_workspace(root):
+                bundle = hypothesis_review_bundle("bugcrowd", "demo", "H-READY")
+            stored = review_dir / "H-READY.deepseek.20260101T000000Z.json"
+            stored.write_text(json.dumps({
+                "schema": "bbintel.independent_review.v1",
+                "source": {
+                    "candidate_id": "H-READY",
+                    "input_sha256": review_input_sha256(bundle),
+                },
+                "reviewer": {
+                    "contract": REVIEW_CONTRACT,
+                    "provider": "deepseek",
+                    "requested_model": "deepseek-v4-pro",
+                    "confirmation_authority": False,
+                },
+                "can_confirm_finding": False,
+            }), encoding="utf-8")
+            old = time.time() - (30 * 24 * 60 * 60)
+            os.utime(stored, (old, old))
+            receipt = root / "synthetic-review.json"
+            receipt.write_text(json.dumps({
+                "schema": "bbintel.independent_review.v1",
+                "source": {"evidence_class": "synthetic"},
+                "reviewer": {
+                    "provider": "deepseek",
+                    "requested_model": "deepseek-v4-pro",
+                    "confirmation_authority": False,
+                },
+                "can_confirm_finding": False,
+            }), encoding="utf-8")
+
+            with use_workspace(root):
+                result = run_sweep(
+                    root,
+                    state_path=root / "state.json",
+                    client=NoRepeatClient(),
+                    notify=lambda _message: None,
+                    synthetic_receipt=receipt,
+                    max_review_age_hours=168,
+                )
+
+            self.assertEqual(result["reviewed"], 0)
+            self.assertEqual(result["current"], 1)
 
     def test_install_creates_private_pro_model_launch_agent_without_credentials(self):
         with tempfile.TemporaryDirectory() as directory:

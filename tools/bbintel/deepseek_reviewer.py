@@ -636,6 +636,65 @@ def validate_synthetic_receipt(
     return receipt
 
 
+def _review_strings(value: Any, *, maximum: int = 20) -> list[str]:
+    if isinstance(value, str):
+        value = [value]
+    if not isinstance(value, list):
+        return []
+    return [item[:2000] for item in value[:maximum] if isinstance(item, str) and item.strip()]
+
+
+def _review_boundary(hyp: dict[str, Any]) -> dict[str, Any]:
+    context = hyp.get("target_context")
+    context = context if isinstance(context, dict) else {}
+    declared = hyp.get("boundary")
+    boundary = dict(declared) if isinstance(declared, dict) else {}
+    if isinstance(declared, str) and declared.strip():
+        boundary["description"] = declared[:2000]
+
+    scalar_fields = {
+        "actor": context.get("actor") or hyp.get("actor"),
+        "resource": hyp.get("object_type") or context.get("asset") or hyp.get("resource"),
+        "operation": hyp.get("operation"),
+        "attacker_path": hyp.get("attacker_path") or hyp.get("delta"),
+    }
+    for name, value in scalar_fields.items():
+        if name not in boundary and isinstance(value, str) and value.strip():
+            boundary[name] = value[:2000]
+
+    list_fields = {
+        "interfaces": hyp.get("interfaces") or hyp.get("interface"),
+        "versions": context.get("versions") or hyp.get("versions"),
+        "permissions": context.get("permissions") or hyp.get("permissions"),
+    }
+    for name, value in list_fields.items():
+        items = _review_strings(value)
+        if name not in boundary and items:
+            boundary[name] = items
+    return boundary
+
+
+def _review_observations(value: Any) -> list[Any]:
+    if not isinstance(value, list):
+        return []
+    observations: list[Any] = []
+    allowed = ("summary", "expected", "actual", "supports", "contradicts", "run", "case_id")
+    for item in value[:20]:
+        if isinstance(item, str) and item.strip():
+            observations.append(item[:2000])
+        elif isinstance(item, dict):
+            row = {}
+            for name in allowed:
+                field = item.get(name)
+                if isinstance(field, str) and field.strip():
+                    row[name] = field[:2000]
+                elif isinstance(field, bool):
+                    row[name] = field
+            if row:
+                observations.append(row)
+    return observations
+
+
 def hypothesis_review_bundle(platform: str, target: str, hypothesis_id: str) -> dict[str, Any]:
     """Build a deliberately small, secret-checked bundle from canonical local state."""
     from .adversary import evidence_completeness
@@ -657,7 +716,7 @@ def hypothesis_review_bundle(platform: str, target: str, hypothesis_id: str) -> 
             "security_invariant": hyp.get("expected_behavior") or "",
             "observed_behavior": hyp.get("actual_behavior") or "",
             "attacker_prerequisites": hyp.get("preconditions") or hyp.get("assumptions") or [],
-            "authorization_boundary": hyp.get("boundary") or hyp.get("object_type") or "",
+            "authorization_boundary": _review_boundary(hyp),
             "claimed_impact": hyp.get("impact") or hyp.get("demonstrated_impact") or "",
             "false_positive_conditions": hyp.get("false_positive_conditions") or [],
             "negative_controls": hyp.get("negative_controls") or [],
@@ -667,6 +726,12 @@ def hypothesis_review_bundle(platform: str, target: str, hypothesis_id: str) -> 
             "canonical_gate_missing": completeness["missing"],
             "supporting_evidence_summaries": hyp.get("supporting_evidence") or [],
             "contradicting_evidence_summaries": hyp.get("contradicting_evidence") or [],
+            "research_record": {
+                "label": "DECLARED_RESEARCH_RECORD_NOT_CANONICAL_GATE_PROOF",
+                "validation_status": str(hyp.get("validation_status") or "unknown")[:160],
+                "observations": _review_observations(hyp.get("observations")),
+                "distinguishing_tests": _review_strings(hyp.get("distinguishing_tests")),
+            },
         },
         "primary_assessment": {
             "planner": "codex",
