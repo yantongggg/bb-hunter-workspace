@@ -4,7 +4,7 @@ description: >
   Live competition copilot for World's Best Tester / Malaysia Testing Cup.
   Invoke at competition start. Guides all six judged deliverables:
   test plan, test design, test implementation, execution/defect reporting,
-  summary report, and NFR testing. Built from R01–R17 blind simulation evidence and
+  summary report, and NFR testing. Built from R01–R18 blind simulation evidence and
   an independently reviewed speed–accuracy protocol.
 ---
 
@@ -99,10 +99,13 @@ TP-01: Past date rejection
 ```
 One TP per TC-ID. Submit this document separately from the bug reports.
 
-Before execution, assign a TP-ID to every planned run. Before submission,
-require a one-to-one ledger audit: every execution-log TP-ID must have a
-prewritten procedure, and every procedure must have a result or an explicit
-NOT RUN reason.
+Before execution, assign a TP-ID to every planned run and freeze the procedure
+set with a UTC timestamp plus file hash (or a read-only export). Do not
+retroactively call an improvised run "prewritten". A useful test discovered
+during execution may be added as `EX-<n>` with its creation time and marked
+exploratory. Before submission, require a one-to-one ledger audit: every
+execution-log TP/EX-ID must map to its frozen or time-stamped procedure, and
+every procedure must have a result or an explicit NOT RUN reason.
 
 ### T+25–100 — Core Execution & Reporting (20 pts)
 
@@ -147,14 +150,21 @@ TP-02 | PASS   | Error shown; no record created     | —
 
 Remind tester to run if not done:
 - **Mobile**: resize to 375px; `document.body.scrollWidth > window.innerWidth`
-- **CSS focus rings**: use a stylesheet scan only as a lead, then keyboard-tab
-  to the control and confirm there is no visible replacement indicator
-- **Keyboard**: tab through all form fields — any unreachable?
+- **Keyboard reachability**: record the Tab sequence and separately identify
+  any interactive control that cannot receive keyboard focus
+- **Visible focus**: for reachable controls, use a stylesheet/computed-style
+  scan only as a lead, then Tab to the control and capture whether a visible
+  replacement indicator exists. Reachability and focus visibility are two
+  independent results; one does not close the other.
 - **PII in URL**: check URL after every form submit with phone/email/name
-- **Performance**: any action > 3s?
+- **Performance**: measure at least three representative actions with
+  `performance.now()` or Navigation Timing and log milliseconds, action and
+  environment. "Feels fast" is not a result.
 - **Date controls, including filters**: past, today/boundary, and extreme
   future (`9999-12-31`); inspect browser `min`/`max` only as a lead, then
-  execute the behavior
+  execute the behavior. Future-filter acceptance is a clarification unless an
+  explicit maximum, semantic contradiction or demonstrated harm supplies the
+  oracle.
 
 ### T+120–140 — Dedup & Confirm
 
@@ -244,7 +254,8 @@ document.querySelector('[class*=desc],[class*=note],[class*=reason],[class*=live
 | Privacy leak (PII in URL) | Medium |
 | Keyboard focus absent with no visible replacement | Medium |
 | Stale/wrong display-only aggregate with no demonstrated downstream action | Low |
-| Filter accepts unexpected input (no security impact) | Low |
+| Filter accepts a future date with no stated maximum or demonstrated harm | Clarification, not a defect |
+| Filter violates an explicit maximum or produces a demonstrated wrong result | Low or higher by impact |
 
 **Stale aggregates** — after EVERY mutation (create, approve, cancel, status-change): re-check ALL stat/header/dashboard counters
 
@@ -278,9 +289,12 @@ If the table is inside a wrapper, the body may NOT scroll even when the table ov
 5. ✅ **Functionally significant**: the difference has a real user impact, not a label synonym or cosmetic variant
 
 For role visibility, name the confidentiality oracle. “Only role X may
-approve” restricts mutation, not necessarily read-only visibility. If the brief
-does not forbid viewing and no sensitive-data policy applies, record a
-requirement clarification rather than a defect.
+approve” restricts mutation, not necessarily read-only visibility. Omission
+from a list of roles that *can view* is not itself an explicit deny. File only
+when the brief says `must not see`, `restricted`, `confidential`, or an
+applicable data-classification/access policy supplies the same invariant. If
+none exists, record a requirement clarification regardless of how sensitive
+the fields appear.
 
 **Instant reject** (never file):
 - Role-based visibility that the spec allows
@@ -324,7 +338,9 @@ R13 penalty reference: 4 FPs + 1 dup + 1 wrong Critical = −44 on 52% recall = 
 
 The final audit must also verify TP-ID/procedure parity, one report per root
 cause, severity against demonstrated (not hypothetical) impact, four
-slide-sized summary sections, and the verified AI-use disclosure.
+slide-sized summary sections, and the verified AI-use disclosure. It must also
+verify the pre-execution procedure freeze receipt, separate keyboard
+reachability and visible-focus results, and measured performance timings.
 
 ---
 

@@ -28,7 +28,7 @@ not reconstructed at the end.
 | When | What |
 |------|------|
 | T+00–10 | READ brief. MAP pages/roles/objects. Write TEST PLAN (20 pts). Lock charters. |
-| T+10–25 | 8–10 test conditions. 5 test cases with Expected Results citing spec. |
+| T+10–25 | 8–10 conditions, 5 cases, then freeze procedures with UTC time + hash. |
 | T+25–100 | Execute P0→P1 charters. Track tests, defects, and minutes by area. |
 | T+100–120 | NFR sweep: mobile, keyboard, focus, perf, PII in URL. |
 | T+120–140 | Reproduce every candidate. Kill duplicates and unsupported claims. |
@@ -101,8 +101,13 @@ field — including filters/search controls.
 
 **Mobile 375px**: `scrollWidth > innerWidth` → overflow.
 
-**Focus rings**: inspect CSS, then keyboard-tab to the control and confirm there
-is no visible replacement indicator. CSS text alone is a lead, not a finding.
+**Keyboard + focus (two results)**: first record which controls are unreachable
+by Tab. Separately, for reachable controls, inspect CSS/computed style and Tab
+to each control to verify a visible focus indicator. One result never substitutes
+for the other; CSS text alone is only a lead.
+
+**Performance**: time at least three representative actions with
+`performance.now()` or Navigation Timing; record milliseconds and environment.
 
 **Stale aggregates**: after EVERY mutation (create, approve, cancel, **status change**) re-check ALL stats.
 
@@ -126,7 +131,12 @@ Role, state, and accessibility defects are valid when a stated rule or measurabl
 barrier is demonstrated.
 
 “Only role X may approve” restricts mutation, not necessarily read-only
-visibility. Without a confidentiality rule, keep visibility as a clarification.
+visibility. Omission from an allowed-view list is not an explicit deny. Without
+`must not see`, `restricted`, `confidential`, or an applicable access policy,
+keep visibility as a clarification.
+
+Future-filter acceptance is also a clarification unless an explicit maximum,
+semantic contradiction or demonstrated wrong result provides the oracle.
 
 ---
 
@@ -175,8 +185,9 @@ Cosmetic, edge case?
 
 **Missing any one → incomplete → penalty.**
 
-Every TP-ID in the execution ledger must map to a prewritten procedure; every
-procedure needs PASS, FAIL, BLOCKED or NOT RUN.
+Every TP-ID in the execution ledger must map to the pre-execution frozen
+procedure set (timestamp + hash); later discoveries use time-stamped `EX-<n>`.
+Every procedure needs PASS, FAIL, BLOCKED or NOT RUN.
 
 ---
 

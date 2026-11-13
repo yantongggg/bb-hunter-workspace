@@ -53,7 +53,14 @@ Three fragile leads have stricter closure gates:
 - **Dates:** past, stated boundary/today and `9999-12-31` on every date input,
   including filters.
 - **Role visibility:** require an explicit confidentiality oracle; a mutation
-  restriction does not automatically prohibit read-only visibility.
+  restriction does not automatically prohibit read-only visibility. Omission
+  from a can-view list is not an explicit deny; require must-not-see,
+  restricted, confidential or equivalent policy language.
+- **Keyboard accessibility:** record Tab reachability and visible focus as two
+  independent results. A reachable control may still lack focus indication;
+  an unreachable control does not prove global focus-ring removal.
+- **Filters:** an accepted extreme-future date is a clarification unless the
+  brief defines a maximum or the result demonstrably contradicts semantics.
 
 ## 3. Two-person operating model
 
@@ -109,8 +116,10 @@ The Controller drafts confirmed defects immediately and updates:
 - untested areas and limitations;
 - verified AI use.
 
-Every TP-ID added to the execution ledger must have a prewritten procedure.
-Audit this one-to-one mapping before summary assembly.
+Freeze the planned procedure set with a UTC timestamp plus hash before the
+first execution. Every TP-ID added to the execution ledger must map to that
+frozen set; later discoveries use time-stamped EX-IDs. Audit this one-to-one
+mapping before summary assembly.
 
 At T+140 the summary is assembly, not recollection.
 

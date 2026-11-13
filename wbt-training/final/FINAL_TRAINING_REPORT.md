@@ -197,3 +197,25 @@ miscalibrated; and procedure/ledger plus AI-disclosure final audits were absent.
 
 The event-day protocol now makes those checks mandatory rather than relying on
 memory.
+
+## R18 Independent Blind Retest — Codex
+
+R18 used a fresh QuotaTrack artifact and froze all blind deliverables before
+the sealed answers were opened.
+
+| Metric | R18 result |
+|---|---:|
+| Seeded findings | 8 / 11 |
+| Weighted recall | **78.6%** (22 / 28) |
+| False positives | 1 |
+| Duplicate reports | 0 |
+| Exact severity | **8 / 8 seeded hits** |
+| Estimated WBT rubric | **113 / 130** |
+
+R18 improved severity, deduplication, summary quality and AI disclosure, but
+repeated the read-only role-visibility false positive. It also demonstrated
+that keyboard reachability and visible focus must be tested as separate NFR
+conditions, and that performance requires timings rather than a subjective
+statement. The sealed answers rewarded a handler-only duplicate claim and an
+unspecified future-filter maximum; those benchmark expectations are recorded
+as misses but are not allowed to weaken the production evidence gate.

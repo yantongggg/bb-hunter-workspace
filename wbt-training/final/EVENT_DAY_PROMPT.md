@@ -92,6 +92,8 @@ When I confirm the plan:
 1. Draft 8–10 test conditions (business rules → what could go wrong)
 2. For top 5 risks: one test case each with Expected Result citing the spec
 3. Flag which test cases cover Non-Functional requirements
+4. Freeze the planned procedures before execution with UTC timestamp + hash;
+   later discoveries get time-stamped EX-IDs, never retroactive TP status
 
 ---
 
@@ -135,9 +137,11 @@ Every 20 minutes, return only:
 
 Remind me to run if not done:
 - Mobile 375px: does page overflow? (`scrollWidth > innerWidth`)
-- CSS focus rings: `Array.from(document.styleSheets).flatMap(s=>[...s.cssRules]).some(r=>r.cssText.includes('outline')&&r.cssText.includes('none'))`
-- Keyboard: tab through all form fields — any unreachable?
-- Performance: any action taking > 3s?
+- Keyboard reachability: record the Tab sequence and unreachable controls
+- Visible focus: separately Tab to reachable controls; CSS/computed style is a
+  lead, then capture whether a visible indicator exists
+- Performance: measure three representative actions with `performance.now()`
+  or Navigation Timing; record milliseconds and environment
 - PII in URL: check after every form submit
 
 ---
@@ -228,6 +232,9 @@ Then verify the four-slide summary contains the AI-use disclosure.
 ## FP prevention
 - Role-based visibility differences without a violated access rule
 - “Only role X may approve” restricts mutation, not automatically read-only visibility
+- Omission from a can-view list is not an explicit deny; require must-not-see,
+  restricted, confidential or equivalent policy language
+- Future-filter acceptance without an explicit maximum or demonstrated wrong result
 - State transitions without a stated invariant or demonstrated data corruption
 - Label synonyms
 - Accessibility findings without an applicable requirement or measurable barrier

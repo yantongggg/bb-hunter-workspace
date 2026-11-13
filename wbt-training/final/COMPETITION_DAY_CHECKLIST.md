@@ -30,6 +30,7 @@
 - [ ] 8–10 test conditions derived from business rules
 - [ ] 5 test cases with numbered steps and Expected Results citing the spec
 - [ ] Identify which test cases cover NFR (mobile, accessibility, performance)
+- [ ] Freeze planned procedures with UTC timestamp + hash before first execution
 
 ---
 
@@ -52,10 +53,10 @@
 ## T+100–120 — NFR Sweep (20 pts)
 
 - [ ] Mobile: resize to 375px, check `scrollWidth > innerWidth` on every page
-- [ ] CSS scan: run focus-ring check in console
-- [ ] Keyboard: tab through all form fields
+- [ ] Keyboard reachability: record Tab sequence and unreachable controls
+- [ ] Visible focus: separately Tab to reachable controls and capture indicator
 - [ ] PII: check URL after every form submit with phone/email
-- [ ] Performance: any action > 3s?
+- [ ] Performance: measure 3 representative actions and record milliseconds
 
 ---
 
@@ -66,6 +67,8 @@
 - [ ] Any finding is an enhancement request? → remove
 - [ ] Any severity over-inflated? → XSS single-user = Medium, not Critical
 - [ ] Role visibility has an explicit confidentiality oracle, not only an action restriction
+- [ ] Allowed-view omission alone was not treated as an explicit deny
+- [ ] Future-filter findings cite an explicit maximum or demonstrated wrong result
 - [ ] Self-approval/aggregate/mobile severities match demonstrated impact
 
 ---
@@ -91,6 +94,8 @@ For each defect report:
 - [ ] ISTQB terminology used
 - [ ] No enhancement requests filed as defects
 - [ ] Every execution TP-ID has a prewritten procedure and final status
+- [ ] Procedure freeze timestamp/hash is present; late tests are time-stamped EX-IDs
+- [ ] Keyboard reachability, visible focus and performance each have measured results
 - [ ] AI-use disclosure is present in slide 4
 
 ---
