@@ -114,7 +114,7 @@ class ResearchEfficiencyTests(unittest.TestCase):
         self.assertEqual(planner.routing_events[-1]["reason"], "routine_catalog_observation")
 
     def test_source_runtime_lead_changes_routine_order_without_a_model_call(self):
-        planner = CodexChainResearchPlanner(timeout=5, model="test-model")
+        planner = isolated_planner()
         model_context = context()
         model_context["endpoints"].append({
             "id": "ep-source-admin", "path_template": "/api/z-admin/export",
@@ -134,7 +134,7 @@ class ResearchEfficiencyTests(unittest.TestCase):
         self.assertEqual(planner.last_decision_source, "deterministic_preprocessing")
 
     def test_patch_source_lead_does_not_prioritize_or_credit_get(self):
-        planner = CodexChainResearchPlanner(timeout=5, model="test-model")
+        planner = isolated_planner()
         model_context = context()
         model_context["endpoints"].append({
             "id": "ep-source-write", "path_template": "/api/z-write-target",
@@ -154,7 +154,7 @@ class ResearchEfficiencyTests(unittest.TestCase):
         self.assertEqual(planner.routing_events[-1]["reason"], "routine_catalog_observation")
 
     def test_exhausted_experiment_budget_stops_before_paid_model_call(self):
-        planner = CodexChainResearchPlanner(timeout=5, model="test-model")
+        planner = isolated_planner()
 
         with patch.object(planner, "_invoke", side_effect=AssertionError("model should not run")):
             decision = planner.decide(context(steps=0))
@@ -164,7 +164,7 @@ class ResearchEfficiencyTests(unittest.TestCase):
         self.assertEqual(planner.routing_events[-1]["reason"], "experiment_budget_exhausted")
 
     def test_budget_guard_hands_off_existing_lead_before_stopping(self):
-        planner = CodexChainResearchPlanner(timeout=5, model="test-model")
+        planner = isolated_planner()
         model_context = context(steps=0)
         model_context["research_leads"] = [{
             "candidate_status": "not_submitted", "decision_id": "D-003",
@@ -178,7 +178,7 @@ class ResearchEfficiencyTests(unittest.TestCase):
         self.assertEqual(decision["candidate"]["decision_id"], "D-003")
 
     def test_budget_guard_prioritizes_concrete_effect_over_syntactic_chain(self):
-        planner = CodexChainResearchPlanner(timeout=5, model="test-model")
+        planner = isolated_planner()
         model_context = context(steps=0, opportunities=[{
             "candidate_status": "not_submitted", "from_decision_id": "D-001",
             "to_decision_id": "D-002", "resource_ref": "ref-1",
