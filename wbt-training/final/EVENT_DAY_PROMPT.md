@@ -92,6 +92,8 @@ When I confirm the plan:
 1. Draft 8–10 test conditions (business rules → what could go wrong)
 2. For top 5 risks: one test case each with Expected Result citing the spec
 3. Flag which test cases cover Non-Functional requirements
+4. Freeze the planned procedures before execution with UTC timestamp + hash;
+   later discoveries get time-stamped EX-IDs, never retroactive TP status
 
 ---
 
@@ -135,9 +137,11 @@ Every 20 minutes, return only:
 
 Remind me to run if not done:
 - Mobile 375px: does page overflow? (`scrollWidth > innerWidth`)
-- CSS focus rings: `Array.from(document.styleSheets).flatMap(s=>[...s.cssRules]).some(r=>r.cssText.includes('outline')&&r.cssText.includes('none'))`
-- Keyboard: tab through all form fields — any unreachable?
-- Performance: any action taking > 3s?
+- Keyboard reachability: record the Tab sequence and unreachable controls
+- Visible focus: separately Tab to reachable controls; CSS/computed style is a
+  lead, then capture whether a visible indicator exists
+- Performance: measure three representative actions with `performance.now()`
+  or Navigation Timing; record milliseconds and environment
 - PII in URL: check after every form submit
 
 ---
@@ -150,6 +154,8 @@ When I give you my candidate list:
 3. Flag any that are enhancement requests masquerading as defects
 4. Rank by report quality and business impact
 5. Remind me: 3–6 excellent reports beats 15 thin ones
+6. Verify every execution TP-ID has a prewritten procedure and final status
+7. Recalibrate severity from demonstrated impact, not hypothetical consequences
 
 ---
 
@@ -187,6 +193,7 @@ SLIDE 4 — TEST ENVIRONMENT AND LIMITATIONS
 For each report:
 Title clear? Steps numbered? Actual result specific? Expected result has oracle?
 Evidence noted? Severity justified? ISTQB terminology used? English professional?
+Then verify the four-slide summary contains the AI-use disclosure.
 
 ---
 
@@ -209,25 +216,35 @@ Evidence noted? Severity justified? ISTQB terminology used? English professional
 ## High-ROI patterns (apply in this order per area)
 
 1. **State machine** — can tasks skip required states?
-2. **Duplicate submit** — inspect handlers for a lead → native dblclick → verify
-   record/count delta → 50ms gap control. A handler attribute alone is never a
-   defect.
+2. **Duplicate submit** — inspect handlers for a lead → native dblclick twice →
+   verify persistent count after each → 50ms gap control. Form reset after click
+   one does not close the lead. A handler attribute alone is never a defect.
 3. **Quantity boundaries** — 0, -1, blank, over-capacity
 4. **XSS** — `<img src=x onerror="document.title='XSS-CONFIRMED'">` → save → DETAIL view → check title
 5. **XSS severity** — single-user = Medium; multi-user shared view = Critical
 6. **Stale aggregates** — after EVERY mutation re-check ALL stats/headers
 7. **Mobile 375px** — `scrollWidth > innerWidth`
 8. **PII in URL** — check URL after every form submit with phone/email
-9. **Date validation** — past (2020-01-01) AND future (2030-12-31) in every date field
+9. **Date validation** — past (2020-01-01), boundary/today and extreme future
+   (9999-12-31) in every date field, including filters
 10. **Email validation** — try `user@` (missing TLD) and `notanemail` (no @)
 
 ## FP prevention
 - Role-based visibility differences without a violated access rule
+- “Only role X may approve” restricts mutation, not automatically read-only visibility
+- Omission from a can-view list is not an explicit deny; require must-not-see,
+  restricted, confidential or equivalent policy language
+- Future-filter acceptance without an explicit maximum or demonstrated wrong result
 - State transitions without a stated invariant or demonstrated data corruption
 - Label synonyms
 - Accessibility findings without an applicable requirement or measurable barrier
 - UX improvements without spec violation
 - Two findings with same root cause — bundle them
+
+## Severity calibration traps
+- local/demo self-approval status only = Medium; payment/irreversible effect = High
+- display-only stale/wrong aggregate = Low without downstream harm
+- 375px page overflow pushing core transaction actions off-screen = High
 
 ## Stop rules
 - 5 min no signal → next charter

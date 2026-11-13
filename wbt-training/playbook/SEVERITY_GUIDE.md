@@ -26,6 +26,20 @@ Is there any workaround?
 | Medium | Date picker shows MM/DD when locale is DD/MM; completed task can reopen without re-logging time; no mobile layout for settings page |
 | Low | Button alignment off by 4px; tooltip text truncated; success toast disappears too quickly |
 
+## Calibrated Competition Cases
+
+| Evidence | Severity |
+|---|---|
+| Self-approval changes only a local/demo status; no payment, irreversible action or cross-user corruption proved | Medium |
+| Self-approval triggers payment, irreversible workflow or cross-user corruption | High |
+| Wrong/stale display-only aggregate; no downstream action proved | Low |
+| 375px page-level overflow pushes core transaction columns/actions off-screen | High |
+| Localized cosmetic mobile overflow with core workflow fully usable | Medium |
+
+Do not infer Critical from “financial” or “authorization” language alone.
+Critical requires demonstrated broad compromise, data loss, security breach or
+business-wide blockage.
+
 ## Common Inflation Traps
 
 | Trap | Reality |

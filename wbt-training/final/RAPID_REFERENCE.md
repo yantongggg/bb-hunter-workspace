@@ -28,7 +28,7 @@ not reconstructed at the end.
 | When | What |
 |------|------|
 | T+00–10 | READ brief. MAP pages/roles/objects. Write TEST PLAN (20 pts). Lock charters. |
-| T+10–25 | 8–10 test conditions. 5 test cases with Expected Results citing spec. |
+| T+10–25 | 8–10 conditions, 5 cases, then freeze procedures with UTC time + hash. |
 | T+25–100 | Execute P0→P1 charters. Track tests, defects, and minutes by area. |
 | T+100–120 | NFR sweep: mobile, keyboard, focus, perf, PII in URL. |
 | T+120–140 | Reproduce every candidate. Kill duplicates and unsupported claims. |
@@ -83,14 +83,17 @@ Stop testing when: 25 minutes remain OR all P0 charters exhausted.
 **Duplicate submit — in this order**:
 1. Inspect click/double-click handlers to identify a lead (not evidence).
 2. Record the baseline count; perform a native `dblclick()`; count again.
-3. Reproduce once more and use a 50ms two-click control if needed.
-4. File only when one user action produces more than one persistent side effect.
+3. Repeat the native `dblclick()` once; duplication can be intermittent.
+4. Run a 50ms two-click control and count persistent records again.
+5. A reset/empty-field message after click one does not prove idempotency.
+6. File only when one user action produces more than one persistent side effect.
 
 **Quantity boundaries**: 0, -1, blank, max+1 in every numeric field.
 
 **Capacity rules**: party/quantity 1 over the stated limit.
 
-**Past/future dates**: 2020-01-01 AND 2030-12-31 in every date field.
+**Past/future dates**: 2020-01-01, boundary/today, and 9999-12-31 in every date
+field — including filters/search controls.
 
 **XSS + render-view**: `<img src=x onerror="document.title='XSS-CONFIRMED'">` → save → navigate to **DETAIL/RENDER view** → check `document.title`.
 
@@ -98,8 +101,13 @@ Stop testing when: 25 minutes remain OR all P0 charters exhausted.
 
 **Mobile 375px**: `scrollWidth > innerWidth` → overflow.
 
-**Focus rings**: inspect CSS, then keyboard-tab to the control and confirm there
-is no visible replacement indicator. CSS text alone is a lead, not a finding.
+**Keyboard + focus (two results)**: first record which controls are unreachable
+by Tab. Separately, for reachable controls, inspect CSS/computed style and Tab
+to each control to verify a visible focus indicator. One result never substitutes
+for the other; CSS text alone is only a lead.
+
+**Performance**: time at least three representative actions with
+`performance.now()` or Navigation Timing; record milliseconds and environment.
 
 **Stale aggregates**: after EVERY mutation (create, approve, cancel, **status change**) re-check ALL stats.
 
@@ -122,6 +130,14 @@ transitions, label synonyms, UX opinions, or two symptoms of one root cause.
 Role, state, and accessibility defects are valid when a stated rule or measurable
 barrier is demonstrated.
 
+“Only role X may approve” restricts mutation, not necessarily read-only
+visibility. Omission from an allowed-view list is not an explicit deny. Without
+`must not see`, `restricted`, `confidential`, or an applicable access policy,
+keep visibility as a clarification.
+
+Future-filter acceptance is also a clarification unless an explicit maximum,
+semantic contradiction or demonstrated wrong result provides the oracle.
+
 ---
 
 ## Severity Quick-Decision
@@ -141,6 +157,11 @@ Cosmetic, edge case?
 ```
 
 **XSS special rule**: single-user local demo = Medium. Multi-user shared staff/public view = Critical.
+
+**Calibration traps**:
+- local/demo self-approval status only = Medium; real payout/irreversible flow = High
+- display-only stale/wrong aggregate = Low unless downstream harm is proved
+- 375px page overflow hiding core transaction actions/columns = High
 
 ---
 
@@ -163,6 +184,10 @@ Cosmetic, edge case?
 15. Workaround
 
 **Missing any one → incomplete → penalty.**
+
+Every TP-ID in the execution ledger must map to the pre-execution frozen
+procedure set (timestamp + hash); later discoveries use time-stamped `EX-<n>`.
+Every procedure needs PASS, FAIL, BLOCKED or NOT RUN.
 
 ---
 
