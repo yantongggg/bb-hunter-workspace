@@ -41,6 +41,8 @@
 - [ ] Record tests executed, defects found, and minutes spent for each feature area
 - [ ] Use 8-minute micro-charters; move when the timer expires without a lead
 - [ ] Use a 3-minute evidence gate for each anomaly; park unresolved leads
+- [ ] Duplicate submit: 2 native dblclick trials + 50ms control; record persistent counts
+- [ ] Every date field/filter: past + boundary/today + 9999-12-31
 - [ ] Run a 2-minute score/coverage control check every 20 minutes
 - [ ] Screenshot evidence immediately on each find
 - [ ] After every create/cancel/update: re-check all stats/headers
@@ -63,6 +65,8 @@
 - [ ] Any two findings share a root cause? → merge into one report
 - [ ] Any finding is an enhancement request? → remove
 - [ ] Any severity over-inflated? → XSS single-user = Medium, not Critical
+- [ ] Role visibility has an explicit confidentiality oracle, not only an action restriction
+- [ ] Self-approval/aggregate/mobile severities match demonstrated impact
 
 ---
 
@@ -86,6 +90,8 @@ For each defect report:
 - [ ] Severity is justified
 - [ ] ISTQB terminology used
 - [ ] No enhancement requests filed as defects
+- [ ] Every execution TP-ID has a prewritten procedure and final status
+- [ ] AI-use disclosure is present in slide 4
 
 ---
 

@@ -45,6 +45,16 @@ For every anomaly:
 If proof cannot be obtained in three focused minutes, park it. It can be resumed
 only when higher-value gaps are covered.
 
+Three fragile leads have stricter closure gates:
+
+- **Duplicate submit:** two native double-click trials plus one 50ms two-click
+  control, each measured against persistent before/after counts. Form reset
+  after the first click is not proof of idempotency.
+- **Dates:** past, stated boundary/today and `9999-12-31` on every date input,
+  including filters.
+- **Role visibility:** require an explicit confidentiality oracle; a mutation
+  restriction does not automatically prohibit read-only visibility.
+
 ## 3. Two-person operating model
 
 ### Explorer
@@ -99,6 +109,9 @@ The Controller drafts confirmed defects immediately and updates:
 - untested areas and limitations;
 - verified AI use.
 
+Every TP-ID added to the execution ledger must have a prewritten procedure.
+Audit this one-to-one mapping before summary assembly.
+
 At T+140 the summary is assembly, not recollection.
 
 ## 7. Ruthless stop rules
@@ -110,3 +123,5 @@ At T+140 the summary is assembly, not recollection.
 - Missing oracle → observation only.
 - T+140 → no new exploratory work unless it is a near-certain Critical.
 - T+175 → freeze content; perform submission audit only.
+- Before freeze: calibrate severity from demonstrated impact, not hypothetical
+  business consequences; verify the AI-use disclosure is present.
