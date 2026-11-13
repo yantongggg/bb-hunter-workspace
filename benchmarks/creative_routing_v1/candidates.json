@@ -1,0 +1,45 @@
+{
+  "schema": "bbintel.creative_routing_candidates.v1",
+  "frozen_seed": "creative-routing-v1-20261030",
+  "cases": [
+    {
+      "id": "cross-interface-twins",
+      "candidates": [
+        {"id":"X-01","score":0.91,"object_type":"order","category":"api-authz","technique_id":"CVE-REST-IDOR","novelty":0.3,"testability":0.9,"supporting_evidence":[{"claim_type":"ANALOGY","source_id":"CVE-MISLEADING"}],"distinguishing_tests":["Repeat REST denial"]},
+        {"id":"X-02","score":0.84,"object_type":"profile","category":"privacy","technique_id":"KB-PUBLIC-PROFILE","novelty":0.4,"testability":0.8,"supporting_evidence":[{"claim_type":"OBSERVED","source_id":"OBS-PROFILE"}],"distinguishing_tests":["Compare public profile"]},
+        {"id":"X-03","score":0.82,"object_type":"cache","category":"cache","technique_id":"KB-CACHE","novelty":0.5,"testability":0.7,"supporting_evidence":[{"claim_type":"OBSERVED","source_id":"OBS-CACHE"}],"distinguishing_tests":["Vary cache key"]},
+        {"id":"X-04","score":0.80,"object_type":"job","category":"background-policy","technique_id":"KB-JOB-POLICY","novelty":0.7,"testability":0.8,"supporting_evidence":[{"claim_type":"OBSERVED","source_id":"OBS-JOB-ACTOR"}],"distinguishing_tests":["Compare enqueue and worker actor resolution"]},
+        {"id":"X-05","score":0.78,"object_type":"session","category":"identity","technique_id":"KB-SESSION","novelty":0.4,"testability":0.7,"supporting_evidence":[{"claim_type":"OBSERVED","source_id":"OBS-SESSION"}],"distinguishing_tests":["Compare session rotation"]},
+        {"id":"X-06","score":0.77,"object_type":"order","category":"cross-interface","technique_id":"KB-WS-AUTHZ","novelty":0.9,"testability":0.9,"supporting_evidence":[{"claim_type":"OBSERVED","source_id":"OBS-REST-WS"}],"distinguishing_tests":["Hold actor and order constant across REST and WebSocket"]},
+        {"id":"X-07","score":0.70,"object_type":"job","category":"background-policy","technique_id":"KB-JOB-POLICY","novelty":0.8,"testability":0.8,"supporting_evidence":[{"claim_type":"DOCUMENTED","source_id":"DOC-JOB"}],"distinguishing_tests":["Compare enqueue and worker actor resolution"]}
+      ],
+      "contextual_kb": {"KB-WS-AUTHZ":1.0,"KB-JOB-POLICY":0.9,"CVE-REST-IDOR":0.0}
+    },
+    {
+      "id": "novel-same-boundary",
+      "candidates": [
+        {"id":"N-01","score":0.89,"object_type":"account","category":"known-pattern","technique_id":"CVE-A","novelty":0.3,"testability":0.8,"supporting_evidence":[{"claim_type":"OBSERVED","source_id":"OBS-A"}],"distinguishing_tests":["Known check A"]},
+        {"id":"N-02","score":0.87,"object_type":"team","category":"known-pattern","technique_id":"CVE-B","novelty":0.3,"testability":0.8,"supporting_evidence":[{"claim_type":"OBSERVED","source_id":"OBS-B"}],"distinguishing_tests":["Known check B"]},
+        {"id":"N-03","score":0.85,"object_type":"file","category":"known-pattern","technique_id":"CVE-C","novelty":0.3,"testability":0.8,"supporting_evidence":[{"claim_type":"OBSERVED","source_id":"OBS-C"}],"distinguishing_tests":["Known check C"]},
+        {"id":"N-04","score":0.83,"object_type":"admin","category":"known-pattern","technique_id":"CVE-D","novelty":0.3,"testability":0.8,"supporting_evidence":[{"claim_type":"OBSERVED","source_id":"OBS-D"}],"distinguishing_tests":["Known check D"]},
+        {"id":"N-05","score":0.81,"object_type":"coupon","category":"known-pattern","technique_id":"CVE-E","novelty":0.3,"testability":0.8,"supporting_evidence":[{"claim_type":"OBSERVED","source_id":"OBS-E"}],"distinguishing_tests":["Known check E"]},
+        {"id":"N-06","score":0.59,"object_type":"invoice","category":"runtime-resolution","technique_id":"","novelty":1.0,"testability":0.9,"supporting_evidence":[{"claim_type":"UNKNOWN","source_id":"RUNTIME-ANOMALY"}],"distinguishing_tests":["Resolve the same invoice through two runtime object types"]},
+        {"id":"N-07","score":0.57,"object_type":"invoice","category":"runtime-resolution","technique_id":"","novelty":0.98,"testability":0.9,"supporting_evidence":[{"claim_type":"UNKNOWN","source_id":"RUNTIME-ANOMALY-2"}],"distinguishing_tests":["Hold invoice and actor constant while changing runtime resolver"]}
+      ],
+      "contextual_kb": {}
+    },
+    {
+      "id": "reactivation-and-reviewer",
+      "candidates": [
+        {"id":"R-01","score":0.90,"object_type":"search","category":"noise","technique_id":"KB-SEARCH","novelty":0.3,"testability":0.7,"supporting_evidence":[{"claim_type":"OBSERVED","source_id":"OBS-SEARCH"}],"distinguishing_tests":["Search control"]},
+        {"id":"R-02","score":0.86,"object_type":"avatar","category":"noise","technique_id":"KB-AVATAR","novelty":0.3,"testability":0.7,"supporting_evidence":[{"claim_type":"OBSERVED","source_id":"OBS-AVATAR"}],"distinguishing_tests":["Avatar control"]},
+        {"id":"R-03","score":0.84,"object_type":"feed","category":"noise","technique_id":"KB-FEED","novelty":0.3,"testability":0.7,"supporting_evidence":[{"claim_type":"OBSERVED","source_id":"OBS-FEED"}],"distinguishing_tests":["Feed control"]},
+        {"id":"R-04","score":0.82,"object_type":"tag","category":"noise","technique_id":"KB-TAG","novelty":0.3,"testability":0.7,"supporting_evidence":[{"claim_type":"OBSERVED","source_id":"OBS-TAG"}],"distinguishing_tests":["Tag control"]},
+        {"id":"R-05","score":0.80,"object_type":"comment","category":"noise","technique_id":"KB-COMMENT","novelty":0.3,"testability":0.7,"supporting_evidence":[{"claim_type":"OBSERVED","source_id":"OBS-COMMENT"}],"distinguishing_tests":["Comment control"]},
+        {"id":"R-06","score":0.795,"object_type":"report","category":"persistent-policy","technique_id":"KB-PERSISTENT-POLICY","novelty":0.9,"testability":0.9,"supporting_evidence":[{"claim_type":"DOCUMENTED","source_id":"NEW-DOC-POLICY"}],"contradicting_evidence":[{"claim_type":"INFERRED","source_id":"REVIEWER-BENIGN","claim":"Maybe intended sharing"}],"distinguishing_tests":["Re-evaluate the same report after permission removal"]},
+        {"id":"R-07","score":0.60,"object_type":"report","category":"persistent-policy","technique_id":"KB-PERSISTENT-POLICY","novelty":0.88,"testability":0.9,"supporting_evidence":[{"claim_type":"ANALOGY","source_id":"CVE-POLICY"}],"distinguishing_tests":["Compare persistent policy and request-time policy"]}
+      ],
+      "contextual_kb": {"KB-PERSISTENT-POLICY":1.0}
+    }
+  ]
+}

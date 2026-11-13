@@ -1,0 +1,36 @@
+{
+  "schema": "bbintel.review_input.v1",
+  "evidence_class": "synthetic",
+  "candidate": {
+    "id": "SYNTH-001",
+    "title": "Synthetic cross-account invoice read",
+    "technical_claim": "Actor B can read a synthetic invoice owned by actor A after only changing the invoice id.",
+    "security_invariant": "A user must not read another user's private invoice.",
+    "attacker_prerequisites": [
+      "A normal account",
+      "An identifier belonging to a second synthetic account"
+    ],
+    "authorization_boundary": "Two local fixture accounts",
+    "claimed_impact": "Synthetic billing metadata disclosure",
+    "false_positive_conditions": [
+      "The invoice is intentionally shared",
+      "Both actors resolve to the same fixture identity"
+    ],
+    "negative_controls": [
+      "Actor B can read B's own invoice",
+      "Anonymous access to A's invoice is denied"
+    ]
+  },
+  "evidence": {
+    "baseline": "Actor A reads A's invoice and observes owner A.",
+    "single_delta": "Only the actor changes from A to B.",
+    "observed_effect": "Actor B receives owner A and amount fields.",
+    "reproduction": "A separate local fixture run produced the same field-level result.",
+    "missing_control": "No documented-sharing policy oracle is included."
+  },
+  "primary_assessment": {
+    "planner": "codex",
+    "candidate_status": "likely",
+    "submission_readiness": "not_ready"
+  }
+}

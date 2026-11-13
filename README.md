@@ -21,7 +21,9 @@ As of 2026-10-30 the main research engine supports:
 - actor-separated bearer or cookie contexts without exposing credentials to
   the model planner;
 - surface ingestion from HTML, JavaScript, HAR and OpenAPI;
+- source-to-runtime lead prioritization without treating static hints as findings;
 - deterministic and bounded model-driven experiment selection;
+- resumable closure coverage that preserves open proof gaps and provenance;
 - authorization, business-logic and multi-step workflow research;
 - one-delta A/B cases, negative/public controls and independent reproduction;
 - a write-ahead workflow journal with conservative same-actor cleanup;
@@ -57,6 +59,7 @@ Create a target and inspect cases without sending HTTP:
 python3 tools/new_target.py --platform hackerone --target example-bank
 python3 tools/run_cases.py --platform hackerone --target example-bank
 python3 tools/bbctl.py status
+python3 tools/bbctl.py coverage --platform hackerone --target example-bank --gaps
 ```
 
 Before any live request:
@@ -78,6 +81,28 @@ python3 tools/run_cases.py \
 
 Secrets, cookies, response bodies, private evidence and customer data must not
 be committed, even to this private repository.
+
+## Independent DeepSeek review
+
+An optional DeepSeek integration acts only as an adversarial reviewer while
+Codex remains the primary planner. The API key is stored interactively in macOS
+Keychain, the first request is a harmless connectivity probe, and real candidate
+review is blocked until a synthetic review succeeds. DeepSeek records model,
+token usage, latency, and disagreement but has no finding-confirmation authority.
+The native macOS worker uses `deepseek-v4-pro` with maximum thinking effort,
+reviews changed mature candidates independently, checks balance before
+inference, and notifies the desktop when funds are exhausted.
+
+```bash
+python3 tools/bbctl.py deepseek setup-key
+python3 tools/bbctl.py deepseek ping
+python3 tools/bbctl.py deepseek automation bootstrap \
+  --model deepseek-v4-pro \
+  --approve-external-transfer
+```
+
+See [independent DeepSeek reviewer](docs/DEEPSEEK_REVIEWER.md) for the gated
+canonical-hypothesis command and data-transfer boundary.
 
 ## Tests
 
@@ -132,7 +157,9 @@ authority and host boundaries are recorded in [SOURCE_OF_TRUTH.md](SOURCE_OF_TRU
 The deliberately narrow SATOKI2 interoperability contract is documented in
 [SATOKI2 integration boundary](docs/SATOKI2_INTEGRATION_BOUNDARY.md). The
 default-off implementation and its current validation limits are documented in
-[the SATOKI2 bridge integration guide](integrations/satoki2/README.md).
+[the SATOKI2 bridge integration guide](integrations/satoki2/README.md). The
+narrow, independently implemented ideas adapted from Strix are recorded in
+[Strix capability adaptation](docs/STRIX_ADAPTATION.md).
 
 ## Development priorities
 

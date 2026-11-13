@@ -222,10 +222,22 @@ def record_observation(hyp: dict[str, Any], observation: dict[str, Any]) -> dict
     if row["supports"]:
         hyp["evidence_support"] = min(1.0, float(hyp.get("evidence_support") or 0) + 0.25)
         hyp["supporting_evidence"] = list(dict.fromkeys((hyp.get("supporting_evidence") or []) + [row["summary"] or row["actual"]]))
+        hyp.setdefault("claim_provenance", []).append({
+            "claim_type": "OBSERVED",
+            "direction": "support",
+            "source_id": _observation_source(hyp, row),
+            "claim": row["summary"] or row["actual"],
+        })
         if hyp.get("status") in {"untested", "challenged", "hypothesis", "testing"}:
             hyp["status"] = "testing"
     if row["contradicts"] or row["matches_fp"]:
         hyp["contradicting_evidence"] = list(dict.fromkeys((hyp.get("contradicting_evidence") or []) + [row["summary"] or row["actual"]]))
+        hyp.setdefault("claim_provenance", []).append({
+            "claim_type": "OBSERVED",
+            "direction": "contradict",
+            "source_id": _observation_source(hyp, row),
+            "claim": row["summary"] or row["actual"],
+        })
         if row["matches_fp"]:
             hyp["status"] = "inconclusive"
         elif hyp.get("status") not in {"confirmed"}:
@@ -233,6 +245,11 @@ def record_observation(hyp: dict[str, Any], observation: dict[str, Any]) -> dict
     rank_score(hyp)
     save_hypothesis(hyp)
     return row
+
+
+def _observation_source(hyp: dict[str, Any], row: dict[str, Any]) -> str:
+    bound = ":".join(value for value in (row.get("run"), row.get("case_id")) if value)
+    return bound or f'{hyp["id"]}:observation:{len(hyp.get("observations") or [])}'
 
 
 def pivot(hyp: dict[str, Any], others: list[dict[str, Any]] | None = None) -> dict[str, Any]:

@@ -151,6 +151,27 @@ def _subject(path: str) -> str:
 
 def route_relationship(left: str, right: str) -> float:
     """Return a small lexical relationship score without assigning semantics."""
+    def bound_resources(path: str) -> set[tuple[str, str]]:
+        segments = [segment for segment in path.split("/") if segment]
+        result = set()
+        for index, segment in enumerate(segments):
+            if not (segment.startswith("{") and segment.endswith("}")) or index == 0:
+                continue
+            collection = re.sub(r"[^A-Za-z0-9]", "", segments[index - 1]).lower()
+            collection = collection[:-1] if collection.endswith("s") and len(collection) > 3 else collection
+            slot = re.sub(r"[^A-Za-z0-9]", "", segment[1:-1]).lower()
+            for suffix in ("reference", "identifier", "uuid", "guid", "number", "code", "ref", "id"):
+                if slot.endswith(suffix) and len(slot) > len(suffix):
+                    slot = slot[:-len(suffix)]
+                    break
+            if collection:
+                result.add((collection, slot))
+        return result
+
+    # A first-party action may use a previously unseen verb after the same bound
+    # resource. Preserve that structural relationship without classifying the verb.
+    if bound_resources(left) & bound_resources(right):
+        return 1.0
     a, b = _tokens(left), _tokens(right)
     if not a or not b or not _subject(left) or _subject(left) != _subject(right):
         return 0.0

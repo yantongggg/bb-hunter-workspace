@@ -407,6 +407,9 @@ class CodexChainResearchPlanner(CodexPlanner):
         if (context.get("phase") != "research" or context.get("research_leads") or
                 context.get("chain_opportunities") or context.get("steps_remaining", 0) <= 0):
             return None
+        if any(row.get("status") in {"open", "preserved_open"}
+               for row in context.get("state_transition_frontier") or []):
+            return None
         from .deterministic_research import DeterministicChainResearchPlanner
         decision = DeterministicChainResearchPlanner().decide(context)
         if decision.get("action") != "experiment":
@@ -423,14 +426,45 @@ class CodexChainResearchPlanner(CodexPlanner):
         decision["alternative_hypotheses"] = []
         decision["chain"] = self._empty_chain()
         self.last_decision_source = "deterministic_preprocessing"
+        source_lead_operations = {
+            (str(row.get("endpoint")), str(row.get("method") or "").upper())
+            for row in context.get("source_runtime_leads") or []
+        }
         self.routing_events.append({
             "source": self.last_decision_source,
-            "reason": "routine_catalog_observation" if not refs else "routine_same_actor_reference_follow",
+            "reason": ("source_runtime_observation"
+                       if (str(experiment.get("endpoint")),
+                           str(experiment.get("method") or "").upper()) in source_lead_operations else
+                       "routine_catalog_observation" if not refs else
+                       "routine_same_actor_reference_follow"),
             "steps_remaining": context.get("steps_remaining"),
         })
         return decision
 
     def decide(self, context: dict) -> dict:
+        if context.get("phase") == "research" and context.get("steps_remaining", 0) <= 0:
+            from .deterministic_research import (
+                DeterministicChainResearchPlanner,
+                DeterministicResearchPlanner,
+            )
+            concrete_lead = any(
+                row.get("candidate_status") == "not_submitted"
+                for row in context.get("research_leads") or []
+            )
+            guard = (DeterministicResearchPlanner() if concrete_lead else
+                     DeterministicChainResearchPlanner() if context.get("chain_opportunities") else
+                     DeterministicResearchPlanner())
+            decision = guard.decide(context)
+            decision.setdefault("alternative_hypotheses", [])
+            decision.setdefault("chain", self._empty_chain())
+            self.last_decision_source = "deterministic_budget_guard"
+            self.routing_events.append({
+                "source": self.last_decision_source,
+                "reason": "experiment_budget_exhausted",
+                "steps_remaining": 0,
+                "handoff_action": decision.get("action"),
+            })
+            return decision
         routine = self._routine_decision(context)
         if routine is not None:
             return routine
@@ -450,7 +484,14 @@ class CodexChainResearchPlanner(CodexPlanner):
             "chain candidate, clean up, or stop. You own hypothesis generation: consider alternative "
             "authorization, state-machine, business-invariant, and cross-feature explanations without a "
             "fixed sequence. Use attack_state_frontier to connect observations, resources, operations, "
-            "states, and uncertainty. A chain needs at least two completed experiments and an explicit "
+            "states, and uncertainty. state_transition_frontier is an inferred proof-gap index, not an "
+            "oracle or finding: choose the actual actor, resource, operation, and bindings yourself. When "
+            "a lifecycle hypothesis is promising, preserve and advance a before -> authorized transition "
+            "-> after -> independent-control sequence. Compare semantic state and non-status effects, revise "
+            "the hypothesis when the observed delta contradicts it, and leave unfinished proof gaps open. "
+            "For every identity in affected_identities that had pre-transition access, test the same identity "
+            "after the authorized transition before claiming revocation, persistence, or safety. "
+            "A chain needs at least two completed experiments and an explicit "
             "ordered dependency whose resource_ref was observed by the earlier step and consumed by the "
             "later step. Do not call adjacent successes dependent without evidence. Revise after negative "
             "evidence, and prefer experiments that distinguish competing hypotheses or unlock a new state. "
