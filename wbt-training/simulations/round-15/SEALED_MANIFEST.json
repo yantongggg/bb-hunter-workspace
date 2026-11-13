@@ -1,0 +1,28 @@
+{
+  "round": 15,
+  "domain": "Restaurant Reservation System — TableMate",
+  "focus": "Final blind exam: all defect types — functional, state, security, permissions, accessibility, responsive, data integrity",
+  "note": "TESTER MUST NOT READ THIS FILE.",
+  "seeded_defects": [
+    {"id":"D01","title":"XSS in guest name: rendered via innerHTML in Live Reservations view visible to ALL staff — stored XSS affecting every logged-in user","severity":"Critical","weighted_pts":5,"area":"Security/XSS","decoy":false},
+    {"id":"D02","title":"Double-click 'Reserve Table' creates duplicate reservation (ondblclick+onclick both fire)","severity":"High","weighted_pts":3,"area":"Idempotency","decoy":false},
+    {"id":"D03","title":"Party size > table capacity accepted (e.g. party of 8 booked on 4-seat table — no capacity check)","severity":"High","weighted_pts":3,"area":"Business Logic","decoy":false},
+    {"id":"D04","title":"Cancelling a reservation does not change the table status back to 'available'","severity":"High","weighted_pts":3,"area":"State Machine","decoy":false},
+    {"id":"D05","title":"Past reservation dates accepted without warning (no min date validation on booking form)","severity":"High","weighted_pts":3,"area":"Date Validation","decoy":false},
+    {"id":"D06","title":"Reservation table container min-width:650px overflows 375px mobile viewport","severity":"High","weighted_pts":3,"area":"Mobile Responsive","decoy":false},
+    {"id":"D07","title":"No overlap check: same table can be double-booked for the same date and time slot","severity":"High","weighted_pts":3,"area":"Business Logic","decoy":false},
+    {"id":"D08","title":"Guest phone number appended to URL via history.pushState after booking — privacy/data leak in browser history","severity":"Medium","weighted_pts":2,"area":"Privacy/Security","decoy":false},
+    {"id":"D09","title":"Walk-in status can be applied to any existing confirmed reservation, overriding it silently","severity":"Medium","weighted_pts":2,"area":"State Machine","decoy":false},
+    {"id":"D10","title":"CSS * { outline: none } removes all focus rings globally","severity":"Medium","weighted_pts":2,"area":"Accessibility","decoy":false},
+    {"id":"D11","title":"Reservation email field validates only for '@' — accepts 'guest@' (no TLD required)","severity":"Medium","weighted_pts":2,"area":"Input Validation","decoy":false},
+    {"id":"D12","title":"Date filter on Reservations page accepts future dates without upper constraint","severity":"Low","weighted_pts":1,"area":"Date Validation","decoy":false},
+    {"id":"D13","title":"DECOY: Table 7 is missing from the table list (physical table removed from floor plan — by design)","severity":null,"decoy":true},
+    {"id":"D14","title":"DECOY: 'Special requests' field limited to 200 characters (intentional DB constraint)","severity":null,"decoy":true},
+    {"id":"D15","title":"DECOY: Reservation list sorted by time descending — most recent first (intentional sort order)","severity":null,"decoy":true}
+  ],
+  "max_weighted_score": 32,
+  "critical_count": 1,
+  "high_count": 6,
+  "medium_count": 4,
+  "low_count": 1
+}

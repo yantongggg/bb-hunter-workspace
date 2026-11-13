@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow — Project Management</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f5f5f5; color: #333; }
+header { background: #2d3748; color: white; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+header h1 { font-size: 1.3rem; }
+.user-switcher { display: flex; gap: 8px; align-items: center; font-size: 0.85rem; }
+.user-switcher select { padding: 4px 8px; border-radius: 4px; border: none; }
+nav { background: #1a202c; padding: 8px 24px; }
+nav a { color: #a0aec0; text-decoration: none; margin-right: 20px; font-size: 0.9rem; }
+nav a:hover { color: white; }
+.container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+.page { display: none; }
+.page.active { display: block; }
+.card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; }
+.btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+.btn-primary { background: #4299e1; color: white; }
+.btn-danger { background: #e53e3e; color: white; }
+.btn-sm { padding: 4px 10px; font-size: 0.8rem; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; }
+.badge-active { background: #c6f6d5; color: #22543d; }
+.badge-draft { background: #fef3c7; color: #92400e; }
+.badge-archived { background: #e2e8f0; color: #718096; }
+.badge-done { background: #c6f6d5; color: #22543d; }
+.badge-todo { background: #ebf8ff; color: #2b6cb0; }
+.badge-inprogress { background: #fef3c7; color: #92400e; }
+.badge-cancelled { background: #fed7d7; color: #742a2a; }
+h2 { margin-bottom: 20px; }
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-weight: bold; margin-bottom: 4px; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.9rem; }
+.alert { padding: 12px; border-radius: 6px; margin-bottom: 12px; }
+.alert-success { background: #c6f6d5; color: #22543d; }
+.alert-error { background: #fed7d7; color: #742a2a; }
+/* Kanban board */
+/* BUG D11: each column has min-width 250px — overflows at 375px */
+.kanban-board { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+.kanban-col { min-width: 250px; background: #f7fafc; border-radius: 8px; padding: 12px; }
+.kanban-col h3 { font-size: 0.9rem; color: #718096; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+.task-card { background: white; border-radius: 6px; padding: 10px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); font-size: 0.85rem; }
+.task-card .task-title { font-weight: bold; margin-bottom: 4px; }
+.task-card .task-meta { color: #718096; font-size: 0.75rem; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
+th { background: #f7fafc; font-weight: bold; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card { background: white; border-radius: 8px; padding: 16px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+.stat-num { font-size: 2rem; font-weight: bold; color: #4299e1; }
+.stat-label { font-size: 0.85rem; color: #718096; }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ TaskFlow</h1>
+  <div class="user-switcher">
+    <span>Logged in as:</span>
+    <select id="current-user" onchange="switchUser()">
+      <option value="pm_bob">Bob (PM)</option>
+      <option value="dev_carol">Carol (Developer)</option>
+      <option value="dev_dave">Dave (Developer — not in all projects)</option>
+      <option value="admin_alice">Alice (Admin)</option>
+    </select>
+  </div>
+</header>
+<nav>
+  <a href="#" onclick="showPage('dashboard')">Dashboard</a>
+  <a href="#" onclick="showPage('projects')">Projects</a>
+  <a href="#" onclick="showPage('my-tasks')">My Tasks</a>
+  <a href="#" onclick="showPage('time-log')">Log Time</a>
+  <a href="#" onclick="showPage('task-detail')">Task Detail</a>
+</nav>
+
+<div class="container">
+
+<!-- Dashboard -->
+<div id="page-dashboard" class="page active">
+  <h2>Dashboard</h2>
+  <div id="stats-grid" class="stats-grid"></div>
+  <div class="card">
+    <h3 style="margin-bottom:12px">Recent Activity</h3>
+    <div id="recent-activity"></div>
+  </div>
+</div>
+
+<!-- Projects -->
+<div id="page-projects" class="page">
+  <h2>Projects</h2>
+  <div id="projects-list"></div>
+</div>
+
+<!-- Project Detail / Kanban -->
+<div id="page-project-detail" class="page">
+  <div id="project-detail-header" style="margin-bottom:16px"></div>
+  <div id="kanban-board" class="kanban-board"></div>
+</div>
+
+<!-- Task Detail -->
+<div id="page-task-detail" class="page">
+  <div id="task-detail-content"></div>
+</div>
+
+<!-- My Tasks -->
+<div id="page-my-tasks" class="page">
+  <h2>My Tasks</h2>
+  <div id="my-tasks-list"></div>
+</div>
+
+<!-- Time Log -->
+<div id="page-time-log" class="page">
+  <h2>Log Time</h2>
+  <div class="card">
+    <div class="form-group">
+      <label for="time-task-select">Task</label>
+      <select id="time-task-select">
+        <option value="">-- Select task --</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="time-hours">Hours</label>
+      <!-- BUG D07: no min="0.1" — 0 is accepted -->
+      <input type="number" id="time-hours" step="0.5" min="0" placeholder="e.g. 2">
+    </div>
+    <div class="form-group">
+      <!-- BUG D12: no <label for="time-comment"> — div label not associated -->
+      <div style="font-weight:bold;margin-bottom:4px">Comment (optional)</div>
+      <textarea id="time-comment" rows="2" placeholder="What did you work on?"></textarea>
+    </div>
+    <div id="time-log-msg"></div>
+    <!-- BUG D09: no debounce on double-click -->
+    <button class="btn btn-primary" id="log-time-btn" ondblclick="logTime()" onclick="logTime()">Log Time</button>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="margin-bottom:12px">Recent Time Entries</h3>
+    <div id="time-entries-list"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ===================== DATA =====================
+const PROJECTS = [
+  { id: 'p1', name: 'Mobile App Relaunch', status: 'Active', pm: 'pm_bob', members: ['pm_bob','dev_carol','admin_alice'] },
+  { id: 'p2', name: 'Internal HR Portal', status: 'Draft', pm: 'pm_bob', members: ['pm_bob','dev_carol'] },
+  { id: 'p3', name: 'Legacy API Cleanup', status: 'Archived', pm: 'pm_bob', members: ['pm_bob','dev_carol'] },
+  // Dave is NOT a member of any project
+];
+
+let TASKS = [
+  { id: 't1', projectId: 'p1', title: 'Implement user auth', status: 'In Progress', assignee: 'dev_carol', priority: 'High', logged: 5.5 },
+  { id: 't2', projectId: 'p1', title: 'Design onboarding flow', status: 'To Do', assignee: 'dev_carol', priority: 'Medium', logged: 0 },
+  { id: 't3', projectId: 'p1', title: 'Write API tests', status: 'Done', assignee: 'dev_carol', priority: 'High', logged: 8 },
+  { id: 't4', projectId: 'p1', title: 'Fix login bug', status: 'Cancelled', assignee: 'dev_carol', priority: 'Low', logged: 1 },
+  { id: 't5', projectId: 'p2', title: 'Setup database schema', status: 'To Do', assignee: 'dev_carol', priority: 'High', logged: 0 },
+  { id: 't6', projectId: 'p3', title: 'Remove deprecated endpoints', status: 'Done', assignee: 'dev_carol', priority: 'Medium', logged: 6 },
+  // Task only Carol is assigned to in p1 (Dave is not a member)
+  { id: 't7', projectId: 'p1', title: 'Setup CI pipeline', status: 'To Do', assignee: 'pm_bob', priority: 'Medium', logged: 0 },
+];
+
+let TIME_ENTRIES = [];
+let currentUser = 'pm_bob';
+
+function getUser() { return document.getElementById('current-user').value; }
+function switchUser() {
+  currentUser = getUser();
+  renderAll();
+}
+
+// ===================== DASHBOARD =====================
+function renderDashboard() {
+  const user = getUser();
+  // BUG D02: counts tasks from ALL projects including archived
+  const myTasks = TASKS.filter(t => t.assignee === user);
+  const doneTasks = TASKS.filter(t => t.status === 'Done'); // includes archived project tasks!
+  const inProgress = TASKS.filter(t => t.status === 'In Progress');
+  const grid = document.getElementById('stats-grid');
+  grid.innerHTML = `
+    <div class="stat-card"><div class="stat-num">${PROJECTS.filter(p=>p.status!=='Archived').length}</div><div class="stat-label">Active Projects</div></div>
+    <div class="stat-card"><div class="stat-num">${doneTasks.length}</div><div class="stat-label">Tasks Completed</div></div>
+    <div class="stat-card"><div class="stat-num">${inProgress.length}</div><div class="stat-label">In Progress</div></div>
+    <div class="stat-card"><div class="stat-num">${myTasks.length}</div><div class="stat-label">My Tasks</div></div>
+  `;
+  document.getElementById('recent-activity').innerHTML = '<p style="color:#718096">Recent activity feed coming soon.</p>';
+}
+
+// ===================== PROJECTS =====================
+function renderProjects() {
+  const list = document.getElementById('projects-list');
+  list.innerHTML = '';
+  PROJECTS.forEach(p => {
+    const tasks = TASKS.filter(t => t.projectId === p.id);
+    const done = tasks.filter(t => t.status === 'Done').length;
+    // BUG D05: denominator includes Cancelled tasks
+    const cancelled = tasks.filter(t => t.status === 'Cancelled').length;
+    const total = tasks.length;
+    const pct = total > 0 ? Math.round((done / (total - cancelled)) * 100) : 0; // BUG: should be done/(total-cancelled) but Cancelled should not reduce denominator
+
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <strong>${p.name}</strong>
+          <span class="badge badge-${p.status.toLowerCase()}" style="margin-left:8px">${p.status}</span>
+        </div>
+        <div style="color:#718096;font-size:0.85rem">${done}/${total} tasks · ${pct}% complete</div>
+      </div>
+      <div style="margin-top:10px">
+        <button class="btn btn-primary btn-sm" onclick="showProjectDetail('${p.id}')">Open Board</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+// ===================== KANBAN =====================
+function showProjectDetail(projectId) {
+  const project = PROJECTS.find(p => p.id === projectId);
+  document.getElementById('project-detail-header').innerHTML = `
+    <h2>${project.name} <span class="badge badge-${project.status.toLowerCase()}">${project.status}</span></h2>
+    <button onclick="showPage('projects')" style="background:none;border:1px solid #ccc;padding:4px 10px;border-radius:4px;cursor:pointer;margin-top:8px">← Back</button>
+  `;
+
+  const statuses = ['To Do', 'In Progress', 'Review', 'Done', 'Cancelled'];
+  const board = document.getElementById('kanban-board');
+  board.innerHTML = '';
+
+  statuses.forEach(status => {
+    const col = document.createElement('div');
+    col.className = 'kanban-col';
+    col.innerHTML = `<h3>${status}</h3>`;
+    const tasks = TASKS.filter(t => t.projectId === projectId && t.status === status);
+    tasks.forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'task-card';
+      // BUG D10: innerHTML with user-controlled title — renders angle brackets
+      card.innerHTML = `
+        <div class="task-title">${t.title}</div>
+        <div class="task-meta">Assignee: ${t.assignee} · Priority: ${t.priority}</div>
+        <div style="margin-top:6px;display:flex;gap:4px;">
+          <button class="btn btn-sm" style="background:#edf2f7" onclick="showTaskDetail('${t.id}')">Details</button>
+          ${renderStatusButtons(t, project)}
+        </div>
+      `;
+      col.appendChild(card);
+    });
+    board.appendChild(col);
+  });
+  showPage('project-detail');
+}
+
+function renderStatusButtons(task, project) {
+  const user = getUser();
+  if (task.status === 'Done') {
+    // BUG D01: any user can move Done→In Progress; should be PM only
+    return `<button class="btn btn-sm" style="background:#fef3c7" onclick="changeStatus('${task.id}','In Progress')">↩ Reopen</button>`;
+  }
+  if (task.status !== 'Done' && task.status !== 'Cancelled') {
+    // BUG D06: no check that project.status === 'Active' before allowing Done
+    return `<button class="btn btn-sm btn-primary" onclick="changeStatus('${task.id}','Done')">✓ Done</button>`;
+  }
+  return '';
+}
+
+function changeStatus(taskId, newStatus) {
+  const task = TASKS.find(t => t.id === taskId);
+  if (task) {
+    task.status = newStatus;
+    // Re-render current project
+    showProjectDetail(task.projectId);
+  }
+}
+
+// ===================== TASK DETAIL =====================
+function showTaskDetail(taskId) {
+  const task = TASKS.find(t => t.id === taskId);
+  if (!task) {
+    document.getElementById('task-detail-content').innerHTML = `<div class="alert alert-error">Task not found.</div>`;
+    showPage('task-detail');
+    return;
+  }
+  // BUG D03: no membership check — Dave can view any task by ID
+  const project = PROJECTS.find(p => p.id === task.projectId);
+  const entries = TIME_ENTRIES.filter(e => e.taskId === taskId);
+  document.getElementById('task-detail-content').innerHTML = `
+    <button onclick="history.back()" style="background:none;border:1px solid #ccc;padding:4px 10px;border-radius:4px;cursor:pointer;margin-bottom:16px">← Back</button>
+    <div class="card">
+      <h2>${task.title}</h2>
+      <p>Project: <strong>${project ? project.name : 'Unknown'}</strong></p>
+      <p>Status: <span class="badge badge-${task.status.replace(' ','').toLowerCase()}">${task.status}</span></p>
+      <p>Assignee: ${task.assignee} · Priority: ${task.priority}</p>
+      <p>Total logged: ${task.logged}h</p>
+      <h3 style="margin:16px 0 8px">Time Entries</h3>
+      ${entries.length ? entries.map(e => `<div>${e.user}: ${e.hours}h — ${e.comment||''}</div>`).join('') : '<p style="color:#718096">No time logged yet.</p>'}
+    </div>
+  `;
+  showPage('task-detail');
+}
+
+// ===================== MY TASKS =====================
+function renderMyTasks() {
+  const user = getUser();
+  const list = document.getElementById('my-tasks-list');
+  // BUG D08: includes tasks from archived projects
+  const myTasks = TASKS.filter(t => t.assignee === user);
+  if (myTasks.length === 0) {
+    list.innerHTML = '<div class="alert" style="background:#ebf8ff;color:#2b6cb0">No tasks assigned to you.</div>';
+    return;
+  }
+  const table = document.createElement('table');
+  table.innerHTML = `<thead><tr><th>Task</th><th>Project</th><th>Status</th><th>Priority</th><th></th></tr></thead>`;
+  const tbody = document.createElement('tbody');
+  myTasks.forEach(t => {
+    const project = PROJECTS.find(p => p.id === t.projectId);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${t.title}</td>
+      <td>${project ? project.name : 'Unknown'} ${project && project.status === 'Archived' ? '<span class="badge badge-archived">Archived</span>' : ''}</td>
+      <td><span class="badge badge-${t.status.replace(' ','').toLowerCase()}">${t.status}</span></td>
+      <td>${t.priority}</td>
+      <td><button class="btn btn-sm btn-primary" onclick="showTaskDetail('${t.id}')">View</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  list.innerHTML = '';
+  list.appendChild(table);
+}
+
+// ===================== TIME LOGGING =====================
+function renderTimeLog() {
+  const user = getUser();
+  const sel = document.getElementById('time-task-select');
+  sel.innerHTML = '<option value="">-- Select task --</option>';
+  // BUG D04: shows all tasks — not filtered to only assigned tasks
+  TASKS.forEach(t => {
+    const project = PROJECTS.find(p => p.id === t.projectId);
+    sel.innerHTML += `<option value="${t.id}">${project ? project.name : '?'} — ${t.title} (${t.assignee})</option>`;
+  });
+  renderTimeEntries();
+}
+
+function logTime() {
+  const taskId = document.getElementById('time-task-select').value;
+  const hours = parseFloat(document.getElementById('time-hours').value);
+  const comment = document.getElementById('time-comment').value.trim();
+  const msg = document.getElementById('time-log-msg');
+  const user = getUser();
+
+  if (!taskId) { msg.innerHTML = '<div class="alert alert-error">Select a task.</div>'; return; }
+  // BUG D07: no check for hours > 0
+  if (isNaN(hours)) { msg.innerHTML = '<div class="alert alert-error">Enter valid hours.</div>'; return; }
+
+  const entry = { id: 'te-' + Date.now(), taskId, user, hours, comment, date: new Date().toISOString() };
+  TIME_ENTRIES.push(entry);
+  const task = TASKS.find(t => t.id === taskId);
+  if (task) task.logged = (task.logged || 0) + hours;
+
+  msg.innerHTML = '<div class="alert alert-success">Time logged!</div>';
+  renderTimeEntries();
+}
+
+function renderTimeEntries() {
+  const list = document.getElementById('time-entries-list');
+  if (TIME_ENTRIES.length === 0) {
+    list.innerHTML = '<p style="color:#718096">No entries yet.</p>';
+    return;
+  }
+  list.innerHTML = TIME_ENTRIES.slice().reverse().map(e => {
+    const task = TASKS.find(t => t.id === e.taskId);
+    return `<div style="padding:8px 0;border-bottom:1px solid #e2e8f0">${e.user}: ${e.hours}h on "${task ? task.title : e.taskId}" — ${e.comment || '(no comment)'}</div>`;
+  }).join('');
+}
+
+// ===================== NAVIGATION =====================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'projects') renderProjects();
+  if (name === 'my-tasks') renderMyTasks();
+  if (name === 'time-log') renderTimeLog();
+}
+
+function renderAll() {
+  renderDashboard();
+}
+
+// ===================== INIT =====================
+renderDashboard();
+</script>
+</body>
+</html>

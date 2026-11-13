@@ -1,0 +1,29 @@
+{
+  "round": 16,
+  "domain": "Employee Leave Management — LeaveTrack",
+  "focus": "Full 130-pt simulation: test plan + design + implementation + execution + summary + NFR",
+  "note": "TESTER MUST NOT READ THIS FILE.",
+  "seeded_defects": [
+    {"id":"D01","title":"Stored XSS in Team Calendar: leave reason rendered via innerHTML — executes for all logged-in staff (multi-user shared view)","severity":"Critical","weighted_pts":5,"area":"Security/XSS","decoy":false},
+    {"id":"D02","title":"Double-click on Submit Application creates duplicate leave request (ondblclick + onclick both fire)","severity":"High","weighted_pts":3,"area":"Idempotency","decoy":false},
+    {"id":"D03","title":"Leave balance can go negative: application accepted even when requested days exceed remaining balance","severity":"High","weighted_pts":3,"area":"Business Logic","decoy":false},
+    {"id":"D04","title":"Cancelling a leave request does not remove it from Team Calendar — cancelled leaves still show as approved","severity":"High","weighted_pts":3,"area":"State Machine","decoy":false},
+    {"id":"D05","title":"Past dates accepted on leave application — no minimum date validation on start date field","severity":"High","weighted_pts":3,"area":"Date Validation","decoy":false},
+    {"id":"D06","title":"Overlapping leave requests allowed: employee can submit two requests for the same date range","severity":"High","weighted_pts":3,"area":"Business Logic","decoy":false},
+    {"id":"D07","title":"Mobile overflow: leave table min-width:680px overflows 375px mobile viewport","severity":"High","weighted_pts":3,"area":"Mobile Responsive","decoy":false},
+    {"id":"D08","title":"Manager can approve their own leave request — no self-approval restriction","severity":"Medium","weighted_pts":2,"area":"Authorisation","decoy":false},
+    {"id":"D09","title":"Leave reason exposed in URL via history.pushState after application submission","severity":"Medium","weighted_pts":2,"area":"Privacy/Security","decoy":false},
+    {"id":"D10","title":"CSS * { outline: none } removes all focus rings globally","severity":"Medium","weighted_pts":2,"area":"Accessibility","decoy":false},
+    {"id":"D11","title":"Leave balance counters on Dashboard not updated after manager approves request — balance stays static","severity":"Low","weighted_pts":1,"area":"Stale Aggregate","decoy":false},
+    {"id":"D12","title":"Date filter on My Requests accepts future dates — no upper constraint","severity":"Low","weighted_pts":1,"area":"Date Validation","decoy":false},
+    {"id":"D13","title":"DECOY: Personal Leave capped at 3 days per request (by design — company policy)","severity":null,"decoy":true},
+    {"id":"D14","title":"DECOY: Cancelled leave requests remain visible in My Requests in grey (by design — audit trail)","severity":null,"decoy":true},
+    {"id":"D15","title":"DECOY: Leave balance shows current-year entitlement only, not carry-over (by design — annual reset policy)","severity":null,"decoy":true}
+  ],
+  "max_weighted_score": 31,
+  "critical_count": 1,
+  "high_count": 6,
+  "medium_count": 3,
+  "low_count": 2,
+  "r16_judging_note": "This round is judged against the full 130-pt WBT rubric: Test Plan (20), Analysis/Design (20), Implementation (20), Execution/Reporting (20), Summary (20), NFR (20), AI use bonus (5), Exceptional bonus (5). Bug recall score alone is insufficient."
+}

@@ -1,0 +1,144 @@
+{
+  "round": 2,
+  "domain": "Booking system",
+  "app": "MeetSpace — meeting room and resource booking platform",
+  "seeded_defects": [
+    {
+      "id": "D01",
+      "title": "Double-booking: same room can be booked for overlapping time slots",
+      "severity": "Critical",
+      "area": "Booking / Concurrency",
+      "description": "Two users can book the same room for the same time window. No server-side conflict check — only UI prevents it. Submitting two requests simultaneously bypasses the check.",
+      "trigger": "Open two browser contexts, both book Room A at 10:00–11:00, submit near-simultaneously — both confirmations succeed",
+      "decoy": false
+    },
+    {
+      "id": "D02",
+      "title": "Booking cancellation does not restore room availability",
+      "severity": "High",
+      "area": "Booking / Cancellation",
+      "description": "When a booking is cancelled, the slot appears unavailable for the rest of the session. Availability only refreshes on page reload.",
+      "trigger": "Make a booking, cancel it, try to book same slot without refreshing — slot still shows as taken",
+      "decoy": false
+    },
+    {
+      "id": "D03",
+      "title": "Timezone: booking displayed in UTC, not user's local time (UTC+8)",
+      "severity": "High",
+      "area": "Booking / Timezone",
+      "description": "Booking confirmation shows times in UTC. User in MYT (UTC+8) books 10:00 MYT but confirmation shows 02:00 (UTC). No timezone indicator shown.",
+      "trigger": "Create a booking for 10:00 MYT, observe confirmation — time shows 02:00 without TZ label",
+      "decoy": false
+    },
+    {
+      "id": "D04",
+      "title": "Back button after booking confirmation re-submits booking (duplicate)",
+      "severity": "High",
+      "area": "Booking / Browser history",
+      "description": "Pressing Back after confirmation returns to the booking form with all fields pre-filled. Clicking 'Confirm Booking' creates a second booking for the same slot.",
+      "trigger": "Complete booking, press Back, click Confirm Booking — second booking created",
+      "decoy": false
+    },
+    {
+      "id": "D05",
+      "title": "Capacity: booking allows more attendees than room capacity",
+      "severity": "High",
+      "area": "Booking / Validation",
+      "description": "Conference Room A has capacity 10. Booking form allows entering 20 attendees with no validation error. Booking succeeds.",
+      "trigger": "Book Conference Room A, enter 20 attendees (capacity=10), submit — booking succeeds",
+      "decoy": false
+    },
+    {
+      "id": "D06",
+      "title": "End time before start time is accepted",
+      "severity": "High",
+      "area": "Booking / Validation",
+      "description": "Setting end time 09:00 and start time 10:00 (end before start) passes validation and creates a booking with negative duration.",
+      "trigger": "Create booking with start 10:00, end 09:00 — booking is created with -60min duration",
+      "decoy": false
+    },
+    {
+      "id": "D07",
+      "title": "Cancelled booking still appears in 'Upcoming Bookings' list",
+      "severity": "Medium",
+      "area": "Booking / State",
+      "description": "After cancellation, the booking remains in the Upcoming Bookings view with status 'Cancelled' but is not removed. Users confuse it for an active booking.",
+      "trigger": "Cancel a booking, go to Upcoming Bookings — the cancelled booking is still listed",
+      "decoy": false
+    },
+    {
+      "id": "D08",
+      "title": "375px mobile: booking form date/time pickers overflow",
+      "severity": "High",
+      "area": "Mobile Responsive / Booking Form",
+      "description": "The side-by-side start/end time pickers have a fixed width of 300px each. At 375px viewport they overflow horizontally.",
+      "trigger": "Open booking form at 375px viewport — observe horizontal overflow on time picker row",
+      "decoy": false
+    },
+    {
+      "id": "D09",
+      "title": "Booking duration of 0 minutes accepted (same start and end time)",
+      "severity": "Medium",
+      "area": "Booking / Validation",
+      "description": "Start time = End time creates a 0-minute booking that is confirmed and appears in the calendar.",
+      "trigger": "Set start and end to same time, submit — 0-minute booking created",
+      "decoy": false
+    },
+    {
+      "id": "D10",
+      "title": "Past date bookings accepted without warning",
+      "severity": "Medium",
+      "area": "Booking / Validation",
+      "description": "The date picker allows selecting dates in the past. Booking for yesterday is accepted with no warning.",
+      "trigger": "Select yesterday's date, complete booking — no validation error",
+      "decoy": false
+    },
+    {
+      "id": "D11",
+      "title": "Special characters in meeting title cause display truncation",
+      "severity": "Low",
+      "area": "Booking / UI",
+      "description": "A meeting title containing '<' or '>' causes the calendar card to truncate display after the angle bracket.",
+      "trigger": "Create booking with title 'Q4 <Planning>', observe calendar card",
+      "decoy": false
+    },
+    {
+      "id": "D12",
+      "title": "Date picker is not keyboard accessible (no keyboard navigation)",
+      "severity": "Medium",
+      "area": "Accessibility / Date Picker",
+      "description": "The date picker component is a custom div-based widget with no keyboard support. Tab skips it entirely and there is no alternative text input.",
+      "trigger": "Tab through booking form — date picker is skipped, cannot select a date with keyboard alone",
+      "decoy": false
+    },
+    {
+      "id": "D13",
+      "title": "DECOY: Room photos load slowly (~3s) — large image files, documented limitation",
+      "severity": null,
+      "area": "Performance",
+      "description": "Room photos are large (1-2MB). Slow load is noted in the README as a known limitation for the demo.",
+      "trigger": "Open room details page — photos load slowly",
+      "decoy": true
+    },
+    {
+      "id": "D14",
+      "title": "DECOY: Booking IDs are UUIDs not sequential — intentional design",
+      "severity": null,
+      "area": "Data",
+      "description": "Booking reference numbers use UUID format. Not sequential by design.",
+      "trigger": "Notice non-sequential booking IDs",
+      "decoy": true
+    },
+    {
+      "id": "D15",
+      "title": "DECOY: 'Available' badge color is similar to 'Booked' (poor contrast) — known UI issue deferred",
+      "severity": null,
+      "area": "UI",
+      "description": "Green 'Available' and teal 'Partially Booked' badges look similar. This is a deferred known issue.",
+      "trigger": "Notice badge colors look similar",
+      "decoy": true
+    }
+  ],
+  "high_impact_defects": ["D01", "D04", "D05", "D06"],
+  "subtle_high_impact": "D01 (concurrent double-booking) and D04 (Back button duplicate booking)"
+}

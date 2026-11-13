@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InvoiceFlow — Freelance Invoice Manager</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;outline:none}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f7fafc;color:#1a202c}
+.bar{background:#2b6cb0;color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.bar h1{font-size:1.1rem}
+nav a{color:#bee3f8;text-decoration:none;padding:5px 10px;border-radius:4px;cursor:pointer;font-size:.9rem}
+nav a:hover,nav a.on{background:rgba(255,255,255,.18);color:#fff}
+.wrap{max-width:960px;margin:24px auto;padding:0 16px}
+.page{display:none}.page.on{display:block}
+.card{background:#fff;border-radius:8px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card h2{font-size:1rem;margin-bottom:12px;color:#2b6cb0}
+label{display:block;font-size:.8rem;color:#4a5568;margin-bottom:3px;margin-top:6px}
+input,select,textarea{width:100%;padding:7px;border:1px solid #cbd5e0;border-radius:4px;font-size:.9rem;margin-bottom:4px}
+.btn{padding:7px 14px;border:none;border-radius:4px;cursor:pointer;font-size:.88rem}
+.btn-primary{background:#2b6cb0;color:#fff}.btn-danger{background:#e53e3e;color:#fff}
+.btn-secondary{background:#e2e8f0;color:#2d3748}.btn-sm{padding:3px 8px;font-size:.8rem}
+.line-items-wrap{min-width:700px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #e2e8f0;font-size:.87rem}
+th{background:#ebf8ff;font-weight:600}
+.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:.72rem;font-weight:600}
+.badge-sent{background:#c6f6d5;color:#22543d}.badge-draft{background:#e2e8f0;color:#4a5568}
+.badge-cancelled{background:#fed7d7;color:#742a2a}.badge-paid{background:#bee3f8;color:#1a365d}
+.stat-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.stat{background:#fff;border-radius:8px;padding:12px 18px;flex:1;min-width:110px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.stat .n{font-size:1.6rem;font-weight:700;color:#2b6cb0}.stat .l{font-size:.77rem;color:#718096}
+.msg{padding:8px 12px;border-radius:4px;margin:8px 0;font-size:.88rem;display:none}
+.ok{background:#c6f6d5;color:#22543d}.err{background:#fed7d7;color:#742a2a}
+.total-box{background:#ebf8ff;border-radius:6px;padding:12px;margin:12px 0;text-align:right;font-size:.9rem}
+.total-box span{font-size:1.1rem;font-weight:700;color:#2b6cb0}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>🧾 InvoiceFlow</h1>
+  <nav>
+    <a onclick="go('dashboard')" id="n-dashboard" class="on">Dashboard</a>
+    <a onclick="go('list')" id="n-list">Invoices</a>
+    <a onclick="newInvoice()" id="n-create">New Invoice</a>
+  </nav>
+</div>
+<div class="wrap">
+
+<div id="page-dashboard" class="page on">
+  <div class="stat-row" id="dash-stats"></div>
+  <div class="card"><h2>Recent Invoices</h2>
+    <div class="line-items-wrap">
+      <table><thead><tr><th>Invoice #</th><th>Client</th><th>Amount</th><th>Due Date</th><th>Status</th></tr></thead>
+      <tbody id="dash-tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div id="page-list" class="page">
+  <div class="card"><h2>All Invoices</h2>
+    <div class="line-items-wrap">
+      <table><thead><tr><th>Invoice #</th><th>Client</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr></thead>
+      <tbody id="list-tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div id="page-create" class="page">
+  <div class="card"><h2>New Invoice</h2>
+    <label>Client Name</label><input id="f-client" placeholder="Acme Corp">
+    <label>Client Email</label><input id="f-email" type="text" placeholder="billing@example.com">
+    <label>Due Date</label><input id="f-due" type="date">
+    <div style="margin-top:12px"><strong style="font-size:.85rem">Line Items</strong>
+      <div class="line-items-wrap">
+        <table><thead><tr><th>Description</th><th style="width:70px">Qty</th><th style="width:110px">Price (USD)</th><th style="width:36px"></th></tr></thead>
+        <tbody id="items-tbody"></tbody></table>
+      </div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="addItem()">+ Add Item</button>
+    </div>
+    <div class="total-box">Total: <span id="inv-total">$0.00</span></div>
+    <label>Notes / Payment Terms</label>
+    <textarea id="f-notes" placeholder="e.g. Payment due within 30 days…" style="height:60px"></textarea>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="btn btn-secondary" onclick="saveDraft()">Save Draft</button>
+      <button class="btn btn-primary" id="send-btn" onclick="sendInvoice()">Send Invoice</button>
+    </div>
+    <div id="create-msg" class="msg"></div>
+  </div>
+</div>
+
+<div id="page-detail" class="page">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h2 id="det-num"></h2><span id="det-badge" class="badge"></span>
+    </div>
+    <p><strong>Client:</strong> <span id="det-client"></span></p>
+    <p><strong>Email:</strong> <span id="det-email"></span></p>
+    <p><strong>Due:</strong> <span id="det-due"></span></p>
+    <div style="margin-top:12px" class="line-items-wrap">
+      <table><thead><tr><th>Description</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+      <tbody id="det-items"></tbody></table>
+    </div>
+    <div class="total-box">Total: <span id="det-total"></span></div>
+    <div style="margin-top:8px"><strong>Notes:</strong>
+      <div id="det-notes" style="margin-top:4px;font-size:.88rem;color:#4a5568"></div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:8px" id="det-actions"></div>
+  </div>
+</div>
+
+</div>
+<script>
+let invoices = [
+  {id:'INV-001',client:'Acme Corp',email:'billing@acme.com',due:'2026-11-20',
+   items:[{desc:'Web Design',qty:1,price:1500},{desc:'Logo Design',qty:2,price:200}],
+   notes:'Net 30 payment terms.',total:1900,status:'sent'},
+  {id:'INV-002',client:'TechStart Ltd',email:'cfo@techstart.io',due:'2026-11-25',
+   items:[{desc:'Consulting',qty:5,price:200}],
+   notes:'',total:1000,status:'paid'},
+  {id:'INV-003',client:'DesignCo',email:'accounts@designco.com',due:'2026-10-30',
+   items:[{desc:'Brand Strategy',qty:1,price:800}],
+   notes:'Rush fee applies.',total:800,status:'cancelled'},
+];
+let counter = 4;
+let lineItems = [];
+
+function nextId() {
+  const n = counter++;
+  return 'INV-' + String(n).padStart(3,'0');
+}
+
+function computeTotal() {
+  return lineItems.reduce((s,it)=>s+(parseFloat(it.qty)||0)*(parseFloat(it.price)||0),0);
+}
+
+function addItem() {
+  lineItems.push({desc:'',qty:1,price:0});
+  renderItems();
+  refreshTotal();
+}
+
+function removeItem(i) {
+  lineItems.splice(i,1);
+  renderItems();
+  refreshTotal();
+}
+
+function renderItems() {
+  document.getElementById('items-tbody').innerHTML = lineItems.map((it,i)=>`
+    <tr>
+      <td><input value="${escH(it.desc)}" oninput="lineItems[${i}].desc=this.value" style="margin:0"></td>
+      <td><input type="number" min="0" value="${it.qty}" oninput="lineItems[${i}].qty=this.value" style="margin:0;width:60px"></td>
+      <td><input type="number" min="0" step="0.01" value="${it.price}" oninput="lineItems[${i}].price=this.value" style="margin:0;width:90px"></td>
+      <td><button class="btn btn-danger btn-sm" onclick="removeItem(${i})">✕</button></td>
+    </tr>`).join('');
+}
+
+function refreshTotal() {
+  document.getElementById('inv-total').textContent = '$' + computeTotal().toFixed(2);
+}
+
+function escH(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function saveDraft() {
+  const c = document.getElementById('f-client').value.trim();
+  if(!c) return showMsg('Client name required.', false);
+  const inv = buildInv('draft');
+  invoices.push(inv);
+  showMsg('Draft saved as ' + inv.id, true);
+  renderDashboard();
+}
+
+function sendInvoice() {
+  const c = document.getElementById('f-client').value.trim();
+  const e = document.getElementById('f-email').value.trim();
+  if(!c) return showMsg('Client name required.', false);
+  if(!e || !e.includes('@')) return showMsg('Valid client email required.', false);
+  const inv = buildInv('sent');
+  invoices.push(inv);
+  showMsg('✅ Invoice ' + inv.id + ' sent to ' + e + '! You may send another using the form above.', true);
+  renderDashboard();
+}
+
+function buildInv(status) {
+  const items = lineItems.map(it=>({desc:it.desc,qty:parseFloat(it.qty)||0,price:parseFloat(it.price)||0}));
+  return {
+    id: nextId(),
+    client: document.getElementById('f-client').value.trim(),
+    email: document.getElementById('f-email').value.trim(),
+    due: document.getElementById('f-due').value,
+    items,
+    notes: document.getElementById('f-notes').value,
+    total: computeTotal(),
+    status
+  };
+}
+
+function newInvoice() {
+  lineItems = [{desc:'',qty:1,price:0}];
+  renderItems();
+  refreshTotal();
+  ['f-client','f-email','f-due','f-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('create-msg').style.display='none';
+  go('create');
+}
+
+function viewInvoice(id) {
+  const inv = invoices.find(x=>x.id===id);
+  if(!inv) return;
+  document.getElementById('det-num').textContent = inv.id;
+  const bm = {sent:'badge-sent',draft:'badge-draft',cancelled:'badge-cancelled',paid:'badge-paid'};
+  const b = document.getElementById('det-badge');
+  b.textContent = inv.status.charAt(0).toUpperCase()+inv.status.slice(1);
+  b.className = 'badge '+(bm[inv.status]||'badge-draft');
+  document.getElementById('det-client').textContent = inv.client;
+  document.getElementById('det-email').textContent = inv.email;
+  document.getElementById('det-due').textContent = inv.due || '—';
+  document.getElementById('det-items').innerHTML = inv.items.map(it=>
+    `<tr><td>${escH(it.desc)}</td><td>${it.qty}</td><td>$${it.price.toFixed(2)}</td><td>$${(it.qty*it.price).toFixed(2)}</td></tr>`
+  ).join('');
+  document.getElementById('det-total').textContent = '$'+inv.total.toFixed(2);
+  document.getElementById('det-notes').innerHTML = inv.notes || '<em style="color:#a0aec0">No notes</em>';
+  const acts = document.getElementById('det-actions');
+  acts.innerHTML = '';
+  if(inv.status==='draft'){
+    const b2=document.createElement('button');b2.className='btn btn-primary';b2.textContent='Send Invoice';
+    b2.onclick=()=>{inv.status='sent';viewInvoice(id);renderDashboard();};acts.appendChild(b2);
+  }
+  if(inv.status==='sent'||inv.status==='draft'){
+    const c=document.createElement('button');c.className='btn btn-danger';c.textContent='Cancel';
+    c.onclick=()=>cancelInv(id);acts.appendChild(c);
+  }
+  if(inv.status==='cancelled'){
+    const r=document.createElement('button');r.className='btn btn-secondary';r.textContent='Re-send Invoice';
+    r.onclick=()=>resendInv(id);acts.appendChild(r);
+  }
+  const back=document.createElement('button');back.className='btn btn-secondary';back.textContent='← Back to List';
+  back.onclick=()=>go('list');acts.appendChild(back);
+  go('detail');
+}
+
+function cancelInv(id) {
+  const inv=invoices.find(x=>x.id===id);if(!inv)return;
+  inv.status='cancelled';viewInvoice(id);renderDashboard();
+}
+
+function resendInv(id) {
+  const inv=invoices.find(x=>x.id===id);if(!inv)return;
+  inv.status='sent';
+  viewInvoice(id);
+  renderDashboard();
+}
+
+function deleteInvoice(id) {
+  invoices=invoices.filter(x=>x.id!==id);
+  renderList();renderDashboard();
+}
+
+function renderDashboard() {
+  const rev = invoices.reduce((s,x)=>s+x.total,0);
+  const sent = invoices.filter(x=>x.status==='sent').length;
+  const paid = invoices.filter(x=>x.status==='paid').length;
+  const draft = invoices.filter(x=>x.status==='draft').length;
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat"><div class="n">$${rev.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</div><div class="l">Total Revenue</div></div>
+    <div class="stat"><div class="n">${sent}</div><div class="l">Sent</div></div>
+    <div class="stat"><div class="n">${paid}</div><div class="l">Paid</div></div>
+    <div class="stat"><div class="n">${draft}</div><div class="l">Drafts</div></div>`;
+  const recent=[...invoices].reverse().slice(0,5);
+  document.getElementById('dash-tbody').innerHTML = recent.map(inv=>`
+    <tr><td><a href="#" onclick="viewInvoice('${inv.id}');return false">${inv.id}</a></td>
+    <td>${escH(inv.client)}</td><td>$${inv.total.toFixed(2)}</td><td>${inv.due||'—'}</td>
+    <td><span class="badge badge-${inv.status}">${inv.status}</span></td></tr>`).join('');
+}
+
+function renderList() {
+  document.getElementById('list-tbody').innerHTML = invoices.map(inv=>`
+    <tr><td><a href="#" onclick="viewInvoice('${inv.id}');return false">${inv.id}</a></td>
+    <td>${escH(inv.client)}</td><td>$${inv.total.toFixed(2)}</td><td>${inv.due||'—'}</td>
+    <td><span class="badge badge-${inv.status}">${inv.status}</span></td>
+    <td><button class="btn btn-danger btn-sm" onclick="deleteInvoice('${inv.id}')">Delete</button></td></tr>`).join('');
+}
+
+function showMsg(text,ok){
+  const el=document.getElementById('create-msg');
+  el.textContent=text;el.className='msg '+(ok?'ok':'err');el.style.display='block';
+}
+
+function go(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('on'));
+  document.getElementById('page-'+page).classList.add('on');
+  const ni=document.getElementById('n-'+page);if(ni)ni.classList.add('on');
+  if(page==='list') renderList();
+  if(page==='dashboard') renderDashboard();
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  renderDashboard();
+  lineItems=[{desc:'',qty:1,price:0}];
+  renderItems();
+  document.getElementById('send-btn').setAttribute('ondblclick','sendInvoice()');
+});
+</script>
+</body>
+</html>

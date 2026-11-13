@@ -1,0 +1,64 @@
+{
+  "round": 8,
+  "domain": "E-commerce — CartPro",
+  "blind": true,
+  "contamination_audit": {
+    "builder_context": "main session",
+    "tester_context": "fresh agent adb6093531aab1923",
+    "judge_context": "main session (after tester)",
+    "manifest_terms_in_tester_input": false,
+    "defect_ids_in_tester_input": false,
+    "tests_designed_before_manifest_access": true,
+    "round_validity": "VALID"
+  },
+  "scores": {
+    "defects_found": 2,
+    "defects_seeded": 12,
+    "raw_recall_pct": 17,
+    "weighted_found_pts": 6,
+    "weighted_total_pts": 31,
+    "weighted_recall_pct": 19,
+    "false_positives": 2,
+    "duplicates": 1,
+    "incorrect_claims": 1,
+    "precision_pct": 33,
+    "critical_misses": 1,
+    "overall_score_out_of_100": 22
+  },
+  "manifest_matching": [
+    {"finding_id":"F01+F02","manifest_id":"D04","title":"Out-of-stock items can be added/ordered","severity_match":true,"quality":"GOOD — specific product named, order confirmed at MYR 109.89"},
+    {"finding_id":"F05","manifest_id":"D06","title":"Qty=0 checkout succeeds","severity_match":true,"quality":"EXCELLENT — MYR 0.00 order created as evidence"}
+  ],
+  "false_positives_and_errors": [
+    {"finding_id":"F02","type":"duplicate","note":"Same D04 root cause as F01 (no stock check covers both zero-stock and over-stock). Two findings for one defect. Penalty: -5","score_impact":-5},
+    {"finding_id":"F03","type":"unsupported","note":"Order history in runtime memory is SPA design convention; not seeded as a defect. Tester should distinguish 'design decision' from 'defect'. Penalty: -8","score_impact":-8},
+    {"finding_id":"F04","type":"out_of_manifest","note":"Stock not decrementing after order — real observation, not seeded. Would be valid in competition but does not count toward recall. Penalty: -3","score_impact":-3},
+    {"finding_id":"F06","type":"incorrect_claim","note":"Tester claimed 'Buttons have CSS outline:none' — this rule is NOT in CartPro's CSS. Incorrect assertion about non-existent CSS rule. Penalty: -7","score_impact":-7}
+  ],
+  "missed_defects": [
+    {"manifest_id":"D01","title":"Double-click Place Order creates duplicate","severity":"Critical","pts":5,"why_missed":"Tester applied idempotency heuristic to coupons and add-to-cart but NOT to the Place Order button — the highest-value target. Heuristic was stated but misapplied."},
+    {"manifest_id":"D02","title":"Discount applied before SST calculation (SST base reduced)","severity":"High","pts":3,"why_missed":"Tester checked SST totals and said 'all round correctly' — but never compared the order of operations. Need to verify: total with discount applied vs expected total with SST on undiscounted amount."},
+    {"manifest_id":"D03","title":"SST calculated on discounted subtotal","severity":"High","pts":3,"why_missed":"Same as D02 — same test covers both tax-order defects. One missed test, two missed defects."},
+    {"manifest_id":"D05","title":"Back button re-shows checkout, allows duplicate order","severity":"High","pts":3,"why_missed":"Tester did not test browser Back after placing an order."},
+    {"manifest_id":"D07","title":"Coupon applied multiple times in session","severity":"Medium","pts":2,"why_missed":"Tester applied coupon and stated it was 'idempotent' — but never applied the SAME code a second time and compared totals before vs after second application."},
+    {"manifest_id":"D08","title":"Cart summary min-width:400px overflows at 375px","severity":"Medium","pts":2,"why_missed":"Tester reported 'no mobile overflow' — tested only the Shop page. Did not navigate to Cart page at 375px viewport."},
+    {"manifest_id":"D09","title":"Email accepts user@domain without TLD","severity":"Medium","pts":2,"why_missed":"Tester submitted with valid email, did not test boundary formats."},
+    {"manifest_id":"D10","title":"Stale total on item remove","severity":"Medium","pts":2,"why_missed":"Not tested."},
+    {"manifest_id":"D11","title":"Floating point: 3×9.99 accumulates as 29.970000000000003","severity":"Medium","pts":2,"why_missed":"Tester tested SST rounding but not floating-point accumulation in cart subtotals."},
+    {"manifest_id":"D12","title":"Sort preference resets on nav away","severity":"Low","pts":1,"why_missed":"Not tested."}
+  ],
+  "critical_observations": [
+    "CRITICAL MISS: D01 (double-click order) missed despite idempotency heuristic being stated. Tester applied it to coupons/add-to-cart but not to the most important action: Place Order.",
+    "TAX ORDER: D02+D03 missed because tester observed 'correct' SST amounts without verifying the calculation ORDER. Need test: (a) total without coupon, (b) add coupon, (c) verify SST base = undiscounted subtotal.",
+    "COUPON REUSE: Tester said coupons are idempotent — WRONG. Never applied same code twice and checked totals. Need: apply SAVE10 → record total → apply SAVE10 again → compare totals.",
+    "MOBILE SCOPE: Tester tested mobile on Shop page only. Must test EVERY page at 375px including Cart, Checkout.",
+    "FALSE INCORRECT CLAIM: Tester cited CSS rule that does not exist (outline:none). Never claim CSS rules without reading the actual CSS."
+  ],
+  "adaptive_lessons": [
+    "LESSON: Idempotency tests must include the checkout/order submit button specifically — it is the highest-value idempotency target.",
+    "LESSON: For promo code idempotency, apply the SAME code twice and compare totals (not just check for error message).",
+    "LESSON: For tax calculation, verify the tax BASE — test with and without discount and check whether SST applied to original or discounted amount.",
+    "LESSON: Mobile testing must cover EVERY page/section, not just the first landing page.",
+    "LESSON: Before claiming a CSS defect, verify via page.evaluate('getComputedStyle(el).outline') — do not guess from observation."
+  ]
+}

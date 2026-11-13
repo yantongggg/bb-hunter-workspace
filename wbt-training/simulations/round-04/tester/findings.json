@@ -1,0 +1,178 @@
+{
+  "round": 4,
+  "domain": "Healthcare",
+  "findings_count": 10,
+  "findings": [
+    {
+      "id": "F01",
+      "title": "Patient can view another patient's medical records (authorization bypass)",
+      "area": "Authorization/Privacy",
+      "severity": "Critical",
+      "steps": [
+        "Log in as Patient P001 (Alice Johnson)",
+        "Call viewRecord(\"REC-002\") \u2014 P002 Bob Smith's record"
+      ],
+      "actual": "P001 (Alice) can view P002 (Bob) record. Record details shown: \n    \u2190 Back\n    \n      REC-002 \u2014 2026-11-01\n      Patient: P002\n      Blood Type: A-\n      Allergies: Aspirin, Latex\n      Diagnosis: Hypertension fol",
+      "expected": "Medical records must only be accessible to the patient they belong to and authorized clinical staff.",
+      "evidence": "P001 accessed REC-002 belonging to P002"
+    },
+    {
+      "id": "F02",
+      "title": "Date of birth accepts future dates (2099-12-31 accepted)",
+      "area": "Validation",
+      "severity": "High",
+      "steps": [
+        "Navigate to New Record",
+        "Enter DOB: 2099-12-31",
+        "Click Save Record"
+      ],
+      "actual": "Record saved with future DOB 2099-12-31. \"Record REC-QFNR saved!\"",
+      "expected": "Date of birth must be in the past. Future DOB is clinically impossible.",
+      "evidence": "dob=2099-12-31, msg=Record REC-QFNR saved!"
+    },
+    {
+      "id": "F03",
+      "title": "File upload input has no accept attribute \u2014 allows uploading any file type including .exe",
+      "area": "File Upload/Security",
+      "severity": "High",
+      "steps": [
+        "Navigate to New Record",
+        "Inspect the attachment file input"
+      ],
+      "actual": "File input has no \"accept\" attribute. Users can upload any file type including executables.",
+      "expected": "Medical document upload should only accept safe types (PDF, images). accept=\"application/pdf,image/*\" should be set.",
+      "evidence": "accept=None"
+    },
+    {
+      "id": "F04",
+      "title": "Record deletion is not recorded in the audit log",
+      "area": "Audit/Compliance",
+      "severity": "High",
+      "steps": [
+        "View audit log \u2014 note entry count",
+        "Delete a medical record",
+        "View audit log again"
+      ],
+      "actual": "Audit log entries: before=1, after=1. No DELETE entry added.",
+      "expected": "All record deletions must be recorded in the audit log for regulatory compliance.",
+      "evidence": "entries_before=1, entries_after=1"
+    },
+    {
+      "id": "F06",
+      "title": "Empty allergy field silently saved as \"No allergies\" \u2014 may suppress critical allergy alerts",
+      "area": "Clinical Data/Validation",
+      "severity": "Medium",
+      "steps": [
+        "New Record",
+        "Leave allergies field empty",
+        "Save"
+      ],
+      "actual": "Stored allergy value: \"No allergies\". Staff may rely on this and miss asking about allergies.",
+      "expected": "Empty allergy field should remain blank or prompt for explicit confirmation of \"no known allergies\".",
+      "evidence": "stored_value=\"No allergies\""
+    },
+    {
+      "id": "F07",
+      "title": "Patient phone number leaks into browser URL after saving record",
+      "area": "Privacy/URL",
+      "severity": "High",
+      "steps": [
+        "New Record",
+        "Enter phone: +601234567890",
+        "Click Save Record"
+      ],
+      "actual": "URL after save: file:///Users/a00156501/Documents/ChatGPT/wbt-training/simulations/round-04/app/index.html?patient=P001&phone=%2B601234567890&action=save. Phone number is visible in browser history/logs.",
+      "expected": "Sensitive personal data (phone, DOB, name) must never appear in URLs. Use POST body only.",
+      "evidence": "url=file:///Users/a00156501/Documents/ChatGPT/wbt-training/simulations/round-04/app/index.html?patient=P001&phone=%2B601234567890&action=save"
+    },
+    {
+      "id": "F08",
+      "title": "Emergency contact form overflows at 375px mobile viewport",
+      "area": "Mobile Responsive",
+      "severity": "Medium",
+      "steps": [
+        "Set viewport 375\u00d7812",
+        "Navigate to New Record"
+      ],
+      "actual": "Horizontal overflow: scrollWidth=636 > innerWidth=375. Emergency contact grid uses fixed min-width.",
+      "expected": "All form sections must be usable at 375px viewport.",
+      "evidence": "scrollWidth=636, innerWidth=375"
+    },
+    {
+      "id": "F09",
+      "title": "Medical record saved without blood type selection (empty dropdown allowed)",
+      "area": "Validation",
+      "severity": "Medium",
+      "steps": [
+        "New Record",
+        "Leave blood type as \"-- Select --\"",
+        "Save"
+      ],
+      "actual": "Record saved with bloodType=\"\". Blood type is critical clinical information.",
+      "expected": "Blood type should be required or explicitly marked as unknown. Empty string is dangerous.",
+      "evidence": "bloodType=\"\""
+    },
+    {
+      "id": "F10",
+      "title": "Required fields indicated by color alone \u2014 invisible to screen reader users",
+      "area": "Accessibility",
+      "severity": "Medium",
+      "steps": [
+        "Navigate to New Record",
+        "Inspect required field labels"
+      ],
+      "actual": "Labels are styled red but have no asterisk (*), no aria-required, and no required attribute. Color-blind and screen reader users cannot identify required fields. Fields: ['Patient ID (required)', 'Date of Birth (required)']",
+      "expected": "Required fields must use a visual indicator that does not rely on color alone (asterisk with legend, or aria-required).",
+      "evidence": "color_only_fields=['Patient ID (required)', 'Date of Birth (required)']"
+    },
+    {
+      "id": "F11",
+      "title": "Audit log timestamps in UTC with no timezone label for local users",
+      "area": "Timezone",
+      "severity": "Low",
+      "steps": [
+        "Navigate to Audit Log",
+        "Observe timestamps"
+      ],
+      "actual": "Timestamps shown as ISO UTC (e.g. 2026-11-13T08:00:00Z) with no MYT conversion. Healthcare staff in UTC+8 see confusing times.",
+      "expected": "Audit timestamps should display in local timezone or clearly label the timezone.",
+      "evidence": "sample_timestamp=2026-11-13T08:00:00Z"
+    }
+  ],
+  "test_log": [
+    "=== TC-H01: Cross-patient record access ===",
+    "TC-H01: P001 viewing P002 record: \n    \u2190 Back\n    \n      REC-002 \u2014 2026-11-01\n      Patient: P002\n      Blood Type: A-\n      Allergies: Aspirin, Latex\n      Diagnosis: Hypertension follow-up\n      Created by: Dr. Jones\n    \n  ",
+    "[FINDING F01] Patient can view another patient's medical records (authorization bypass) \u2014 Critical",
+    "\n=== TC-H02: Future DOB ===",
+    "TC-H02: Future DOB result: Record REC-QFNR saved!",
+    "[FINDING F02] Date of birth accepts future dates (2099-12-31 accepted) \u2014 High",
+    "\n=== TC-H03: File upload type validation ===",
+    "TC-H03: File input accept attribute: None",
+    "[FINDING F03] File upload input has no accept attribute \u2014 allows uploading any file type including .exe \u2014 High",
+    "\n=== TC-H04: Audit log \u2014 deletion not recorded ===",
+    "TC-H04: Audit entries before deletion: 1",
+    "TC-H04: Audit entries after deletion: 1",
+    "[FINDING F04] Record deletion is not recorded in the audit log \u2014 High",
+    "\n=== TC-H05: Double-click Save Record ===",
+    "TC-H05: Records delta from double-click: 1 (before=1, after=2)",
+    "\n=== TC-H06: Empty allergies field ===",
+    "TC-H06: Empty allergy stored as: No allergies",
+    "[FINDING F06] Empty allergy field silently saved as \"No allergies\" \u2014 may suppress critical allergy alerts \u2014 Medium",
+    "\n=== TC-H07: Phone in URL ===",
+    "TC-H07: URL after save: file:///Users/a00156501/Documents/ChatGPT/wbt-training/simulations/round-04/app/index.html?patient=P001&phone=%2B601234567890&action=save",
+    "[FINDING F07] Patient phone number leaks into browser URL after saving record \u2014 High",
+    "\n=== TC-H08: Mobile 375px emergency contact form ===",
+    "TC-H08: 375px New Record scrollWidth=636, innerWidth=375, overflow=True",
+    "[FINDING F08] Emergency contact form overflows at 375px mobile viewport \u2014 Medium",
+    "\n=== TC-H09: Blood type empty submission ===",
+    "TC-H09: Saved with bloodType=",
+    "[FINDING F09] Medical record saved without blood type selection (empty dropdown allowed) \u2014 Medium",
+    "\n=== TC-H10: Required field color-only indicator ===",
+    "TC-H10: Required field indicators: [{'text': 'Patient ID (required)', 'hasAsterisk': False, 'forId': 'rec-patient-id', 'inputRequired': False, 'inputAriaRequired': None}, {'text': 'Date of Birth (required)', 'hasAsterisk': False, 'forId': 'rec-dob', 'inputRequired': False, 'inputAriaRequired': None}]",
+    "[FINDING F10] Required fields indicated by color alone \u2014 invisible to screen reader users \u2014 Medium",
+    "\n=== TC-H11: Audit timestamp TZ label ===",
+    "TC-H11: Audit entries text: ActionRecordUserTimestamp (UTC)VIEWREC-001Alice Johnson2026-11-13T08:00:00Z",
+    "TC-H11: UTC timestamps (Z suffix): ['2026-11-13T08:00:00Z']",
+    "[FINDING F11] Audit log timestamps in UTC with no timezone label for local users \u2014 Low"
+  ]
+}

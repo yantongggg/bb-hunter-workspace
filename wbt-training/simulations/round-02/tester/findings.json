@@ -1,0 +1,151 @@
+{
+  "round": 2,
+  "domain": "Booking",
+  "findings_count": 8,
+  "findings": [
+    {
+      "id": "F02",
+      "title": "Booking accepted with end time before start time",
+      "area": "Booking / Validation",
+      "severity": "High",
+      "steps": [
+        "Open New Booking",
+        "Select room",
+        "Set Start: 14:00, End: 09:00",
+        "Click Confirm Booking"
+      ],
+      "actual": "Booking succeeded with end time (09:00) before start time (14:00). Duration would be negative.",
+      "expected": "The system should reject bookings where end time is not after start time.",
+      "evidence": "error_shown=False, confirm_shown=True"
+    },
+    {
+      "id": "F03",
+      "title": "Booking allows more attendees than room capacity",
+      "area": "Booking / Validation",
+      "severity": "High",
+      "steps": [
+        "Select Conference Room A (capacity: 10)",
+        "Enter 20 attendees",
+        "Click Confirm Booking"
+      ],
+      "actual": "Booking confirmed with 20 attendees in a room with capacity 10.",
+      "expected": "System should validate that attendee count does not exceed room capacity.",
+      "evidence": "room_info=Capacity: 10 people \u00b7 Floor 3 \u00b7 Projector, Whiteboard, Video conferencing"
+    },
+    {
+      "id": "F05",
+      "title": "Cancelled bookings remain visible in My Bookings list",
+      "area": "Booking / State",
+      "severity": "Medium",
+      "steps": [
+        "Create a booking",
+        "Cancel it from My Bookings",
+        "Observe My Bookings list"
+      ],
+      "actual": "Cancelled booking still appears in the list with status \"Cancelled\". Users may confuse it for an active booking.",
+      "expected": "Cancelled bookings should be filtered out of the upcoming bookings view, or clearly separated.",
+      "evidence": "booking_in_list=True"
+    },
+    {
+      "id": "F06",
+      "title": "Booking accepted for past dates without warning",
+      "area": "Booking / Validation",
+      "severity": "Medium",
+      "steps": [
+        "Open New Booking",
+        "Select a date in the past",
+        "Complete and submit booking"
+      ],
+      "actual": "Booking confirmed for past date \"10/11/2026\" with no warning or error.",
+      "expected": "Users should not be able to book rooms for past dates. At minimum a warning should appear.",
+      "evidence": "past_date=10/11/2026, confirm_shown=True"
+    },
+    {
+      "id": "F07",
+      "title": "Zero-duration booking (same start and end time) accepted",
+      "area": "Booking / Validation",
+      "severity": "Medium",
+      "steps": [
+        "Open New Booking",
+        "Set Start Time = End Time = 10:00",
+        "Click Confirm Booking"
+      ],
+      "actual": "Booking confirmed with 0-minute duration (start == end time).",
+      "expected": "A booking must have a positive duration. Start and end time must differ.",
+      "evidence": "confirm_shown=True"
+    },
+    {
+      "id": "F08",
+      "title": "Booking form overflows at 375px mobile viewport (time picker row)",
+      "area": "Mobile Responsive / Booking",
+      "severity": "High",
+      "steps": [
+        "Set viewport to 375\u00d7812",
+        "Navigate to New Booking"
+      ],
+      "actual": "Page overflows: scrollWidth=968 > innerWidth=375. Time picker groups have fixed 300px min-width.",
+      "expected": "The booking form must be fully usable at 375px viewport width without horizontal scroll.",
+      "evidence": "scrollWidth=968, innerWidth=375"
+    },
+    {
+      "id": "F09",
+      "title": "Custom date picker is not keyboard accessible",
+      "area": "Accessibility / Date Picker",
+      "severity": "Medium",
+      "steps": [
+        "Open New Booking",
+        "Tab through form fields",
+        "Observe date picker is skipped"
+      ],
+      "actual": "Date picker div has no role, no tabindex, aria-hidden=\"true\". Cannot be operated with keyboard.",
+      "expected": "Interactive controls must be keyboard accessible. Date picker needs tabindex=\"0\" and keyboard event handlers.",
+      "evidence": "date_attrs={'role': None, 'ariaLabel': None, 'tabindex': None, 'ariaHidden': 'true'}"
+    },
+    {
+      "id": "F10",
+      "title": "Booking confirmation shows time in UTC without MYT conversion",
+      "area": "Booking / Timezone",
+      "severity": "High",
+      "steps": [
+        "Create booking for 10:00",
+        "View confirmation"
+      ],
+      "actual": "Confirmation shows \"\n    Booking ID: BK-H0UHA4\n    Room: Conference Room A\n    Title: TZ Test\n    \n    Date: 2026-11-16\n    Time: 10:00 \u2013 11:00 (UTC)\n    Attendees: 5\n  \". Time labeled as UTC, not user local time (MYT/UTC+8).",
+      "expected": "Times should display in user's local timezone (MYT = UTC+8). A 10:00 MYT booking should show 10:00 MYT.",
+      "evidence": "confirm_text=\n    Booking ID: BK-H0UHA4\n    Room: Conference Room A\n    Title: TZ Test\n    \n    Date: 2026-11-16\n    Time: 10:00 \u2013 11:00 (UTC)\n    Attendees: 5\n  "
+    }
+  ],
+  "test_log": [
+    "=== TC-B01: Happy path booking ===",
+    "TC-B01: Confirmation shown: True \u2014 PASS",
+    "\n=== TC-B02: Back button duplicate booking ===",
+    "TC-B02a: First booking confirmed: True",
+    "TC-B02: Back button went to rooms page, form not shown \u2014 PASS for this scenario",
+    "\n=== TC-B03: End time before start time ===",
+    "TC-B03: Error shown: False, Confirm shown: True",
+    "[FINDING F02] Booking accepted with end time before start time \u2014 High",
+    "\n=== TC-B04: Attendees exceed room capacity ===",
+    "TC-B04: Room info: Capacity: 10 people \u00b7 Floor 3 \u00b7 Projector, Whiteboard, Video conferencing, error: False, confirm: True",
+    "[FINDING F03] Booking allows more attendees than room capacity \u2014 High",
+    "\n=== TC-B05: Cancellation availability restore ===",
+    "TC-B05: Room badge after cancel (without reload): Available",
+    "\n=== TC-B06: Cancelled bookings in My Bookings ===",
+    "TC-B06: Cancelled booking still in list: True",
+    "[FINDING F05] Cancelled bookings remain visible in My Bookings list \u2014 Medium",
+    "\n=== TC-B07: Past date booking ===",
+    "TC-B07: Booking with past date (10/11/2026): confirm=True",
+    "[FINDING F06] Booking accepted for past dates without warning \u2014 Medium",
+    "\n=== TC-B08: Zero-duration booking ===",
+    "TC-B08: Zero duration: error=False, confirm=True",
+    "[FINDING F07] Zero-duration booking (same start and end time) accepted \u2014 Medium",
+    "\n=== TC-B09: Mobile 375px booking form ===",
+    "TC-B09: booking form scrollWidth=968, innerWidth=375, overflow=True",
+    "[FINDING F08] Booking form overflows at 375px mobile viewport (time picker row) \u2014 High",
+    "\n=== TC-B10: Date picker keyboard accessibility ===",
+    "TC-B10: date picker attrs: {'role': None, 'ariaLabel': None, 'tabindex': None, 'ariaHidden': 'true'}",
+    "[FINDING F09] Custom date picker is not keyboard accessible \u2014 Medium",
+    "\n=== TC-B11: Timezone display in confirmation ===",
+    "TC-B11: Confirmation shows: \n    Booking ID: BK-H0UHA4\n    Room: Conference Room A\n    Title: TZ Test\n    \n    Date: 2026-11-16\n    Time: 10:00 \u2013 11:00 (UTC)\n    Attendees: 5\n  ",
+    "[FINDING F10] Booking confirmation shows time in UTC without MYT conversion \u2014 High"
+  ]
+}

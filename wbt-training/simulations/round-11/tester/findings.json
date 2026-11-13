@@ -1,0 +1,249 @@
+{
+  "round": 11,
+  "tester_agent": "claude-sonnet-4-6-qa-agent",
+  "product": "InvoiceFlow",
+  "findings": [
+    {
+      "id": "F01",
+      "title": "Send button double-click creates duplicate invoices — no idempotency guard",
+      "severity": "Critical",
+      "area": "Invoice Creation",
+      "steps": [
+        "Navigate to 'New Invoice'",
+        "Fill in all required fields (client name, email, due date, line item)",
+        "Execute JS async gap test: click Send button, then click again 50ms later",
+        "Navigate to 'Invoices' list and inspect entries"
+      ],
+      "expected": "Exactly one invoice should be created per form submission regardless of rapid double-clicking",
+      "actual": "Two invoices (INV-004 and INV-005) were created from a single form fill. The same client name appeared twice with identical data and sequential invoice numbers.",
+      "evidence": {
+        "js_async_gap_test": "btn.click(); setTimeout(() => btn.click(), 50);",
+        "invoices_created": 2,
+        "duplicate_evidence": "INV-004 H01 Test Client $0.00 sent AND INV-005 H01 Test Client $0.00 sent both appeared in list"
+      }
+    },
+    {
+      "id": "F02",
+      "title": "Cancelled invoice exposes active 'Re-send Invoice' button — invalid state transition",
+      "severity": "High",
+      "area": "Invoice Workflow / State Machine",
+      "steps": [
+        "Navigate to 'New Invoice', fill required fields",
+        "Click 'Send Invoice' — invoice transitions to 'Sent' status",
+        "Open invoice detail via viewInvoice('INV-004')",
+        "Click 'Cancel' — invoice transitions to 'Cancelled' status",
+        "Observe the invoice detail panel — a 'Re-send Invoice' button is now visible and enabled"
+      ],
+      "expected": "Cancelled invoices should have no active Send/Re-send action; that button should be absent or disabled",
+      "actual": "Invoice detail for a Cancelled invoice shows an enabled 'Re-send Invoice' button. Confirmed on both the seed data INV-003 (Cancelled) and a freshly cancelled INV-004. The button text reads 'Re-send Invoice' and is not disabled.",
+      "evidence": {
+        "invoice_id": "INV-004",
+        "invoice_status": "Cancelled",
+        "button_found": "Re-send Invoice",
+        "button_disabled": false,
+        "detail_text": "INV-004 Cancelled ... Re-send Invoice ← Back to List"
+      }
+    },
+    {
+      "id": "F03",
+      "title": "Dashboard 'Total Revenue' includes cancelled invoices — data integrity error",
+      "severity": "High",
+      "area": "Dashboard / Data Integrity",
+      "steps": [
+        "Load the app — observe seed data: INV-001 $1,900 (sent), INV-002 $1,000 (paid), INV-003 $800 (cancelled)",
+        "Navigate to Dashboard",
+        "Observe Total Revenue stat"
+      ],
+      "expected": "Total Revenue should sum only non-cancelled invoices: $1,900 + $1,000 = $2,900",
+      "actual": "Dashboard shows Total Revenue = $3,700.00 which equals $1,900 + $1,000 + $800 — the $800 cancelled invoice (INV-003) is included in the revenue figure. This would inflate reported revenue for every cancelled invoice.",
+      "evidence": {
+        "total_revenue_displayed": "$3,700.00",
+        "correct_revenue": "$2,900.00 (excluding cancelled INV-003 $800)",
+        "cancelled_invoice": "INV-003 DesignCo $800.00 cancelled",
+        "arithmetic": "$1900 + $1000 + $800 = $3700 — all three invoices summed including cancelled"
+      }
+    },
+    {
+      "id": "F04",
+      "title": "Dashboard stats mismatch product brief — 'Outstanding' and 'Cancelled' stats missing",
+      "severity": "Medium",
+      "area": "Dashboard / Feature Completeness",
+      "steps": [
+        "Navigate to Dashboard",
+        "Compare displayed stat cards against the product brief specification"
+      ],
+      "expected": "Product brief specifies: Total Revenue, Paid, Outstanding, and Cancelled counts/amounts",
+      "actual": "Dashboard shows: Total Revenue, Sent, Paid, Drafts. 'Outstanding' stat is absent (Sent is shown instead). 'Cancelled' stat is absent entirely. The brief's four required stats are not implemented as described.",
+      "evidence": {
+        "stats_shown": ["$3,700.00 Total Revenue", "1 Sent", "1 Paid", "0 Drafts"],
+        "stats_expected_per_brief": ["Total Revenue", "Paid", "Outstanding", "Cancelled"],
+        "missing_stats": ["Outstanding", "Cancelled"]
+      }
+    },
+    {
+      "id": "F05",
+      "title": "Invoice creation form not cleared after submission — resubmit creates duplicate",
+      "severity": "High",
+      "area": "Invoice Creation / Form State",
+      "steps": [
+        "Navigate to 'New Invoice'",
+        "Fill all required fields (client=H06 Form Reset Test, email=h06test@example.com, due=2026-12-13)",
+        "Click 'Send Invoice' — invoice is created",
+        "Observe form: all field values are retained unchanged",
+        "Click 'Send Invoice' again without changing any data"
+      ],
+      "expected": "Form should be cleared/reset after successful submission to prevent accidental re-submission",
+      "actual": "After submitting, the form retains all previously entered data (client name, email, date, notes). A second click on 'Send Invoice' without any data re-entry creates another invoice with identical data.",
+      "evidence": {
+        "retained_values": {
+          "f-client": "H06 Form Reset Test",
+          "f-email": "h06test@example.com",
+          "f-due": "2026-12-13"
+        },
+        "duplicate_invoices_from_resubmit": true
+      }
+    },
+    {
+      "id": "F06",
+      "title": "Missing input validation — zero amount, past due date, and invalid email all accepted",
+      "severity": "Medium",
+      "area": "Form Validation",
+      "steps": [
+        "Test A: Set qty=0 and unit price=0 on all line items → click Send Invoice",
+        "Test B: Set due date to yesterday (2026-11-12) → click Send Invoice",
+        "Test C: Set client email to 'user@' (no TLD) → click Send Invoice",
+        "After each test, navigate to Invoices list and confirm invoice was created"
+      ],
+      "expected": "App should reject: invoices with $0 total, past due dates, and malformed email addresses (no TLD)",
+      "actual": "All three invalid inputs were accepted without any validation error message. Invoices with zero amounts, past due dates, and 'user@' email format were successfully created.",
+      "evidence": {
+        "zero_amount_accepted": true,
+        "past_due_date_accepted": true,
+        "invalid_email_accepted": true,
+        "validation_errors_shown": false,
+        "note": "Email field is type='text' not type='email', so browser-native email validation is bypassed"
+      }
+    },
+    {
+      "id": "F07",
+      "title": "Invoice total field does not auto-recalculate when line item quantity is edited",
+      "severity": "Medium",
+      "area": "Invoice Creation / UI Reactivity",
+      "steps": [
+        "Navigate to 'New Invoice'",
+        "In the line items area, set quantity=2 and unit price=100",
+        "Observe the 'Total' display",
+        "Change quantity from 2 to 5",
+        "Observe whether Total updates automatically to $500"
+      ],
+      "expected": "Total should auto-recalculate to reflect the new line item total ($500) when quantity changes from 2 to 5",
+      "actual": "Total remained at $0.00 after changing quantity. The displayed total did not update when quantity was modified. Even after dispatching 'input' and 'change' events programmatically, the total was still $0.00.",
+      "evidence": {
+        "total_before_qty_change": "$0.00",
+        "total_after_changing_qty_to_5": "$0.00",
+        "total_element": "id='inv-total', class='total-box'",
+        "note": "The line item inputs appear to have no IDs — they are dynamically generated without IDs, and the total binding may rely on specific event handling that is broken"
+      }
+    },
+    {
+      "id": "F08",
+      "title": "Delete invoice operates without any confirmation dialog — immediate destructive action",
+      "severity": "Medium",
+      "area": "Invoice List / Data Safety",
+      "steps": [
+        "Navigate to 'Invoices' list",
+        "Click the 'Delete' button next to any invoice",
+        "Observe whether a confirmation dialog appears"
+      ],
+      "expected": "Clicking Delete should prompt the user with a confirmation dialog (e.g., 'Are you sure you want to delete this invoice?') before permanently removing data",
+      "actual": "Invoice is immediately deleted with no confirmation prompt. No browser confirm() dialog, no modal, no undo option. Invoice count went from 8 to 6 rows instantly on button click.",
+      "evidence": {
+        "pre_delete_row_count": 8,
+        "post_delete_row_count": 6,
+        "dialog_events_captured": [],
+        "dialogs_shown": false
+      }
+    },
+    {
+      "id": "F09",
+      "title": "Missing keyboard focus indicators (focus rings) on interactive elements",
+      "severity": "Low",
+      "area": "Accessibility (WCAG 2.4.7)",
+      "steps": [
+        "Load the app",
+        "Evaluate: el.focus(); getComputedStyle(el) on a button element",
+        "Check the computed outline property"
+      ],
+      "expected": "Interactive elements (buttons, inputs) should display a visible focus ring when focused, as required by WCAG 2.4.7 Focus Visible",
+      "actual": "Computed style on focused button shows outlineStyle: 'none' and boxShadow: 'none'. The outline-width is 3px but outline-style is 'none', making focus completely invisible. Keyboard users cannot see which element has focus.",
+      "evidence": {
+        "computed_outline": "rgb(255, 255, 255) none 3px",
+        "outline_width": "3px",
+        "outline_style": "none",
+        "box_shadow": "none",
+        "element_tested": "BUTTON"
+      }
+    },
+    {
+      "id": "F10",
+      "title": "Horizontal overflow on mobile viewport (375px) — entire app requires horizontal scroll",
+      "severity": "Medium",
+      "area": "Responsive Design / Mobile",
+      "steps": [
+        "Create a browser context with viewport width=375, height=812",
+        "Navigate to the app",
+        "Check Invoice list and New Invoice form sections",
+        "Measure: document.body.scrollWidth vs window.innerWidth"
+      ],
+      "expected": "All content should fit within 375px viewport without horizontal scrolling",
+      "actual": "scrollWidth=736 on a 375px innerWidth viewport for both the Invoice list and Create form sections. The page renders at a fixed ~736px width and does not adapt to mobile screen sizes.",
+      "evidence": {
+        "invoice_list": {"scrollWidth": 736, "innerWidth": 375, "overflow": true},
+        "create_form": {"scrollWidth": 736, "innerWidth": 375, "overflow": true}
+      }
+    }
+  ],
+  "tests_passed": [
+    "H-04: XSS via text fields and Notes — no XSS vulnerability detected; img onerror payload did not execute in any tested field or detail view",
+    "H-02 (partial): Cancel button correctly transitions Sent → Cancelled; Cancel is not shown on Draft invoices"
+  ],
+  "final_summary": {
+    "scope_tested": [
+      "Invoice creation form — all fields (client name, email, due date, line items, notes)",
+      "H-01: Send button idempotency — 50ms async double-click test",
+      "H-02: State machine — Sent → Cancelled → Re-send transition",
+      "H-03: Mobile viewport overflow at 375×812",
+      "H-04: Stored XSS via all text fields including Notes (img onerror payload)",
+      "H-05: Dashboard Total Revenue after cancellation",
+      "H-06: Form state/reset after successful submission",
+      "H-07: Boundary value validation — zero amount, past due date, invalid email (user@)",
+      "H-09: Keyboard focus ring accessibility check via getComputedStyle",
+      "H-10: Dashboard stats re-checked after create and cancel mutations",
+      "H-11: Live total recalculation when editing line item quantity",
+      "Invoice detail navigation via viewInvoice() / invoice number links",
+      "Invoice delete safety — confirmation dialog check",
+      "Dashboard stat card labels vs product brief specification",
+      "Invoice list rendering integrity"
+    ],
+    "defects_filed": {
+      "Critical": 1,
+      "High": 3,
+      "Medium": 4,
+      "Low": 1
+    },
+    "top_3_risks": [
+      "F01 (Critical): Double-clicking Send creates duplicate invoices — race condition with no debounce or server-side idempotency key",
+      "F03 (High): Total Revenue inflated by cancelled invoices — financial reporting is incorrect from day one with seed data",
+      "F02 (High): Re-send Invoice button active on Cancelled invoices — broken state machine allows invalid workflow transitions"
+    ],
+    "not_tested": [
+      "Mark as Paid workflow (no button found in UI; may be missing feature — INV-002 is pre-seeded as 'paid' but no UI path to reach Paid status was found)",
+      "Invoice PDF / print export",
+      "Browser back/forward navigation edge cases",
+      "Local storage persistence across sessions (data survives page reload — not tested for correctness)",
+      "Concurrent editing from two browser tabs",
+      "Very long field values (overflow/truncation)"
+    ],
+    "recommendation": "Do not ship. Three blocker-level defects exist: (1) the Send button race condition creates phantom duplicate invoices silently, (2) Total Revenue on the dashboard is mathematically wrong with any cancelled invoice, and (3) the state machine allows re-sending cancelled invoices. Fix F01, F02, F03 before any further testing. F05 (form not cleared) and F08 (delete without confirmation) are also high-impact UX/safety issues to address in the same pass."
+  }
+}

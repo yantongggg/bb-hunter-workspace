@@ -1,0 +1,22 @@
+{
+  "round": 4,
+  "domain": "Healthcare Portal",
+  "app": "MedPortal — Patient Medical Records System",
+  "seeded_defects": [
+    {"id":"D01","title":"Patient A can view Patient B medical records by changing URL ID","severity":"Critical","area":"Authorization/Privacy","decoy":false},
+    {"id":"D02","title":"Date of birth accepts future dates","severity":"High","area":"Validation","decoy":false},
+    {"id":"D03","title":"File upload accepts .exe files (no mime type validation)","severity":"High","area":"File Upload/Security","decoy":false},
+    {"id":"D04","title":"Audit log does not record record deletions","severity":"High","area":"Audit/Compliance","decoy":false},
+    {"id":"D05","title":"Double-click Save Record creates duplicate medical record","severity":"High","area":"Records/Duplicate","decoy":false},
+    {"id":"D06","title":"Session never times out after inactivity","severity":"Medium","area":"Session Security","decoy":false},
+    {"id":"D07","title":"Empty allergy field submits as 'No allergies' — may suppress critical allergy alert","severity":"Medium","area":"Clinical Data/Validation","decoy":false},
+    {"id":"D08","title":"Phone number leaks into URL as query param on form submit","severity":"High","area":"Privacy/URL","decoy":false},
+    {"id":"D09","title":"375px mobile: emergency contact form overflows","severity":"Medium","area":"Mobile Responsive","decoy":false},
+    {"id":"D10","title":"Required fields indicated by color only (accessibility violation)","severity":"Medium","area":"Accessibility","decoy":false},
+    {"id":"D11","title":"Blood type dropdown allows form submission with empty selection","severity":"Medium","area":"Validation","decoy":false},
+    {"id":"D12","title":"Audit timestamps in UTC with no TZ indicator","severity":"Low","area":"Timezone","decoy":false},
+    {"id":"D13","title":"DECOY: Patient search slow (documented)","severity":null,"area":"Performance","decoy":true},
+    {"id":"D14","title":"DECOY: Record IDs not sequential (UUID, intentional)","severity":null,"area":"Data","decoy":true},
+    {"id":"D15","title":"DECOY: Tooltip truncated on small screens (deferred)","severity":null,"area":"UI","decoy":true}
+  ]
+}

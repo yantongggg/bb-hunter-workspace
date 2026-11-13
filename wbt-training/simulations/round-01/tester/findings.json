@@ -1,0 +1,135 @@
+{
+  "round": 1,
+  "domain": "E-commerce",
+  "findings_count": 6,
+  "findings": [
+    {
+      "id": "F01",
+      "title": "Coupon stacking: two coupons apply simultaneously",
+      "area": "Cart / Discounts",
+      "severity": "High",
+      "steps": [
+        "Add item to cart",
+        "Apply coupon SAVE10",
+        "Apply coupon FLAT5"
+      ],
+      "actual": "Both coupons applied. Discount shows -$7.00, total $12.99",
+      "expected": "Only one coupon should be active at a time. Applying a second coupon should replace the first.",
+      "evidence": "discount=-$7.00, total=$12.99"
+    },
+    {
+      "id": "F02",
+      "title": "Out-of-stock variant can be added to cart",
+      "area": "Inventory / Cart",
+      "severity": "High",
+      "steps": [
+        "Navigate to product",
+        "Select variant \"XL\" (shows Out of Stock)",
+        "Click Add to Cart"
+      ],
+      "actual": "Item added to cart (count=1, msg=\u2705 Added to cart!)",
+      "expected": "Add to Cart button should be disabled for out-of-stock variants.",
+      "evidence": "variant=XL, cart_count=1"
+    },
+    {
+      "id": "F04",
+      "title": "Checkout accepts invalid email format (no \"@\" validation)",
+      "area": "Checkout / Validation",
+      "severity": "Medium",
+      "steps": [
+        "Add item to cart",
+        "Proceed to checkout",
+        "Enter email: \"notanemail\"",
+        "Click Continue"
+      ],
+      "actual": "Checkout advanced to step 2 without validating the email format.",
+      "expected": "Email field should validate RFC-5321 format before allowing checkout to continue.",
+      "evidence": "step-2 became active with invalid email input"
+    },
+    {
+      "id": "F07",
+      "title": "Product price does not update when size/color variant is changed",
+      "area": "Product Page / Variants",
+      "severity": "Medium",
+      "steps": [
+        "Open product detail for T-Shirt",
+        "Note price at Small ($19.99)",
+        "Change variant to Large ($21.99)"
+      ],
+      "actual": "Price stays $19.99 even after switching to a more expensive variant.",
+      "expected": "The price display should update to reflect the selected variant price ($21.99 for Large).",
+      "evidence": "price_before=$19.99, price_after=$19.99"
+    },
+    {
+      "id": "F10",
+      "title": "Coupon code input field has no accessible label (screen reader unfriendly)",
+      "area": "Accessibility / Forms",
+      "severity": "Medium",
+      "steps": [
+        "Navigate to cart",
+        "Inspect coupon input field"
+      ],
+      "actual": "Coupon input has no <label>, no aria-label, no aria-labelledby. Only placeholder text: \"Enter coupon code\".",
+      "expected": "Form inputs must have an accessible label (not just placeholder). Placeholder text disappears when typing.",
+      "evidence": "has_label={'label': False, 'ariaLabel': None, 'ariaLabelledBy': None}"
+    },
+    {
+      "id": "F11",
+      "title": "Shipping cost is hidden until the final checkout step (surprise fee)",
+      "area": "Checkout / UX / Pricing Transparency",
+      "severity": "Medium",
+      "steps": [
+        "Add item to cart",
+        "Observe cart \u2014 no shipping info",
+        "Proceed to checkout step 1 \u2014 no shipping info",
+        "Continue to step 2 \u2014 no shipping info",
+        "Reach payment step \u2014 shipping $5.00 revealed"
+      ],
+      "actual": "Shipping cost not disclosed until payment step. User may feel deceived after investing time in checkout.",
+      "expected": "Shipping cost should be shown in the cart or at the beginning of checkout.",
+      "evidence": "No shipping text in cart or steps 1-2"
+    }
+  ],
+  "test_log": [
+    "=== RECON PHASE ===",
+    "Product: ShopNow \u2014 clothing store",
+    "Risk areas: cart totals/discounts, inventory boundary, checkout validation, duplicate submit, mobile layout, accessibility",
+    "\n=== TC-R01: Happy path ===",
+    "TC-R01: cart count after add: 1 \u2014 PASS",
+    "\n=== TC-R02: Coupon stacking ===",
+    "TC-R02a: After SAVE10: \u2705 Coupon \"SAVE10\" applied!",
+    "TC-R02b: After FLAT5: \u2705 Coupon \"FLAT5\" applied!, discount=-$7.00, total=$12.99",
+    "[FINDING F01] Coupon stacking: two coupons apply simultaneously \u2014 High",
+    "\n=== TC-R03: Out-of-stock add to cart ===",
+    "TC-R03: Variant 'XL' (Out of Stock) \u2014 button disabled: False",
+    "[FINDING F02] Out-of-stock variant can be added to cart \u2014 High",
+    "\n=== TC-R04: Cart quantity boundary (0, -1) ===",
+    "TC-R04: ERROR \u2014 'Locator' object has no attribute 'triple_click'",
+    "\n=== TC-R05: Checkout email validation ===",
+    "TC-R05: After invalid email, step-2 active: True",
+    "[FINDING F04] Checkout accepts invalid email format (no \"@\" validation) \u2014 Medium",
+    "\n=== TC-R06: Double-click Place Order ===",
+    "TC-R06: ERROR \u2014 Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"button\").filter(has_text=\"Continue\").first\n    - locator resolved to <button class=\"btn btn-primary\" onclick=\"checkoutNextStep(2)\">Continue</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    58 \u00d7 waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n",
+    "\n=== TC-R07: Cart total stale after qty change ===",
+    "TC-R07: ERROR \u2014 'Locator' object has no attribute 'triple_click'",
+    "\n=== TC-R08: Variant price update ===",
+    "TC-R08a: Initial price: $19.99",
+    "TC-R08b: After switching to Large: $19.99",
+    "[FINDING F07] Product price does not update when size/color variant is changed \u2014 Medium",
+    "\n=== TC-R09: Discount rounding ===",
+    "TC-R09: ERROR \u2014 Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"button\").filter(has_text=\"View Details\").nth(1)\n",
+    "\n=== TC-R10: Mobile 375px checkout ===",
+    "TC-R10: checkout scrollWidth=466, innerWidth=375, overflow=True",
+    "TC-R10: ERROR \u2014 Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"button\").filter(has_text=\"Continue\").first\n    - locator resolved to <button class=\"btn btn-primary\" onclick=\"checkoutNextStep(2)\">Continue</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    58 \u00d7 waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n",
+    "\n=== TC-R11: Coupon field accessibility ===",
+    "TC-R11: coupon input accessibility: {'label': False, 'ariaLabel': None, 'ariaLabelledBy': None}",
+    "[FINDING F10] Coupon code input field has no accessible label (screen reader unfriendly) \u2014 Medium",
+    "\n=== TC-R12: Shipping surprise fee ===",
+    "TC-R12a: Shipping shown in cart: False",
+    "TC-R12b: Shipping shown in step 1: False",
+    "TC-R12c: Shipping shown in step 2: False",
+    "[FINDING F11] Shipping cost is hidden until the final checkout step (surprise fee) \u2014 Medium",
+    "\n=== TC-R13: Empty search performance ===",
+    "TC-R13: Empty search took ~2.5s, returned 6 items"
+  ]
+}

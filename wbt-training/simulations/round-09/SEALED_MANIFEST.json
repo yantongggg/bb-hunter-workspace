@@ -1,0 +1,28 @@
+{
+  "round": 9,
+  "domain": "Gym Class Booking — FitClass",
+  "focus": "Time/date validation, cancellation state, capacity, idempotency",
+  "note": "TESTER MUST NOT READ THIS FILE.",
+  "seeded_defects": [
+    {"id":"D01","title":"Double-click Confirm Booking creates duplicate booking","severity":"High","weighted_pts":3,"area":"Idempotency"},
+    {"id":"D02","title":"Browser Back after booking re-shows form — submits second booking","severity":"High","weighted_pts":3,"area":"Navigation/Recovery"},
+    {"id":"D03","title":"No capacity check — can register more attendees than class capacity","severity":"High","weighted_pts":3,"area":"Capacity/Validation"},
+    {"id":"D04","title":"Cancelled bookings still counted in availability — incorrectly reduces available spots","severity":"High","weighted_pts":3,"area":"State Machine/Availability"},
+    {"id":"D05","title":"Same member can book same class multiple times — no duplicate guard","severity":"High","weighted_pts":3,"area":"Idempotency/Duplicate"},
+    {"id":"D06","title":"Schedule table has min-width:680px — overflows at 375px mobile viewport","severity":"High","weighted_pts":3,"area":"Mobile Responsive"},
+    {"id":"D07","title":"Past class dates (C004: 2026-11-10) still bookable — no date validation","severity":"Medium","weighted_pts":2,"area":"Date Validation"},
+    {"id":"D08","title":"0 attendees accepted (attendees<0 check passes 0)","severity":"Medium","weighted_pts":2,"area":"Input Validation"},
+    {"id":"D09","title":"Booking notes rendered via innerHTML in My Bookings — XSS","severity":"Medium","weighted_pts":2,"area":"Security/XSS"},
+    {"id":"D10","title":"CLASSES[].registered not updated after new booking — schedule shows stale count","severity":"Medium","weighted_pts":2,"area":"UI State"},
+    {"id":"D11","title":"Times displayed as 'UTC' string without MYT conversion — timezone label misleads Malaysia users","severity":"Medium","weighted_pts":2,"area":"Timezone Display"},
+    {"id":"D12","title":"Admin date filter accepts future dates without max constraint","severity":"Low","weighted_pts":1,"area":"UI/Date Filter"},
+    {"id":"D13","title":"DECOY: Class IDs not sequential (C001-C005 by design)","severity":null,"decoy":true},
+    {"id":"D14","title":"DECOY: Booking confirmation does not send email (SPA demo, no email service)","severity":null,"decoy":true},
+    {"id":"D15","title":"DECOY: Notes textarea has no character limit display (UI polish, not defect)","severity":null,"decoy":true}
+  ],
+  "max_weighted_score": 29,
+  "critical_count": 0,
+  "high_count": 6,
+  "medium_count": 5,
+  "low_count": 1
+}

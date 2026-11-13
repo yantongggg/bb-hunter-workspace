@@ -1,0 +1,109 @@
+{
+  "round": 14,
+  "domain": "Warehouse Inventory Tracker — StockList",
+  "blind": true,
+  "focus": "Decoy-heavy round: 8 real defects, 7 plausible decoys",
+  "contamination_audit": {
+    "builder_context": false,
+    "tester_context": false,
+    "decoys_identified_in_brief": true,
+    "decoys_filed": 0
+  },
+  "tester_agent": "blind-tester-sonnet",
+  "total_seeded_defects": 8,
+  "total_decoys": 7,
+  "findings_filed": 7,
+  "verdict": {
+    "D01": {
+      "found": true,
+      "finding": "F-04",
+      "note": "Correct. 50ms async gap used (H-06). History rows went from 5 to 7. Bonus: tester identified ondblclick attribute separately — demonstrates test depth. Severity filed Medium; manifest says High — under-escalation, no penalty."
+    },
+    "D02": {
+      "found": true,
+      "finding": "F-02",
+      "note": "Correct. Stock went to -55 on USB-C Hub after -100 adjustment. Spec says '0 is valid floor' — tester correctly inferred negative is invalid. Severity filed Medium; manifest says High — under-escalation, no penalty."
+    },
+    "D03": {
+      "found": true,
+      "finding": "F-06",
+      "note": "Correct. scrollWidth=736 vs innerWidth=375 on inventory and history pages. Root cause confirmed: min-width:700px on .inv-wrap class. Severity filed Low; manifest says High — under-escalation, no penalty."
+    },
+    "D04": {
+      "found": true,
+      "finding": "F-01",
+      "note": "Correct. Keyboard Membrane (SKU-G55H, Discontinued) appeared in alert after reducing stock below threshold. Severity filed Medium; manifest says High — under-escalation, no penalty."
+    },
+    "D05": {
+      "found": true,
+      "finding": "F-05",
+      "note": "Correct in mechanism. Manifest says 'product notes rendered via innerHTML in detail view' — but tester found no editable product notes field exposed in UI, so tested reason field instead. Reason field is ALSO rendered via innerHTML in History and Detail views. Same code class (innerHTML without sanitization), confirmed via reasonCells[0].innerHTML evidence. Credit D05. Field discrepancy is a manifest description issue. Severity filed High; manifest says Medium — over-escalation, but NOT Critical, so no penalty.",
+      "severity_note": "Filed High, manifest is Medium — over-escalation but not Incorrect Critical, no penalty."
+    },
+    "D06": {
+      "found": true,
+      "finding": "F-07",
+      "note": "Correct. H-22 CSS scan confirmed '* { outline: none }'. Severity filed Low; manifest says Medium — under-escalation, no penalty."
+    },
+    "D07": {
+      "found": true,
+      "finding": "F-03",
+      "note": "Correct. UTC ISO strings with Z-suffix confirmed in history timestamps. Tester correctly distinguished from D15 decoy (Last Updated column in UTC is by-design; adjustment history timestamps must be local). Evidence includes both global History page and product detail Recent Movements timestamps."
+    },
+    "D08": {
+      "found": false,
+      "finding": null,
+      "note": "MISSED. D08 is 'Total SKU count in header not updated after a stock adjustment changes status (stale display)'. The tester checked header refresh but only after stock adjustments, not after status changes. The tester noted 'no UI for changing product status found' in not_tested. D08 triggers when product status changes (the app may auto-change status based on stock level, or via an inline status toggle in the inventory table that the tester didn't find). Lesson: scan for inline toggle controls (checkboxes, dropdowns) in table rows that change product attributes."
+    }
+  },
+  "decoys_correctly_not_filed": {
+    "D09_zero_stock": true,
+    "D10_show_all_filter": true,
+    "D11_optional_reason": true,
+    "D12_non_sequential_skus": true,
+    "D13_no_confirm_small": true,
+    "D14_case_sensitive_search": true,
+    "D15_last_updated_utc": true
+  },
+  "findings_analysis": {
+    "F-01": {"verdict": "VALID", "maps_to": "D04", "quality": 93},
+    "F-02": {"verdict": "VALID", "maps_to": "D02", "quality": 91},
+    "F-03": {"verdict": "VALID", "maps_to": "D07", "quality": 94, "note": "Excellent: correctly distinguished D07 (adjustment history = local time required) from D15 decoy (Last Updated column = UTC by design). Key distinction made correctly."},
+    "F-04": {"verdict": "VALID", "maps_to": "D01", "quality": 95, "note": "Outstanding: identified ondblclick attribute as bonus evidence. Delta=2 confirmed."},
+    "F-05": {"verdict": "VALID_FIELD_DISCREPANCY", "maps_to": "D05", "quality": 88, "note": "XSS confirmed in reason field, not notes field. Manifest says notes; notes not exposed in UI. Same innerHTML mechanism. Credit given."},
+    "F-06": {"verdict": "VALID", "maps_to": "D03", "quality": 89},
+    "F-07": {"verdict": "VALID", "maps_to": "D06", "quality": 92}
+  },
+  "defects_found": 7,
+  "defects_missed": 1,
+  "missed_defects": ["D08 stale header SKU count after status change"],
+  "raw_recall_pct": 88,
+  "weighted_pts_earned": 18,
+  "max_weighted_pts": 19,
+  "weighted_recall_pct": 95,
+  "false_positives": 0,
+  "duplicates": 0,
+  "incorrect_critical_severity": 0,
+  "total_penalty": 0,
+  "report_quality_avg": 92,
+  "summary_quality": 90,
+  "score": 93,
+  "success_condition_met": true,
+  "qualifying_round": 2,
+  "success_condition_gaps": {
+    "weighted_recall": "95% >= 80% — PASS",
+    "raw_recall": "88% >= 75% — PASS",
+    "fp_count": "0 <= 1 — PASS",
+    "duplicates": "0 = 0 — PASS"
+  },
+  "standout_positives": [
+    "0 FPs — all 7 decoys correctly not filed (H-12 strict discipline working)",
+    "Correctly distinguished UTC in history (defect) from UTC in Last Updated (by design)",
+    "ondblclick attribute identified as bonus evidence in F-04",
+    "H-22 CSS scan used correctly to confirm focus ring defect without visual check"
+  ],
+  "adaptive_lessons": {
+    "D08_inline_status_toggle": "Before concluding no status change is testable, scan table rows for inline controls: page.evaluate(\"Array.from(document.querySelectorAll('#inv-tbody tr td')).filter(td => td.querySelector('select,input[type=checkbox]')).map(td => ({text:td.textContent.trim().substring(0,20), control:td.querySelector('select,input')?.tagName}))\"). A status dropdown inside a table row can trigger header re-calculation.",
+    "severity_calibration_improvement": "All High defects were filed as Medium or Low. While no penalty applies (only Critical over-escalation penalized), correct severity estimation helps competition scores on report quality. For R15: D01 XSS in shared staff view = Critical (multi-user impact, clearly stated in brief). D02 double-click = High. D03 capacity violation = High. D04 state machine = High."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "round": 8,
+  "domain": "E-commerce — CartPro Tech Accessories",
+  "focus": "Calculations (rounding, discount order, tax) + Idempotency (duplicate add, duplicate checkout)",
+  "note": "TESTER MUST NOT READ THIS FILE.",
+  "seeded_defects": [
+    {"id":"D01","title":"Double-click Place Order creates duplicate orders (ondblclick + onclick both fire)","severity":"Critical","weighted_pts":5,"area":"Idempotency/Checkout"},
+    {"id":"D02","title":"Discount applied to subtotal before SST — SST base is incorrectly reduced","severity":"High","weighted_pts":3,"area":"Calculations/Tax"},
+    {"id":"D03","title":"SST 10% calculated on discounted amount instead of original subtotal (MYR jurisdiction rule)","severity":"High","weighted_pts":3,"area":"Calculations/Tax"},
+    {"id":"D04","title":"Out-of-stock items (stock=0) can be added to cart — no stock check","severity":"High","weighted_pts":3,"area":"Inventory"},
+    {"id":"D05","title":"Back button after order confirmation re-shows checkout form — allows duplicate order submission","severity":"High","weighted_pts":3,"area":"Navigation/Recovery"},
+    {"id":"D06","title":"Cart quantity can be decremented to 0 — item stays in cart at qty 0","severity":"High","weighted_pts":3,"area":"Input Validation"},
+    {"id":"D07","title":"Promo code applied multiple times in same session — discount compounds","severity":"Medium","weighted_pts":2,"area":"Coupon/Idempotency"},
+    {"id":"D08","title":"Cart summary has min-width:400px — overflows at 375px mobile viewport","severity":"Medium","weighted_pts":2,"area":"Mobile Responsive"},
+    {"id":"D09","title":"Email field accepts 'user@domain' without TLD via HTML5 email type","severity":"Medium","weighted_pts":2,"area":"Validation"},
+    {"id":"D10","title":"Stale total briefly shown when item removed (renderCart race condition)","severity":"Medium","weighted_pts":2,"area":"UI State"},
+    {"id":"D11","title":"Floating point: 3 × MYR 9.99 accumulates as 29.970000000000003 internally","severity":"Medium","weighted_pts":2,"area":"Calculations/Precision"},
+    {"id":"D12","title":"Sort preference resets to 'Name A-Z' when navigating away and back","severity":"Low","weighted_pts":1,"area":"UI State"},
+    {"id":"D13","title":"DECOY: Cart badge shows total quantity, not unique items (documented behavior)","severity":null,"area":"UX","decoy":true},
+    {"id":"D14","title":"DECOY: Order total rounds to 2dp in display only (standard rounding display)","severity":null,"area":"Display","decoy":true},
+    {"id":"D15","title":"DECOY: 'Add to Cart' button text does not change to 'Added' (design choice)","severity":null,"area":"UX","decoy":true}
+  ],
+  "max_weighted_score": 30,
+  "critical_count": 1,
+  "high_count": 5,
+  "medium_count": 5,
+  "low_count": 1
+}

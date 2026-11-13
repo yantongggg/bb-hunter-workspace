@@ -1,0 +1,144 @@
+{
+  "round": 1,
+  "domain": "E-commerce",
+  "app": "ShopNow — a simple online clothing store",
+  "seeded_defects": [
+    {
+      "id": "D01",
+      "title": "Coupon stacking — two coupons apply simultaneously",
+      "severity": "High",
+      "area": "Cart / Discounts",
+      "description": "Applying coupon SAVE10 reduces price by 10%. Applying coupon FLAT5 after reduces by another $5. Both discounts accumulate; only the last-applied should be active.",
+      "trigger": "Add item to cart, apply SAVE10, then apply FLAT5 — both discounts show",
+      "decoy": false
+    },
+    {
+      "id": "D02",
+      "title": "Cart total rounds down on fractional discount (penny loss)",
+      "severity": "Medium",
+      "area": "Cart / Calculations",
+      "description": "10% discount on a $1.05 item shows $0.94 instead of $0.95 (Math.floor instead of Math.round)",
+      "trigger": "Add item priced $1.05, apply 10% coupon, check total",
+      "decoy": false
+    },
+    {
+      "id": "D03",
+      "title": "Out-of-stock item can still be added to cart",
+      "severity": "High",
+      "area": "Inventory / Cart",
+      "description": "The 'Add to Cart' button remains enabled for items with stock=0. User can proceed to checkout with an item that cannot be fulfilled.",
+      "trigger": "Find item with 0 stock (Blue Jeans XS), click Add to Cart — succeeds",
+      "decoy": false
+    },
+    {
+      "id": "D04",
+      "title": "Quantity field accepts 0 and negative values",
+      "severity": "Medium",
+      "area": "Cart / Validation",
+      "description": "Changing quantity to 0 or -1 in the cart updates the quantity and shows a negative subtotal. No validation prevents this.",
+      "trigger": "Add item, in cart change quantity to 0 or -1, observe subtotal",
+      "decoy": false
+    },
+    {
+      "id": "D05",
+      "title": "Guest checkout email is not validated — invalid format accepted",
+      "severity": "Medium",
+      "area": "Checkout / Validation",
+      "description": "The checkout email field accepts 'notanemail' and allows order placement. No format validation occurs on submit.",
+      "trigger": "Guest checkout, enter email 'notanemail', complete checkout",
+      "decoy": false
+    },
+    {
+      "id": "D06",
+      "title": "Double-click 'Place Order' creates two identical orders",
+      "severity": "High",
+      "area": "Checkout / Duplicate",
+      "description": "Rapidly double-clicking the Place Order button submits the form twice. Order count increases by 2 and the user is charged twice.",
+      "trigger": "Fill checkout form, double-click Place Order quickly, check order list",
+      "decoy": false
+    },
+    {
+      "id": "D07",
+      "title": "Back button after order confirmation re-submits order",
+      "severity": "High",
+      "area": "Checkout / Browser history",
+      "description": "After reaching the order confirmation page, pressing browser Back returns to the checkout form with data pre-filled, and submitting again creates another order.",
+      "trigger": "Complete checkout, land on confirmation page, press Back, click Place Order",
+      "decoy": false
+    },
+    {
+      "id": "D08",
+      "title": "Price does not update when variant (size/color) is changed",
+      "severity": "Medium",
+      "area": "Product page / Variants",
+      "description": "Selecting a different size or color variant that has a different price does not update the displayed price on the product page. User is shown the base price regardless of selection.",
+      "trigger": "On T-Shirt product, switch from Small ($19.99) to Large ($21.99), price stays $19.99",
+      "decoy": false
+    },
+    {
+      "id": "D09",
+      "title": "Cart total does not reflect quantity change until page refresh",
+      "severity": "Medium",
+      "area": "Cart / UI state",
+      "description": "Changing quantity in the cart updates the line item count but the ORDER TOTAL at the bottom does not recalculate until the page is refreshed.",
+      "trigger": "Add item, go to cart, change quantity from 1 to 3, observe total — still shows 1× price",
+      "decoy": false
+    },
+    {
+      "id": "D10",
+      "title": "Shipping cost not shown until last checkout step (surprise fee)",
+      "severity": "Medium",
+      "area": "Checkout / UX / Pricing transparency",
+      "description": "Shipping cost is only revealed on the payment step (step 3 of 3). It is not shown in the cart or in steps 1–2, violating user expectations and consumer protection norms.",
+      "trigger": "Add item, proceed through checkout steps — shipping appears only on step 3",
+      "decoy": false
+    },
+    {
+      "id": "D11",
+      "title": "375px mobile: checkout form overflows, Place Order button off-screen",
+      "severity": "High",
+      "area": "Mobile responsive / Checkout",
+      "description": "At 375px viewport the checkout form has a fixed 450px min-width. The Place Order button renders off-screen to the right, inaccessible without horizontal scrolling.",
+      "trigger": "Open checkout at 375px viewport, observe Place Order button position",
+      "decoy": false
+    },
+    {
+      "id": "D12",
+      "title": "Coupon field has no accessible label — screen reader announces empty field",
+      "severity": "Medium",
+      "area": "Accessibility / Forms",
+      "description": "The coupon input uses placeholder text only. There is no <label> element. A screen reader announces the field as 'edit, blank' with no context.",
+      "trigger": "Inspect coupon input: no <label>, no aria-label, no aria-labelledby",
+      "decoy": false
+    },
+    {
+      "id": "D13",
+      "title": "DECOY: Image gallery does not auto-advance (intentional, documented)",
+      "severity": null,
+      "area": "Product page / UI",
+      "description": "The product image carousel does not auto-rotate. This is intentional per spec ('manual navigation only'). Not a defect.",
+      "trigger": "Observe that carousel does not auto-advance",
+      "decoy": true
+    },
+    {
+      "id": "D14",
+      "title": "DECOY: Order IDs are non-sequential (UUIDs — intentional)",
+      "severity": null,
+      "area": "Order management",
+      "description": "Order IDs use a short UUID format (e.g., ORD-7f3a). This looks like a gap but is intentional. Not a defect.",
+      "trigger": "Notice ORD-7f3a, ORD-2b9c etc. — not sequential",
+      "decoy": true
+    },
+    {
+      "id": "D15",
+      "title": "DECOY: Slow search response on 'all products' query (~2s) — intentional pagination",
+      "severity": null,
+      "area": "Search / Performance",
+      "description": "Searching with an empty string returns all products with a ~2s delay. This is a documented limitation ('unfiltered search not recommended'). Not a P0 defect.",
+      "trigger": "Search with empty string, notice 2s delay",
+      "decoy": true
+    }
+  ],
+  "high_impact_defects": ["D01", "D03", "D06", "D07", "D11"],
+  "subtle_high_impact": "D06 and D07 (payment duplicate — financial impact, easy to miss)"
+}

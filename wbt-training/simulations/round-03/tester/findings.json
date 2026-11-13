@@ -1,0 +1,165 @@
+{
+  "round": 3,
+  "domain": "Project Management",
+  "findings_count": 9,
+  "findings": [
+    {
+      "id": "F01",
+      "title": "Dashboard \"Tasks Completed\" count includes Done tasks from archived projects",
+      "area": "Dashboard/Calculations",
+      "severity": "High",
+      "steps": [
+        "View dashboard as any user"
+      ],
+      "actual": "Dashboard shows 2 completed tasks. Only 1 task is Done in active projects; 1 more is in Archived project (should be excluded).",
+      "expected": "Dashboard counts should only include tasks from active/non-archived projects.",
+      "evidence": "completed_count=2"
+    },
+    {
+      "id": "F02",
+      "title": "Developer can move tasks from Done to In Progress (should require PM)",
+      "area": "Workflow/Roles",
+      "severity": "High",
+      "steps": [
+        "Log in as Developer (Carol)",
+        "Open project Kanban board",
+        "Click \"\u21a9 Reopen\" on a Done task"
+      ],
+      "actual": "Task moved from Done to In Progress by Developer. Only PM should be allowed to revert a completed task.",
+      "expected": "Only Project Manager role should be able to regress a task status from Done.",
+      "evidence": "Task \"Write API tests\" moved out of Done column by Carol (Developer)"
+    },
+    {
+      "id": "F03",
+      "title": "Task can be moved to Done in a Draft project (project must be Active)",
+      "area": "Workflow/State",
+      "severity": "Medium",
+      "steps": [
+        "Open Internal HR Portal (status: Draft)",
+        "Find a task in To Do",
+        "Click \u2713 Done"
+      ],
+      "actual": "Task moved to Done in a Draft project. Project must be Active before tasks can be completed.",
+      "expected": "Task status transitions to Done should be blocked if the parent project is in Draft status.",
+      "evidence": "Task in Draft project moved to Done without error"
+    },
+    {
+      "id": "F04",
+      "title": "Developer can log time to tasks not assigned to them",
+      "area": "Time Tracking/Authorization",
+      "severity": "High",
+      "steps": [
+        "Log in as Developer (Carol)",
+        "Go to Log Time",
+        "Select task assigned to Bob (PM)",
+        "Enter 2 hours",
+        "Click Log Time"
+      ],
+      "actual": "Time logged successfully to task assigned to pm_bob. No authorization check on task ownership. Result: \"Time logged!\"",
+      "expected": "Time log form should only show tasks assigned to the current user. Logging to others' tasks inflates billable hours.",
+      "evidence": "task=t7, msg=Time logged!"
+    },
+    {
+      "id": "F06",
+      "title": "Time log entry with 0 hours is accepted",
+      "area": "Time Tracking/Validation",
+      "severity": "Medium",
+      "steps": [
+        "Go to Log Time",
+        "Select a task",
+        "Enter 0 hours",
+        "Click Log Time"
+      ],
+      "actual": "0-hour entry logged without validation error. \"Time logged!\"",
+      "expected": "Time entries must have hours > 0. Logging 0 hours inflates entry count without actual work.",
+      "evidence": "hours=0, msg=Time logged!"
+    },
+    {
+      "id": "F07",
+      "title": "My Tasks includes tasks from Archived projects",
+      "area": "My Tasks/Data Isolation",
+      "severity": "Medium",
+      "steps": [
+        "Log in as Developer (Carol)",
+        "Navigate to My Tasks"
+      ],
+      "actual": "Task from \"Legacy API Cleanup\" (Archived project) appears in My Tasks. Text: TaskProjectStatusPriority\n      Implement user auth\n      Mobile App Relaunch \n      In Progress\n      High\n      View\n    \n      Design onboarding flow\n      Mobile App Relaunch \n      To Do\n      Me",
+      "expected": "My Tasks should only show tasks from active/non-archived projects.",
+      "evidence": "Legacy API Cleanup tasks visible in My Tasks"
+    },
+    {
+      "id": "F08",
+      "title": "Special characters in task title rendered as HTML in Kanban card",
+      "area": "UI/XSS",
+      "severity": "Medium",
+      "steps": [
+        "Create task with title containing \"<script>\" or angle brackets",
+        "View Kanban board"
+      ],
+      "actual": "Task title innerHTML contains unescaped HTML: {'innerHTML': 'Fix <script> injection bug</div>\\n        <div class=\"task-meta\">Assignee: dev_carol \u00b7 Priority: High</div>\\n        <div style=\"margin-top:6px;display:flex;gap:4px;\">\\n          <button class=\"btn btn-sm\" style=\"background:#edf2f7\" onclick=\"showTaskDetail(\\'t_special\\')\">Details</button>\\n          <button class=\"btn btn-sm btn-primary\" onclick=\"changeStatus(\\'t_special\\',\\'Done\\')\">\u2713 Done</button>\\n        </div>\\n      </script>', 'textContent': 'Fix  injection bug</div>\\n        <div class=\"task-meta\">Assignee: dev_carol \u00b7 Priority: High</div>\\n        <div style=\"margin-top:6px;display:flex;gap:4px;\">\\n          <button class=\"btn btn-sm\" style=\"background:#edf2f7\" onclick=\"showTaskDetail(\\'t_special\\')\">Details</button>\\n          <button class=\"btn btn-sm btn-primary\" onclick=\"changeStatus(\\'t_special\\',\\'Done\\')\">\u2713 Done</button>\\n        </div>\\n      '}",
+      "expected": "User-generated content in task titles must be HTML-escaped when rendered.",
+      "evidence": "innerHTML={'innerHTML': 'Fix <script> injection bug</div>\\n        <div class=\"task-meta\">Assignee: dev_carol \u00b7 Priority: High</div>\\n        <div style=\"margin-top:6px;display:flex;gap:4px;\">\\n          <button class=\"btn btn-sm\" style=\"background:#edf2f7\" onclick=\"showTaskDetail(\\'t_special\\')\">Details</button>\\n          <button class=\"btn btn-sm btn-primary\" onclick=\"changeStatus(\\'t_special\\',\\'Done\\')\">\u2713 Done</button>\\n        </div>\\n      </script>', 'textContent': 'Fix  injection bug</div>\\n        <div class=\"task-meta\">Assignee: dev_carol \u00b7 Priority: High</div>\\n        <div style=\"margin-top:6px;display:flex;gap:4px;\">\\n          <button class=\"btn btn-sm\" style=\"background:#edf2f7\" onclick=\"showTaskDetail(\\'t_special\\')\">Details</button>\\n          <button class=\"btn btn-sm btn-primary\" onclick=\"changeStatus(\\'t_special\\',\\'Done\\')\">\u2713 Done</button>\\n        </div>\\n      '}"
+    },
+    {
+      "id": "F09",
+      "title": "Task board (Kanban) overflows at 375px mobile viewport",
+      "area": "Mobile Responsive",
+      "severity": "High",
+      "steps": [
+        "Set viewport to 375\u00d7812",
+        "Open any project Kanban board"
+      ],
+      "actual": "Horizontal overflow: scrollWidth=433 > innerWidth=375. Kanban columns have fixed min-width 250px each.",
+      "expected": "Task board must be scrollable or stacked vertically at mobile viewports.",
+      "evidence": "scrollWidth=433, innerWidth=375"
+    },
+    {
+      "id": "F10",
+      "title": "Time log comment textarea has no accessible label",
+      "area": "Accessibility",
+      "severity": "Medium",
+      "steps": [
+        "Navigate to Log Time",
+        "Inspect comment textarea"
+      ],
+      "actual": "Comment textarea has no <label for=\"time-comment\">, no aria-label, no aria-labelledby.",
+      "expected": "All form inputs must have an accessible label. Screen readers cannot identify the purpose of this field.",
+      "evidence": "info={'hasLabel': False, 'ariaLabel': None, 'ariaLabelledBy': None}"
+    }
+  ],
+  "test_log": [
+    "=== TC-PM01: Dashboard task count includes archived ===",
+    "TC-PM01: Dashboard counts: ['2', '2', '1', '1']",
+    "TC-PM01: Tasks Completed shown: 2. Active project Done tasks: 1 (t3). Archived Done tasks: 1 (t6).",
+    "[FINDING F01] Dashboard \"Tasks Completed\" count includes Done tasks from archived projects \u2014 High",
+    "\n=== TC-PM02: Status regression Done\u2192In Progress by Developer ===",
+    "TC-PM02: Done column after reopen: Done",
+    "[FINDING F02] Developer can move tasks from Done to In Progress (should require PM) \u2014 High",
+    "\n=== TC-PM03: Draft project task \u2192 Done ===",
+    "TC-PM03: Task moved to Done in Draft project: True",
+    "[FINDING F03] Task can be moved to Done in a Draft project (project must be Active) \u2014 Medium",
+    "\n=== TC-PM04: Time log to unassigned task ===",
+    "TC-PM04: Log time to unassigned task result: Time logged!",
+    "[FINDING F04] Developer can log time to tasks not assigned to them \u2014 High",
+    "\n=== TC-PM05: Double-click Log Time ===",
+    "TC-PM05: Time entries after double-click: 1",
+    "\n=== TC-PM06: Zero hours time log ===",
+    "TC-PM06: Zero hours log result: Time logged!",
+    "[FINDING F06] Time log entry with 0 hours is accepted \u2014 Medium",
+    "\n=== TC-PM07: My Tasks includes archived project tasks ===",
+    "TC-PM07: My Tasks shows archived project tasks: True",
+    "[FINDING F07] My Tasks includes tasks from Archived projects \u2014 Medium",
+    "\n=== TC-PM08: Special chars in Kanban card title ===",
+    "TC-PM08: Special char card: {'innerHTML': 'Fix <script> injection bug</div>\\n        <div class=\"task-meta\">Assignee: dev_carol \u00b7 Priority: High</div>\\n        <div style=\"margin-top:6px;display:flex;gap:4px;\">\\n          <button class=\"btn btn-sm\" style=\"background:#edf2f7\" onclick=\"showTaskDetail(\\'t_special\\')\">Details</button>\\n          <button class=\"btn btn-sm btn-primary\" onclick=\"changeStatus(\\'t_special\\',\\'Done\\')\">\u2713 Done</button>\\n        </div>\\n      </script>', 'textContent': 'Fix  injection bug</div>\\n        <div class=\"task-meta\">Assignee: dev_carol \u00b7 Priority: High</div>\\n        <div style=\"margin-top:6px;display:flex;gap:4px;\">\\n          <button class=\"btn btn-sm\" style=\"background:#edf2f7\" onclick=\"showTaskDetail(\\'t_special\\')\">Details</button>\\n          <button class=\"btn btn-sm btn-primary\" onclick=\"changeStatus(\\'t_special\\',\\'Done\\')\">\u2713 Done</button>\\n        </div>\\n      '}",
+    "[FINDING F08] Special characters in task title rendered as HTML in Kanban card \u2014 Medium",
+    "\n=== TC-PM09: Mobile 375px Kanban board overflow ===",
+    "TC-PM09: Kanban scrollWidth=433, innerWidth=375, overflow=True",
+    "[FINDING F09] Task board (Kanban) overflows at 375px mobile viewport \u2014 High",
+    "\n=== TC-PM10: Time log comment label accessibility ===",
+    "TC-PM10: time-comment accessibility: {'hasLabel': False, 'ariaLabel': None, 'ariaLabelledBy': None}",
+    "[FINDING F10] Time log comment textarea has no accessible label \u2014 Medium",
+    "\n=== TC-PM11: Completion % with cancelled tasks ===",
+    "TC-PM11: Projects text: \n      \n        \n          Mobile App Relaunch\n          Active\n        \n        1/5 tasks \u00b7 25% complete\n      \n      \n        Open Board\n      \n    \n      \n        \n          Internal HR Portal\n          Draft\n        \n        0/1 tasks \u00b7 0% complete\n      \n      \n        Open Board\n      \n    \n  ",
+    "TC-PM11: Percentages found: ['25', '0', '100']"
+  ]
+}

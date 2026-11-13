@@ -1,0 +1,152 @@
+[
+  {
+    "id": "F01",
+    "title": "Transfer allows overdraft \u2014 no balance check",
+    "severity": "Critical",
+    "area": "Transfer/Balance",
+    "steps": [
+      "Go to Transfer",
+      "Set From=Alice($1250), To=Bob, Amount=5000",
+      "Click Confirm"
+    ],
+    "actual": "Transfer succeeds; dashboard shows $-3750.00",
+    "expected": "Should reject with 'Insufficient balance' error",
+    "evidence": "balance=$-3750.00 after $5000 transfer from $1250 account"
+  },
+  {
+    "id": "F02",
+    "title": "Double-click Transfer submits twice \u2014 duplicate transactions",
+    "severity": "High",
+    "area": "Transfer/Idempotency",
+    "steps": [
+      "Go to Transfer",
+      "Fill form with $10",
+      "JS: btn.click(); btn.click(); (rapid double)"
+    ],
+    "actual": "History shows 2 new transaction(s) for one intent",
+    "expected": "Should create exactly 1 transaction per form submission",
+    "evidence": "rows_before=3, rows_after=5, delta=2"
+  },
+  {
+    "id": "F03",
+    "title": "Transfer to self allowed (from and to same account)",
+    "severity": "High",
+    "area": "Transfer/Validation",
+    "steps": [
+      "Go to Transfer",
+      "Set From=Alice, To=Alice, Amount=100",
+      "Click Confirm"
+    ],
+    "actual": "Transfer succeeds; message: '\u2705 Transferred 100.00 from Alice to Alice'",
+    "expected": "Should reject with 'Cannot transfer to same account' error",
+    "evidence": "transfer-msg: \u2705 Transferred 100.00 from Alice to Alice"
+  },
+  {
+    "id": "F04",
+    "title": "Negative transfer amount accepted",
+    "severity": "High",
+    "area": "Transfer/Validation",
+    "steps": [
+      "Go to Transfer",
+      "Enter Amount=-50",
+      "Click Confirm"
+    ],
+    "actual": "Transfer succeeds; message: '\u2705 Transferred -50.00 from Alice to Bob'",
+    "expected": "Should reject with 'Amount must be positive' error",
+    "evidence": "negative amount accepted silently"
+  },
+  {
+    "id": "F05",
+    "title": "Rounding bug: $1.005 displays as $1.00 but deducts $1.005 (Math.floor vs Math.round)",
+    "severity": "High",
+    "area": "Calculations/Rounding",
+    "steps": [
+      "Transfer $1.005",
+      "Read success message amount",
+      "Compare with balance deduction"
+    ],
+    "actual": "Success message shows '$1.00' transferred (Math.floor applied to display)",
+    "expected": "Should display '$1.01' (standard Math.round half-up) and deduct $1.01",
+    "evidence": "msg showed: \u2705 Transferred 1.00 from Alice to Bob"
+  },
+  {
+    "id": "F06",
+    "title": "Transaction history shows 'Pending' for already-complete transactions",
+    "severity": "Medium",
+    "area": "Transaction Status",
+    "steps": [
+      "Go to History as Alice (ACC001)",
+      "Check TX002 status badge"
+    ],
+    "actual": "TX002 (Coffee payment) shows status: Pending",
+    "expected": "Completed transactions should show 'Completed' status",
+    "evidence": "1 Pending badge(s) visible in history"
+  },
+  {
+    "id": "F08",
+    "title": "3 decimal places ($10.001) accepted and stored inconsistently",
+    "severity": "Medium",
+    "area": "Validation/Precision",
+    "steps": [
+      "Transfer $10.001",
+      "Check success message and history"
+    ],
+    "actual": "Transfer accepted: '\u2705 Transferred 10.00 from Alice to Bob'",
+    "expected": "Should reject \u2014 currency uses 2dp; $10.001 is not a valid MYR amount",
+    "evidence": "Currency amounts must be max 2 decimal places"
+  },
+  {
+    "id": "F09",
+    "title": "Transaction note field has no accessible label (uses <div>, not <label for=>)",
+    "severity": "Medium",
+    "area": "Accessibility",
+    "steps": [
+      "Go to Transfer",
+      "Inspect Note field for label association",
+      "Check DOM"
+    ],
+    "actual": "Note input has no <label for='transfer-note'>, no aria-label, no aria-labelledby",
+    "expected": "Must use <label for='transfer-note'> or aria-label for screen reader support",
+    "evidence": "DOM check: {\"hasLabel\":false,\"ariaLabel\":null,\"ariaLabelledBy\":null}"
+  },
+  {
+    "id": "F10",
+    "title": "Currency symbol missing from transaction history amounts",
+    "severity": "Medium",
+    "area": "UI/Formatting",
+    "steps": [
+      "Go to History",
+      "Check amount column in transaction table"
+    ],
+    "actual": "Amounts displayed as '+150.00' and '-25.00' (no $ symbol)",
+    "expected": "Should display '$+150.00' or similar with currency indicator",
+    "evidence": "history tbody: 'TX001\t\u2193 Received\t+150.00\tLunch\t2026-11-10\tCompleted\nTX002\t\u2191 Sent\t-50.00\tCoffee\t2026-11-11\tPending\nTX003\t\u2193 Received\t+200.00\tReimbursement\t2026-11-12\tCompleted\nTX004\t\u2191 Sent\t-25.00\tTransfer\t2026-11-13\tCo'"
+  },
+  {
+    "id": "F11",
+    "title": "Date range filter allows future dates (no max attribute)",
+    "severity": "Low",
+    "area": "UI/Date Filter",
+    "steps": [
+      "Go to History",
+      "Open date range filter",
+      "Try entering a future date (2027-01-01)"
+    ],
+    "actual": "Date filter accepts future dates like 2027-01-01 with no validation",
+    "expected": "Date filter should restrict 'to' date to today; future dates are meaningless",
+    "evidence": "filter-to max attribute is null"
+  },
+  {
+    "id": "F12",
+    "title": "[Mobile] Transfer form overflows 375px viewport \u2014 Confirm button off-screen",
+    "severity": "High",
+    "area": "Mobile Responsive",
+    "steps": [
+      "Set viewport to 375px",
+      "Navigate to Transfer page"
+    ],
+    "actual": "transfer-form scrollWidth=478px, viewport=375px; horizontal scroll appears",
+    "expected": "Transfer form must fit 375px screen; Confirm button must be reachable without scrolling",
+    "evidence": "scrollWidth=478, clientWidth=478, bodyOverflow=True"
+  }
+]

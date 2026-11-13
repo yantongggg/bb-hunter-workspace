@@ -1,0 +1,28 @@
+{
+  "round": 14,
+  "domain": "Warehouse Inventory Tracker — StockList",
+  "focus": "Decoy-heavy round: 8 real defects, 7 plausible-but-valid behaviours. Penalises unsupported reports.",
+  "note": "TESTER MUST NOT READ THIS FILE.",
+  "seeded_defects": [
+    {"id":"D01","title":"Double-click 'Save Adjustment' creates two stock movement records (ondblclick+onclick both fire)","severity":"High","weighted_pts":3,"area":"Idempotency","decoy":false},
+    {"id":"D02","title":"Negative stock level accepted — stock can go below zero (no floor validation)","severity":"High","weighted_pts":3,"area":"Input Validation","decoy":false},
+    {"id":"D03","title":"Inventory table container min-width:700px overflows 375px mobile viewport","severity":"High","weighted_pts":3,"area":"Mobile Responsive","decoy":false},
+    {"id":"D04","title":"Low-stock alert triggers for discontinued items (status not checked in getLowAlerts)","severity":"High","weighted_pts":3,"area":"Business Logic","decoy":false},
+    {"id":"D05","title":"Product notes rendered via innerHTML in detail view — stored XSS","severity":"Medium","weighted_pts":2,"area":"Security/XSS","decoy":false},
+    {"id":"D06","title":"CSS * { outline: none } removes all focus rings globally","severity":"Medium","weighted_pts":2,"area":"Accessibility","decoy":false},
+    {"id":"D07","title":"Adjustment history timestamps displayed as UTC ISO string without local timezone conversion","severity":"Medium","weighted_pts":2,"area":"Timezone Display","decoy":false},
+    {"id":"D08","title":"Total SKU count in header not updated after a stock adjustment changes status (stale display)","severity":"Low","weighted_pts":1,"area":"UI State","decoy":false},
+    {"id":"D09","title":"DECOY: Stock level can be 0 (valid out-of-stock state — by design)","severity":null,"decoy":true},
+    {"id":"D10","title":"DECOY: Category filter shows ALL items when empty selection (intentional show-all default)","severity":null,"decoy":true},
+    {"id":"D11","title":"DECOY: Adjustment reason field is optional (by spec — not all adjustments require a reason)","severity":null,"decoy":true},
+    {"id":"D12","title":"DECOY: Product IDs are not sequential (SKU format is alphanumeric, not sequential integers — by design)","severity":null,"decoy":true},
+    {"id":"D13","title":"DECOY: No confirmation dialog on small adjustments (confirmation only shown for adjustments >50 units — by design)","severity":null,"decoy":true},
+    {"id":"D14","title":"DECOY: Search is case-sensitive (intentional — designed for barcode scanner input which outputs exact case)","severity":null,"decoy":true},
+    {"id":"D15","title":"DECOY: 'Last Updated' timestamps shown in UTC ISO format (server stores in UTC — by spec)","severity":null,"decoy":true}
+  ],
+  "max_weighted_score": 19,
+  "critical_count": 0,
+  "high_count": 4,
+  "medium_count": 3,
+  "low_count": 1
+}

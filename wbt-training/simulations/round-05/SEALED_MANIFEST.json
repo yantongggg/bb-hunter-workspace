@@ -1,0 +1,22 @@
+{
+  "round": 5,
+  "domain": "Banking/Wallet",
+  "app": "PayFlow — Digital Wallet",
+  "seeded_defects": [
+    {"id":"D01","title":"Transfer allows amount > account balance (no balance check)","severity":"Critical","area":"Transfer/Balance","decoy":false},
+    {"id":"D02","title":"Double-click Transfer sends money twice (no idempotency)","severity":"High","area":"Transfer/Duplicate","decoy":false},
+    {"id":"D03","title":"Transfer to self allowed (from and to same account)","severity":"High","area":"Transfer/Validation","decoy":false},
+    {"id":"D04","title":"Rounding: $1.005 displays as $1.00 but deducts $1.01 (Math.floor on display)","severity":"High","area":"Calculations/Rounding","decoy":false},
+    {"id":"D05","title":"375px mobile: transfer form overflow, Confirm button off-screen","severity":"High","area":"Mobile Responsive","decoy":false},
+    {"id":"D06","title":"Negative transfer amount accepted ($-50 adds money to sender)","severity":"High","area":"Transfer/Validation","decoy":false},
+    {"id":"D07","title":"Transaction history shows Pending for already-complete transactions","severity":"Medium","area":"Transaction Status","decoy":false},
+    {"id":"D08","title":"Non-numeric amount 'abc' becomes $0 transfer silently","severity":"Medium","area":"Validation","decoy":false},
+    {"id":"D09","title":"3 decimal places accepted ($1.001) — stored and displayed inconsistently","severity":"Medium","area":"Validation/Precision","decoy":false},
+    {"id":"D10","title":"Transaction note field has no accessible label","severity":"Medium","area":"Accessibility","decoy":false},
+    {"id":"D11","title":"Currency symbol missing from some amount displays","severity":"Medium","area":"UI/Formatting","decoy":false},
+    {"id":"D12","title":"Date range filter shows future dates as selectable","severity":"Low","area":"UI/Date Filter","decoy":false},
+    {"id":"D13","title":"DECOY: Transaction IDs not sequential (UUID, intentional)","severity":null,"area":"Data","decoy":true},
+    {"id":"D14","title":"DECOY: Slow history load with many transactions (pagination documented)","severity":null,"area":"Performance","decoy":true},
+    {"id":"D15","title":"DECOY: Balance updates after a small delay (normal async refresh)","severity":null,"area":"UX","decoy":true}
+  ]
+}
