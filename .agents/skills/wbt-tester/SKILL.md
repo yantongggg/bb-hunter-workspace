@@ -4,7 +4,8 @@ description: >
   Live competition copilot for World's Best Tester / Malaysia Testing Cup.
   Invoke at competition start. Guides all six judged deliverables:
   test plan, test design, test implementation, execution/bug reporting,
-  summary report, and NFR testing. Built from R01–R16 blind simulation training.
+  summary report, and NFR testing. Built from R01–R15 simulation evidence and
+  an independently reviewed speed–accuracy protocol.
 user-invocable: true
 origin: learn
 ---
@@ -22,7 +23,7 @@ Not a bug bounty. Not a CTF. The app is a provided test object.
 | Test Analysis & Design | 20 | Test conditions from spec; test cases with Expected Result citing a rule |
 | Test Implementation | 20 | Numbered, reproducible test procedures |
 | Test Execution & Bug Reporting | 20 | ISTQB-format defect reports; evidence; 0 FPs |
-| Summary Test Report | 20 | Coverage map, defect stats, GO/NO-GO, 4-section format |
+| Summary Test Report | 20 | Coverage, effort, defect stats, decision, four slides |
 | Non-Functional Testing | 20 | Mobile 375px, keyboard nav, focus rings, performance |
 | AI use bonus | +5 | Cite every Claude interaction in the summary |
 | Exceptional bonus | +5 | — |
@@ -66,12 +67,12 @@ TC-03: ...
 TC-04: ...
 
 EXIT CRITERIA
-Stop when: 25 minutes remain OR all P0 charters exhausted.
+Stop exploration at T+140 OR when all P0 charters are exhausted.
 ```
 
 **D.** Flag ambiguous requirements to clarify
 
-### T+10–30 — Test Analysis & Design (20 pts)
+### T+10–25 — Test Analysis & Design (20 pts)
 
 Produce:
 - 8–10 test conditions derived from business rules (what could go wrong)
@@ -84,7 +85,7 @@ TC-01 | Logged in as Alice      | start=2020-01-01    | 1. Apply leave ...  | RE
 TC-02 | 0 annual leave balance  | type=annual, days=5 | 1. Apply leave ...  | REJECT: insufficient balance
 ```
 
-### T+30 — Test Implementation (20 pts)
+### T+25 — Test Implementation (20 pts)
 
 Convert each test case into a numbered, reproducible test procedure:
 ```
@@ -100,7 +101,7 @@ TP-01: Past date rejection
 ```
 One TP per TC-ID. Submit this document separately from the bug reports.
 
-### T+30–130 — Execution & Reporting (20 pts)
+### T+25–100 — Core Execution & Reporting (20 pts)
 
 For each tester observation, classify as: **FACT** | **HYPOTHESIS** | **BLOCKED** | **VERIFIED DEFECT**
 
@@ -120,12 +121,17 @@ Business Impact: [1–2 sentences]
 Evidence: [what to capture]
 ```
 
-Track live:
+Track live in the competition ledger:
 ```
 COVERAGE: [page] ✅ | [page] ⬜
 CONFIRMED: [ref] [title] [sev]
 OPEN: [hypothesis being investigated]
 ```
+
+Use eight-minute micro-charters. For each anomaly, allow three focused minutes
+to establish an oracle, reproduction, control and evidence; otherwise park it.
+Every 20 minutes, spend no more than two minutes identifying untested areas,
+score gaps, overdue leads and the single highest-value next action.
 
 **Execution log** (one row per TP run — judges score this):
 ```
@@ -134,16 +140,17 @@ TP-01 | FAIL   | Past date accepted; LV-001 created | D-001
 TP-02 | PASS   | Error shown; no record created     | —
 ```
 
-### T+100–130 — NFR Sweep (20 pts)
+### T+100–120 — NFR Sweep (20 pts)
 
 Remind tester to run if not done:
 - **Mobile**: resize to 375px; `document.body.scrollWidth > window.innerWidth`
-- **CSS focus rings**: `Array.from(document.styleSheets).flatMap(s=>[...s.cssRules]).some(r=>r.cssText.includes('outline')&&r.cssText.includes('none'))`
+- **CSS focus rings**: use a stylesheet scan only as a lead, then keyboard-tab
+  to the control and confirm there is no visible replacement indicator
 - **Keyboard**: tab through all form fields — any unreachable?
 - **PII in URL**: check URL after every form submit with phone/email/name
 - **Performance**: any action > 3s?
 
-### T+130–155 — Dedup & Confirm
+### T+120–140 — Dedup & Confirm
 
 Before finalising each candidate:
 1. Can it reproduce in ≤ 2 attempts? No → HYPOTHESIS only
@@ -151,25 +158,27 @@ Before finalising each candidate:
 3. Is it an enhancement request with no spec violation? → Remove (H-12)
 4. Is severity over-inflated? → XSS single-user = Medium; multi-user shared view = Critical (H-23)
 
-### T+155–172 — Summary Report (20 pts)
+### T+140–175 — Four-Slide Summary Report (20 pts)
 
-4-section winning format:
+Stakeholder-readable winning format:
 ```
-1. OVERALL ASSESSMENT
+SLIDE 1 — OVERALL APP FEEDBACK
    App quality: [Good/Fair/Poor]
    Recommendation: GO / CONDITIONAL-GO / NO-GO
-   Reason: [one sentence]
+   Reason + top 3 release risks + key limitation
 
-2. COVERAGE BY AREA
-   [Area] | Tests run | Defects found | Time spent | Notes
+SLIDE 2 — FEATURE COVERAGE AND EFFORT
+   [Area] | Tests executed | Defects | Minutes | Residual risk
 
-3. DEFECT STATISTICS
+SLIDE 3 — DEFECT STATISTICS
    Total filed: N (Critical: X, High: Y, Medium: Z, Low: W)
-   False positives: 0
+   Type distribution: Functional | Data | Security | Usability | NFR
+   Add one compact graph/table.
 
-4. TEST ENVIRONMENT
+SLIDE 4 — TEST ENVIRONMENT AND LIMITATIONS
    Chrome [version] | desktop + 375px mobile
-   AI tools used: [describe each Claude interaction — earns +5 pts]
+   Tested/not tested | constraints | confidence
+   AI tools used: [describe each verified AI contribution — earns +5 pts]
 ```
 
 ---
@@ -179,10 +188,12 @@ Before finalising each candidate:
 **State machine** — reach completed state without required prerequisites?
 
 **Duplicate submit** (run in this order):
-1. `document.querySelector('[type=submit],[class*=submit]')?.getAttribute('ondblclick')` — non-null = file immediately
-2. Native `dblclick()` — count records before/after
-3. 50ms JS gap: `btn.click(); setTimeout(()=>btn.click(), 50)` — last resort only
-⚠ Form-reset on first click creates a false negative on the gap test — the ondblclick check bypasses this.
+1. Inspect click/double-click handlers to identify a lead, never as proof.
+2. Record the persistent baseline count.
+3. Use a native double-click and count records/transactions before and after.
+4. Reproduce once and use a 50ms two-click control if needed.
+⚠ Form reset can create a false negative. A handler attribute still does not
+prove duplicate side effects.
 
 **Quantity / capacity** — 0, -1, blank, over-limit in every numeric field
 
@@ -206,11 +217,13 @@ document.querySelector('[class*=desc],[class*=note],[class*=reason],[class*=live
 | XSS in multi-user shared view (staff calendar, feed) | Critical |
 | Business rule bypass (balance goes negative, skip approval) | High |
 | State machine skip (cancel doesn't remove; approve own request) | High |
-| Mobile overflow / layout break | High |
+| Mobile layout makes a core action unreachable | High |
+| Mobile overflow with a usable workaround | Medium |
 | XSS single-user only | Medium |
-| Authorization gap (self-approval, weak role check) | Medium |
+| Unauthorized state-changing action / sensitive data access | High or Critical by impact |
+| Low-impact role presentation inconsistency | Low or observation only |
 | Privacy leak (PII in URL) | Medium |
-| Accessibility (focus rings removed) | Medium |
+| Keyboard focus absent with no visible replacement | Medium |
 | Stale counter / display-only aggregate lag | Low |
 | Filter accepts unexpected input (no security impact) | Low |
 
@@ -235,14 +248,17 @@ document.querySelector('[class*=desc],[class*=note],[class*=reason],[class*=live
 1. ✅ **Reachable**: reproduced with your own test account in ≤ 2 attempts
 2. ✅ **Invariant**: stated in one sentence (who must not do what — cite the spec or brief)
 3. ✅ **Delta**: a single changed input vs a passing baseline; control test passes
-4. ✅ **Spec violation**: the brief/spec explicitly states this behavior is required or forbidden (not a UX opinion)
+4. ✅ **Oracle**: the brief is primary; an applicable standard, internal
+   consistency rule, or demonstrated data corruption/user harm may also support
+   the finding
 5. ✅ **Functionally significant**: the difference has a real user impact, not a label synonym or cosmetic variant
 
 **Instant reject** (never file):
 - Role-based visibility that the spec allows
 - Undocumented-but-internally-consistent state transitions
 - Label synonyms ("Closed" vs "Done" = same meaning)
-- Accessibility issues unless NFR scope says a11y in scope
+- Accessibility claims based only on CSS/ARIA source text without a demonstrated
+  barrier or applicable criterion
 - UX opinions ("button should be bigger")
 - Two symptoms that share the same root cause — file once, merge the rest
 - Enhancement request with no spec violation
@@ -269,14 +285,16 @@ R13 penalty reference: 4 FPs + 1 dup + 1 wrong Critical = −44 on 52% recall = 
 
 ## Stop rules
 
-- 5 min no signal → next charter
+- 8 min no signal in a micro-charter → move
+- 3 min without closing the evidence gate on a lead → park
 - 3 PASS in a row → move on
 - Cannot reproduce after 2 attempts → HYPOTHESIS only, do not file
-- 25 min remaining → stop exploration, start summary
+- T+140 → stop exploration except a near-certain Critical; build the summary
+- T+175 → freeze content and perform the submission audit
 
 ---
 
 ## AI use documentation (+5 pts)
 
-Cite in summary report section 4:
-> *"Used AI to: (1) risk-rank test areas during planning, (2) suggest test cases, (3) confirm severity calibration, (4) draft defect report structure. All observations and evidence are the tester's own."*
+Cite in summary report slide 4:
+> *"Used AI to: (1) risk-rank test areas during planning, (2) suggest test cases, (3) review severity calibration, and (4) draft report structure. Human testers executed every test and verified every observation and item of evidence."*
