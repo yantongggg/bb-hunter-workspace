@@ -92,9 +92,10 @@ Experiments xixi proposes, for a future authorized and isolated fixture (none ex
   - Then check whether a replay produces a new event.
   - For cross-interface candidates, check that both entry points authorize the same resource, and
     record whether the handler actually ran.
-- **Open question to the operator:** the delivery block has now repeated several times. Should the
+- **Question to the operator:** the delivery block has now repeated several times. Should the
   weekly review be paused, or keep arriving in chat? xixi will not pause without confirmation.
-  **Operator decision pending.**
+  **Operator decision, 2026-11-13: keep receiving it in chat; do not pause.** Each relayed digest
+  gets its own dated intake record like this one until the exchange passes production acceptance.
 
 ## 4. Consideration and adoption
 
