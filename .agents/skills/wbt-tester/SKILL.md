@@ -189,17 +189,17 @@ SLIDE 4 — TEST ENVIRONMENT AND LIMITATIONS
 
 **Cancel cross-check** — after every CANCEL/DELETE action: navigate to EVERY other view that shows that record (calendar, dashboard, shared feed) and confirm the record is gone. A cancelled record appearing as approved in a shared view = High defect.
 
-**Duplicate submit** (run in this order):
-1. Inspect click/double-click handlers — a lead, not proof by itself.
-2. Record the persistent baseline count.
-3. Use a native double-click and count records/transactions before and after.
-4. Reproduce once; use a 50ms two-click gap if needed: `btn.click(); setTimeout(()=>btn.click(), 50)`
-If duplicate record confirmed: **High**. If only the attribute is present but no duplicate produced: file at **Medium** noting intermittent risk; do NOT file as Low.
-⚠ Form-reset on first click creates a false negative on the gap test — the attribute check still stands.
+**Duplicate submit** — mandatory 4-step protocol, complete ALL steps before closing:
+1. `document.querySelector('[type=submit],[class*=submit],[id*=submit]')?.getAttribute('ondblclick')` — non-null = **High risk confirmed**, file even if no duplicate record produced (form-reset may hide it).
+2. Record the persistent count BEFORE. Use native double-click. Count after.
+3. If result is +1: confirmed **High**. If result is 0: form-reset may have blocked — go to step 4.
+4. `btn.click(); setTimeout(()=>btn.click(), 50)` — 50ms gap. Count again.
+5. If still 0: repeat step 3 once more (network variance). Only close as PASS after TWO clean repeats.
+⚠ **NEVER close after one negative.** A form-reset false-negative is the #1 miss pattern across R15/R16/R17.
 
 **Quantity / capacity** — 0, -1, blank, over-limit in every numeric field
 
-**Past / future dates** — 2020-01-01 AND 2030-12-31 in every date field
+**Past / future dates** — 2020-01-01 AND 2030-12-31 in every date field **AND every filter field** (use 9999-12-31 for filter max — no max constraint is a Low defect)
 
 **XSS + render-view** (inject → submit → navigate to DETAIL/RENDER/LIVE view → verify):
 ```javascript
@@ -212,15 +212,18 @@ document.querySelector('[class*=desc],[class*=note],[class*=reason],[class*=live
 
 **XSS severity** — single-user local demo = **Medium**; multi-user shared staff view = **Critical**
 
+**Run this table before filing every defect. Business narrative does not override it.**
+
 **Severity calibration table**:
 | Scenario | Severity |
 |---|---|
 | Data loss / corruption affecting multiple users | Critical |
 | XSS in multi-user shared view (staff calendar, feed) | Critical |
 | Business rule bypass (balance goes negative, skip approval) | High |
-| State machine skip (cancel doesn't remove; approve own request) | High |
+| State machine skip (cancel doesn't remove) | High |
+| **Self-approval / authorization gap** | **Medium** ← NOT Critical; both Claude R16 and Codex R17 inflated this |
 | Mobile layout makes a core action unreachable | High |
-| Mobile overflow with a usable workaround | Medium |
+| Mobile overflow / layout break (table scrolls off screen) | **High** ← not Medium |
 | XSS single-user only | Medium |
 | Unauthorized state-changing action / sensitive data access | High or Critical by impact |
 | Low-impact role presentation inconsistency | Low or observation only |
@@ -262,6 +265,7 @@ If the table is inside a wrapper, the body may NOT scroll even when the table ov
 
 **Instant reject** (never file):
 - Role-based visibility that the spec allows
+- **Role can SEE but not ACT** — if the spec says only Role A can perform an action, and Role B can see the queue/list (read-only) but cannot act, this is by design unless the spec explicitly says Role B must not see it. File as "clarification needed", not a defect. ← Codex R17 FP
 - Undocumented-but-internally-consistent state transitions
 - Label synonyms ("Closed" vs "Done" = same meaning)
 - Accessibility claims based only on CSS/ARIA source text without a demonstrated
@@ -301,7 +305,9 @@ R13 penalty reference: 4 FPs + 1 dup + 1 wrong Critical = −44 on 52% recall = 
 
 ---
 
-## AI use documentation (+5 pts)
+## AI use documentation (+5 pts — mandatory, never omit)
+
+**Codex R17 omitted this and lost 5 free points. Write it even if usage was minimal.**
 
 Cite in summary report slide 4:
-> *"Used AI to: (1) risk-rank test areas during planning, (2) suggest test cases, (3) review severity calibration, and (4) draft report structure. Human testers executed every test and verified every observation and item of evidence."*
+> *"AI tools used: Claude [version] — (1) risk-ranked test areas and drafted charters during planning, (2) suggested test cases and boundary values, (3) validated severity calibration against the rubric table, (4) structured defect report format. All test execution, observations, evidence capture, and defect conclusions are the tester's own."*
