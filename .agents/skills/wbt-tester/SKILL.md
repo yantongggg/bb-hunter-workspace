@@ -3,11 +3,9 @@ name: wbt-tester
 description: >
   Live competition copilot for World's Best Tester / Malaysia Testing Cup.
   Invoke at competition start. Guides all six judged deliverables:
-  test plan, test design, test implementation, execution/bug reporting,
-  summary report, and NFR testing. Built from R01–R15 simulation evidence and
+  test plan, test design, test implementation, execution/defect reporting,
+  summary report, and NFR testing. Built from R01–R17 blind simulation evidence and
   an independently reviewed speed–accuracy protocol.
-user-invocable: true
-origin: learn
 ---
 
 # WBT Tester — Competition Copilot
@@ -101,6 +99,11 @@ TP-01: Past date rejection
 ```
 One TP per TC-ID. Submit this document separately from the bug reports.
 
+Before execution, assign a TP-ID to every planned run. Before submission,
+require a one-to-one ledger audit: every execution-log TP-ID must have a
+prewritten procedure, and every procedure must have a result or an explicit
+NOT RUN reason.
+
 ### T+25–100 — Core Execution & Reporting (20 pts)
 
 For each tester observation, classify as: **FACT** | **HYPOTHESIS** | **BLOCKED** | **VERIFIED DEFECT**
@@ -149,6 +152,9 @@ Remind tester to run if not done:
 - **Keyboard**: tab through all form fields — any unreachable?
 - **PII in URL**: check URL after every form submit with phone/email/name
 - **Performance**: any action > 3s?
+- **Date controls, including filters**: past, today/boundary, and extreme
+  future (`9999-12-31`); inspect browser `min`/`max` only as a lead, then
+  execute the behavior
 
 ### T+120–140 — Dedup & Confirm
 
@@ -189,17 +195,22 @@ SLIDE 4 — TEST ENVIRONMENT AND LIMITATIONS
 
 **Cancel cross-check** — after every CANCEL/DELETE action: navigate to EVERY other view that shows that record (calendar, dashboard, shared feed) and confirm the record is gone. A cancelled record appearing as approved in a shared view = High defect.
 
-**Duplicate submit** — mandatory 4-step protocol, complete ALL steps before closing:
-1. `document.querySelector('[type=submit],[class*=submit],[id*=submit]')?.getAttribute('ondblclick')` — non-null = **High risk confirmed**, file even if no duplicate record produced (form-reset may hide it).
-2. Record the persistent count BEFORE. Use native double-click. Count after.
-3. If result is +1: confirmed **High**. If result is 0: form-reset may have blocked — go to step 4.
-4. `btn.click(); setTimeout(()=>btn.click(), 50)` — 50ms gap. Count again.
-5. If still 0: repeat step 3 once more (network variance). Only close as PASS after TWO clean repeats.
-⚠ **NEVER close after one negative.** A form-reset false-negative is the #1 miss pattern across R15/R16/R17.
+**Duplicate submit** (run in this order):
+1. Inspect click/double-click handlers to identify a lead, never as proof.
+2. Record the persistent baseline count.
+3. Use a native double-click and count records/transactions before and after.
+4. Repeat the native double-click once because duplication may be intermittent.
+5. Run a 50ms two-click control and count persistent side effects again.
+6. A form-reset message after the first click does **not** close the lead. Mark
+   PASS only after both native trials and the timing control produce a delta of
+   at most one; handler attributes alone remain non-finding evidence.
+⚠ Form reset can create a false negative. A handler attribute still does not
+prove duplicate side effects.
 
 **Quantity / capacity** — 0, -1, blank, over-limit in every numeric field
 
-**Past / future dates** — 2020-01-01 AND 2030-12-31 in every date field **AND every filter field** (use 9999-12-31 for filter max — no max constraint is a Low defect)
+**Past / future dates** — use 2020-01-01, the stated boundary/today, and
+9999-12-31 in **every** date field, including filters and search controls
 
 **XSS + render-view** (inject → submit → navigate to DETAIL/RENDER/LIVE view → verify):
 ```javascript
@@ -221,15 +232,18 @@ document.querySelector('[class*=desc],[class*=note],[class*=reason],[class*=live
 | XSS in multi-user shared view (staff calendar, feed) | Critical |
 | Business rule bypass (balance goes negative, skip approval) | High |
 | State machine skip (cancel doesn't remove) | High |
-| **Self-approval / authorization gap** | **Medium** ← NOT Critical; both Claude R16 and Codex R17 inflated this |
+| Self-approval changes only local/demo status, with no payment or cross-user corruption proved | Medium |
+| Self-approval triggers payment, irreversible workflow, or cross-user corruption | High |
+| State-machine bypass with broad data loss/security impact | Critical only when demonstrated |
 | Mobile layout makes a core action unreachable | High |
-| Mobile overflow / layout break (table scrolls off screen) | **High** ← not Medium |
+| Page-level 375px overflow pushes core transaction columns/actions off-screen | High |
+| Localized cosmetic mobile overflow with the core workflow fully usable | Medium |
 | XSS single-user only | Medium |
 | Unauthorized state-changing action / sensitive data access | High or Critical by impact |
 | Low-impact role presentation inconsistency | Low or observation only |
 | Privacy leak (PII in URL) | Medium |
 | Keyboard focus absent with no visible replacement | Medium |
-| Stale counter / display-only aggregate lag | Low |
+| Stale/wrong display-only aggregate with no demonstrated downstream action | Low |
 | Filter accepts unexpected input (no security impact) | Low |
 
 **Stale aggregates** — after EVERY mutation (create, approve, cancel, status-change): re-check ALL stat/header/dashboard counters
@@ -262,6 +276,11 @@ If the table is inside a wrapper, the body may NOT scroll even when the table ov
    consistency rule, or demonstrated data corruption/user harm may also support
    the finding
 5. ✅ **Functionally significant**: the difference has a real user impact, not a label synonym or cosmetic variant
+
+For role visibility, name the confidentiality oracle. “Only role X may
+approve” restricts mutation, not necessarily read-only visibility. If the brief
+does not forbid viewing and no sensitive-data policy applies, record a
+requirement clarification rather than a defect.
 
 **Instant reject** (never file):
 - Role-based visibility that the spec allows
@@ -302,6 +321,10 @@ R13 penalty reference: 4 FPs + 1 dup + 1 wrong Critical = −44 on 52% recall = 
 - Cannot reproduce after 2 attempts → HYPOTHESIS only, do not file
 - T+140 → stop exploration except a near-certain Critical; build the summary
 - T+175 → freeze content and perform the submission audit
+
+The final audit must also verify TP-ID/procedure parity, one report per root
+cause, severity against demonstrated (not hypothetical) impact, four
+slide-sized summary sections, and the verified AI-use disclosure.
 
 ---
 

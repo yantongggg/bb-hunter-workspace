@@ -172,3 +172,28 @@ Check with `page.evaluate()` DOM inspection — faster than a screen reader.
 | Honest competition readiness | **~67–75% blind recall** — solid, not 92% |
 
 The 92% recall headline was an artifact of test design contamination. True blind skill is ~67%. That is still a competitive starting point — the R07 blind tester correctly found the Critical auth bypass, XSS, stock bug, and all NFR issues with no hints.
+
+---
+
+## R17 Independent Blind Retest — Codex
+
+R17 was executed browser-only against a fresh ExpensePilot artifact. Findings
+were frozen before sealed answers were opened.
+
+| Metric | R17 result |
+|---|---:|
+| Seeded findings | 9 / 11 |
+| Weighted recall | **85.7%** (24 / 28) |
+| False positives | 1 |
+| Duplicate reports | 1 |
+| Exact severity | 6 / 9 seeded hits |
+| Estimated WBT rubric | 103 / 130 |
+
+This is materially better than the R07 67% baseline, but it exposed five
+competition-critical process gaps: intermittent double-submit was closed after
+one negative; extreme-future filters were skipped; read-only role visibility
+lacked a confidentiality oracle; self-approval/aggregate/mobile severities were
+miscalibrated; and procedure/ledger plus AI-disclosure final audits were absent.
+
+The event-day protocol now makes those checks mandatory rather than relying on
+memory.
