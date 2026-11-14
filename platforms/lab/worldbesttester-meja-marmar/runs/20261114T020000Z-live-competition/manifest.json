@@ -1,0 +1,15 @@
+{
+  "schema": "wbt.run.v1",
+  "run": "20261114T020000Z-live-competition",
+  "execution_date": "2026-11-14",
+  "mode": "browser-led-authorized-competition",
+  "test_object": "Meja Marmar / Dapur",
+  "requirements": "MEJ-FRS-001 v1.0",
+  "submitted_defects": 19,
+  "passing_controls": 10,
+  "release_assessment": "not-ready-for-production",
+  "raw_http_committed": false,
+  "screenshots_committed": false,
+  "replayable": false,
+  "replay_note": "Historical live competition record. Future live replay requires fresh event authorization."
+}

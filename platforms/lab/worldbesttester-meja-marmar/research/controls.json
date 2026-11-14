@@ -1,0 +1,66 @@
+{
+  "schema": "wbt.controls.v1",
+  "execution_date": "2026-11-14",
+  "items": [
+    {
+      "id": "CTRL-TOPUP-CAP-RACE",
+      "result": "pass",
+      "invariant": "Concurrent top-ups cannot exceed the RM500 balance cap.",
+      "observation": "Only one RM500-cap request committed."
+    },
+    {
+      "id": "CTRL-DUPLICATE-SOLDOUT",
+      "result": "pass",
+      "invariant": "Duplicate concurrent sold-out requests create one refund movement.",
+      "observation": "Only one balance movement was persisted."
+    },
+    {
+      "id": "CTRL-PAYMENT-VS-CANCEL",
+      "result": "pass",
+      "invariant": "Concurrent Take payment and Cancel unpaid tray permit one final transition.",
+      "observation": "Only one transition committed."
+    },
+    {
+      "id": "CTRL-CONCURRENT-PAYMENTS",
+      "result": "pass",
+      "invariant": "Concurrent balance or cash payment requests create one payment.",
+      "observation": "Both payment-mode controls persisted one payment."
+    },
+    {
+      "id": "CTRL-ROLE-BOUNDARIES",
+      "result": "pass",
+      "invariant": "Cashier and Cook cannot reach manager-only actions; Cook is stall-bound.",
+      "observation": "Manager routes and cross-stall kitchen access were refused."
+    },
+    {
+      "id": "CTRL-DEACTIVATED-SESSION",
+      "result": "pass",
+      "invariant": "A deactivated diner session is rejected on its next action.",
+      "observation": "The next click was rejected."
+    },
+    {
+      "id": "CTRL-DRAFT-REPRICE",
+      "result": "pass",
+      "invariant": "A Draft tray uses the current dish price when sent.",
+      "observation": "The send flow recalculated after a controlled price change; the price was restored."
+    },
+    {
+      "id": "CTRL-STORED-XSS",
+      "result": "pass",
+      "invariant": "Board messages render untrusted HTML/JavaScript as text.",
+      "observation": "The payload did not execute."
+    },
+    {
+      "id": "CTRL-START-VS-SOLDOUT",
+      "result": "pass",
+      "invariant": "Concurrent Start cooking and Sold out permit one transition.",
+      "observation": "Only Sold out committed."
+    },
+    {
+      "id": "CTRL-EDIT-VS-PAYMENT",
+      "result": "pass",
+      "invariant": "Concurrent Edit tray and Take payment permit one transition.",
+      "observation": "Only Edit tray committed."
+    }
+  ]
+}

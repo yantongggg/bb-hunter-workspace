@@ -42,6 +42,15 @@ def target_metrics(platform: str, target: str) -> dict[str, Any]:
     scope = load_scope(platform, target)
     session = load_active(platform, target)
     model_path = research_dir(platform, target) / "model.json"
+    engagement = read_json(research_dir(platform, target) / "engagement.json", default={})
+    submissions = engagement.get("submissions") or {}
+    tester_submitted = int(submissions.get("tester_defects") or 0)
+    submitted_reports = int(
+        submissions.get("reports")
+        or submissions.get("team_defects_at_summary")
+        or tester_submitted
+        or 0
+    )
     return {
         "platform": platform,
         "target": target,
@@ -53,6 +62,10 @@ def target_metrics(platform: str, target: str) -> dict[str, Any]:
         "hypotheses": len(hyps),
         "hypotheses_by_status": by_status,
         "findings": len(findings),
+        "engagement_type": engagement.get("engagement_type") or "",
+        "submitted_reports": submitted_reports,
+        "tester_submitted_reports": tester_submitted,
+        "adjudication_status": engagement.get("adjudication_status") or "not-recorded",
         "model": model_path.is_file(),
         "scope_status": (scope or {}).get("retrieval_status") or "missing",
         "scope_source": (scope or {}).get("source_kind") or "unrecorded",
@@ -73,6 +86,7 @@ def overview() -> dict[str, Any]:
         "runs": sum(t["runs"] for t in targets),
         "hypotheses": sum(t["hypotheses"] for t in targets),
         "confirmed_findings": sum(t["confirmed"] for t in targets),
+        "submitted_reports": sum(t["submitted_reports"] for t in targets),
         "knowledge": knowledge_stats(),
         "items": targets,
         "note": "Counts come from files on disk. Empty research/ means that target has no structured hypotheses yet.",
@@ -86,17 +100,18 @@ def render_text(data: dict[str, Any] | None = None) -> str:
         "",
         f"Generated: {data['utc']}",
         f"Targets: {data['targets']}  Cases: {data['cases']}  Runs: {data['runs']}  Hypotheses: {data['hypotheses']}  Confirmed: {data['confirmed_findings']}",
+        f"Submitted reports: {data['submitted_reports']}",
         "",
         "## Knowledge",
         "",
         str(data["knowledge"]),
         "",
-        "| Platform | Target | Cases | Runs | Hyps | Confirmed | Scope | Session |",
-        "|---|---|---:|---:|---:|---:|---|---|",
+        "| Platform | Target | Cases | Runs | Hyps | Confirmed | Submitted | Adjudication | Scope | Session |",
+        "|---|---|---:|---:|---:|---:|---:|---|---|---|",
     ]
     for item in data["items"]:
         lines.append(
-            f"| {item['platform']} | {item['target']} | {item['cases']} | {item['runs']} | {item['hypotheses']} | {item['confirmed']} | {item['scope_status']} | {item['session_phase']} |"
+            f"| {item['platform']} | {item['target']} | {item['cases']} | {item['runs']} | {item['hypotheses']} | {item['confirmed']} | {item['submitted_reports']} | {item['adjudication_status']} | {item['scope_status']} | {item['session_phase']} |"
         )
     lines.append("")
     return "\n".join(lines)

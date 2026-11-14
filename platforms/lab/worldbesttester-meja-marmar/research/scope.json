@@ -1,0 +1,46 @@
+{
+  "schema": "bbintel.scope.v1",
+  "platform": "lab",
+  "target": "worldbesttester-meja-marmar",
+  "program_url": "https://www.worldbesttester.com/participant/sut?event_id=16",
+  "retrieved_utc": "2026-11-14T02:00:00Z",
+  "source_url": "https://www.worldbesttester.com/participant/sut?event_id=16",
+  "source_kind": "user-provided-authorized-event-link",
+  "retrieval_status": "recorded",
+  "source_hash": "2cddce7e6f01d130a6af4cd64d67a33c7a939fac5c073c74becb7eb5b1b78b0b",
+  "in_scope": [
+    {
+      "kind": "host",
+      "value": "www.worldbesttester.com",
+      "notes": "Event-provided participant SUT for event_id=16 only"
+    },
+    {
+      "kind": "test-object",
+      "value": "Meja Marmar / Dapur",
+      "notes": "Team-isolated competition instance"
+    }
+  ],
+  "out_of_scope": [
+    {
+      "kind": "data",
+      "value": "other teams or non-event users",
+      "notes": "No testing outside event-provided fixtures"
+    }
+  ],
+  "permissions": [
+    "user-authorized competition testing",
+    "event-provided team SUT and personas",
+    "browser-led functional, security, accessibility, and bounded concurrency testing"
+  ],
+  "exclusions": [
+    "denial of service",
+    "non-event hosts",
+    "non-fixture accounts"
+  ],
+  "rate_limits": [
+    "Bounded two-request concurrency controls only"
+  ],
+  "known_issues": [],
+  "ambiguous": [],
+  "notes": "Authorization was supplied directly by the participant. This file records the historical scope; it is not permission for future live requests."
+}

@@ -1,0 +1,22 @@
+{
+  "id": "WBT-20261114",
+  "title": "Meja Marmar submitted defect case pack",
+  "category": "wbt-tester",
+  "actor": "event-provided participant and team-isolated fixtures",
+  "actor_ref": "competition-fixtures",
+  "preconditions": "Explicitly authorized Malaysia Testing Cup event_id=16; event-provided diner and Dapur personas.",
+  "invariant": "Each submitted defect must include a requirement oracle, a reproducible delta, an expected/actual result, a control, and sanitized evidence metadata.",
+  "manual": true,
+  "execute": false,
+  "records": ["../research/submissions.json", "../research/team-submissions.json"],
+  "controls": "../research/controls.json",
+  "assert": {
+    "tester_submissions": 19,
+    "team_submissions": 26,
+    "critical": 7,
+    "major": 10,
+    "minor": 2,
+    "adjudication_status": "submitted-not-adjudicated"
+  },
+  "notes": "Historical case pack only. Do not replay live from this file."
+}

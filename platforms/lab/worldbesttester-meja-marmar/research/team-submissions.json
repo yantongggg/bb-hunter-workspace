@@ -1,0 +1,69 @@
+{
+  "schema": "wbt.team_submissions.v1",
+  "event": "Malaysia Testing Cup 2026 - Malaysia Qualifier",
+  "team": "D3stiny",
+  "team_defects_at_summary": 26,
+  "tester_records": "submissions.json",
+  "additional_team_records": 7,
+  "record_status": "teammate-submitted-summary-only",
+  "verification_note": "These seven entries complete the team event-list snapshot. They were submitted by a teammate and were not independently reproduced or evidence-hashed in this repository.",
+  "items": [
+    {
+      "id": "TEAM-020",
+      "title": "Cash rounding is incorrect for tray totals ending in 7 sen",
+      "severity": "Critical",
+      "priority": "High",
+      "status": "submitted-not-adjudicated",
+      "independently_verified_here": false
+    },
+    {
+      "id": "TEAM-021",
+      "title": "Unmarked Teh tarik ais receives the promotional price",
+      "severity": "Major",
+      "priority": "High",
+      "status": "submitted-not-adjudicated",
+      "independently_verified_here": false
+    },
+    {
+      "id": "TEAM-022",
+      "title": "Concurrent Add to tray requests duplicate an item",
+      "severity": "Major",
+      "priority": "High",
+      "status": "submitted-not-adjudicated",
+      "independently_verified_here": false
+    },
+    {
+      "id": "TEAM-023",
+      "title": "Diner can add an order before a stall opens",
+      "severity": "Major",
+      "priority": "High",
+      "status": "submitted-not-adjudicated",
+      "independently_verified_here": false
+    },
+    {
+      "id": "TEAM-024",
+      "title": "Diner can add an order after a stall closes",
+      "severity": "Major",
+      "priority": "High",
+      "status": "submitted-not-adjudicated",
+      "independently_verified_here": false
+    },
+    {
+      "id": "TEAM-025",
+      "title": "Cash rounding is incorrect for tray totals ending in 6 sen",
+      "severity": "Major",
+      "priority": "High",
+      "status": "submitted-not-adjudicated",
+      "independently_verified_here": false
+    },
+    {
+      "id": "TEAM-026",
+      "title": "Five-stall tray boundary is enforced incorrectly",
+      "severity": "Major",
+      "priority": "High",
+      "status": "submitted-not-adjudicated",
+      "independently_verified_here": false,
+      "duplicate_suspect_of": "TRY-015"
+    }
+  ]
+}

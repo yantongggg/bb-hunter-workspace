@@ -56,6 +56,14 @@ class WbtSkillContractTests(unittest.TestCase):
         self.assertIn("Every TP-ID in the execution ledger", rapid)
         self.assertIn("AI-use disclosure is present", checklist)
 
+    def test_live_money_and_state_lessons_are_operationalized(self) -> None:
+        text = " ".join(SKILL.read_text().split())
+        self.assertIn("refund budget = captured amount - all prior refunds", text)
+        self.assertIn("Parent/child race plus forbidden follow-up", text)
+        self.assertIn("The defect is the forbidden durable state", text)
+        self.assertIn("For `at most N`, test N-1, N and N+1", text)
+        self.assertIn("submitted-not-adjudicated", text)
+
     def test_training_results_are_valid_jsonl_and_include_codex_rounds(self) -> None:
         rows = [json.loads(line) for line in RESULTS.read_text().splitlines() if line.strip()]
         r17 = next(row for row in rows if row.get("round") == "17-codex")
