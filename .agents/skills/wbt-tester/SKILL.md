@@ -4,7 +4,7 @@ description: >
   Live competition copilot for World's Best Tester / Malaysia Testing Cup.
   Invoke at competition start. Guides all six judged deliverables:
   test plan, test design, test implementation, execution/bug reporting,
-  summary report, and NFR testing. Built from R01–R17 simulation evidence and
+  summary report, and NFR testing. Built from R01–R18 blind simulation evidence and
   an independently reviewed speed–accuracy protocol.
 user-invocable: true
 origin: learn
@@ -101,6 +101,14 @@ TP-01: Past date rejection
 ```
 One TP per TC-ID. Submit this document separately from the bug reports.
 
+Before execution, assign a TP-ID to every planned run and freeze the procedure
+set with a UTC timestamp plus file hash (or a read-only export). Do not
+retroactively call an improvised run "prewritten". A useful test discovered
+during execution may be added as `EX-<n>` with its creation time and marked
+exploratory. Before submission, require a one-to-one ledger audit: every
+execution-log TP/EX-ID must map to its frozen or time-stamped procedure, and
+every procedure must have a result or an explicit NOT RUN reason.
+
 ### T+25–100 — Core Execution & Reporting (20 pts)
 
 For each tester observation, classify as: **FACT** | **HYPOTHESIS** | **BLOCKED** | **VERIFIED DEFECT**
@@ -173,6 +181,13 @@ Also check response URLs: `location.href` after submit.
 
 **Performance**: any action > 3s?
 
+**R18 NFR closure gates**:
+
+- **Keyboard reachability**: record the Tab sequence and separately identify any interactive control that cannot receive keyboard focus.
+- **Visible focus**: for reachable controls, use styles only as a lead, then Tab to the control and capture the visible replacement indicator. Reachability and focus visibility are two independent results; one does not close the other.
+- **Performance measurement**: measure at least three representative actions with `performance.now()` or Navigation Timing and record milliseconds, action and environment. "Feels fast" is not a result.
+- **Future-date oracle**: test forms, filters and search controls. Future-filter acceptance is a clarification unless an explicit maximum, semantic contradiction or demonstrated harm supplies the oracle.
+
 **Aria / color-only indicators** (accessibility — R12):
 ```javascript
 // Date picker aria-hidden — check parent containers, not just top-level widget
@@ -239,29 +254,18 @@ SLIDE 4 — TEST ENVIRONMENT AND LIMITATIONS
 
 ## High-ROI heuristics (apply in this order per area)
 
-### H-01 — Duplicate submit ⚠ ATTRIBUTE FIRST
+### H-01 — Duplicate submit
 
-**Step 1 — run this BEFORE clicking anything:**
-```javascript
-document.querySelector('[type=submit],[id*=submit],[class*=submit],[class*=btn]')
-  ?.getAttribute('ondblclick')
-```
-- **Non-null result → file Medium immediately.** Do NOT wait for a confirmed duplicate.
-- Form-reset false negative: the button resets the form before the second click lands,
-  so a 50ms gap test returns +0 records. The DOM attribute IS the structural evidence.
-  Attribute present = file Medium as intermittent double-submit risk.
+Run in this order:
 
-**Step 2 — attempt confirmation (optional, upgrades to High if confirmed):**
-```javascript
-// 50ms gap test — record count BEFORE, then:
-await new Promise(r => { btn.click(); setTimeout(() => { btn.click(); r(); }, 50); });
-// If record count increases by 2: upgrade to High.
-```
+1. Inspect click/double-click handlers to identify a lead, never as proof.
+2. Record the persistent baseline count.
+3. Use a native double-click and count records/transactions before and after.
+4. Repeat the native double-click once because duplication may be intermittent.
+5. Run a 50ms two-click control and count persistent side effects again.
+6. A form-reset message after the first click does **not** close the lead. Mark PASS only after both native trials and the timing control produce a delta of at most one; handler attributes alone remain non-finding evidence.
 
-**Step 3 — also test Back-button resubmit (R01):**
-Submit form → browser Back → browser Forward → check if a second record appears.
-
-Severity: confirmed duplicate = **High**; attribute present, no duplicate = **Medium**; neither = not filed.
+Also test Back-button resubmit after a successful form. Severity is High only for a confirmed duplicate durable effect; otherwise do not file a duplicate-submit defect.
 
 ---
 
@@ -304,7 +308,7 @@ document.querySelector('input[type=date]')?.getAttribute('max')
 // null → test with 9999-12-31 → if accepted with no error → Low defect
 // A filter with no upper bound accepts nonsensical future queries.
 ```
-Both form AND filter fields — do not skip filter fields.
+Test every date-bearing surface, including filters and search controls. Both form AND filter fields — do not skip filter fields.
 
 ---
 
@@ -501,6 +505,44 @@ Overflow in secondary pages (expense detail, leave history, admin panel) is comm
 
 ---
 
+### H-28 — Compound refund budget
+
+After any partial refund, do **not** reset the object. Exercise each remaining terminal action
+(child cancel, parent cancel, full refund, sold out, void) and sum the durable ledger movements.
+
+```text
+refund budget = captured amount - all prior refunds
+assert next refund <= refund budget
+assert sum(all refunds) <= captured amount
+```
+
+Control: run the same terminal action on a fresh payment with no prior refund. A later action that
+reuses the original amount can over-credit even when every individual screen looks plausible.
+
+### H-29 — Parent/child race plus forbidden follow-up
+
+Race two different actions that converge on the same child (for example diner cancel vs kitchen
+sold out). Then inspect the parent, child, balance/ledger, queue and both role-specific views.
+Finally attempt one safe action that finality should forbid, such as Start cooking after refund.
+
+The defect is the forbidden durable state or accepted follow-up — not two HTTP successes. A parent
+that says Complete while a refunded child remains actionable is a Critical money/state-integrity lead.
+
+### H-30 — Inclusive and discontinuous boundaries
+
+For `at most N`, test N-1, N and N+1. For rollover rules, test the exact predecessor and successor
+(for example 999 → 001). For non-contiguous ranges, test every segment edge and an interior control;
+the server may be using numeric ranges instead of the stored category or service type.
+
+### Live competition provenance
+
+H-28 through H-30 were added after the authorized Meja Marmar competition run on 2026-11-14.
+Their reusable records are `TECH-COMPOUND-REFUND-BUDGET`,
+`TECH-CROSS-RECORD-FINALITY-RACE`, and `TECH-BOUNDARY-OFF-BY-ONE`. The source submissions remain
+`submitted-not-adjudicated`; this provenance does not convert them into judge-accepted findings.
+
+---
+
 ## Severity calibration table
 
 | Scenario | Severity |
@@ -513,13 +555,18 @@ Overflow in secondary pages (expense detail, leave history, admin panel) is comm
 | Duplicate submit — confirmed duplicate record | High |
 | Mobile overflow with a usable workaround | Medium |
 | XSS single-user only | Medium |
-| Self-approval / authorization gap | **Medium — NEVER Critical** |
+| Self-approval / authorization gap with local/demo status only | Medium |
+| Self-approval changes only local/demo status, with no payment or cross-user corruption proved | Medium |
+| Self-approval triggers payment, irreversible workflow, or cross-user corruption | High |
 | PII in URL | Medium |
 | Keyboard focus absent with no visible replacement | Medium |
 | Rounding discrepancy in money calculation | Medium |
-| Duplicate submit — ondblclick attribute present, no confirmed duplicate | Medium (intermittent) |
+| Duplicate-submit handler attribute with no durable duplicate | Lead only; do not file |
 | Stale counter / display-only aggregate lag | **Low — NEVER Medium** |
-| Filter accepts unexpected / future date input (no security impact) | Low |
+| Stale/wrong display-only aggregate with no demonstrated downstream action | Low |
+| Page-level 375px overflow pushes core transaction columns/actions off-screen | High |
+| Future filter accepts a date with no explicit maximum or demonstrated harm | Clarification, not a defect |
+| Future filter violates an explicit maximum or produces a demonstrated wrong result | Low or higher by impact |
 | sessionStorage loss on back-navigation | Low–Medium |
 | Select option truncation without title attribute | Low |
 
@@ -534,6 +581,8 @@ Overflow in secondary pages (expense detail, leave history, admin panel) is comm
    consistency rule, or demonstrated data corruption/user harm may also support
    the finding
 5. ✅ **Functionally significant**: the difference has a real user impact, not a label synonym or cosmetic variant
+
+For role visibility, name the confidentiality oracle. “Only role X may approve” restricts mutation, not necessarily read-only visibility. Omission from a list of roles that *can view* is not itself an explicit deny. File only when the brief says `must not see`, `restricted`, `confidential`, or an applicable data-classification/access policy supplies the same invariant. If none exists, record a requirement clarification regardless of how sensitive the fields appear.
 
 **Instant reject** (never file):
 - Role-based visibility that the spec allows
@@ -575,6 +624,12 @@ R13 penalty reference: 4 FPs + 1 dup + 1 wrong Critical = −44 on 52% recall = 
 - Cannot reproduce after 2 attempts → HYPOTHESIS only, do not file
 - T+140 → stop exploration except a near-certain Critical; build the summary
 - T+175 → freeze content and perform the submission audit
+
+The final audit must verify TP-ID/procedure parity, one report per root cause,
+severity against demonstrated (not hypothetical) impact, four slide-sized
+summary sections, and the verified AI-use disclosure. It must also verify the
+pre-execution procedure freeze receipt, separate keyboard reachability and
+visible-focus results, and measured performance timings.
 
 ---
 

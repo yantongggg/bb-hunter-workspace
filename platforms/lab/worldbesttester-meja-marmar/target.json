@@ -1,0 +1,24 @@
+{
+  "platform": "lab",
+  "target": "worldbesttester-meja-marmar",
+  "program_url": "https://www.worldbesttester.com/participant/sut?event_id=16",
+  "base_url": "https://www.worldbesttester.com/sut/mejamarmar/",
+  "lab": false,
+  "engagement_type": "authorized-testing-competition",
+  "event": "Malaysia Testing Cup 2026 - Malaysia Qualifier",
+  "test_object": "Meja Marmar / Dapur",
+  "scope_hosts": [
+    "www.worldbesttester.com"
+  ],
+  "actors": {
+    "tester": {
+      "role": "competition participant",
+      "identity_ref": "event-provided-participant"
+    },
+    "fixtures": {
+      "role": "event-provided diner and Dapur personas",
+      "identity_ref": "team-isolated-sut-fixtures"
+    }
+  },
+  "notes": "Historical, sanitized record of an explicitly authorized testing competition. It is not a bug bounty program and contains no credentials, cookies, HAR data, or raw private traffic."
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "bbintel.engagement.v1",
+  "engagement_type": "authorized-testing-competition",
+  "platform": "lab",
+  "target": "worldbesttester-meja-marmar",
+  "event": "Malaysia Testing Cup 2026 - Malaysia Qualifier",
+  "team": "D3stiny",
+  "execution_date": "2026-11-14",
+  "requirements_baseline": "MEJ-FRS-001 v1.0 (2026-10-06)",
+  "environment": "Chrome on macOS, laptop viewport",
+  "test_plan": {
+    "sections_completed": 6,
+    "sections_total": 6,
+    "submission_status": "submitted",
+    "summary_attachment_status": "saved",
+    "last_saved": "2026-11-14T05:40:00+01:00"
+  },
+  "submissions": {
+    "reports": 26,
+    "tester_defects": 19,
+    "tester_by_severity": {
+      "Critical": 7,
+      "Major": 10,
+      "Minor": 2
+    },
+    "tester_by_priority": {
+      "High": 17,
+      "Medium": 2
+    },
+    "team_defects_at_summary": 26,
+    "team_entries_at_summary": 27,
+    "team_by_severity": {
+      "Critical": 8,
+      "Major": 16,
+      "Minor": 2
+    },
+    "team_by_priority": {
+      "High": 24,
+      "Medium": 2
+    }
+  },
+  "release_assessment": "not-ready-for-production",
+  "adjudication_status": "submitted-not-adjudicated",
+  "finding_status_policy": "Competition submissions are recorded as manually reproduced candidates. They are not canonical confirmed bug-bounty findings and are not judge-accepted unless a later record says so.",
+  "evidence_owner": "validation-artifacts/wbt-2026-live-20261114",
+  "evidence_committed": false,
+  "sensitive_artifacts_excluded": true,
+  "recorded_utc": "2026-11-14T07:00:00Z"
+}

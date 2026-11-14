@@ -1,0 +1,42 @@
+{
+  "schema": "wbt.evidence_index.v1",
+  "owner": "validation-artifacts/wbt-2026-live-20261114",
+  "committed": false,
+  "hash_algorithm": "sha256",
+  "sanitization": "Only note and report hashes are committed. Credentials, cookies, HAR traffic and screenshots remain outside this repository.",
+  "summary": {
+    "file": "WBT-Meja-Marmar-Test-Summary-2026-11-14.md",
+    "sha256": "66e4d01a763dca5ab3457c9a281d9038a0aca9baafc4b5ccb8fa9b09280936a2"
+  },
+  "test_plan": [
+    {
+      "file": "TEST_PLAN.md",
+      "sha256": "de2b2a0eb344a070174859724a1a14ca454336d510d564692f6721276216fe25"
+    },
+    {
+      "file": "WBT_TEST_PLAN_SUBMISSION.md",
+      "sha256": "6efbb2539ea2b9eb919129747add5c6b0aed2c5f2cf884ba89dc7d34ab7479f2"
+    }
+  ],
+  "defect_notes": [
+    {"id": "A11Y-008", "file": "defects/A11Y-008-keyboard-cancel-leaves-aria-pressed.md", "sha256": "0592fb4d48f931c9463936fb3a845f7c16cad7c8e5a5764b7ef5688fc18a0a45"},
+    {"id": "AUTHZ-002", "file": "defects/AUTHZ-002-cross-diner-tray-idor.md", "sha256": "7887820318936dc0ca43ad7e1a9e700f8a6905bde836b9f1ffa084f0e3bf85ba"},
+    {"id": "BAL-016", "file": "defects/BAL-016-concurrent-topup-double-credits.md", "sha256": "0488b67be11dae8f44352fa5a260a0b0d0614eca9e5a64a0d2331a96aba1c790"},
+    {"id": "KBD-009", "file": "defects/KBD-009-shortcuts-fire-in-text-field.md", "sha256": "bb3a4b626c3cf4b84d47e606c858748d86e48f4be60986f8147edf3bfa8fb032"},
+    {"id": "PAY-006", "file": "defects/PAY-006-paid-tray-can-be-cancelled.md", "sha256": "7bae5a912cdebeaf31f0b0017ef55d769cf420165a1a2fe2dc17e8ddb5384e2d"},
+    {"id": "PAY-007", "file": "defects/PAY-007-cash-takings-use-unrounded-tray-total.md", "sha256": "3dcfa90d5a0916ec6181cb5875e8a54e854508b210e89e5d950f869cc888d5e8"},
+    {"id": "REF-010", "file": "defects/REF-010-sold-out-ticket-refunds-zero.md", "sha256": "47631776a10ff9d03452b29324cb4fea596a77784d01b24205bacb173e4b15db"},
+    {"id": "REF-011", "file": "defects/REF-011-cancel-ticket-refunds-entire-tray.md", "sha256": "0905755dd8d659f5dd2a7fc8a6ad3a39e55a9dfc68fc0d249b9c59fb2ebe423a"},
+    {"id": "REF-017", "file": "defects/REF-017-partial-soldout-refund-omits-tax.md", "sha256": "a278ef8e2c7961ed0ffdaee9eee813f08d0462a35ca0789b88e4031d55588482"},
+    {"id": "REF-018", "file": "defects/REF-018-cancel-after-partial-refund-double-refunds.md", "sha256": "fbbed158f548f09136a60f6664bd159c60f8c35b7e2cec282165503a68632897"},
+    {"id": "SEC-003", "file": "defects/SEC-003-external-login-return-open-redirect.md", "sha256": "a17c97a8033f97eff57df77e4662c910a24eef0a2c71877bb7b9148a8da43f74"},
+    {"id": "STATE-012", "file": "defects/STATE-012-all-final-tray-remains-paid.md", "sha256": "0e2272212488ad58d0d761e5e5ad4e333339dee9a00058e1807eb50a5dae1d0e"},
+    {"id": "STATE-019", "file": "defects/STATE-019-cancel-soldout-race-reopens-refunded-ticket.md", "sha256": "4fe4e058e75847f1b52bb565a77c50d71a04c28dd47fc1730684011cf726b543"},
+    {"id": "STL-013", "file": "defects/STL-013-close-refusal-undercounts-open-tickets.md", "sha256": "7ca58770180ff4c995cb317707450033aadba0caadce17786c949320f4ecf886"},
+    {"id": "TEH-014", "file": "defects/TEH-014-promo-discounts-more-than-two-cups.md", "sha256": "d1e79cb99110fdd26418a67152f9218959c96c5e43173ae23bae850e9bc8aece"},
+    {"id": "TKT-014", "file": "defects/TKT-014-queue-does-not-wrap-after-999.md", "sha256": "32cc394eef97bd3ddfcfaa1d019f350e5b2c8e8f6112d548a812a5d7e1655eac"},
+    {"id": "TOT-004", "file": "defects/TOT-004-laman-tables-117-120-service-charge.md", "sha256": "e49e00c64cf00ff1d25477231b49577f5ae461f1392c66d0c3e162d09b872bf7"},
+    {"id": "TOT-005", "file": "defects/TOT-005-container-fee-ignores-tapau-quantity.md", "sha256": "b00a621d42e97333f50cbabc51224bfd2a9bdf505ef44b6909b99eaf2e37e624"},
+    {"id": "TRY-015", "file": "defects/TRY-015-fifth-stall-refused-at-four.md", "sha256": "083d835c4fe6d5af2225af14819d0133aa05cea2b2743773e4da012c240bb036"}
+  ]
+}
