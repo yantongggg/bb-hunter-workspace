@@ -264,6 +264,7 @@ def main() -> None:
     srv = f_sub.add_parser("serve", help="Run the accept/drop review dashboard")
     srv.add_argument("--host", default="127.0.0.1")
     srv.add_argument("--port", type=int, default=8765)
+    srv.add_argument("--workspace", type=Path, default=None, help="checkout whose platforms/ data to review (default: this one)")
     srv.add_argument("--allow-host", action="append", default=[], help="extra Host header value, e.g. mac.tailnet.ts.net:8765")
 
     p_v = sub.add_parser("visual")
@@ -563,7 +564,7 @@ def _dispatch(args: argparse.Namespace) -> None:
         elif args.f_cmd == "preflight":
             _json(preflight(platform, target, args.finding))
         elif args.f_cmd == "serve":
-            serve(args.host, args.port, tuple(args.allow_host))
+            serve(args.host, args.port, tuple(args.allow_host), args.workspace)
         else:
             _json(list_findings(platform, target))
         return

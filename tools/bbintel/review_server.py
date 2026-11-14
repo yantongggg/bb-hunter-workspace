@@ -10,6 +10,7 @@ import mimetypes
 import os
 import secrets
 
+from . import core
 from .core import read_json, require_platform, require_record_id, require_slug
 from .report import findings_dir
 from .review_queue import decide, pending
@@ -144,7 +145,9 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, render_page(pending(), message).encode())
 
 
-def serve(host: str = "127.0.0.1", port: int = 8765, extra_hosts: tuple[str, ...] = ()) -> None:
+def serve(host: str = "127.0.0.1", port: int = 8765, extra_hosts: tuple[str, ...] = (), workspace: Path | None = None) -> None:
+    if workspace is not None:
+        core.ROOT = Path(workspace).resolve()  # handler threads do not inherit use_workspace(), so set it process-wide
     Handler.token = load_token()
     Handler.allowed_hosts = {f"{host}:{port}", f"localhost:{port}", *extra_hosts}
     server = ThreadingHTTPServer((host, port), Handler)
