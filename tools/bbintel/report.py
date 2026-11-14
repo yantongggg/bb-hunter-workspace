@@ -9,6 +9,11 @@ from .adversary import gate_confirmation
 from .core import ensure_research_layout, next_id, read_json, research_dir, utc_now, write_json
 from .evidence import for_hypothesis, merge_for_gate
 from .hypothesis import load_hypothesis, save_hypothesis
+from .visual_evidence import list_visual, verify_visual
+
+
+# The local lab is driven by automated evaluation with no browser to capture; real programs always need captures.
+VISUAL_EXEMPT_PLATFORMS = ("lab",)
 
 
 def findings_dir(platform: str, target: str) -> Path:
@@ -32,9 +37,22 @@ def list_findings(platform: str, target: str) -> list[dict[str, Any]]:
     return rows
 
 
-def confirm_finding(platform: str, target: str, hypothesis_id: str, demonstrated_impact: str = "") -> dict[str, Any]:
+def confirm_finding(platform: str, target: str, hypothesis_id: str, demonstrated_impact: str = "",
+                    require_visual: bool | None = None) -> dict[str, Any]:
+    if require_visual is None:
+        require_visual = platform not in VISUAL_EXEMPT_PLATFORMS
     hyp = load_hypothesis(platform, target, hypothesis_id)
     evidence = merge_for_gate(for_hypothesis(platform, target, hypothesis_id))
+    visual = verify_visual(platform, target, hypothesis_id)
+    if require_visual and not visual["ok"]:
+        # Report every gap without promoting the hypothesis: the gate below mutates and saves it.
+        from .adversary import evidence_completeness
+
+        missing = list(evidence_completeness(hyp, evidence)["missing"]) + visual["missing"]
+        return {"finding": None, "gate": {
+            "hypothesis_id": hypothesis_id, "confirmed": False, "missing": missing,
+            "reason": "Cannot confirm: missing " + ", ".join(missing),
+            "visual_problems": visual["problems"], "utc": utc_now()}}
     gate = gate_confirmation(hyp, evidence)
     if not gate["confirmed"]:
         return {"finding": None, "gate": gate}
@@ -59,6 +77,9 @@ def confirm_finding(platform: str, target: str, hypothesis_id: str, demonstrated
         "limitations": "Impact is limited to the demonstrated self-owned fixtures.",
         "confidence": hyp.get("confidence"),
         "artifact_links": hyp.get("confirmation_artifacts") or [],
+        "visual_evidence": [{key: row[key] for key in ("id", "kind", "file", "sha256", "step", "caption")}
+                            for row in list_visual(platform, target, hypothesis_id)],
+        "review": {"status": "pending" if require_visual else "not_required", "decided_at": "", "note": ""},
         "utc": utc_now(),
     }
     write_json(findings_dir(platform, target) / (ident + ".json"), finding)
@@ -110,6 +131,11 @@ def render_markdown(finding: dict[str, Any], hyp: dict[str, Any], evidence: dict
         f"- Sensitive field: {evidence.get('sensitive_field') or '—'}",
         f"- Reproduction: {evidence.get('reproduction_status')}",
         *[f"- Linked run: {link['run']} / {link['case_id']} / {link['step']} sha256={link['artifact_sha256']}" for link in evidence.get("artifact_links") or []],
+        "",
+        "## Visual evidence",
+        "",
+        *[f"- {row['kind']} `{row['file']}` — {row['step']}" + (f": {row['caption']}" if row.get("caption") else "") + f" (sha256={row['sha256']})"
+          for row in finding.get("visual_evidence") or []],
         "",
         "## Root cause and remediation",
         "",

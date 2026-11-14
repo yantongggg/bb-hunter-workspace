@@ -47,6 +47,9 @@ from bbintel.memory import rebuild_memory, search_memory
 from bbintel.model import build_model, load_model, save_model
 from bbintel.reasoning import recommend, record_effectiveness
 from bbintel.report import confirm_finding, list_findings
+from bbintel.review_queue import notify_pending, preflight
+from bbintel.review_server import serve
+from bbintel.visual_evidence import add_visual, list_visual
 from bbintel.scope import check_base_url, fetch_and_record, from_local_config, load_scope, record_scope
 from bbintel.session import advance, resume, set_role, start_session
 
@@ -254,6 +257,29 @@ def main() -> None:
     fl = f_sub.add_parser("list")
     fl.add_argument("--platform", required=True, choices=PLATFORMS)
     fl.add_argument("--target", required=True)
+    pre = f_sub.add_parser("preflight")
+    pre.add_argument("--platform", required=True, choices=PLATFORMS)
+    pre.add_argument("--target", required=True)
+    pre.add_argument("--finding", required=True)
+    srv = f_sub.add_parser("serve", help="Run the accept/drop review dashboard")
+    srv.add_argument("--host", default="127.0.0.1")
+    srv.add_argument("--port", type=int, default=8765)
+    srv.add_argument("--allow-host", action="append", default=[], help="extra Host header value, e.g. mac.tailnet.ts.net:8765")
+
+    p_v = sub.add_parser("visual")
+    v_sub = p_v.add_subparsers(dest="v_cmd", required=True)
+    va = v_sub.add_parser("add", help="Attach a screenshot or recording to a hypothesis")
+    va.add_argument("--platform", required=True, choices=PLATFORMS)
+    va.add_argument("--target", required=True)
+    va.add_argument("--hypothesis", required=True)
+    va.add_argument("--file", type=Path, required=True)
+    va.add_argument("--step", required=True, help="reproduction step this capture shows")
+    va.add_argument("--caption", default="")
+    va.add_argument("--redacted-reviewed", action="store_true", help="confirm tokens, cookies and PII are redacted")
+    vl = v_sub.add_parser("list")
+    vl.add_argument("--platform", required=True, choices=PLATFORMS)
+    vl.add_argument("--target", required=True)
+    vl.add_argument("--hypothesis", default="")
 
     p_k = sub.add_parser("knowledge")
     k_sub = p_k.add_subparsers(dest="k_cmd", required=True)
@@ -530,9 +556,23 @@ def _dispatch(args: argparse.Namespace) -> None:
     if args.cmd == "finding":
         platform, target = _pt(args)
         if args.f_cmd == "confirm":
-            _json(confirm_finding(platform, target, args.hypothesis, args.demonstrated_impact))
+            result = confirm_finding(platform, target, args.hypothesis, args.demonstrated_impact)
+            if result.get("finding"):
+                result["notification"] = notify_pending(result["finding"])
+            _json(result)
+        elif args.f_cmd == "preflight":
+            _json(preflight(platform, target, args.finding))
+        elif args.f_cmd == "serve":
+            serve(args.host, args.port, tuple(args.allow_host))
         else:
             _json(list_findings(platform, target))
+        return
+    if args.cmd == "visual":
+        platform, target = _pt(args)
+        if args.v_cmd == "add":
+            _json(add_visual(platform, target, args.hypothesis, args.file, args.step, args.caption, args.redacted_reviewed))
+        else:
+            _json(list_visual(platform, target, args.hypothesis))
         return
     if args.cmd == "knowledge":
         if args.k_cmd == "seed":
