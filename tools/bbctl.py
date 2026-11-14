@@ -555,6 +555,9 @@ def _dispatch(args: argparse.Namespace) -> None:
             _json(gate_confirmation(hyp, merged))
         return
     if args.cmd == "finding":
+        if args.f_cmd == "serve":
+            serve(args.host, args.port, tuple(args.allow_host), args.workspace)
+            return
         platform, target = _pt(args)
         if args.f_cmd == "confirm":
             result = confirm_finding(platform, target, args.hypothesis, args.demonstrated_impact)
@@ -563,8 +566,6 @@ def _dispatch(args: argparse.Namespace) -> None:
             _json(result)
         elif args.f_cmd == "preflight":
             _json(preflight(platform, target, args.finding))
-        elif args.f_cmd == "serve":
-            serve(args.host, args.port, tuple(args.allow_host), args.workspace)
         else:
             _json(list_findings(platform, target))
         return
