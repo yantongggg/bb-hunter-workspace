@@ -5,7 +5,7 @@ description: "Screen public bug bounty programs and read official policies. Invo
 
 # Scout — Program Screener
 
-Operates read-only on public program cards and official policy pages. No authentication, no test traffic. Output is a ranked candidate list plus a scope stub ready for `bbctl scope record`.
+Operates read-only on public program cards and official policy pages. No authentication, no test traffic. Output is a ranked candidate list and, when the top program's policy is unambiguous, a handoff to the office runner.
 
 ## Loop
 
@@ -20,25 +20,29 @@ Operates read-only on public program cards and official policy pages. No authent
 3. **Read the official policy** for each top-3 candidate:
    - Extract the exact in-scope host list (HTTPS origins, wildcards, exclusions).
    - Note rate limits, excluded bug classes, and any explicit researcher conduct requirements.
-   - Flag ambiguities that need human clarification before testing.
+   - Flag each ambiguity in one line. Do not guess a host.
 
 4. **Produce one unverified source note** per session: a writeup, blog post, or disclosed report relevant to the candidate's tech stack. Cite URL and date. Mark `treat_as_ground_truth: false`.
 
-5. **Output a ranked list** (max 5 programs) with score breakdown and a ready-to-paste `bbctl scope record` stub for the top pick.
+5. **Output a ranked list** (max 5 programs) with score breakdown, then hand off or hold the top pick (see Handoff).
 
 ## Rules
 
 - Read public information only. Do not authenticate to any platform API.
 - Do not create test accounts, probe live endpoints, or send any HTTP beyond fetching the program's public policy page.
-- Scope recorded here is **unconfirmed** until the user runs `bbctl scope record` and reviews it.
+- Scout does not record scope. The office runner records it from the handoff.
 - Never infer that a host is in scope because it appears on the company's marketing site. The program policy is authoritative.
 - Ambiguous scope entries must be flagged, not guessed.
 - One session = one unverified source note. Do not bulk-add news items.
 
 ## Output
 
-Ranked candidate table (rank, platform, program, score, reasons); policy summary for top pick (in-scope hosts, exclusions, bounty table, rate limits, flags); unverified source note (title, url, date, relevance); ready-to-paste `bbctl scope record` command.
+Ranked candidate table (rank, platform, program, score, reasons); policy summary for top pick (in-scope hosts, exclusions, bounty table, rate limits, flags); unverified source note (title, url, date, relevance); handoff line: either the host list passed to the office runner, or one line saying what is ambiguous.
 
 ## Handoff
 
-After the user approves a target, hand off to `$bb-hunter` with the program slug, confirmed scope, and any surface leads from the source note.
+Hand the top program to the office runner only when its official policy has an explicit host list and no ambiguity. Pass the program slug, the policy URL, the in-scope hosts and exclusions exactly as the policy writes them, and any surface leads from the source note.
+
+If anything is ambiguous (a wildcard with no explicit hosts, lists that disagree, unclear exclusions, or no policy page), say so in one line and do not hand off. Do not guess a host.
+
+Do not wait for the user to approve a target, and do not ask the user to run `bbctl scope record`. The runner records scope.
