@@ -138,7 +138,8 @@ class ProductionPorts:
     """Adapters use existing CLI boundaries. Missing inputs produce no live request."""
 
     def _claude(self, prompt: str, *, tools: str = "") -> dict:
-        command = ["claude", "-p", prompt, "--model", "sonnet", "--output-format", "text"]
+        command = ["claude", "-p", prompt, "--model", "sonnet", "--output-format", "text",
+                   "--no-session-persistence", "--tools", tools]
         if tools:
             command += ["--allowedTools", tools]
         result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True,
