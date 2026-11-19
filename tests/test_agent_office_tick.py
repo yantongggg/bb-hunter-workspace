@@ -51,8 +51,9 @@ class TickTests(unittest.TestCase):
                      "policy_excerpt": "www.etsy.com in scope", "hosts": ["www.etsy.com"],
                      "exclusions": [], "ambiguous": []}
         with patch.object(ProductionPorts, "_claude", return_value=candidate) as invoke:
-            self.assertEqual(ProductionPorts().scout({"public_policy_urls": []}), candidate)
+            self.assertEqual(ProductionPorts().scout({}), candidate)
         self.assertIn("WebSearch", invoke.call_args.kwargs["tools"])
+        self.assertIn("Discover their official", invoke.call_args.args[0])
         self.assertFalse(official_policy_url("https://etsy.com/security", "bugcrowd"))
         self.assertFalse(official_policy_url("https://bugcrowd.com/engagements/etsy", "hackerone"))
 

@@ -3,8 +3,8 @@
 `tools/run_agent_office.py` is one resident tick. Launchd can start it every
 five minutes; each invocation exits after Scout, Library, Hunter and Reviewer.
 The plist is shipped but not installed. The sample mission at
-`config/office-mission.json` has no public policy URLs and
-`submit_external=false`. A deployment copies that mission to
+`config/office-mission.json` has no Scout URL list and
+`submit_external=false`. Scout discovers public official policy URLs itself. A deployment copies that mission to
 `~/.local/share/research-observatory/office-mission.json` before enabling the
 job. Neither this PR nor the plist sends live traffic or submits a report.
 

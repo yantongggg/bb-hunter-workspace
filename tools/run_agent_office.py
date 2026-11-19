@@ -173,21 +173,17 @@ class ProductionPorts:
         return json.loads(answer)
 
     def scout(self, mission: dict) -> dict | None:
-        from bbintel.scope import _public_https
-        urls = mission.get("public_policy_urls") or []
-        if not isinstance(urls, list) or not all(isinstance(url, str) and _public_https(url) for url in urls):
-            return None
         candidate = self._claude(
-            "Screen up to five public Bugcrowd or HackerOne bounty programs. Start with the supplied "
-            "policy URLs when present; if a page shows only login links, search another official "
+            "Screen up to five public Bugcrowd or HackerOne bounty programs. Discover their official "
+            "policy URLs yourself. If a page shows only login links, search another official "
             "public program brief. Do not stop the whole search because one page is inaccessible. "
             "Use only official program pages, never company marketing pages as scope proof. "
             "Select one explicit, unambiguous "
             "program. Return JSON with platform, program, policy_url, policy_excerpt, "
             "hosts (exact host strings), exclusions (array), ambiguous (array), and optional source_note "
             "with a public URL and publication date. If no policy has explicit hosts, return empty hosts "
-            "and a specific ambiguity. No test requests and no authentication. Starting URLs: "
-            + json.dumps(urls), tools="WebFetch,WebSearch", schema={
+            "and a specific ambiguity. No test requests and no authentication.",
+            tools="WebFetch,WebSearch", schema={
                 "type": "object", "properties": {
                     "platform": {"type": "string", "enum": ["bugcrowd", "hackerone"]},
                     "program": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"},
@@ -346,7 +342,7 @@ class ProductionPorts:
 
 def main() -> None:
     mission = json.loads(MISSION.read_text(encoding="utf-8")) if MISSION.is_file() else {
-        "submit_external": False, "submit_programs": [], "public_policy_urls": []}
+        "submit_external": False, "submit_programs": []}
     tick(mission, ProductionPorts())
 
 
