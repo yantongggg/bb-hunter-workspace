@@ -82,7 +82,7 @@ def tick(mission: dict, ports: Ports, output: Path = OFFICE) -> dict:
     scout_blocker = ""
     try:
         candidate = ports.scout(mission)
-    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+    except Exception as exc:  # noqa: BLE001 - a failed port is shown, never fatal
         candidate = None
         scout_blocker = "Policy read blocked: " + type(exc).__name__
         note("scout", "sleep", scout_blocker)
@@ -92,7 +92,7 @@ def tick(mission: dict, ports: Ports, output: Path = OFFICE) -> dict:
         try:
             ports.record_scope(candidate)
             note("scout", "sleep", "Recorded explicit official scope for " + candidate["program"])
-        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        except Exception as exc:  # noqa: BLE001
             eligible = False
             note("scout", "sleep", "Scope record blocked: " + type(exc).__name__)
     else:
@@ -102,12 +102,15 @@ def tick(mission: dict, ports: Ports, output: Path = OFFICE) -> dict:
               "Scout pocket empty or policy incomplete; signed-in capture needed"))
 
     note("library", "sleep", "Checking one dated source")
+    library_blocker = ""
     try:
         source = ports.library(mission, candidate)
-    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+    except Exception as exc:  # noqa: BLE001 - e.g. DeepSeekReviewError (RuntimeError)
         source = None
-        note("library", "sleep", "Source check blocked: " + type(exc).__name__)
-    if source and source.get("url") and source.get("published") and source.get("layer") == "layer1-sources":
+        library_blocker = "Source check blocked: " + type(exc).__name__
+    if library_blocker:
+        note("library", "sleep", library_blocker)
+    elif source and source.get("url") and source.get("published") and source.get("layer") == "layer1-sources":
         note("library", "sleep", "Layer 1 source noted: " + source["url"])
     else:
         note("library", "sleep", "No qualified dated source this tick")
@@ -118,7 +121,12 @@ def tick(mission: dict, ports: Ports, output: Path = OFFICE) -> dict:
         return {"candidate": None, "package": None, "gate": None}
 
     note("hunter", "sleep", "Claude Sonnet selecting a bounded BB Hunter case")
-    package = ports.hunter(candidate)
+    try:
+        package = ports.hunter(candidate)
+    except Exception as exc:  # noqa: BLE001 - missing CLI or failed executor
+        note("hunter", "sleep", "Hunter blocked: " + type(exc).__name__)
+        note("reviewer", "sleep", "No candidate package to review")
+        return {"candidate": candidate, "package": None, "gate": None}
     if not package:
         note("hunter", "sleep", "No evidence package from BB Hunter this tick")
         note("reviewer", "sleep", "No candidate package to review")
@@ -136,12 +144,18 @@ def tick(mission: dict, ports: Ports, output: Path = OFFICE) -> dict:
         return {"candidate": candidate, "package": package, "gate": None}
 
     note("reviewer", "sleep", "DeepSeek V4 Pro checking sanitized text evidence")
-    review = ports.review(package)
+    try:
+        review = ports.review(package)
+    except Exception:  # noqa: BLE001 - no review means the gate holds
+        review = None
     if review:
         package["review"] = review
     image = (package.get("visual") or {}).get("screenshot") or {}
     if image.get("artifact_ref"):
-        image["claude_check_passed"] = ports.screenshot_check(package)
+        try:
+            image["claude_check_passed"] = ports.screenshot_check(package)
+        except Exception:  # noqa: BLE001 - an unchecked image never passes
+            image["claude_check_passed"] = False
     decision = delivery_gate(package, mission)
     mood = ("report" if package.get("report_ref") else
             "found" if review and proof.get("evidence_gate_passed") is True else "sleep")
@@ -243,6 +257,10 @@ class ProductionPorts:
         if not (isinstance(lead, dict) and _public_https(str(lead.get("url") or ""))
                 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(lead.get("published") or ""))):
             return None
+        from bbintel.knowledge import sources
+        known = next((row for row in sources() if row.get("url") == lead["url"]), None)
+        if known:
+            return {**known, "layer": "layer1-sources"}
         client = DeepSeekClient(model="deepseek-v4-pro")
         answer = client._request([
             {"role": "system", "content": "Return one JSON source note only. Preserve the supplied URL and date. No claims of verification."},
