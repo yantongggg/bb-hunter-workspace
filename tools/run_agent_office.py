@@ -140,14 +140,18 @@ def tick(mission: dict, ports: Ports, output: Path = OFFICE) -> dict:
 class ProductionPorts:
     """Adapters use existing CLI boundaries. Missing inputs produce no live request."""
 
-    def _claude(self, prompt: str, *, tools: str = "") -> dict:
+    def _claude(self, prompt: str, *, tools: str = "", schema: dict | None = None) -> dict:
         command = ["claude", "-p", prompt, "--model", "sonnet", "--output-format", "json",
                    "--no-session-persistence", "--tools", tools]
         if tools:
             command += ["--allowedTools", tools]
+        if schema:
+            command += ["--json-schema", json.dumps(schema)]
         result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True,
                                 timeout=180, check=True)
         envelope = json.loads(result.stdout)
+        if isinstance(envelope.get("structured_output"), dict) and not envelope.get("is_error"):
+            return envelope["structured_output"]
         if envelope.get("is_error") or not isinstance(envelope.get("result"), str):
             raise ValueError("Claude did not return a usable result")
         answer = envelope["result"].strip()
@@ -165,7 +169,17 @@ class ProductionPorts:
             "program. Return JSON with platform, program, policy_url, policy_excerpt, "
             "hosts (exact host strings), exclusions (array), ambiguous (array), and optional source_note "
             "with a public URL and publication date. No test requests. URLs: "
-            + json.dumps(urls), tools="WebFetch,WebSearch")
+            + json.dumps(urls), tools="WebFetch,WebSearch", schema={
+                "type": "object", "properties": {
+                    "platform": {"type": "string"}, "program": {"type": "string"},
+                    "policy_url": {"type": "string"}, "policy_excerpt": {"type": "string"},
+                    "hosts": {"type": "array", "items": {"type": "string"}},
+                    "exclusions": {"type": "array", "items": {"type": "string"}},
+                    "ambiguous": {"type": "array", "items": {"type": "string"}},
+                }, "required": ["platform", "program", "policy_url", "policy_excerpt",
+                               "hosts", "exclusions", "ambiguous"],
+                "additionalProperties": False,
+            })
         return candidate if candidate.get("policy_url") in urls else None
 
     def record_scope(self, candidate: dict) -> None:
@@ -243,7 +257,10 @@ class ProductionPorts:
             return None
         choice = self._claude("Choose one existing case filename for a bounded experiment. "
                               "Return JSON {\"case\": \"filename.json\"}. Options: "
-                              + json.dumps([path.name for path in cases]))
+                              + json.dumps([path.name for path in cases]), schema={
+                                  "type": "object", "properties": {"case": {"type": "string"}},
+                                  "required": ["case"], "additionalProperties": False,
+                              })
         if choice.get("case") not in {path.name for path in cases}:
             return None
         # Existing executor applies its own per-request scope and identity checks.
@@ -295,7 +312,10 @@ class ProductionPorts:
             return False
         result = self._claude("Inspect this local redacted image and the written claim. "
                               "Return JSON {\"supports_claim\": true/false}. Image: " + image
-                              + " Claim: " + str(package.get("claim") or ""), tools="Read")
+                              + " Claim: " + str(package.get("claim") or ""), tools="Read", schema={
+                                  "type": "object", "properties": {"supports_claim": {"type": "boolean"}},
+                                  "required": ["supports_claim"], "additionalProperties": False,
+                              })
         return result.get("supports_claim") is True
 
 

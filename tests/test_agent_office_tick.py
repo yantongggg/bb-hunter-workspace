@@ -56,6 +56,15 @@ class TickTests(unittest.TestCase):
         self.assertEqual(command[command.index("--tools") + 1], "WebFetch")
         self.assertIn("--no-session-persistence", command)
 
+    def test_claude_structured_output_takes_precedence(self):
+        class Result:
+            stdout = json.dumps({"is_error": False, "result": "explanation",
+                                 "structured_output": {"case": "one.json"}})
+
+        with patch("run_agent_office.subprocess.run", return_value=Result()):
+            self.assertEqual(ProductionPorts()._claude("choose", schema={"type": "object"}),
+                             {"case": "one.json"})
+
     def test_ambiguous_policy_blocks_hunter_but_library_runs(self):
         with tempfile.TemporaryDirectory() as directory:
             ports = FakePorts(ambiguous=True)
