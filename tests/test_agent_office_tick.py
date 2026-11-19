@@ -5,9 +5,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from run_agent_office import tick
+from run_agent_office import ProductionPorts, tick
 from tests.test_office_gate import ready
 
 
@@ -44,6 +45,17 @@ class FakePorts:
 
 
 class TickTests(unittest.TestCase):
+    def test_claude_cli_envelope_is_unwrapped_with_tools_restricted(self):
+        class Result:
+            stdout = json.dumps({"is_error": False, "result": '{"case":"one.json"}'})
+
+        with patch("run_agent_office.subprocess.run", return_value=Result()) as run:
+            self.assertEqual(ProductionPorts()._claude("choose", tools="WebFetch"),
+                             {"case": "one.json"})
+        command = run.call_args.args[0]
+        self.assertEqual(command[command.index("--tools") + 1], "WebFetch")
+        self.assertIn("--no-session-persistence", command)
+
     def test_ambiguous_policy_blocks_hunter_but_library_runs(self):
         with tempfile.TemporaryDirectory() as directory:
             ports = FakePorts(ambiguous=True)

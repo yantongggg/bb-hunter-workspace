@@ -67,11 +67,13 @@ def tick(mission: dict, ports: Ports, output: Path = OFFICE) -> dict:
                              "desks": [desks[key] for key in TITLES]})
 
     note("scout", "sleep", "Reading public program policy")
+    scout_blocker = ""
     try:
         candidate = ports.scout(mission)
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         candidate = None
-        note("scout", "sleep", "Policy read blocked: " + type(exc).__name__)
+        scout_blocker = "Policy read blocked: " + type(exc).__name__
+        note("scout", "sleep", scout_blocker)
     eligible = bool(candidate and candidate.get("hosts") and not candidate.get("ambiguous")
                     and candidate.get("policy_url") and candidate.get("policy_excerpt"))
     if eligible:
@@ -82,7 +84,8 @@ def tick(mission: dict, ports: Ports, output: Path = OFFICE) -> dict:
             eligible = False
             note("scout", "sleep", "Scope record blocked: " + type(exc).__name__)
     else:
-        note("scout", "sleep", "Policy ambiguous or no explicit host list; Hunter blocked")
+        note("scout", "sleep", scout_blocker or
+             "Policy ambiguous or no explicit host list; Hunter blocked")
 
     note("library", "sleep", "Checking one dated source")
     try:
@@ -138,13 +141,19 @@ class ProductionPorts:
     """Adapters use existing CLI boundaries. Missing inputs produce no live request."""
 
     def _claude(self, prompt: str, *, tools: str = "") -> dict:
-        command = ["claude", "-p", prompt, "--model", "sonnet", "--output-format", "text",
+        command = ["claude", "-p", prompt, "--model", "sonnet", "--output-format", "json",
                    "--no-session-persistence", "--tools", tools]
         if tools:
             command += ["--allowedTools", tools]
         result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True,
                                 timeout=180, check=True)
-        return json.loads(result.stdout)
+        envelope = json.loads(result.stdout)
+        if envelope.get("is_error") or not isinstance(envelope.get("result"), str):
+            raise ValueError("Claude did not return a usable result")
+        answer = envelope["result"].strip()
+        if answer.startswith("```"):
+            answer = answer.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
+        return json.loads(answer)
 
     def scout(self, mission: dict) -> dict | None:
         from bbintel.scope import _public_https
