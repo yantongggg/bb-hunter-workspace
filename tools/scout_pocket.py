@@ -37,8 +37,8 @@ def validate(row: dict) -> dict:
         raise ValueError("Pocket capture must come from authenticated browser reading")
     excerpt = row.get("policy_excerpt")
     hosts = row.get("hosts")
-    if not isinstance(excerpt, str) or not excerpt or len(excerpt) > 20000:
-        raise ValueError("Short policy excerpt required")
+    if not isinstance(excerpt, str) or not excerpt or len(excerpt) > 100000:
+        raise ValueError("Policy snapshot up to 100000 characters required")
     readiness = row.get("readiness", "ready")
     if readiness not in {"ready", "blocked"}:
         raise ValueError("Readiness must be ready or blocked")

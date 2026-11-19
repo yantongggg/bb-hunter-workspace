@@ -74,6 +74,11 @@ class PocketTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "active policy"):
             validate(row)
 
+    def test_long_official_brief_can_be_saved_for_offline_review(self):
+        row = brief()
+        row["policy_excerpt"] += " A published policy section." * 1000
+        self.assertEqual(validate(row)["program"], "alpha")
+
     def test_runner_uses_offline_pocket_before_unauthenticated_search(self):
         with patch("scout_pocket.ranked", return_value=[brief()]), \
              patch("run_agent_office.ProductionPorts._claude") as claude, \
