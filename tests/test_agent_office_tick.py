@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from run_agent_office import ProductionPorts, tick
+from run_agent_office import ProductionPorts, official_policy_url, tick
 from tests.test_office_gate import ready
 
 
@@ -45,6 +45,17 @@ class FakePorts:
 
 
 class TickTests(unittest.TestCase):
+    def test_scout_can_find_official_policy_without_seed_urls(self):
+        candidate = {"platform": "bugcrowd", "program": "etsy",
+                     "policy_url": "https://bugcrowd.com/engagements/etsy",
+                     "policy_excerpt": "www.etsy.com in scope", "hosts": ["www.etsy.com"],
+                     "exclusions": [], "ambiguous": []}
+        with patch.object(ProductionPorts, "_claude", return_value=candidate) as invoke:
+            self.assertEqual(ProductionPorts().scout({"public_policy_urls": []}), candidate)
+        self.assertIn("WebSearch", invoke.call_args.kwargs["tools"])
+        self.assertFalse(official_policy_url("https://etsy.com/security", "bugcrowd"))
+        self.assertFalse(official_policy_url("https://bugcrowd.com/engagements/etsy", "hackerone"))
+
     def test_claude_cli_envelope_is_unwrapped_with_tools_restricted(self):
         class Result:
             stdout = json.dumps({"is_error": False, "result": '{"case":"one.json"}'})

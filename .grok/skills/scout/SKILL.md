@@ -9,7 +9,7 @@ Operates read-only on public program cards and official policy pages. No authent
 
 ## Loop
 
-1. **Retrieve public program cards** for the requested platform (HackerOne, Bugcrowd, YesWeHack). Focus on programs with an explicit HTTPS scope, bounty table, and policy URL — skip invite-only or VDP-only programs unless the user asks for them.
+1. **Retrieve public program cards** for the requested platform (HackerOne, Bugcrowd, YesWeHack). Treat configured URLs as starting points, not the entire search space. Focus on programs with an explicit HTTPS scope, bounty table, and policy URL — skip invite-only or VDP-only programs unless the user asks for them.
 
 2. **Score each candidate** on four axes:
    - **Scope surface** — breadth of in-scope HTTPS origins; penalize wildcard-only or single-asset scopes.
@@ -21,6 +21,7 @@ Operates read-only on public program cards and official policy pages. No authent
    - Extract the exact in-scope host list (HTTPS origins, wildcards, exclusions).
    - Note rate limits, excluded bug classes, and any explicit researcher conduct requirements.
    - Flag each ambiguity in one line. Do not guess a host.
+   - If a page exposes only a title or login links, search the platform's other official public policy pages and move to the next candidate. Do not turn one inaccessible page into a global stop. Use an authenticated brief only when an authorized researcher session is already available; never request or invent API credentials.
 
 4. **Produce one unverified source note** per session: a writeup, blog post, or disclosed report relevant to the candidate's tech stack. Cite URL and date. Mark `treat_as_ground_truth: false`.
 
@@ -33,6 +34,7 @@ Operates read-only on public program cards and official policy pages. No authent
 - Scout does not record scope. The office runner records it from the handoff.
 - Never infer that a host is in scope because it appears on the company's marketing site. The program policy is authoritative.
 - Ambiguous scope entries must be flagged, not guessed.
+- Keep searching the bounded candidate list after one policy is inaccessible. Report the best verified option and the specific blockers for the others. Never manufacture an eligible host to keep Hunter busy.
 - One session = one unverified source note. Do not bulk-add news items.
 
 ## Output

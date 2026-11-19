@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Protocol
 from urllib.request import Request, build_opener
+from urllib.parse import urlsplit
 
 from office_gate import delivery_gate
 
@@ -21,6 +22,16 @@ OFFICE = STATE / "office.json"
 MISSION = STATE / "office-mission.json"
 TITLES = {"scout": "Scout", "hunter": "Hunter", "library": "Library", "reviewer": "Reviewer"}
 MOODS = {"run", "found", "report", "sleep"}
+
+
+def official_policy_url(url: str, platform: str) -> bool:
+    from bbintel.scope import _public_https
+    hosts = {"bugcrowd": "bugcrowd.com", "hackerone": "hackerone.com"}
+    path = urlsplit(url).path
+    valid_path = (path.startswith("/engagements/") if platform == "bugcrowd"
+                  else bool(path.strip("/")) and "/" not in path.strip("/"))
+    return bool(_public_https(url) and urlsplit(url).hostname == hosts.get(platform)
+                and valid_path)
 
 
 def stamp() -> str:
@@ -164,13 +175,18 @@ class ProductionPorts:
     def scout(self, mission: dict) -> dict | None:
         from bbintel.scope import _public_https
         urls = mission.get("public_policy_urls") or []
-        if not urls or not all(isinstance(url, str) and _public_https(url) for url in urls):
+        if not isinstance(urls, list) or not all(isinstance(url, str) and _public_https(url) for url in urls):
             return None
         candidate = self._claude(
-            "Read only these public bug bounty policy pages. Select one explicit, unambiguous "
+            "Screen up to five public Bugcrowd or HackerOne bounty programs. Start with the supplied "
+            "policy URLs when present; if a page shows only login links, search another official "
+            "public program brief. Do not stop the whole search because one page is inaccessible. "
+            "Use only official program pages, never company marketing pages as scope proof. "
+            "Select one explicit, unambiguous "
             "program. Return JSON with platform, program, policy_url, policy_excerpt, "
             "hosts (exact host strings), exclusions (array), ambiguous (array), and optional source_note "
-            "with a public URL and publication date. No test requests. URLs: "
+            "with a public URL and publication date. If no policy has explicit hosts, return empty hosts "
+            "and a specific ambiguity. No test requests and no authentication. Starting URLs: "
             + json.dumps(urls), tools="WebFetch,WebSearch", schema={
                 "type": "object", "properties": {
                     "platform": {"type": "string", "enum": ["bugcrowd", "hackerone"]},
@@ -188,15 +204,16 @@ class ProductionPorts:
                                "hosts", "exclusions", "ambiguous"],
                 "additionalProperties": False,
             })
-        return candidate if candidate.get("policy_url") in urls else None
+        return candidate if official_policy_url(str(candidate.get("policy_url") or ""),
+                                                str(candidate.get("platform") or "")) else None
 
     def record_scope(self, candidate: dict) -> None:
         from bbintel.scope import _PolicyRedirect, _public_https
         if candidate.get("platform") not in {"bugcrowd", "hackerone"}:
             raise ValueError("Unsupported discovery platform")
         url = candidate["policy_url"]
-        if not _public_https(url):
-            raise ValueError("Official policy must use public HTTPS")
+        if not official_policy_url(url, candidate["platform"]):
+            raise ValueError("Policy URL must be an official public program page")
         opener = build_opener(_PolicyRedirect())
         with opener.open(Request(url, headers={"Accept": "text/html,text/plain"}), timeout=20) as response:
             raw = response.read(20001)
