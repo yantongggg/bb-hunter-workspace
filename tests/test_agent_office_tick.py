@@ -76,6 +76,7 @@ class TickTests(unittest.TestCase):
                              ["scout", "hunter", "library", "reviewer"])
             self.assertTrue(all(set(row) == {"id", "title", "mood", "line", "at"} for row in desks))
             self.assertEqual(desks[1]["mood"], "sleep")
+            self.assertIn("wildcard", desks[0]["line"])
 
     def test_evidence_package_goes_to_review_without_submission(self):
         package, mission = ready()

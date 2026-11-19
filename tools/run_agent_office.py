@@ -84,8 +84,10 @@ def tick(mission: dict, ports: Ports, output: Path = OFFICE) -> dict:
             eligible = False
             note("scout", "sleep", "Scope record blocked: " + type(exc).__name__)
     else:
+        ambiguity = (candidate or {}).get("ambiguous") or []
         note("scout", "sleep", scout_blocker or
-             "Policy ambiguous or no explicit host list; Hunter blocked")
+             ("Policy ambiguous: " + str(ambiguity[0]) if ambiguity else
+              "Policy has no explicit host list; Hunter blocked"))
 
     note("library", "sleep", "Checking one dated source")
     try:
@@ -171,11 +173,17 @@ class ProductionPorts:
             "with a public URL and publication date. No test requests. URLs: "
             + json.dumps(urls), tools="WebFetch,WebSearch", schema={
                 "type": "object", "properties": {
-                    "platform": {"type": "string"}, "program": {"type": "string"},
+                    "platform": {"type": "string", "enum": ["bugcrowd", "hackerone"]},
+                    "program": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"},
                     "policy_url": {"type": "string"}, "policy_excerpt": {"type": "string"},
                     "hosts": {"type": "array", "items": {"type": "string"}},
                     "exclusions": {"type": "array", "items": {"type": "string"}},
                     "ambiguous": {"type": "array", "items": {"type": "string"}},
+                    "source_note": {"type": "object", "properties": {
+                        "title": {"type": "string"}, "url": {"type": "string"},
+                        "published": {"type": "string"}},
+                        "required": ["title", "url", "published"],
+                        "additionalProperties": False},
                 }, "required": ["platform", "program", "policy_url", "policy_excerpt",
                                "hosts", "exclusions", "ambiguous"],
                 "additionalProperties": False,
