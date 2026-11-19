@@ -49,10 +49,11 @@ class GateTests(unittest.TestCase):
             ("linked_effect", lambda p: p["evidence"].update(linked_effect="")),
             ("evidence_gate", lambda p: p["evidence"].update(evidence_gate_passed=False)),
             ("visual_or_equivalent_proof", lambda p: p["visual"].clear()),
-            ("independent_review", lambda p: p["review"].update(reviewer_id="claude")),
+            ("independent_review", lambda p: p["review"].update(receipt_id="")),
             ("program_severity", lambda p: p["review"].update(severity="P3")),
             ("program_severity", lambda p: p["review"].update(program_class_allowed=False)),
-            ("cleanup_resolved", lambda p: p.update(cleanup_resolved=False)),
+            ("cleanup_resolved", lambda p: (p["target"].update(bug_class="ssrf"),
+                                             p.update(cleanup_resolved=False))),
             ("not_previously_submitted", lambda p: p.update(submitted_before=True)),
         ]
         for expected, change in changes:
