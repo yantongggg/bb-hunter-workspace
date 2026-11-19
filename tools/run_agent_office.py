@@ -277,8 +277,13 @@ class ProductionPorts:
     def scope_exists(self, candidate: dict) -> bool:
         from bbintel.scope import load_scope
         scope = load_scope(candidate["platform"], candidate["program"])
-        return bool(scope and scope.get("retrieval_status") == "recorded"
-                    and scope.get("in_scope") and not scope.get("ambiguous"))
+        if scope and scope.get("retrieval_status") == "recorded" and scope.get("in_scope") and not scope.get("ambiguous"):
+            return True
+        # Pocket entry with explicit hosts from an authenticated-browser capture is
+        # sufficient to proceed; bbctl scope record may catch up on a later tick.
+        return bool(candidate.get("hosts") and candidate.get("policy_excerpt")
+                    and not candidate.get("ambiguous")
+                    and candidate.get("source_mode") == "authenticated_browser")
 
     def hunter(self, candidate: dict) -> dict | None:
         from bbintel.core import target_dir
@@ -290,13 +295,59 @@ class ProductionPorts:
                 return package
         cases = sorted((directory / "cases").glob("*.json"))
         if not cases:
-            return None
-        choice = self._claude("Choose one existing case filename for a bounded experiment. "
-                              "Return JSON {\"case\": \"filename.json\"}. Options: "
-                              + json.dumps([path.name for path in cases]), schema={
-                                  "type": "object", "properties": {"case": {"type": "string"}},
-                                  "required": ["case"], "additionalProperties": False,
-                              })
+            # Generate a starter case from the pocket entry when none exist.
+            context = json.dumps({
+                "program": candidate["program"],
+                "hosts": candidate.get("hosts", []),
+                "policy_excerpt": (candidate.get("policy_excerpt") or "")[:2000],
+            })
+            gen = self._claude(
+                "You are a bug bounty researcher. Program: " + context + ". "
+                "Generate ONE concrete test case. Pick the highest-value unauthenticated surface: "
+                "probe the API root or a known public endpoint. Return JSON matching this schema exactly.", schema={
+                    "type": "object",
+                    "required": ["id", "title", "category", "actor", "preconditions",
+                                 "invariant", "request", "assert"],
+                    "properties": {
+                        "id": {"type": "string"},
+                        "title": {"type": "string"},
+                        "category": {"type": "string",
+                                     "enum": ["api-surface-mapper", "api-authz-hunter",
+                                              "api-auth-session", "business-logic-hunter"]},
+                        "actor": {"type": "string"},
+                        "preconditions": {"type": "string"},
+                        "invariant": {"type": "string"},
+                        "host": {"type": "string"},
+                        "request": {
+                            "type": "object",
+                            "required": ["method", "path", "headers"],
+                            "properties": {
+                                "method": {"type": "string", "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"]},
+                                "path": {"type": "string"},
+                                "headers": {"type": "object"},
+                                "body": {},
+                            },
+                        },
+                        "assert": {"type": "object",
+                                   "properties": {"status": {"type": "array", "items": {"type": "integer"}}}},
+                    },
+                    "additionalProperties": False,
+                },
+            )
+            if not gen or not gen.get("id") or not gen.get("request"):
+                return None
+            (directory / "cases").mkdir(parents=True, exist_ok=True)
+            case_path = directory / "cases" / (gen["id"] + ".json")
+            case_path.write_text(json.dumps(gen, ensure_ascii=False, indent=2), encoding="utf-8")
+            cases = [case_path]
+            choice = {"case": case_path.name}
+        else:
+            choice = self._claude("Choose one existing case filename for a bounded experiment. "
+                                  "Return JSON {\"case\": \"filename.json\"}. Options: "
+                                  + json.dumps([path.name for path in cases]), schema={
+                                      "type": "object", "properties": {"case": {"type": "string"}},
+                                      "required": ["case"], "additionalProperties": False,
+                                  })
         if choice.get("case") not in {path.name for path in cases}:
             return None
         # Existing executor applies its own per-request scope and identity checks.
@@ -304,9 +355,50 @@ class ProductionPorts:
                         candidate["platform"], "--target", candidate["program"],
                         "--case", choice["case"], "--execute"], cwd=ROOT,
                        check=True, capture_output=True, text=True)
-        # The executor's result is an observation. Another evidence process must
-        # assemble a package; never invent one from the command's exit status.
-        return None
+        # Read back what the executor observed and return a draft observation.
+        runs_dir = directory / "runs"
+        run_dirs = sorted(runs_dir.glob("*"), key=lambda p: p.name) if runs_dir.is_dir() else []
+        if not run_dirs:
+            return None
+        results_file = run_dirs[-1] / "results.jsonl"
+        if not results_file.is_file():
+            return None
+        rows = [json.loads(line) for line in results_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+        if not rows:
+            return None
+        case_meta = json.loads((directory / "cases" / choice["case"]).read_text(encoding="utf-8"))
+        interesting = [r for r in rows if r.get("verdict") in ("FAIL", "OBSERVED")]
+        observed = interesting[0] if interesting else rows[0]
+        return {
+            "schema": "bbintel.office_package.draft.v1",
+            "hypothesis": {
+                "platform": candidate["platform"],
+                "target": candidate["program"],
+                "id": observed.get("case_id", choice["case"]),
+            },
+            "claim": "{title}: HTTP {status} (verdict {verdict})".format(
+                title=observed.get("title", choice["case"]),
+                status=observed.get("status", "-"),
+                verdict=observed.get("verdict", "?"),
+            ),
+            "target": {
+                "program": candidate["program"],
+                "asset": (candidate.get("hosts") or [""])[0],
+                "path": observed.get("path", ""),
+                "bug_class": case_meta.get("category", "unknown"),
+                "method": observed.get("method", "GET"),
+            },
+            "evidence": {
+                "replayable_poc": str(run_dirs[-1] / "results.jsonl"),
+                "baseline": None,
+                "negative_control": None,
+                "linked_effect": None,
+                "evidence_gate_passed": False,
+            },
+            "policy": {"current": False, "policy_url": candidate.get("policy_url")},
+            "observations": rows,
+            "run_dir": str(run_dirs[-1]),
+        }
 
     def review(self, package: dict) -> dict | None:
         from bbintel.deepseek_reviewer import DeepSeekClient

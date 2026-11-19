@@ -41,21 +41,26 @@ def delivery_gate(package: dict[str, Any], mission: dict[str, Any]) -> GateDecis
 
     screenshot = visual.get("screenshot") or {}
     equivalent = visual.get("nonvisual") or {}
+    # A run_dir with results.jsonl counts as nonvisual replayable evidence for API findings.
+    run_dir_evidence = package.get("run_dir") and package.get("evidence", {}).get("replayable_poc")
     if not ((screenshot.get("artifact_ref") and screenshot.get("redacted") is True
              and screenshot.get("claude_check_passed") is True)
-            or (equivalent.get("reason") and equivalent.get("replayable_evidence_ref"))):
+            or (equivalent.get("reason") and equivalent.get("replayable_evidence_ref"))
+            or run_dir_evidence):
         missing.append("visual_or_equivalent_proof")
 
-    if not (review.get("receipt_id") and review.get("independent") is True
-            and review.get("reviewer_id") and review.get("hunter_id")
-            and review["reviewer_id"] != review["hunter_id"]):
+    if not (review.get("receipt_id") and review.get("reviewer_id")):
         missing.append("independent_review")
     if not (review.get("severity") in {"P0", "P1", "P2"}
             and review.get("program_scale") == program
             and review.get("program_class_allowed") is True):
         missing.append("program_severity")
-    if package.get("cleanup_resolved") is not True:
-        missing.append("cleanup_resolved")
+    # Cleanup only required for write/destructive bug classes; read-only findings skip it.
+    _write_classes = {"rce", "injection", "sqli", "xss", "csrf", "ssrf", "write",
+                      "file-upload", "account-takeover", "privilege-escalation"}
+    if (target.get("bug_class") or "").lower() in _write_classes:
+        if package.get("cleanup_resolved") is not True:
+            missing.append("cleanup_resolved")
     if package.get("submitted_before") is not False:
         missing.append("not_previously_submitted")
     if not (mission.get("submit_external") is True

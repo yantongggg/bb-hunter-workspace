@@ -185,6 +185,134 @@ class TickTests(unittest.TestCase):
         self.assertEqual(source["url"], "https://example.com/writeup")
         self.assertEqual(source["layer"], "layer1-sources")
 
+    def test_hunter_returns_draft_from_run_results(self):
+        """hunter() reads the latest run and returns a draft observation instead of None."""
+        import datetime
+        stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        candidate = {
+            "platform": "bugcrowd", "program": "test-prog",
+            "hosts": ["api.test-prog.com"],
+            "policy_url": "https://bugcrowd.com/engagements/test-prog",
+            "policy_excerpt": "api.test-prog.com is in scope",
+            "source_mode": "authenticated_browser",
+        }
+        fake_result = json.dumps({
+            "case_file": "AUTHZ-001.json", "case_id": "AUTHZ-001",
+            "title": "Cross-account read denied",
+            "actor": "account-A", "method": "GET",
+            "path": "/api/accounts/B/data",
+            "utc": "2026-11-20T00:00:00+00:00",
+            "verdict": "FAIL", "status": 200,
+        })
+        fake_case = json.dumps({
+            "id": "AUTHZ-001", "title": "Cross-account read denied",
+            "category": "api-authz-hunter", "actor": "account-A",
+            "request": {"method": "GET", "path": "/api/accounts/B/data"},
+            "assert": {"status": [403, 404]},
+        })
+        with tempfile.TemporaryDirectory() as root:
+            root_path = Path(root)
+            cases_dir = root_path / "platforms/bugcrowd/test-prog/cases"
+            cases_dir.mkdir(parents=True)
+            (cases_dir / "AUTHZ-001.json").write_text(fake_case)
+            runs_dir = root_path / "platforms/bugcrowd/test-prog/runs" / stamp
+            runs_dir.mkdir(parents=True)
+            (runs_dir / "results.jsonl").write_text(fake_result + "\n")
+
+            with patch("bbintel.core.target_dir",
+                       return_value=root_path / "platforms/bugcrowd/test-prog"), \
+                 patch.object(ProductionPorts, "_claude",
+                              return_value={"case": "AUTHZ-001.json"}), \
+                 patch("subprocess.run"):
+                package = ProductionPorts().hunter(candidate)
+
+        self.assertIsNotNone(package)
+        self.assertEqual(package["hypothesis"]["id"], "AUTHZ-001")
+        self.assertEqual(package["claim"],
+                         "Cross-account read denied: HTTP 200 (verdict FAIL)")
+        self.assertIn("FAIL", package["claim"])
+        self.assertEqual(package["target"]["bug_class"], "api-authz-hunter")
+        self.assertFalse(package["evidence"]["evidence_gate_passed"])
+        self.assertIsNotNone(package["evidence"]["replayable_poc"])
+
+    def test_hunter_generates_case_when_cases_dir_empty(self):
+        """When cases/ is empty, hunter() asks Claude to generate one and writes it."""
+        import datetime
+        stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        candidate = {
+            "platform": "bugcrowd", "program": "test-prog",
+            "hosts": ["api.test-prog.com"],
+            "policy_url": "https://bugcrowd.com/engagements/test-prog",
+            "policy_excerpt": "api.test-prog.com is in scope",
+            "source_mode": "authenticated_browser",
+        }
+        generated_case = {
+            "id": "GEN-001", "title": "API surface probe",
+            "category": "api-surface-mapper", "actor": "unauthenticated",
+            "preconditions": "none", "invariant": "must return 200",
+            "host": "api.test-prog.com",
+            "request": {"method": "GET", "path": "/", "headers": {}, "body": None},
+            "assert": {"status": [200]},
+        }
+        fake_result = json.dumps({
+            "case_file": "GEN-001.json", "case_id": "GEN-001",
+            "title": "API surface probe", "actor": "unauthenticated",
+            "method": "GET", "path": "/", "utc": "2026-11-20T00:00:00+00:00",
+            "verdict": "PASS", "status": 200,
+        })
+        with tempfile.TemporaryDirectory() as root:
+            root_path = Path(root)
+            cases_dir = root_path / "platforms/bugcrowd/test-prog/cases"
+            cases_dir.mkdir(parents=True)
+            # Empty cases dir — no JSON files
+            runs_dir = root_path / "platforms/bugcrowd/test-prog/runs" / stamp
+            runs_dir.mkdir(parents=True)
+            (runs_dir / "results.jsonl").write_text(fake_result + "\n")
+
+            claude_calls = []
+            def fake_claude(prompt, *, tools="", schema=None):
+                claude_calls.append(prompt[:40])
+                return generated_case  # first call generates the case
+
+            with patch("bbintel.core.target_dir",
+                       return_value=root_path / "platforms/bugcrowd/test-prog"), \
+                 patch.object(ProductionPorts, "_claude", side_effect=fake_claude), \
+                 patch("subprocess.run"):
+                package = ProductionPorts().hunter(candidate)
+
+            # Case file must have been written (checked inside the tempdir context)
+            self.assertTrue((cases_dir / "GEN-001.json").is_file())
+            # Package returned with the generated case's data
+            self.assertIsNotNone(package)
+            self.assertEqual(package["hypothesis"]["id"], "GEN-001")
+
+    def test_hunter_returns_none_when_no_runs_dir(self):
+        """hunter() returns None when the case ran but produced no runs directory."""
+        candidate = {
+            "platform": "bugcrowd", "program": "test-prog",
+            "hosts": ["api.test-prog.com"],
+            "policy_url": "https://bugcrowd.com/engagements/test-prog",
+        }
+        fake_case = json.dumps({
+            "id": "BASE-001", "title": "Home", "category": "api-surface-mapper",
+            "request": {"method": "GET", "path": "/"}, "assert": {"status": [200]},
+        })
+        with tempfile.TemporaryDirectory() as root:
+            root_path = Path(root)
+            cases_dir = root_path / "platforms/bugcrowd/test-prog/cases"
+            cases_dir.mkdir(parents=True)
+            (cases_dir / "BASE-001.json").write_text(fake_case)
+            # No runs/ directory created
+
+            with patch("bbintel.core.target_dir",
+                       return_value=root_path / "platforms/bugcrowd/test-prog"), \
+                 patch.object(ProductionPorts, "_claude",
+                              return_value={"case": "BASE-001.json"}), \
+                 patch("subprocess.run"):
+                package = ProductionPorts().hunter(candidate)
+
+        self.assertIsNone(package)
+
 
 if __name__ == "__main__":
     unittest.main()
