@@ -1,0 +1,42 @@
+{
+  "id": "INFODIS-002",
+  "title": "FortiClient EMS (ems.it.vinted.com) exposes 3 unauthenticated API endpoints leaking system configuration",
+  "category": "information-disclosure",
+  "status": "confirmed",
+  "host": "ems.it.vinted.com",
+  "actor": "unauthenticated-remote",
+  "preconditions": "Internet access to ems.it.vinted.com",
+  "invariant": "Internal system configuration and authentication details must not be accessible to unauthenticated users.",
+  "confirmed_endpoints": [
+    {
+      "path": "GET /api/v1/init_consts",
+      "status": 200,
+      "response_includes": [
+        "Full internal permission model (SUPER, MANAGE_INVITATIONS, ENDPOINT_COMMANDS, ASSIGN_POLICIES, etc.)",
+        "System configuration (HA_ENABLED:false, CLOUD:false, SITES_ENABLED:false)",
+        "Service health (DAS:false, FCM_NOTIFY:false, REDIS_NOTIFICATION:false)",
+        "Last update timestamp: 2026-11-19T13:25:42.900450 UTC",
+        "Internal endpoint status code enum (Installed, Managed, Offline, etc.)",
+        "VDOM configuration (active_vdom: 'Default')"
+      ]
+    },
+    {
+      "path": "GET /api/v1/system/capabilities/auth",
+      "status": 200,
+      "response": {"ldap": false, "saml": false, "radius": true},
+      "note": "Discloses authentication mechanism: only RADIUS is enabled. SAML and LDAP are disabled. Useful for targeted brute-force (RADIUS accounts only)."
+    },
+    {
+      "path": "GET /api/v1/settings/login_banner/get",
+      "status": 200,
+      "note": "Returns login banner configuration (benign but confirms endpoint exposure pattern)"
+    }
+  ],
+  "proof": {
+    "command": "curl -s https://ems.it.vinted.com/api/v1/system/capabilities/auth",
+    "response": "{\"result\":{\"retval\":1,\"message\":null},\"data\":{\"ldap\":false,\"saml\":false,\"radius\":true}}"
+  },
+  "severity_estimate": "P4 (low-severity info disclosure, but confirms target is FortiClient EMS and discloses auth mechanism)",
+  "combined_severity_note": "Combined with INFODIS-001 (known CVEs in 7.4.x), the unauthenticated endpoint exposure increases overall risk. The init_consts endpoint gives an attacker detailed knowledge of the internal system without any credentials.",
+  "utc_confirmed": "2026-11-20T20:04:00Z"
+}
