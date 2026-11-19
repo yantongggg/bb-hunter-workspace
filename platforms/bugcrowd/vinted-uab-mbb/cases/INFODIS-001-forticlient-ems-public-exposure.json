@@ -17,19 +17,28 @@
   },
   "relevant_cves": [
     {
-      "cve": "CVE-2023-48788",
-      "description": "SQL injection in FortiClientEMS DAS component, Critical (CVSS ~9.8), published 2024-03-12 (FG-IR-24-007). Affects 7.2.0-7.2.2, 7.0.x. Unauthenticated SQL injection allows RCE. Patch: 7.2.3+, 7.0.11+.",
-      "affected": "FortiClientEMS 7.2.2 and below, 7.0.10 and below"
-    },
-    {
       "cve": "CVE-2026-21643",
-      "description": "Critical vulnerability in FortiClientEMS 7.4.4 (published Feb 2026). Exact description pending - check Fortinet advisory FG-IR-26-*.",
-      "affected": "FortiClientEMS 7.4.4"
+      "fortinet_id": "FG-IR-25-1142",
+      "published": "2026-02-06",
+      "description": "SQL injection (CWE-89) in FortiClientEMS administrative GUI. Unauthenticated. 'SQLi in administrative interface'. Severity: Critical.",
+      "affected": "FortiClientEMS 7.4.4",
+      "authentication_required": false
     },
     {
       "cve": "CVE-2026-35616",
-      "description": "Critical vulnerability in FortiClientEMS 7.4.5-7.4.6 (published Apr 2026). Exact description pending - check Fortinet advisory.",
-      "affected": "FortiClientEMS 7.4.5-7.4.6"
+      "fortinet_id": "FG-IR-26-099",
+      "published": "2026-04-04",
+      "description": "Improper Access Control (CWE-284) in FortiClientEMS API. 'API authentication and authorization bypass'. An unauthenticated remote attacker may bypass auth/authz. Severity: Critical.",
+      "affected": "FortiClientEMS 7.4.5, 7.4.6",
+      "authentication_required": false
+    },
+    {
+      "cve": "CVE-2023-48788",
+      "fortinet_id": "FG-IR-24-007",
+      "published": "2024-03-12",
+      "description": "SQL injection in FortiClientEMS DAS component. Unauthenticated. Severity: Critical. Affects 7.2.0-7.2.2 and 7.0.x; 7.4.x may also be affected (truncated version list in advisory).",
+      "affected": "FortiClientEMS 7.2.2 and below, 7.0.10 and below (possibly 7.4.x)",
+      "authentication_required": false
     }
   ],
   "request": {
