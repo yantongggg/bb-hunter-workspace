@@ -1,0 +1,6 @@
+{
+  "schema": "bbintel.office_mission.v1",
+  "submit_programs": [],
+  "prepare_submission": true,
+  "submit_external": false
+}
