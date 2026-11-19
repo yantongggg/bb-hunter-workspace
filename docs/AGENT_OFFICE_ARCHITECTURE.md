@@ -17,12 +17,17 @@ package with a passed evidence gate and independent review; a prepared report
 package earns `report`. A candidate or HTTP status alone earns neither.
 
 During a signed-in browser session, Scout pages through accessible program
-listings and reads official briefs. It imports sanitized, timestamped program
+listings and saves the complete visible card queue to
+`~/.local/share/research-observatory/scout-listings.json` using
+`scout_pocket.py ingest-listings`. Cards are a screening queue, never scope.
+Scout then reads official briefs. It imports sanitized, timestamped program
 records into `~/.local/share/research-observatory/scout-pocket.json` via
 `python3 tools/scout_pocket.py ingest --from-file <sanitized-json>`. This file
 has mode 0600 and is outside Git. It stores policy URLs, short exact policy
 excerpts, scope hosts, exclusions, requirements, bounty and sourced competition
-signals. It stores no session data. `list` and `next` work without login.
+signals. It stores no session data. Entries marked `blocked` preserve a
+specific prerequisite or policy issue but never enter the runner's testing
+queue. `list` and `next` work without login.
 The scheduled CLI cannot see Chrome's authenticated session; only the browser
 Scout can make this capture. Without a pocket, Hunter stays asleep. Each tick first records a not-yet-recorded pocket scope and then
 uses the ranked pocket. When still signed in, the browser Scout refreshes the

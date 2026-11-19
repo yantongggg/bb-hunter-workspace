@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from scout_pocket import ingest, ranked, validate
+from scout_pocket import ingest, ingest_listings, ranked, validate
 from run_agent_office import ProductionPorts
 
 
@@ -24,6 +24,25 @@ def brief(slug="alpha", bounty=1000):
 
 
 class PocketTests(unittest.TestCase):
+    def test_listing_inventory_is_separate_from_ready_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "listings.json"
+            card = {"name": "Alpha", "href": "/engagements/alpha", "card": "Alpha $100", "page": 1}
+            self.assertEqual(ingest_listings([card, card], path), 1)
+            saved = json.loads(path.read_text())
+            self.assertEqual(saved["programs"][0]["href"], "/engagements/alpha")
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+
+    def test_blocked_brief_is_preserved_but_never_selected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "pocket.json"
+            blocked = brief("needs-credentials", 50000)
+            blocked["readiness"] = "blocked"
+            blocked["ambiguous"] = ["Program-issued credentials not available"]
+            ingest([brief("ready", 1000), blocked], path)
+            self.assertEqual(len(ranked(path, include_blocked=True)), 2)
+            self.assertEqual([x["program"] for x in ranked(path)], ["ready"])
+
     def test_ingest_preserves_other_programs_and_refreshes_one(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "pocket.json"
@@ -45,6 +64,14 @@ class PocketTests(unittest.TestCase):
         row = brief()
         row["cookie"] = "secret"
         with self.assertRaisesRegex(ValueError, "unsupported"):
+            validate(row)
+        row = brief()
+        row["policy_excerpt"] += " Loading resources"
+        with self.assertRaisesRegex(ValueError, "fully loaded"):
+            validate(row)
+        row = brief()
+        row["policy_excerpt"] += " This engagement has been paused"
+        with self.assertRaisesRegex(ValueError, "active policy"):
             validate(row)
 
     def test_runner_uses_offline_pocket_before_unauthenticated_search(self):
