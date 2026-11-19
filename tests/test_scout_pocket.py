@@ -100,6 +100,17 @@ class PocketTests(unittest.TestCase):
             network.assert_not_called()
             self.assertIn("--from-file", run.call_args.args[0])
 
+    def test_record_scope_accepts_official_wildcard_host(self):
+        row = brief()
+        row["policy_excerpt"] = "In scope: *.integrations.example.com"
+        row["hosts"] = ["*.integrations.example.com"]
+        with patch("run_agent_office.build_opener") as network, \
+             patch("run_agent_office.subprocess.run") as run, \
+             patch("bbintel.scope.record_scope"):
+            ProductionPorts().record_scope(row)
+            network.assert_not_called()
+            self.assertIn("*.integrations.example.com", run.call_args.args[0])
+
 
 if __name__ == "__main__":
     unittest.main()

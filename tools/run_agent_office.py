@@ -204,7 +204,7 @@ class ProductionPorts:
             if len(raw) > 20000:
                 raise ValueError("Policy too long to record safely")
             policy_text = raw.decode("utf-8", errors="replace")
-        if not all(re.fullmatch(r"[A-Za-z0-9.-]+", host) and host.lower() in policy_text.lower()
+        if not all(re.fullmatch(r"(?:\*\.)?[A-Za-z0-9.-]+", host) and host.lower() in policy_text.lower()
                    for host in candidate["hosts"]):
             raise ValueError("Model host list is not explicit in fetched policy")
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".md") as brief:
