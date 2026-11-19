@@ -218,16 +218,20 @@ class ProductionPorts:
             subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True)
             exclusions = candidate.get("exclusions") or []
             requirements = candidate.get("requirements") or []
-            if exclusions or requirements:
+            if exclusions or requirements or candidate.get("source_mode") == "authenticated_browser":
                 from bbintel.scope import record_scope
-                record_scope(candidate["platform"], candidate["program"], {
+                extra = {
                     "out_of_scope": [{"kind": "host", "value": item} for item in exclusions
                                      if isinstance(item, str) and
                                      re.fullmatch(r"(?:\*\.)?[A-Za-z0-9.-]+", item)],
                     "exclusions": [{"kind": "policy-text", "value": item} for item in exclusions],
                     "permissions": [{"kind": "policy-requirement", "value": item}
                                     for item in requirements],
-                })
+                }
+                if candidate.get("source_mode") == "authenticated_browser":
+                    extra["source_kind"] = "official-authenticated-browser-brief"
+                    extra["notes"] = "Signed-in Scout snapshot captured at " + candidate["captured_utc"]
+                record_scope(candidate["platform"], candidate["program"], extra)
 
     def library(self, mission: dict, candidate: dict | None) -> dict | None:
         from bbintel.deepseek_reviewer import DeepSeekClient
