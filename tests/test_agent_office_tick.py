@@ -138,6 +138,53 @@ class TickTests(unittest.TestCase):
             self.assertIn("Scope record blocked", view[0]["line"])
             self.assertEqual(view[1]["mood"], "sleep")
 
+    def test_library_runtime_error_does_not_stop_the_tick(self):
+        # DeepSeekReviewError is a RuntimeError (locked Keychain under launchd).
+        class LockedLibrary(FakePorts):
+            def library(self, mission, candidate):
+                self.calls.append("library")
+                raise RuntimeError("Keychain unavailable")
+
+        with tempfile.TemporaryDirectory() as directory:
+            ports = LockedLibrary()
+            output = Path(directory) / "office.json"
+            tick({"submit_external": False}, ports, output)
+            view = json.loads(output.read_text())["desks"]
+            self.assertIn("hunter", ports.calls)
+            self.assertIn("Source check blocked: RuntimeError", view[2]["line"])
+
+    def test_hunter_failure_is_shown_and_review_never_runs(self):
+        # A missing `claude` binary or a failed executor must not crash the tick.
+        class BrokenHunter(FakePorts):
+            def hunter(self, candidate):
+                self.calls.append("hunter")
+                raise FileNotFoundError("claude")
+
+        with tempfile.TemporaryDirectory() as directory:
+            ports = BrokenHunter()
+            output = Path(directory) / "office.json"
+            result = tick({"submit_external": False}, ports, output)
+            view = json.loads(output.read_text())["desks"]
+            self.assertNotIn("review", ports.calls)
+            self.assertIsNone(result["package"])
+            self.assertEqual(view[1]["mood"], "sleep")
+            self.assertIn("Hunter blocked: FileNotFoundError", view[1]["line"])
+            self.assertEqual(view[3]["line"], "No candidate package to review")
+
+    def test_library_does_not_reingest_a_known_source_url(self):
+        candidate = {"program": "example", "source_note": {
+            "url": "https://example.com/writeup", "published": "2026-11-19"}}
+        known = [{"id": "SRC-001", "title": "Writeup", "url": "https://example.com/writeup",
+                  "published": "2026-11-19"}]
+        with patch("bbintel.knowledge.sources", return_value=known), \
+             patch("bbintel.ingest.ingest_source") as ingest, \
+             patch("bbintel.deepseek_reviewer.DeepSeekClient") as client:
+            source = ProductionPorts().library({}, candidate)
+        ingest.assert_not_called()
+        client.assert_not_called()
+        self.assertEqual(source["url"], "https://example.com/writeup")
+        self.assertEqual(source["layer"], "layer1-sources")
+
 
 if __name__ == "__main__":
     unittest.main()

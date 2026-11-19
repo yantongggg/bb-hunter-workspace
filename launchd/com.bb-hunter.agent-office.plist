@@ -10,6 +10,10 @@
     <string>tools/run_agent_office.py</string>
   </array>
   <key>WorkingDirectory</key><string>/Users/claw/bb/bb-hunter-workspace</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/Users/claw/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
   <key>StartInterval</key><integer>300</integer>
   <key>RunAtLoad</key><true/>
   <key>StandardOutPath</key><string>/Users/claw/Library/Logs/bb-agent-office.log</string>
