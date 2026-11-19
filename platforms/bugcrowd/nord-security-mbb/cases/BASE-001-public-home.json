@@ -1,0 +1,18 @@
+{
+  "id": "BASE-001",
+  "title": "NordLocker Cloud public home page baseline",
+  "category": "api-surface-mapper",
+  "actor": "unauthenticated",
+  "preconditions": "No credentials. Single GET to establish baseline response.",
+  "invariant": "Public home page must return 200 and not expose internal paths or error traces.",
+  "request": {
+    "method": "GET",
+    "path": "/",
+    "headers": {
+      "User-Agent": "BB-Hunter-Workspace/1.0"
+    },
+    "body": null
+  },
+  "host": "cloud.nordlocker.com",
+  "assert": {"status": [200]}
+}

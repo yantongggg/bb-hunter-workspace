@@ -1,0 +1,20 @@
+{
+  "id": "AUTHZ-001",
+  "title": "Hytale accounts: authenticated account A cannot read account B's profile data",
+  "category": "api-authz-hunter",
+  "actor": "self-owned-account-A-bearer",
+  "preconditions": "Two self-owned @bugcrowdninja.com accounts (A and B). Record account B's numeric account ID as BB_HYTALE_ACCOUNT_ID_B. Account A's bearer token is in BB_HYTALE_TOKEN_A.",
+  "invariant": "Account A must receive 403 or 404 when fetching account B's private profile data. Only publicly visible profile fields (username, public avatar) are acceptable; private fields (email, linked accounts, settings) must not be returned.",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/accounts/${BB_HYTALE_ACCOUNT_ID_B}",
+    "headers": {
+      "Authorization": "Bearer ${BB_HYTALE_TOKEN_A}",
+      "Accept": "application/json",
+      "User-Agent": "BB-Hunter-Workspace/1.0"
+    },
+    "body": null
+  },
+  "host": "accounts.hytale.com",
+  "assert": {"status": [403, 404]}
+}

@@ -1,0 +1,19 @@
+{
+  "id": "BASE-002",
+  "title": "Bullish simnext public markets endpoint baseline",
+  "category": "api-surface-mapper",
+  "actor": "unauthenticated",
+  "preconditions": "No credentials. Probe the public REST API for market data.",
+  "invariant": "Public market data must return 200. Unauthenticated requests to authenticated endpoints must return 401 or 403.",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/markets",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "BB-Hunter-Workspace/1.0"
+    },
+    "body": null
+  },
+  "host": "api.simnext.bullish-test.com",
+  "assert": {"status": [200, 401, 403, 404]}
+}
