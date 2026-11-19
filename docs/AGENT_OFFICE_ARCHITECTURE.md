@@ -25,7 +25,17 @@ Claude Sonnet to choose an existing bounded case, then executes only through
 case result is only an observation: an independent evidence process must
 assemble a package before Reviewer runs. Reviewer reuses
 `bbctl deepseek review-hypothesis`; no image enters DeepSeek. Claude Sonnet
-checks a redacted screenshot only when one is attached.
+checks a redacted screenshot only when one is attached. A second short
+DeepSeek V4 Pro inference rates severity under that program's scale; the gate
+still verifies policy exclusions independently. No extra daemon is installed.
+
+The `$bb-proof-reporter` handoff is
+`platforms/<platform>/<target>/research/office-package.json`. The runner
+reads that file only for the matching active program. The reporter writes
+sanitized artifact references and an actual evidence-gate result; it does
+not self-approve severity or submission. The Scout handoff includes exact
+hosts and exclusions, which the runner records after independently fetching
+the official public policy.
 
 `tools/office_gate.py` is a pure function. It names every missing condition:
 current exact program policy for asset/path/class/method; replayable PoC,

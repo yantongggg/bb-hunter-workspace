@@ -153,7 +153,7 @@ class ProductionPorts:
         candidate = self._claude(
             "Read only these public bug bounty policy pages. Select one explicit, unambiguous "
             "program. Return JSON with platform, program, policy_url, policy_excerpt, "
-            "hosts (exact host strings), ambiguous (array), and optional source_note "
+            "hosts (exact host strings), exclusions (array), ambiguous (array), and optional source_note "
             "with a public URL and publication date. No test requests. URLs: "
             + json.dumps(urls), tools="WebFetch,WebSearch")
         return candidate if candidate.get("policy_url") in urls else None
@@ -183,6 +183,13 @@ class ProductionPorts:
             for host in candidate["hosts"]:
                 command += ["--host", host]
             subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True)
+            exclusions = candidate.get("exclusions") or []
+            if exclusions:
+                from bbintel.scope import record_scope
+                record_scope(candidate["platform"], candidate["program"], {
+                    "out_of_scope": [{"kind": "host", "value": item} for item in exclusions
+                                     if isinstance(item, str)],
+                })
 
     def library(self, mission: dict, candidate: dict | None) -> dict | None:
         from bbintel.deepseek_reviewer import DeepSeekClient
@@ -239,6 +246,7 @@ class ProductionPorts:
         return None
 
     def review(self, package: dict) -> dict | None:
+        from bbintel.deepseek_reviewer import DeepSeekClient
         identity = package.get("hypothesis") or {}
         receipt = package.get("synthetic_receipt")
         if not receipt or not all(identity.get(key) for key in ("platform", "target", "id")):
@@ -250,10 +258,26 @@ class ProductionPorts:
         result = subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True)
         response = json.loads(result.stdout)
         review = response.get("review") or {}
+        policy = package.get("policy") or {}
+        target = package.get("target") or {}
+        severity_answer = DeepSeekClient(model="deepseek-v4-pro")._request([
+            {"role": "system", "content": "Independently assess this candidate under the named program's own severity scale. Return JSON with severity P0, P1, P2, P3, P4 or unknown. No tools or images."},
+            {"role": "user", "content": json.dumps({
+                "program": target.get("program"), "policy_record": policy.get("record_id"),
+                "bug_class": target.get("bug_class"), "claim": package.get("claim"),
+                "impact": package.get("impact"),
+                "adversarial_review": (review.get("assessment") or {}).get("summary"),
+            })},
+        ], max_tokens=600, json_output=True)
+        assessed = json.loads(severity_answer["content"])
+        bug_class = target.get("bug_class")
+        class_allowed = (bug_class in (policy.get("allowed") or {}).get("bug_class", ())
+                         and bug_class not in (policy.get("excluded") or {}).get("bug_class", ()))
         return {"receipt_id": response.get("saved"), "independent": True,
                 "reviewer_id": "deepseek-v4-pro", "hunter_id": "claude-sonnet",
-                "severity": (review.get("assessment") or {}).get("program_severity"),
-                "program_scale": identity.get("target"), "program_class_allowed": False}
+                "severity": assessed.get("severity"),
+                "program_scale": target.get("program"),
+                "program_class_allowed": bool(class_allowed)}
 
     def screenshot_check(self, package: dict) -> bool:
         image = ((package.get("visual") or {}).get("screenshot") or {}).get("artifact_ref")

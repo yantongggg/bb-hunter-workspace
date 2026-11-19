@@ -33,6 +33,20 @@ The package must contain:
 - **Before-and-after screenshots:** redacted, showing state before and after the issue.
 - **Program severity:** the rating under the program's own severity scheme, or `unknown`.
 
+Write the sanitized machine handoff to
+`platforms/<platform>/<target>/research/office-package.json`. Its fields are
+`target` (`program`, `asset`, `path`, `bug_class`, `method`), `policy`
+(`record_id`, `program`, `current`, `ambiguous`, `allowed`, `excluded`),
+`evidence` (`replayable_poc`, `baseline`, `negative_control`, `linked_effect`,
+`evidence_gate_passed`), `visual` (`screenshot` with `artifact_ref`,
+`redacted`, `claude_check_passed`, or `nonvisual` with `reason` and
+`replayable_evidence_ref`), `hypothesis` (`platform`, `target`, `id`),
+`report_ref`, `cleanup_resolved`, and `submitted_before`. Each evidence value
+is a sanitized artifact reference, not a claim in prose. `evidence_gate_passed`
+must be copied from the actual BB Hunter gate result. Set `current=false` if
+the official policy has not been rechecked. The reporter never sets
+`submit_external` or an independent `review` verdict.
+
 Claude Sonnet checks the screenshots: that they are redacted and that they show the before and after states. DeepSeek V4 Pro cannot read images, so it does not do this check.
 
 ## Severity

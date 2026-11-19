@@ -79,6 +79,31 @@ class TickTests(unittest.TestCase):
             self.assertTrue(all(row["mood"] == "sleep" for row in
                                 json.loads(output.read_text())["desks"]))
 
+    def test_evidence_without_report_may_show_found_but_not_report(self):
+        package, mission = ready()
+        mission["submit_external"] = False
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "office.json"
+            tick(mission, FakePorts(package=package), output)
+            reviewer = json.loads(output.read_text())["desks"][3]
+            self.assertEqual(reviewer["mood"], "found")
+            self.assertIn("submit_external_grant", reviewer["line"])
+
+    def test_scope_record_failure_keeps_hunter_asleep(self):
+        class FailingScope(FakePorts):
+            def record_scope(self, candidate):
+                self.calls.append("scope")
+                raise ValueError("unverified host")
+
+        with tempfile.TemporaryDirectory() as directory:
+            ports = FailingScope()
+            output = Path(directory) / "office.json"
+            tick({"submit_external": False}, ports, output)
+            view = json.loads(output.read_text())["desks"]
+            self.assertNotIn("hunter", ports.calls)
+            self.assertIn("Scope record blocked", view[0]["line"])
+            self.assertEqual(view[1]["mood"], "sleep")
+
 
 if __name__ == "__main__":
     unittest.main()

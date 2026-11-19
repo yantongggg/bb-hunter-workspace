@@ -43,6 +43,12 @@ Ranked candidate table (rank, platform, program, score, reasons); policy summary
 
 Hand the top program to the office runner only when its official policy has an explicit host list and no ambiguity. Pass the program slug, the policy URL, the in-scope hosts and exclusions exactly as the policy writes them, and any surface leads from the source note.
 
+The runner handoff is one JSON object with `platform`, `program`,
+`policy_url`, `policy_excerpt`, `hosts` (exact host strings), `exclusions`
+(strings), `ambiguous` (strings), and optionally `source_note` with `title`,
+`url`, and `published` (`YYYY-MM-DD`). The runner independently fetches the
+policy URL before recording scope. Do not put credentials in this handoff.
+
 If anything is ambiguous (a wildcard with no explicit hosts, lists that disagree, unclear exclusions, or no policy page), say so in one line and do not hand off. Do not guess a host.
 
 Do not wait for the user to approve a target, and do not ask the user to run `bbctl scope record`. The runner records scope.
