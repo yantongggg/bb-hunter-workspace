@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.bb-hunter.agent-office</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/env</string>
+    <string>python3</string>
+    <string>tools/run_agent_office.py</string>
+  </array>
+  <key>WorkingDirectory</key><string>/Users/claw/bb/bb-hunter-workspace</string>
+  <key>StartInterval</key><integer>300</integer>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>/Users/claw/Library/Logs/bb-agent-office.log</string>
+  <key>StandardErrorPath</key><string>/Users/claw/Library/Logs/bb-agent-office.err</string>
+</dict>
+</plist>

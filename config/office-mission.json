@@ -1,0 +1,7 @@
+{
+  "schema": "bbintel.office_mission.v1",
+  "public_policy_urls": [],
+  "submit_programs": [],
+  "prepare_submission": true,
+  "submit_external": false
+}
