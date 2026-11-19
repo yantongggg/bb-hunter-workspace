@@ -16,9 +16,20 @@ Every handoff atomically updates that file with schema
 package with a passed evidence gate and independent review; a prepared report
 package earns `report`. A candidate or HTTP status alone earns neither.
 
-Scout asks Claude Sonnet to read public policy only. An explicit host list
-with no ambiguity is recorded through `bbctl scope record`. An ambiguous
-policy leaves Hunter asleep. Library asks DeepSeek V4 Pro for at most one
+During a signed-in browser session, Scout pages through accessible program
+listings and reads official briefs. It imports sanitized, timestamped program
+records into `~/.local/share/research-observatory/scout-pocket.json` via
+`python3 tools/scout_pocket.py ingest --from-file <sanitized-json>`. This file
+has mode 0600 and is outside Git. It stores policy URLs, short exact policy
+excerpts, scope hosts, exclusions, requirements, bounty and sourced competition
+signals. It stores no session data. `list` and `next` work without login.
+The scheduled CLI cannot see Chrome's authenticated session; only the browser
+Scout can make this capture. Without a pocket, Hunter stays asleep. Each tick first records a not-yet-recorded pocket scope and then
+uses the ranked pocket. When still signed in, the browser Scout refreshes the
+selected brief and visible duplicate information before testing. Without login,
+the dated snapshot supports offline selection and only unambiguous permitted
+testing; changed or unclear rules stop the test. Hidden submissions remain
+unknown, so a duplicate search never proves novelty. Library asks DeepSeek V4 Pro for at most one
 dated, URL-cited source and ingests it into layer 1 as unverified. Hunter asks
 Claude Sonnet to choose an existing bounded case, then executes only through
 `run_cases.py`, whose request path enforces BB Hunter scope and identity. A
@@ -34,8 +45,8 @@ The `$bb-proof-reporter` handoff is
 reads that file only for the matching active program. The reporter writes
 sanitized artifact references and an actual evidence-gate result; it does
 not self-approve severity or submission. The Scout handoff includes exact
-hosts and exclusions, which the runner records after independently fetching
-the official public policy.
+hosts and exclusions. Public candidates are independently fetched by the runner;
+signed-in briefs are read in the browser and imported as sanitized snapshots.
 
 `tools/office_gate.py` is a pure function. It names every missing condition:
 current exact program policy for asset/path/class/method; replayable PoC,

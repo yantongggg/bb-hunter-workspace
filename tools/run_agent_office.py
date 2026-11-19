@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import subprocess
 import sys
@@ -77,7 +78,7 @@ def tick(mission: dict, ports: Ports, output: Path = OFFICE) -> dict:
         atomic_json(output, {"schema": "research-observatory.office.v1",
                              "desks": [desks[key] for key in TITLES]})
 
-    note("scout", "sleep", "Reading public program policy")
+    note("scout", "sleep", "Reading local Scout pocket")
     scout_blocker = ""
     try:
         candidate = ports.scout(mission)
@@ -98,7 +99,7 @@ def tick(mission: dict, ports: Ports, output: Path = OFFICE) -> dict:
         ambiguity = (candidate or {}).get("ambiguous") or []
         note("scout", "sleep", scout_blocker or
              ("Policy ambiguous: " + str(ambiguity[0]) if ambiguity else
-              "Policy has no explicit host list; Hunter blocked"))
+              "Scout pocket empty or policy incomplete; signed-in capture needed"))
 
     note("library", "sleep", "Checking one dated source")
     try:
@@ -173,35 +174,17 @@ class ProductionPorts:
         return json.loads(answer)
 
     def scout(self, mission: dict) -> dict | None:
-        candidate = self._claude(
-            "Screen up to five public Bugcrowd or HackerOne bounty programs. Discover their official "
-            "policy URLs yourself. If a page shows only login links, search another official "
-            "public program brief. Do not stop the whole search because one page is inaccessible. "
-            "Use only official program pages, never company marketing pages as scope proof. "
-            "Select one explicit, unambiguous "
-            "program. Return JSON with platform, program, policy_url, policy_excerpt, "
-            "hosts (exact host strings), exclusions (array), ambiguous (array), and optional source_note "
-            "with a public URL and publication date. If no policy has explicit hosts, return empty hosts "
-            "and a specific ambiguity. No test requests and no authentication.",
-            tools="WebFetch,WebSearch", schema={
-                "type": "object", "properties": {
-                    "platform": {"type": "string", "enum": ["bugcrowd", "hackerone"]},
-                    "program": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"},
-                    "policy_url": {"type": "string"}, "policy_excerpt": {"type": "string"},
-                    "hosts": {"type": "array", "items": {"type": "string"}},
-                    "exclusions": {"type": "array", "items": {"type": "string"}},
-                    "ambiguous": {"type": "array", "items": {"type": "string"}},
-                    "source_note": {"type": "object", "properties": {
-                        "title": {"type": "string"}, "url": {"type": "string"},
-                        "published": {"type": "string"}},
-                        "required": ["title", "url", "published"],
-                        "additionalProperties": False},
-                }, "required": ["platform", "program", "policy_url", "policy_excerpt",
-                               "hosts", "exclusions", "ambiguous"],
-                "additionalProperties": False,
-            })
-        return candidate if official_policy_url(str(candidate.get("policy_url") or ""),
-                                                str(candidate.get("platform") or "")) else None
+        # A signed-in browser Scout captures briefs once; later ticks can use
+        # the sanitized inventory without inheriting or storing its session.
+        from scout_pocket import ranked
+        pocket = ranked()
+        from bbintel.scope import load_scope
+        for item in pocket:
+            scope = load_scope(item["platform"], item["program"])
+            if not scope or scope.get("source_hash") != hashlib.sha256(
+                    item["policy_excerpt"].encode("utf-8")).hexdigest():
+                return item
+        return pocket[0] if pocket else None
 
     def record_scope(self, candidate: dict) -> None:
         from bbintel.scope import _PolicyRedirect, _public_https
@@ -210,12 +193,17 @@ class ProductionPorts:
         url = candidate["policy_url"]
         if not official_policy_url(url, candidate["platform"]):
             raise ValueError("Policy URL must be an official public program page")
-        opener = build_opener(_PolicyRedirect())
-        with opener.open(Request(url, headers={"Accept": "text/html,text/plain"}), timeout=20) as response:
-            raw = response.read(20001)
-        if len(raw) > 20000:
-            raise ValueError("Policy too long to record safely")
-        policy_text = raw.decode("utf-8", errors="replace")
+        if candidate.get("source_mode") == "authenticated_browser":
+            from scout_pocket import validate
+            validate(candidate)
+            policy_text = candidate["policy_excerpt"]
+        else:
+            opener = build_opener(_PolicyRedirect())
+            with opener.open(Request(url, headers={"Accept": "text/html,text/plain"}), timeout=20) as response:
+                raw = response.read(20001)
+            if len(raw) > 20000:
+                raise ValueError("Policy too long to record safely")
+            policy_text = raw.decode("utf-8", errors="replace")
         if not all(re.fullmatch(r"[A-Za-z0-9.-]+", host) and host.lower() in policy_text.lower()
                    for host in candidate["hosts"]):
             raise ValueError("Model host list is not explicit in fetched policy")
@@ -229,11 +217,16 @@ class ProductionPorts:
                 command += ["--host", host]
             subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True)
             exclusions = candidate.get("exclusions") or []
-            if exclusions:
+            requirements = candidate.get("requirements") or []
+            if exclusions or requirements:
                 from bbintel.scope import record_scope
                 record_scope(candidate["platform"], candidate["program"], {
                     "out_of_scope": [{"kind": "host", "value": item} for item in exclusions
-                                     if isinstance(item, str)],
+                                     if isinstance(item, str) and
+                                     re.fullmatch(r"(?:\*\.)?[A-Za-z0-9.-]+", item)],
+                    "exclusions": [{"kind": "policy-text", "value": item} for item in exclusions],
+                    "permissions": [{"kind": "policy-requirement", "value": item}
+                                    for item in requirements],
                 })
 
     def library(self, mission: dict, candidate: dict | None) -> dict | None:

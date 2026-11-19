@@ -45,15 +45,15 @@ class FakePorts:
 
 
 class TickTests(unittest.TestCase):
-    def test_scout_can_find_official_policy_without_seed_urls(self):
+    def test_scout_waits_for_signed_in_pocket(self):
         candidate = {"platform": "bugcrowd", "program": "etsy",
                      "policy_url": "https://bugcrowd.com/engagements/etsy",
                      "policy_excerpt": "www.etsy.com in scope", "hosts": ["www.etsy.com"],
                      "exclusions": [], "ambiguous": []}
-        with patch.object(ProductionPorts, "_claude", return_value=candidate) as invoke:
-            self.assertEqual(ProductionPorts().scout({}), candidate)
-        self.assertIn("WebSearch", invoke.call_args.kwargs["tools"])
-        self.assertIn("Discover their official", invoke.call_args.args[0])
+        with patch("scout_pocket.ranked", return_value=[]), \
+             patch.object(ProductionPorts, "_claude") as invoke:
+            self.assertIsNone(ProductionPorts().scout({}))
+            invoke.assert_not_called()
         self.assertFalse(official_policy_url("https://etsy.com/security", "bugcrowd"))
         self.assertFalse(official_policy_url("https://bugcrowd.com/engagements/etsy", "hackerone"))
 
