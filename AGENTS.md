@@ -20,3 +20,13 @@ Specialist skills: `$api-surface-mapper`, `$js-recon`, `$api-authz-hunter`, `$ap
 - Official program policy is the authority. Record it with `bbctl scope` before expanding tests. Local scope files must reflect that policy, not replace it.
 - Planner or orchestration code may rank and replan experiments, but it must not bypass scope enforcement, identity separation, the shared HTTP transport, cleanup obligations, evidence integrity, or independent confirmation. See `docs/SATOKI2_INTEGRATION_BOUNDARY.md`.
 - Run the full test/evaluation suite only in a disposable clone outside the active worktree set until tracked-state mutation is fixed. A linked Git worktree is not sufficient: current tests can resolve and mutate the canonical checkout. A green test result does not authorize committing generated fixture state.
+
+## Execution-mode routing
+
+Only enter a competition mode when the user explicitly says it is a CTF/Testing Cup or the supplied task is unambiguously an authorized competition challenge. Ambiguous tasks default to Bug Bounty; never infer a competition merely to skip validation.
+
+- **CTF / flag challenge:** use `$ctf-solver`. During the event, prioritize inspect → exploit → execute → verify → flag; automatically retain minimal private solve state, but defer research and the required writeup until after the event.
+- **Testing Cup / scored testing event:** use `$testing-cup`. During the event, prioritize executable cases, reproducible defects and the minimum submission-ready packet; defer optional research and model-review loops until after the event. A competition defect remains separate from a bug-bounty Finding unless it later passes the global finding gate.
+- **Bug Bounty / authorized program:** use `$bb-hunter`. Explore aggressively, but keep the complete evidence and independent-confirmation gates before a finding or submission.
+
+Scope, credential isolation, target ownership, event/program rules and submission authorization remain mandatory in all three modes.
