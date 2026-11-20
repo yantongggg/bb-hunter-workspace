@@ -3,7 +3,7 @@
 **Program:** Vinted UAB (vinted-uab-mbb)  
 **Target:** ems.it.vinted.com  
 **Type:** Information Disclosure  
-**Severity:** P4 (Low)  
+**Severity:** P3 (Medium)  
 **Status:** CONFIRMED — Ready to submit  
 **Prepared:** 2026-11-20
 
@@ -11,7 +11,7 @@
 
 ## Title
 
-FortiClient EMS admin API (ems.it.vinted.com) exposes 3 unauthenticated endpoints leaking system configuration
+FortiClient EMS (ems.it.vinted.com): 3 unauthenticated API endpoints expose authentication mechanism and internal permission model of corporate security system
 
 ---
 
@@ -25,13 +25,15 @@ FortiClient EMS admin API (ems.it.vinted.com) exposes 3 unauthenticated endpoint
 
 ## Summary
 
-The FortiClient Endpoint Management Server (EMS) admin panel at `ems.it.vinted.com` is accessible from the public internet without VPN. Three of its REST API endpoints return HTTP 200 responses to unauthenticated GET requests, leaking:
+Three REST API endpoints on Vinted's FortiClient Endpoint Management Server (EMS) at `ems.it.vinted.com` respond HTTP 200 to unauthenticated GET requests, leaking information that is specifically sensitive because this is a **corporate security management system**:
 
-1. `/api/v1/init_consts` — Full internal permission model, system configuration flags, service health status, endpoint state enums, and a last-modified timestamp
-2. `/api/v1/system/capabilities/auth` — Confirms RADIUS is the only enabled authentication method (LDAP and SAML are disabled)
-3. `/api/v1/settings/login_banner/get` — Returns login banner configuration
+1. **`GET /api/v1/system/capabilities/auth`** → `{"ldap":false,"saml":false,"radius":true}` — Discloses the exact authentication mechanism. An attacker now knows only RADIUS accounts can authenticate, narrowing any credential-based attack to a specific account type. This is auth mechanism disclosure on a security-critical system.
 
-Combined, these endpoints reveal the internal architecture of Vinted's endpoint management infrastructure to any unauthenticated observer on the internet.
+2. **`GET /api/v1/init_consts`** → Leaks the complete internal permission model (SUPER, MANAGE_INVITATIONS, ENDPOINT_COMMANDS, ASSIGN_POLICIES, etc.), system architecture flags (HA_ENABLED, CLOUD, SITES_ENABLED), service health status (DAS, FCM_NOTIFY, REDIS_NOTIFICATION), last-updated timestamp (`2026-11-19T13:25:42 UTC`), and VDOM configuration. This gives an attacker a full blueprint of the security system's internals before they attempt any login.
+
+3. **`GET /api/v1/settings/login_banner/get`** → Returns login banner configuration (HTTP 200, confirms endpoint exposure pattern).
+
+FortiClient EMS manages device compliance, certificates, VPN configuration, and security agent deployment for all Vinted employees. Configuration data for a security system of this nature — especially auth mechanism disclosure — represents a P3 information security risk, not merely a benign config leak.
 
 ---
 
@@ -110,13 +112,15 @@ All three endpoints return HTTP 200 without any `Cookie`, `Authorization`, or se
 
 ## Impact
 
-1. **Authentication mechanism disclosure**: The confirmed `radius: true` response tells an attacker that only RADIUS accounts can authenticate. LDAP and SAML are disabled, so the entire user set is scoped to RADIUS accounts — narrowing any credential attack surface.
+**Why P3 (not P4):** This is not a generic config page — it is a **corporate security management system**. Auth mechanism disclosure and internal permission model exposure on this type of target carries a materially different risk than the same disclosure on a consumer-facing app.
 
-2. **System fingerprinting**: The `init_consts` response reveals the internal permission model of the EMS, service health topology (which services are disabled/enabled), and high-availability configuration. This information is typically available only after authentication.
+1. **Authentication mechanism disclosure (auth mechanism exposure):** The `radius: true` response precisely reveals the authentication type. An attacker targeting EMS now knows to focus exclusively on RADIUS accounts and can discard LDAP/SAML attack vectors. This is exactly the information an attacker needs to plan credential-based attacks against a system that controls all Vinted employee endpoints.
 
-3. **Admin panel publicly accessible**: The EMS login interface at `ems.it.vinted.com` is reachable from the public internet without VPN, exposing a corporate endpoint management system that controls device compliance, certificates, and VPN configuration for Vinted employees.
+2. **Full permission model blueprint:** The `init_consts` response lists every internal permission name (SUPER, MANAGE_INVITATIONS, ENDPOINT_COMMANDS, ASSIGN_POLICIES, etc.) and system flags. Combined with the last-updated timestamp (`2026-11-19T13:25:42 UTC`), an attacker can determine when the system was last reconfigured and reason about its maintenance state.
 
-4. **Chaining risk**: Combined with the fact that this is a FortiClient EMS version 7.4.x (confirmed from JS bundle) and that critical unauthenticated CVEs exist for this product family (CVE-2026-21643: SQLi; CVE-2026-35616: auth bypass), the information disclosed here helps an attacker prepare targeted exploitation.
+3. **CVE chaining context:** FortiClient EMS 7.4.x has critical unauthenticated CVEs (CVE-2026-21643: SQLi; CVE-2026-35616: auth bypass). The unauthenticated data from these endpoints directly aids an attacker preparing exploitation: knowing the auth type, permission model, and system architecture before attempting a CVE exploit increases the probability of success.
+
+4. **Scope of compromise:** A successfully compromised EMS would allow reading/modifying security policies for all Vinted employee devices, disabling endpoint security controls, and exfiltrating device inventory. This is high-impact for a corporate security tool.
 
 ---
 
