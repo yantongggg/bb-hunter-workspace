@@ -1,0 +1,85 @@
+{
+  "id": "RECON-004",
+  "title": "Extended surface discovery: vintedgo.com + it.vinted.com subdomains (2026-11-20)",
+  "category": "recon",
+  "status": "confirmed",
+  "date": "2026-11-20",
+  "source": "CT log queries via crt.sh for *.vintedgo.com and *.it.vinted.com",
+  "targets": [
+    {
+      "host": "partners.vintedgo.com",
+      "tech": "F5 BIG-IP (snow_adc), ServiceNow",
+      "status": "confirmed-live",
+      "summary": "Production Carrier Portal (ServiceNow CSM). Requires Registration Code to self-register. All REST APIs return 401. The /api/now/sp/page endpoint accessible unauthenticated (returns guest user record + public page metadata). Same security posture as test-escalations.vintedgo.com.",
+      "notable": "Registration form at ?id=csm_registration is public=True; invite-code (Registration Code field) prevents open registration. No exploitable unauthenticated access found."
+    },
+    {
+      "host": "escalations.vintedgo.com",
+      "tech": "F5 BIG-IP (snow_adc), ServiceNow",
+      "status": "confirmed-live",
+      "summary": "Production Customer Support Portal (ServiceNow CSM). Same structure as test-escalations.vintedgo.com. All REST APIs 401. CSM index page public. Deeper testing requires Vinted customer account for IDOR testing.",
+      "notable": "BIGipServerpool_vintedgo cookie reveals internal F5 pool name."
+    },
+    {
+      "host": "logistics.vintedgo.com",
+      "tech": "Framer (website builder)",
+      "status": "confirmed-live",
+      "summary": "Vinted Go Partnerships marketing page. No API or backend access.",
+      "notable": null
+    },
+    {
+      "host": "qnrs-sandbox.vintedgo.com",
+      "tech": "Next.js (Endatix Hub sandbox)",
+      "status": "confirmed-live",
+      "summary": "Sandbox version of qnrs.vintedgo.com (Endatix forms platform). Same security posture as production: /api/health (200), /api/auth/providers (200, same endatix provider), all form endpoints require auth.",
+      "notable": null
+    },
+    {
+      "host": "verification.vintedgo.com",
+      "tech": "CloudFront + S3",
+      "status": "confirmed-live",
+      "summary": "CloudFront distribution (d38dkgktfeyg87.cloudfront.net) backed by private S3 bucket. Direct root returns XML 403 AccessDenied from S3 origin. No public data accessible.",
+      "notable": null
+    },
+    {
+      "host": "verification-sandbox.vintedgo.com",
+      "tech": "CloudFront",
+      "status": "confirmed-live",
+      "summary": "CloudFront distribution (d1ek6p9pclxsiw.cloudfront.net). Same private pattern as verification.vintedgo.com.",
+      "notable": null
+    },
+    {
+      "host": "share.vintedgo.com",
+      "tech": "Extole (referral marketing platform)",
+      "status": "confirmed-live",
+      "summary": "Vinted Go Referral Program landing page hosted on Extole. Sets extole_domain_token cookie (domain: .vintedgo.com). CORS properly restricted. Extole is a third-party platform - any vulnerabilities would be Extole's scope.",
+      "notable": null
+    },
+    {
+      "host": "1pass-scim.it.vinted.com",
+      "tech": "1Password SCIM bridge",
+      "status": "confirmed-live",
+      "summary": "1Password SCIM bridge admin panel. Internet-accessible. Admin UI at /app/login requires Bearer token. SCIM discovery endpoints (/ServiceProviderConfig, /Schemas, /ResourceTypes) unauthenticated per SCIM spec. Data endpoints (/Users, /Groups) require auth. See INFODIS-003.",
+      "notable": "FINDING documented as INFODIS-003: internet-exposed admin panel for critical password management infrastructure"
+    },
+    {
+      "host": "badger.it.vinted.com",
+      "tech": "Yopass (custom fork)",
+      "status": "confirmed-live",
+      "summary": "Internal Yopass secret sharing service. CORS-001 confirmed. See CORS-001 case.",
+      "notable": "FINDING confirmed as CORS-001"
+    },
+    {
+      "host": "DNS-dead hosts (no A record)",
+      "list": ["storybook.vintedgo.com", "accounts.vintedgo.com", "enterprise.vintedgo.com", "design.vintedgo.com", "dev-escalations.vintedgo.com", "dev-partners.vintedgo.com", "widgets.vintedgo.com", "integrations.vintedgo.com", "integrations-sandbox.vintedgo.com", "tmp.integrations.vintedgo.com", "tmp.integrations-sandbox.vintedgo.com", "fintools.it.vinted.com", "hackathon.it.vinted.com", "it.vinted.com", "oktapreview.it.vinted.com", "schedule.it.vinted.com"],
+      "status": "inactive",
+      "summary": "Have TLS certificates in CT logs but DNS does not resolve. Inactive/decommissioned hosts."
+    }
+  ],
+  "recommendations": [
+    "Prioritize INFODIS-003 (1Password SCIM bridge) for submission - critical identity infrastructure",
+    "CORS-001 (Yopass) confirmed and ready to submit - CAUTION: possible duplicate with Oct 8 'Encryption Service' P2",
+    "Register cici@bugcrowdninja.com on vinted.com to enable deeper testing on escalations, partners, and customers portals",
+    "Test escalations.vintedgo.com and partners.vintedgo.com for IDOR after account registration"
+  ]
+}
