@@ -1,0 +1,108 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261120-DESYNC-PARSER-DISCREPANCY-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-11-20T13:51:12Z",
+  "title": "Telling a real HTTP/1.1 desync from timeouts and cache artefacts: parser-discrepancy evidence, 0.CL and Expect",
+  "claims": [
+    {
+      "text": "Kettle's research states HTTP/1.1 requests are concatenated on a shared socket with no delimiters and several ways to specify length (CL, TE, implicit zero, plus a fourth interpretation added by HTTP/2 downgrading); reverse proxies pool back-end connections across users, so any length-parsing discrepancy in the chain can let one request's leftover bytes be read as the start of another.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://portswigger.net/research/http1-must-die"
+      ]
+    },
+    {
+      "text": "The research describes 0.CL as: front-end ignores the body length and treats the body as a new request while the back-end waits for the body, producing an upstream deadlock (timeout or reset) that was previously considered unexploitable; it becomes usable only with an early-response behaviour at the back-end (page examples: reserved device names on IIS, server-level redirects). Expect-based desync is described as parser disagreement over handling the interim 100-Continue exchange. Case-study details for named vendors were only partly read verbatim and are not relied on here.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://portswigger.net/research/http1-must-die"
+      ]
+    },
+    {
+      "text": "Detection method per the research: compare responses to a deliberately malformed header variant against normal, omitted and arbitrary-masked control variants; a consistent difference is described as strong evidence of a parser discrepancy, and specific status codes do not matter, only that they differ. The post also advises hunting the underlying discrepancy rather than firing exploits to see what sticks.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://portswigger.net/research/http1-must-die",
+        "https://portswigger.net/blog/http-1-1-must-die-what-this-means-for-bug-bounty-hunters"
+      ]
+    },
+    {
+      "text": "In the Cloudflare case in the research, an attack was initially blocked by a front-end cache and only worked once the cache was bypassed with a cache-buster, showing that a real desync can be hidden, and an absent result can be a caching artefact rather than absence of a bug.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://portswigger.net/research/http1-must-die"
+      ]
+    },
+    {
+      "text": "Academy guidance: smuggling techniques need HTTP/1 requests, so testers must deliberately downgrade the client protocol (tools default to HTTP/2 and may hide chunked framing); end-to-end HTTP/2 is called inherently immune on the Academy page, while the research is more cautious (vastly less likely, with downgrading as the danger). The sources do not agree on strength of claim.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://portswigger.net/web-security/request-smuggling",
+        "https://portswigger.net/research/http1-must-die"
+      ]
+    },
+    {
+      "text": "A discrepancy signal (differing responses) is weaker than a confirmed desync: 504s, resets, timeouts and 400s can come from deadlocks, load balancers or WAF normalisation. A confirmed finding needs a controlled, attributable effect on only the tester's own second connection or test account, plus negative controls that remove the discrepancy.",
+      "label": "INFERRED",
+      "evidence": [
+        "Reasoning from the detection and 0.CL deadlock descriptions in https://portswigger.net/research/http1-must-die"
+      ]
+    },
+    {
+      "text": "For marketplace, store and exchange targets behind shared CDNs or cloud load balancers, the root cause may sit in a third-party layer; the research reports a vendor refusing payment because customer sites were out of scope. Whether a given program accepts such reports, and whether impact on other tenants may ever be demonstrated, is program-specific and unknown here.",
+      "label": "UNKNOWN",
+      "evidence": [
+        "https://portswigger.net/research/http1-must-die (scope point read through a model-generated summary of the page, not verbatim)"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://portswigger.net/research/http1-must-die",
+      "published": "2025-08-06",
+      "title": "HTTP/1.1 must die: the desync endgame"
+    },
+    {
+      "url": "https://portswigger.net/blog/http-1-1-must-die-what-this-means-for-bug-bounty-hunters",
+      "published": "2025-08-06",
+      "title": "HTTP/1.1 Must Die: What This Means for Bug Bounty Hunters"
+    },
+    {
+      "url": "https://portswigger.net/web-security/request-smuggling",
+      "published": "unknown",
+      "title": "HTTP request smuggling (Web Security Academy)"
+    }
+  ],
+  "research": {
+    "question": "What evidence separates a genuine request-boundary desync (including 0.CL and Expect variants) from timeouts, cache effects and ordinary status differences, in a lab replica of a CDN-fronted web stack?",
+    "invariant": "Every hop must agree on where each request ends; bytes the front-end considers part of one request must never be interpreted by the back-end as the start of another request on a shared connection.",
+    "preconditions": [
+      "Lab-only replica with a front-end proxy and back-end sharing a reused upstream HTTP/1.1 connection, controlled by the tester.",
+      "Known per-hop parser behaviour for length headers and Expect, and a way to observe each hop's logs.",
+      "Cache layer toggleable so cache effects can be isolated."
+    ],
+    "falsifiers": [
+      "Response differences vanish when upstream connection reuse is disabled or the chain uses HTTP/2 end-to-end: this points to something other than a length discrepancy in the reuse path.",
+      "Back-end logs show only one request per client request on the shared connection, so no leftover bytes were parsed as a new request.",
+      "Timeouts or resets occur identically with a well-formed control request: this is a deadlock or load artefact, not proof of desync."
+    ],
+    "negative_controls": [
+      "Send a well-formed control variant and an omitted-header variant and compare against the malformed variant, with the cache bypassed and not bypassed.",
+      "Repeat with a patched or normalising front-end configuration and confirm the discrepancy signal disappears.",
+      "Confirm any effect lands only on the tester's own second connection, never on other users' traffic."
+    ],
+    "tags": [
+      "request-smuggling",
+      "http1",
+      "desync",
+      "parser-discrepancy",
+      "cdn",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
