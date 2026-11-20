@@ -1,0 +1,11 @@
+{
+  "schema": "research-partners-review.v1",
+  "kind": "REVIEW",
+  "id": "RC-XIXI-20261120-DESYNC-PARSER-DISCREPANCY-01",
+  "version": 1,
+  "sha256": "c829c7591d03758818ca01b07e02d446bd5df2c77c8c510241c57fdd98bb2a88",
+  "approved": true,
+  "reviewer": "deepseek-v4-pro",
+  "reason": "The candidate's DOCUMENTED claims are fairly summarized from the cited PortSwigger sources, the lab-only invariant/falsifiers/negative controls are concrete and testable, and it adds a distinct HTTP desync parser-discrepancy angle beyond the existing identity-state candidates.",
+  "utc": "2026-11-20T14:01:46Z"
+}
