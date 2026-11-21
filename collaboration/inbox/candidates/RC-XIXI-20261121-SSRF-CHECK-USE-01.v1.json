@@ -1,0 +1,149 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261121-SSRF-CHECK-USE-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-11-21T01:00:05Z",
+  "title": "SSRF guards that check one URL and fetch another: DNS re-resolution, redirects and server-supplied follow-up URLs",
+  "claims": [
+    {
+      "label": "DOCUMENTED",
+      "text": "Flyto2 Core's SSRF guard resolved the hostname, checked the IP against private ranges, then returned the hostname URL and discarded the IP; the HTTP client resolved the name a second time at connect. The advisory rates exploitation as high complexity because it needs attacker-controlled DNS with a very low TTL and a won race. The fix is to resolve once, validate every returned address and connect to the pinned address.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-pfg2-w999-497v",
+        "https://github.com/advisories/GHSA-6pm8-6f34-9v3g"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "In the same product, http.paginate validated only the initial URL and then followed server-supplied next-page targets (Link header, cursor) without revalidation, which the advisory describes as second-order SSRF with the internal response aggregated into returned items. The fix runs every follow-up URL through the guard inside the loop.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-2mr3-rxrq-238c"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Bolt CMS had a URL-safety guard on its upload-from-URL and embed endpoints that validated only the submitted URL; the fetch then followed redirects to destinations that were never rechecked, reaching internal and metadata addresses. A separate advisory covers the same endpoints having no internal-target protection at all, so guard absent and guard incomplete are distinct findings. Both required an authenticated backend user.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-3xjf-9q55-vxw4",
+        "https://github.com/advisories/GHSA-2535-j2pq-qq4r"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The OWASP SSRF Prevention Cheat Sheet states domain allowlisting alone does not stop DNS rebinding; the client must connect only to the validated addresses (preserving hostname for Host, SNI and certificate checks), the same policy must apply to retries and fallbacks, redirect following should be disabled, and DNS monitoring is detection rather than enforcement.",
+      "evidence": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The same check-versus-use shape appears outside SSRF in Fabio: ACL and auth were attached to the route chosen from the raw path, while the backend normalized the path, so dot-segment or double-slash variants matched a less restrictive fallback route. It needed a fallback route to the same backend to be reachable and was fixed by normalizing before route lookup.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-4hrh-34w3-5ww8"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "Common invariant across these cases: the network destination that is authorized must be the destination actually connected to, for every hop (initial URL, each redirect, each server-supplied follow-up URL, each retry). A hunter can model any URL-fetching feature as a check point and one or more use points, then ask which inputs reach a use point without passing the check.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-pfg2-w999-497v",
+        "https://github.com/advisories/GHSA-2mr3-rxrq-238c",
+        "https://github.com/advisories/GHSA-3xjf-9q55-vxw4",
+        "https://github.com/advisories/GHSA-4hrh-34w3-5ww8"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "A blind or timing-only signal is weak evidence for these bugs. Rebinding is probabilistic and many targets sit behind an egress proxy, resolver cache or minimum TTL that removes the race; redirect and pagination cases are deterministic and give clearer evidence. A real finding needs an attacker-controlled out-of-band destination that records the connecting source and a control showing the guard blocks the same destination when supplied directly.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-pfg2-w999-497v",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+      ]
+    },
+    {
+      "label": "UNKNOWN",
+      "text": "Whether any program in the pocket (cloud storage, gaming store, exchange, marketplaces) has a server-side URL fetcher with these gaps is unknown; these advisories concern self-hosted OSS and no inference about the pocket hosts is made. Several advisory pages also contain internally inconsistent version or severity details.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-pfg2-w999-497v",
+        "https://github.com/advisories/GHSA-25qc-m4pw-2w8r"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/advisories/GHSA-pfg2-w999-497v",
+      "published": "2026-07-11",
+      "title": "Flyto2 Core: SSRF guard validates the resolved IP but connects by hostname, allowing DNS-rebinding TOCTOU"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-6pm8-6f34-9v3g",
+      "published": "2026-07-11",
+      "title": "Flyto2 Core: SSRF guard bypass via DNS rebinding (validate_url_ssrf resolves-then-connects without pinning)"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-2mr3-rxrq-238c",
+      "published": "2026-07-11",
+      "title": "Flyto2 Core: http.paginate follows server-supplied next-page URLs without SSRF revalidation"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-3xjf-9q55-vxw4",
+      "published": "2026-07-12",
+      "title": "Bolt: Prevent SSRF due to unchecked followed redirects"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-2535-j2pq-qq4r",
+      "published": "2026-07-12",
+      "title": "Bolt: SSRF in URL-upload and embed endpoints"
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "published": "unknown",
+      "title": "OWASP SSRF Prevention Cheat Sheet"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-4hrh-34w3-5ww8",
+      "published": "2026-08-09",
+      "title": "Fabio: Access-control bypass through unnormalized request paths"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-25qc-m4pw-2w8r",
+      "published": "2026-11-10",
+      "title": "Budibase: Unauthenticated global-admin creation via tenant-confusion bypass of the one-time init guard"
+    }
+  ],
+  "research": {
+    "question": "Where do server-side URL fetch features separate the authorization check from the actual connection, and how can a tester tell a real check/use gap from egress filtering, caching or a blocked-by-design response?",
+    "invariant": "Every network destination actually connected to (initial URL, each redirect hop, each server-supplied follow-up URL, each retry) is the same address that was validated under the same policy.",
+    "preconditions": [
+      "The feature fetches a URL that a user or a remote server controls",
+      "A validation step exists that is separate from the HTTP client that performs the fetch",
+      "The client re-resolves names, follows redirects, or follows URLs embedded in remote responses",
+      "Testing is limited to a lab or an in-scope target with an attacker-controlled out-of-band listener"
+    ],
+    "falsifiers": [
+      "The client connects to the validated IP (pinned resolver) so a changed DNS answer has no effect",
+      "Redirect following is disabled or every hop is revalidated with the same policy",
+      "An egress proxy or network policy blocks internal destinations regardless of application checks",
+      "Follow-up URLs from responses are ignored or restricted to the original host and allowlist"
+    ],
+    "negative_controls": [
+      "Supply the disallowed destination directly and confirm the guard rejects it, so a bypass is relative to a working guard",
+      "Use an allowed destination that returns a normal response with no redirect or embedded URL and confirm no extra connection occurs",
+      "Repeat with a stable resolution (no changing DNS answer) and confirm no internal connection, to separate rebinding from caching or misconfiguration",
+      "Compare an unauthenticated or lower-role caller to confirm the feature is actually reachable by the role claimed"
+    ],
+    "tags": [
+      "ssrf",
+      "dns-rebinding",
+      "redirect",
+      "toctou",
+      "second-order",
+      "check-use-gap",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
