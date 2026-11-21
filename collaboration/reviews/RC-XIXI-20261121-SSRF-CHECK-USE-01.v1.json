@@ -1,0 +1,11 @@
+{
+  "schema": "research-partners-review.v1",
+  "kind": "REVIEW",
+  "id": "RC-XIXI-20261121-SSRF-CHECK-USE-01",
+  "version": 1,
+  "sha256": "2602fcddfb7abb1119322d2874c507b47c969c4965907610c9f3e9eaf3e68d5b",
+  "approved": true,
+  "reviewer": "deepseek-v4-pro",
+  "reason": "The claims are honestly labeled and aligned with the cited public advisories/OWASP guidance; the invariant, falsifiers, and negative controls are concrete, lab-safe, and testable, and the candidate adds a distinct SSRF check/use-gap focus beyond the existing identity/state/desync candidates.",
+  "utc": "2026-11-21T01:02:58Z"
+}
