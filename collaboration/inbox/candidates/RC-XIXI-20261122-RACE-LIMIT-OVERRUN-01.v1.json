@@ -1,0 +1,129 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261122-RACE-LIMIT-OVERRUN-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-11-22T01:00:05Z",
+  "title": "Telling a real limit-overrun race from serialization, jitter and cached responses: sub-states, single-packet limits and non-atomic single-use counters",
+  "claims": [
+    {
+      "label": "DOCUMENTED",
+      "text": "PortSwigger's research frames web races as hidden sub-states (often around 1 ms) that a request enters and leaves, and gives a Predict/Probe/Prove method: pick security-relevant objects written by several endpoints, benchmark sequential behaviour first, treat any deviation from the benchmark as a clue, then reduce to the smallest reproducing set.",
+      "evidence": [
+        "https://portswigger.net/research/smashing-the-state-machine",
+        "https://portswigger.net/web-security/race-conditions"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Network jitter can push requests outside a window of a few milliseconds; the single-packet attack removes it by withholding the final fragment of each HTTP/2 request and releasing them in one TCP packet. It needs HTTP/2, the server must process requests concurrently, and the practical size limit is about 20-30 requests; HTTP/1.1 pipelining is processed in order.",
+      "evidence": [
+        "https://portswigger.net/research/the-single-packet-attack-making-remote-race-conditions-local"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Serialization can mask a real race: PHP's native session handler processes one request per session at a time, so apparently serialized requests should be retried with distinct sessions before concluding the endpoint is safe. Client-side delays split the packet batch, and server-side delay (not client delay) is the suggested remedy; connection warming handles a slow first request.",
+      "evidence": [
+        "https://portswigger.net/web-security/race-conditions",
+        "https://portswigger.net/research/smashing-the-state-machine"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Flatt Security (Aug 2024) extends synchronisation beyond ~30 requests using IP-fragmented TCP segments and withholding the first-sequence segment so the server releases all buffered requests at once. It requires one HTTP/2 connection (bounded by SETTINGS_MAX_CONCURRENT_STREAMS, with defaults such as Apache 100, Nginx 128, Go 250), was demonstrated in plaintext HTTP/2 against a lab server, and is sensitive to TCP window updates.",
+      "evidence": [
+        "https://flatt.tech/research/posts/beyond-the-limit-expanding-single-packet-race-condition-with-first-sequence-sync"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "A recent real root cause of limit overrun: the atomic-server advisory (GHSA-pfwx-xjp4-qxcj) lists a single-use invite counter that is decremented non-atomically alongside an inverted expiry check and an invite redeemable by anyone holding the URL. The advisory lists the identity-blind redemption as the main flaw; the non-atomic counter is a secondary one.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-pfwx-xjp4-qxcj"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "For single-use or capped resources (coupons, gift or store credit, withdrawal or transfer limits, invite and reset tokens, one-per-account claims), a real limit overrun is proven by the persisted end state (count of effects, balance delta, ledger rows) exceeding the cap, not by differing HTTP responses. Duplicate 200s can come from idempotent replay returning a stored response, and mixed 200/4xx can come from per-session locks or rate limiters.",
+      "evidence": [
+        "https://portswigger.net/web-security/race-conditions",
+        "reasoning from the cited sources"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "A check-then-act root cause predicts that overrun count scales with concurrency until a lock or atomic conditional update is hit; a flat small overrun regardless of concurrency suggests a different cause (for example a replica-lag read or cache) and should be classified separately. This is reasoning, not a documented result.",
+      "evidence": [
+        "reasoning from the cited sources"
+      ]
+    },
+    {
+      "label": "UNKNOWN",
+      "text": "How often production marketplace, game-store or exchange backends, which often sit behind CDNs and queues, expose a sufficiently synchronised window is not established by these sources; the cited demonstrations are lab servers or specific products, and the HTTPS/proxy-path viability of first-sequence sync was listed as future work.",
+      "evidence": [
+        "https://flatt.tech/research/posts/beyond-the-limit-expanding-single-packet-race-condition-with-first-sequence-sync"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://portswigger.net/research/smashing-the-state-machine",
+      "published": "2023-08-09",
+      "title": "Smashing the state machine: the true potential of web race conditions"
+    },
+    {
+      "url": "https://portswigger.net/research/the-single-packet-attack-making-remote-race-conditions-local",
+      "published": "2023-10-18",
+      "title": "The single-packet attack: making remote race-conditions local"
+    },
+    {
+      "url": "https://portswigger.net/web-security/race-conditions",
+      "published": "unknown",
+      "title": "PortSwigger Web Security Academy: Race conditions"
+    },
+    {
+      "url": "https://flatt.tech/research/posts/beyond-the-limit-expanding-single-packet-race-condition-with-first-sequence-sync",
+      "published": "2024-08-02",
+      "title": "Beyond the limit: Expanding single-packet race condition with First Sequence Sync"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-pfwx-xjp4-qxcj",
+      "published": "2026-07-06",
+      "title": "Atomic Server: Unauthenticated /setup invite grants write access to the entire Drive"
+    }
+  ],
+  "research": {
+    "question": "What minimum evidence separates a genuine check-then-act limit overrun from serialized requests, replayed idempotent responses, rate limiting and replica-lag effects?",
+    "invariant": "A resource with a cap of N must produce at most N persisted effects regardless of request concurrency, connection layout or session; the check and the decrement must be one atomic operation at the authoritative store.",
+    "preconditions": [
+      "The endpoint writes a security-relevant counter, balance or single-use token, and a sequential benchmark shows the cap being enforced.",
+      "Requests can be made to be processed concurrently (HTTP/2 single connection, or parallel connections with last-byte sync) and, for session-locked stacks, with distinct sessions.",
+      "An observable persisted end state (ledger, balance, object count) exists in an isolated lab or owned test account within program rules."
+    ],
+    "falsifiers": [
+      "Persisted effects never exceed the cap across repeated parallel runs with warmed connections and distinct sessions: no limit-overrun at this endpoint.",
+      "Duplicate success responses but a single persisted effect: idempotent replay or cached response, not an overrun.",
+      "Overrun appears only with one shared session and vanishes with distinct sessions or the reverse: the cause is session locking or sticky routing, not the business check.",
+      "Overrun size does not change with concurrency and tracks replica or cache staleness: classify as read-consistency, not a missing atomic guard."
+    ],
+    "negative_controls": [
+      "Sequential requests against the same cap, confirming it is enforced and recording the benchmark.",
+      "A control endpoint known to use an atomic conditional update, expecting zero overrun under the same parallel method.",
+      "Same parallel volume with distinct idempotency keys versus a repeated key, counting actual effects rather than responses.",
+      "Parallel requests from distinct identities against distinct objects, expecting no cross-object interference."
+    ],
+    "tags": [
+      "race-condition",
+      "limit-overrun",
+      "single-packet",
+      "http2",
+      "business-logic",
+      "idempotency",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
