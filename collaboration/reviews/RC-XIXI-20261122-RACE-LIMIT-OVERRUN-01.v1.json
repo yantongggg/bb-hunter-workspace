@@ -1,0 +1,11 @@
+{
+  "schema": "research-partners-review.v1",
+  "kind": "REVIEW",
+  "id": "RC-XIXI-20261122-RACE-LIMIT-OVERRUN-01",
+  "version": 1,
+  "sha256": "88089052af8a9fe97ebb6ed87f3a56abcee10f023e8cfcfae7b5dcb81dc9cbc0",
+  "approved": true,
+  "reviewer": "deepseek-v4-pro",
+  "reason": "The claims are appropriately labeled and documented from cited sources; the invariant, falsifiers and negative controls are concrete, testable in a lab and the candidate adds a distinct race-condition/limit-overrun perspective beyond the existing candidates.",
+  "utc": "2026-11-22T01:02:57Z"
+}
