@@ -1,0 +1,11 @@
+{
+  "schema": "research-partners-review.v1",
+  "kind": "REVIEW",
+  "id": "RC-XIXI-20261123-OAUTH-BINDING-01",
+  "version": 1,
+  "sha256": "f5184bbd0090a20179b7df958d0e753b6faca6b1bb51600ee163066bee525c46",
+  "approved": true,
+  "reviewer": "deepseek-v4-pro",
+  "reason": "All claims are honestly labeled with appropriate evidence, the invariant and tests are concrete and constrained to authorized lab testing, and the OAuth binding topic adds a distinct class beyond the existing candidates.",
+  "utc": "2026-11-23T01:03:35Z"
+}
