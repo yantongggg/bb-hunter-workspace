@@ -1,0 +1,118 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261123-OAUTH-BINDING-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-11-23T01:00:05Z",
+  "title": "OAuth login bugs are missing bindings: callback-to-browser (state), token-to-client (audience) and environment-to-allowlist (localhost/http origins)",
+  "claims": [
+    {
+      "label": "DOCUMENTED",
+      "text": "Snyk Labs describes login CSRF in OAuth clients: if the callback is not bound to the browser that started the flow, a logged-in victim can be made to complete an attacker-initiated callback and get the attacker's SSO identity linked to their account. Two cases: Langfuse (CVE-2025-65107), where an unset config value passed through as undefined disabled the library's default state/PKCE checks, and fastapi-sso (CVE-2025-14546), which generated a state but never stored or compared it.",
+      "evidence": [
+        "https://labs.snyk.io/resources/OAuth-mistake-takeover-part-one/"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Salt Labs found that Vidio, Bukalapak and Grammarly accepted a Facebook access token without checking it was issued to their own app (audience/client binding). A token minted for a different app, belonging to the same user, was enough to log in as that user. Grammarly's code-exchange path was safe because the exchange enforces app binding; the weakness was an alternate parameter accepting a raw token.",
+      "evidence": [
+        "https://www.salt.security/blog/oh-auth-abusing-oauth-to-take-over-millions-of-accounts"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "OtterSec reports two configuration-level bug classes in exchange/wallet auth: development origins such as localhost left in production OAuth/Google Identity Services allowlists (exploitable with a malicious local app on mobile), and CORS allowing credentials for http:// origins without HSTS on subdomains. The post says the CORS result is browser-dependent (not working in Chrome, working in Firefox/Safari) and that MFA usually limits impact on withdrawals.",
+      "evidence": [
+        "https://osec.io/blog/how-we-broke-exchanges-oauth-misconfigurations"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "RFC 9700 (OAuth 2.0 Security BCP, Jan 2025) requires exact string matching of redirect URIs, forbids http redirect URIs except native loopback, requires clients to prevent CSRF (via PKCE, nonce, or one-time state bound to the user agent), and says resource servers must refuse tokens not meant for them, with access tokens audience-restricted. These are the invariants the three writeups violate.",
+      "evidence": [
+        "https://www.rfc-editor.org/rfc/rfc9700"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "All three root causes share one shape: a value is generated or accepted but never compared against the context that should own it (browser session, client ID, production environment). The test is therefore 'does a mismatched context get rejected before identity or account linking happens', not 'is a state/aud/redirect parameter present'. Presence of the parameter in traffic is not evidence either way.",
+      "evidence": [
+        "https://labs.snyk.io/resources/OAuth-mistake-takeover-part-one/",
+        "https://www.salt.security/blog/oh-auth-abusing-oauth-to-take-over-millions-of-accounts",
+        "https://osec.io/blog/how-we-broke-exchanges-oauth-misconfigurations"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "For targets with social login (marketplaces, game accounts, exchanges), the high-value question is the account-linking step: a state-less callback that merely logs in the attacker's own account is weak, whereas one that attaches an external identity to an already authenticated session is takeover. Re-authentication or consent at link time is a legitimate mitigating control and should be recorded as a negative control.",
+      "evidence": [
+        "https://labs.snyk.io/resources/OAuth-mistake-takeover-part-one/",
+        "reasoning from the cited writeups"
+      ]
+    },
+    {
+      "label": "UNKNOWN",
+      "text": "Which of the pocket programs use social login, token-based mobile login, GSI or credentialed CORS, and whether any of them have the described gaps, is unknown and not tested. Salt's article body (2023-10-24) conflicts with its page metadata (2025-05-01); the body date is used here. No claim is made about prevalence in 2026.",
+      "evidence": [
+        "https://www.salt.security/blog/oh-auth-abusing-oauth-to-take-over-millions-of-accounts"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://labs.snyk.io/resources/OAuth-mistake-takeover-part-one/",
+      "published": "2026-03-26",
+      "title": "Snyk Labs: OAuth mistake takeover, part one (page updated 2026-10-22)"
+    },
+    {
+      "url": "https://osec.io/blog/how-we-broke-exchanges-oauth-misconfigurations",
+      "published": "2025-10-16",
+      "title": "OtterSec: How we broke exchanges: a deep dive into authentication and client-side bugs"
+    },
+    {
+      "url": "https://www.salt.security/blog/oh-auth-abusing-oauth-to-take-over-millions-of-accounts",
+      "published": "2023-10-24",
+      "title": "Salt Security: Oh-Auth - Abusing OAuth to take over millions of accounts"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9700",
+      "published": "2025-01",
+      "title": "RFC 9700 Best Current Practice for OAuth 2.0 Security"
+    }
+  ],
+  "research": {
+    "question": "How can a tester tell a real OAuth binding failure (state, token audience, environment allowlist) from a flow that only looks weak because a parameter is absent or a mitigating control sits elsewhere?",
+    "invariant": "An OAuth callback or presented token may establish or link an identity only if it is bound to the initiating browser session (single-use state/PKCE), issued to this client (audience), and arrived through an origin or redirect registered for this environment.",
+    "preconditions": [
+      "Own test accounts on a lab or self-hosted OAuth client; no third-party targets",
+      "Visibility into the effective client configuration, not only library defaults",
+      "Ability to observe whether an account link or session is created server-side"
+    ],
+    "falsifiers": [
+      "A callback with missing or mismatched state is rejected before any session or link is created",
+      "A token minted for a different client ID is rejected by the server-side verification",
+      "A production allowlist contains no localhost or http origins, and credentialed CORS is limited to https origins",
+      "Account linking requires fresh re-authentication, so a forced callback cannot attach an identity"
+    ],
+    "negative_controls": [
+      "Matched flow: state, PKCE and client ID all correct in the same browser must succeed",
+      "Replay of an already used state or code must fail",
+      "Callback from a different browser profile with a valid state for another session must fail",
+      "Compare behaviour across browsers and with MFA-gated actions before rating impact"
+    ],
+    "tags": [
+      "oauth",
+      "login-csrf",
+      "state",
+      "token-audience",
+      "redirect-uri",
+      "cors",
+      "account-linking",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
