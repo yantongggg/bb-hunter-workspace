@@ -1,0 +1,141 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261124-TYPE-CONFUSION-AUTH-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-11-24T01:00:00Z",
+  "title": "Credentials that are the wrong type: how an empty JSON object became a login token (truthy check + object-as-query + cookie JSON parsing)",
+  "claims": [
+    {
+      "label": "DOCUMENTED",
+      "text": "Xen Orchestra (xo-server) accepted an empty JSON object as an authentication token. The vendor advisory dated 2026-11-10 describes a chain: REST cookie parsing turns a JSON-prefixed cookie value into an object, the REST authentication passes it to the token provider without requiring a string, the token collection treats an empty-object filter as unfiltered and returns its first token, and the request authenticates as that token's owner if the token is unexpired. The vendor states it is actively exploited and lists indicator patterns.",
+      "evidence": [
+        "https://docs.vates.tech/security-advisories/advisories/2026/vates-sa-2026-062",
+        "https://github.com/advisories/GHSA-2r3w-c2vx-fv5g"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The fix validates type at the trust boundary and stops forwarding caller-supplied objects: the token check changes from a truthiness test to a non-empty-string test, and the lookup is built only from validated id and user_id fields instead of passing the caller's object as the query. The GitHub advisory also contrasts a deprecated sign-in method that declared the token as a string with the current one that declared no params schema.",
+      "evidence": [
+        "https://github.com/vatesfr/xen-orchestra/pull/10748",
+        "https://github.com/vatesfr/xen-orchestra/commit/50166fe3a49c02069d35ba9046ca4a1f77f4e11d",
+        "https://github.com/advisories/GHSA-2r3w-c2vx-fv5g"
+      ]
+    },
+    {
+      "label": "OBSERVED",
+      "text": "The two advisory records disagree on version data: the GitHub advisory lists affected as <= 5.7.4 with patched 'None', while the vendor advisory says versions before XO 6.9.2 (stable) / 6.10.1 (latest), i.e. xo-server 5.211.2 / 5.213.1, contain the fix. A hunter or triager should treat the vendor advisory as the version authority and not infer 'unpatched' from the aggregator record.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-2r3w-c2vx-fv5g",
+        "https://docs.vates.tech/security-advisories/advisories/2026/vates-sa-2026-062"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The enabling primitives are ordinary and documented: cookie-parser exposes values prefixed with a JSON marker as the result of JSON.parse (objects and arrays can appear in the cookie map), and PortSwigger documents that in JSON bodies a nested object supplied where a string is expected can be interpreted by a document database as a query operator rather than a literal. cookie-parser's README gives no integrity guidance for such cookies; signing is a separate opt-in feature.",
+      "evidence": [
+        "https://github.com/expressjs/cookie-parser",
+        "https://portswigger.net/web-security/nosql-injection"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Per the GitHub advisory the attacker does not choose which token is returned by the unfiltered lookup, and if the first returned token is expired or its user deleted the request fails without trying another. So success depends on server state, not only on the request shape.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-2r3w-c2vx-fv5g"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "Generalised root cause: three individually reasonable behaviours composed into an auth bypass: (1) a transport layer that can produce non-string types from a field developers think of as a string, (2) a truthiness check used as 'credential present', and (3) a data layer that treats an object as a filter and an empty filter as match-all. Any one of the three being strict would have stopped it. The same shape should be searched for in other credential-like fields (session id, API key, reset token, OTP, invite code) and in other channels (JSON body, cookie, query-string bracket syntax).",
+      "evidence": [
+        "https://docs.vates.tech/security-advisories/advisories/2026/vates-sa-2026-062",
+        "https://github.com/expressjs/cookie-parser",
+        "https://portswigger.net/web-security/nosql-injection"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "Distinguishing real from false positive: a real bypass shows an authenticated identity or a protected resource attributable to a principal the tester did not authenticate as, and the effect disappears when the same field is a wrong string, an empty string, null, or a wrongly typed value on a control fixture with no tokens. A different error body, a 400 type-validation message, a 500, or a changed status alone is only evidence that the type reaches the code, not that it is accepted as a credential.",
+      "evidence": [
+        "https://portswigger.net/web-security/nosql-injection",
+        "https://docs.vates.tech/security-advisories/advisories/2026/vates-sa-2026-062"
+      ]
+    },
+    {
+      "label": "UNKNOWN",
+      "text": "Whether any specific product in a bug bounty scope uses a comparable stack (a JSON-cookie parser feeding a document-store filter) is unknown. This RC makes no claim that mainstream marketplace, exchange, game-account or cloud-storage products are affected; it is a pattern to test only in an authorised lab or in-scope with explicit rules.",
+      "evidence": [
+        "reasoning basis: sources describe one self-hosted product; no evidence about other targets"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://docs.vates.tech/security-advisories/advisories/2026/vates-sa-2026-062",
+      "published": "2026-11-10",
+      "title": "Vates VSA-2026-062: Empty-object login token"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-2r3w-c2vx-fv5g",
+      "published": "2026-11-20",
+      "title": "Xen Orchestra: Empty-object login token (GHSA-2r3w-c2vx-fv5g)"
+    },
+    {
+      "url": "https://github.com/vatesfr/xen-orchestra/pull/10748",
+      "published": "2026-11-10",
+      "title": "fix(xo-server): validate authentication token IDs (PR 10748)"
+    },
+    {
+      "url": "https://github.com/vatesfr/xen-orchestra/commit/50166fe3a49c02069d35ba9046ca4a1f77f4e11d",
+      "published": "2026-11-10",
+      "title": "xen-orchestra commit 50166fe: validate authentication token IDs"
+    },
+    {
+      "url": "https://github.com/expressjs/cookie-parser",
+      "published": "unknown",
+      "title": "expressjs/cookie-parser README (JSON cookies)"
+    },
+    {
+      "url": "https://portswigger.net/web-security/nosql-injection",
+      "published": "unknown",
+      "title": "PortSwigger Web Security Academy: NoSQL injection"
+    }
+  ],
+  "research": {
+    "question": "When a credential-bearing field can arrive as a non-string type (object, array, null, number) through JSON bodies, JSON-parsed cookies or bracket query syntax, how do you tell a genuine type-confusion authentication bypass from validation errors and ordinary failures?",
+    "invariant": "A credential presented to authentication must be a value of the declared type that identifies exactly one issued credential, and a missing or malformed credential must never degrade into a match-any lookup; the resolved principal must equal the principal that issued the credential.",
+    "preconditions": [
+      "The field is read from a channel that can yield structured values (JSON body, JSON-parsed cookie, framework bracket-style parameters) and no schema enforces a string type.",
+      "Authentication code uses presence/truthiness rather than a type-and-format check before a lookup.",
+      "The lookup layer accepts an object as a filter and treats an empty or partial filter as matching existing records.",
+      "At least one valid, unexpired credential exists in the store, because the lookup can only return what exists (fixture must seed one)."
+    ],
+    "falsifiers": [
+      "A strict string-type check or schema rejects the structured value before any lookup: the type reaches the edge but not the data layer.",
+      "The lookup is built from validated scalar fields only, so an object cannot become a filter.",
+      "Authentication still fails when the store holds valid tokens: no match-any behaviour.",
+      "Success appears only when the tester already holds valid credentials for the resolved principal (no confusion, just normal login)."
+    ],
+    "negative_controls": [
+      "Same request with an empty string, null, a wrong-length string and a wrong-typed scalar: all must be denied identically.",
+      "Fixture with zero stored credentials versus one seeded credential: a real match-any bug flips only when a credential exists; if both succeed, suspect a different bug such as anonymous access.",
+      "Fixture where the only stored credential is expired or belongs to a deleted user: denial is expected and does not disprove the bug class.",
+      "Compare against an unauthenticated request to a public route to make sure the observed 200 is not simply public data.",
+      "Capture the resolved principal and confirm it corresponds to the seeded credential's owner, not a default or anonymous identity."
+    ],
+    "tags": [
+      "authentication",
+      "type-confusion",
+      "json",
+      "cookies",
+      "nosql",
+      "session",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
