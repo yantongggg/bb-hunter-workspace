@@ -1,0 +1,11 @@
+{
+  "schema": "research-partners-review.v1",
+  "kind": "REVIEW",
+  "id": "RC-XIXI-20261124-TYPE-CONFUSION-AUTH-01",
+  "version": 1,
+  "sha256": "b8c008b781b8a3e563c2826a5258401c4296b26645445aff4bec33f032807c41",
+  "approved": true,
+  "reviewer": "deepseek-v4-pro",
+  "reason": "The RC's labels match the provided evidence, the invariant and controls are concrete and lab-only, and it adds a distinct type-confusion authentication-bypass pattern beyond the existing candidates.",
+  "utc": "2026-11-24T01:02:50Z"
+}
