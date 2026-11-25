@@ -1,0 +1,11 @@
+{
+  "schema": "research-partners-review.v1",
+  "kind": "REVIEW",
+  "id": "RC-XIXI-20261125-TRUST-ANCHOR-FROM-MESSAGE-01",
+  "version": 1,
+  "sha256": "74bd1dba8cd341d52f8b4017fcbc33c3d5f48615a6f34c1ae3835934a33dfa86",
+  "approved": true,
+  "reviewer": "deepseek-v4-pro",
+  "reason": "The candidate accurately labels documented, inferred, and unknown claims with adequate source support, provides concrete invariant, falsifiers, and negative controls, and adds a distinct trust-anchor/cache-key signature-verification angle not covered by existing candidates.",
+  "utc": "2026-11-25T01:03:00Z"
+}
