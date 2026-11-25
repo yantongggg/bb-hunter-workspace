@@ -1,0 +1,119 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261125-TRUST-ANCHOR-FROM-MESSAGE-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-11-25T01:00:03Z",
+  "title": "Signature checks that trust the message's own key: embedded certificate, jwk-header fallback and kid-only JWKS cache as three trust-anchor failures",
+  "claims": [
+    {
+      "label": "DOCUMENTED",
+      "text": "soapbar verify_envelope_bsp (fixed in 0.13.0, affects earlier versions) read the X.509 certificate from the message's own BinarySecurityToken, checked only its validity dates, then verified the signature against that same certificate, with no CA chain, allowlist or pinning. A pass therefore proved only that the signer supplied the certificate. The sibling function that pins a caller-supplied certificate was not affected.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-859w-52fx-hcm6"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Authlib <= 1.6.8 (fixed 1.6.9) fell back to the token's own jwk header when no verification key was supplied. The advisory states this is reachable when the app passes key=None or a key-resolver callable that returns None for an unknown or rotated kid, so the developer never wrote the unsafe call; the library's fallback created it. It is unauthenticated and the forged token raises no exception.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-wvwj-cvrp-7pv5"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Centrifugo (through 5.4.9) cached dynamically fetched JWKS keys keyed only by the JWT kid, not by issuer/JWKS endpoint. In a multi-issuer setup where two issuers publish the same kid, a key cached for issuer A can verify a token claimed for issuer B. Preconditions listed: multi-issuer dynamic JWKS, kid collision, attacker can obtain a valid token for one issuer, and that key is cached first. The page listed no fix at the time of reading.",
+      "evidence": [
+        "https://advisories.gitlab.com/golang/github.com/centrifugal/centrifugo/v5/CVE-2026-49998/"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "RFC 8725 requires that the application validate that keys used for JWT cryptographic operations belong to the issuer (section 3.8), that each key be used with exactly one algorithm (3.1), that the caller specify the allowed algorithms, and warns that blindly following jku/x5u URLs from the token can cause SSRF and should be limited to an allowlist (3.10). It does not name jwk or x5c headers explicitly.",
+      "evidence": [
+        "https://www.rfc-editor.org/rfc/rfc8725"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "The three advisories share one invariant: the key that verifies a signature must be selected from relying-party configuration, scoped to the claimed issuer/tenant, and never derived from data inside the message being verified. They differ in where the leak is: embedded certificate (SOAP/WS-Security, SAML-like), embedded jwk (JWS), and a cache namespace (JWKS). The same shape is worth checking in JWT, SAML, webhook-signature and signed-URL verifiers on exchanges, store/account SSO and marketplace integrations.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-859w-52fx-hcm6",
+        "https://github.com/advisories/GHSA-wvwj-cvrp-7pv5",
+        "https://advisories.gitlab.com/golang/github.com/centrifugal/centrifugo/v5/CVE-2026-49998/",
+        "reasoning basis: comparison of the three documented root causes"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "A black-box 'forged token accepted' result is only a finding if the token was signed with a key the server has no prior reason to trust and the accepted token yields authority; acceptance via a separate session, a disabled-signature test environment, a verify result ignored by the app, or a legitimately registered key is a false positive. For the cache variant the real indicator is cross-issuer acceptance only after the other issuer's key was cached, which a first-request-only test would miss.",
+      "evidence": [
+        "reasoning basis: preconditions stated in GHSA-wvwj-cvrp-7pv5 and CVE-2026-49998"
+      ]
+    },
+    {
+      "label": "UNKNOWN",
+      "text": "Whether any specific bug bounty target uses an affected library or an equivalent pattern is unknown; these are library advisories and no target was probed. Prevalence of embedded-key fallback in custom verifiers is unmeasured.",
+      "evidence": [
+        "reasoning basis: no target traffic was sent; sources are library advisories only"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/advisories/GHSA-859w-52fx-hcm6",
+      "published": "2026-11-24 (GitHub Advisory Database; maintainer advisory dated 2026-07-03)",
+      "title": "soapbar: verify_envelope_bsp accepts an unauthenticated embedded certificate"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-wvwj-cvrp-7pv5",
+      "published": "2026-03-16",
+      "title": "Authlib JWS JWK Header Injection: Signature Verification Bypass"
+    },
+    {
+      "url": "https://advisories.gitlab.com/golang/github.com/centrifugal/centrifugo/v5/CVE-2026-49998/",
+      "published": "2026-07-01",
+      "title": "Centrifugo's dynamic JWKS key cache keyed only by kid allows cross-issuer JWT authentication bypass"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc8725",
+      "published": "2020-02",
+      "title": "RFC 8725 JSON Web Token Best Current Practices"
+    }
+  ],
+  "research": {
+    "question": "How can a tester tell a signature verifier that trusts key material supplied by the message (embedded certificate, jwk header fallback, kid-only shared cache) from one that only accepts keys pinned per issuer?",
+    "invariant": "The verification key must come from relying-party trust configuration scoped to the claimed issuer and algorithm; nothing inside the message under verification, and no cache entry from another issuer, may select or supply it.",
+    "preconditions": [
+      "Embedded certificate/jwk variant: the verifier accepts a message with its own key material and either lacks a trust store or falls back to the header when the configured key lookup returns nothing.",
+      "Resolver-returns-None variant: the application's key resolver can return empty for unknown or rotated key IDs, and the library then reads the header key.",
+      "Cache variant: multiple issuers or tenants are configured with dynamic key fetching, key IDs can collide, and one issuer's key is already cached.",
+      "Test only on a self-owned lab verifier or an in-scope target with explicit permission, using keys you generated."
+    ],
+    "falsifiers": [
+      "A message signed by an unregistered self-generated key is rejected with a distinct trust/unknown-key error: the verifier does not trust embedded key material.",
+      "Acceptance is explained by a registered key, a test mode with signature checks disabled, or the app ignoring the verify result: not this root cause.",
+      "Cross-issuer acceptance never occurs even after the other issuer's key is cached and key IDs collide: the cache is namespaced per issuer.",
+      "A pinned-certificate or fixed-key verification path (as in the unaffected sibling function) rejects the same message: the weakness is confined to the embedded-key path."
+    ],
+    "negative_controls": [
+      "A correctly signed message from a registered issuer must be accepted, proving the path works.",
+      "The same message with a tampered body and the original signature must be rejected, proving signatures are actually verified.",
+      "An unregistered-key message with and without key ID matching a known one: compare the error to separate 'unknown key' from 'bad signature'.",
+      "For caches, request issuer B's token in a cold state and again after issuer A's key is cached; only a difference between the two is evidence of the namespace flaw."
+    ],
+    "tags": [
+      "jwt",
+      "jwks",
+      "saml-like",
+      "signature-verification",
+      "trust-anchor",
+      "authentication",
+      "cache-key",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
