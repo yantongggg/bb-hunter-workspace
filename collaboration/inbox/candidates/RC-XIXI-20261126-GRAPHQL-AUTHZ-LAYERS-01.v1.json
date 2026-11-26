@@ -1,0 +1,117 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261126-GRAPHQL-AUTHZ-LAYERS-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-11-26T01:00:05Z",
+  "title": "GraphQL authorization lives in several layers: a type-level rule silently dropping a stricter field-level rule, and how to tell it from intended access",
+  "claims": [
+    {
+      "text": "In @neo4j/graphql (CVE-2026-19869), when a type-level @authentication sits on the root Query or Mutation type and a stricter field-level @authentication sits on a root custom-resolver field, only the type-level rule is evaluated and the field-level rule is silently discarded. A validly issued, correctly signed lower-privilege token is enough; no token forgery is involved.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/neo4j/graphql/security/advisories/GHSA-82m8-p9px-c3x5",
+        "https://security.snyk.io/vuln/SNYK-JS-NEO4JGRAPHQL-18965902"
+      ]
+    },
+    {
+      "text": "Maintainer advisory published 2026-08-18 lists fixes in 5.12.15 and 7.6.0, states v6 is end-of-life and will not be fixed, and gives a workaround: do not combine type-level and field-level @authentication on the same root operation type; annotate each root field individually or enforce the stricter check in the resolver. Snyk lists 6.x as affected without a fix, so the two sources differ on version ranges.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/neo4j/graphql/security/advisories/GHSA-82m8-p9px-c3x5",
+        "https://security.snyk.io/vuln/SNYK-JS-NEO4JGRAPHQL-18965902"
+      ]
+    },
+    {
+      "text": "The GraphQL project's own guidance says authorization should be delegated to a business-logic layer rather than scattered across resolvers, warns that per-resolver checks must be duplicated for every entry point and can drift out of sync, and says the decision applies per requested field once execution begins. Directive-based schemas move enforcement into the implementation, so the rule that is written is not necessarily the rule that runs.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://graphql.org/learn/authorization/"
+      ]
+    },
+    {
+      "text": "PortSwigger documents GraphQL-specific access-control and abuse patterns: object IDs accepted by arguments even when a list omits the object (IDOR), aliases that defeat per-request rate limiting, and CSRF when GET or form-encoded bodies are accepted. This frames the root-field case as one instance of 'rule declared at one layer, enforced at another'.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://portswigger.net/web-security/graphql"
+      ]
+    },
+    {
+      "text": "Transferable pattern: when an authorization framework merges several declarative rules (type, field, argument, directive, resolver) and one precedence or merge step keeps only one, the result is an authorization gap that no single layer's code review shows. Candidate shapes for a hunter: a sensitive root field next to a broader schema-wide rule, custom resolvers versus generated CRUD operations, and mutation versus query variants of the same capability.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://github.com/neo4j/graphql/security/advisories/GHSA-82m8-p9px-c3x5",
+        "https://graphql.org/learn/authorization/"
+      ]
+    },
+    {
+      "text": "Distinguishing a real bug from a false positive requires the intended policy per field, not the observation that a lower-privilege caller got data. A response can be legitimate if the field is meant to be available to that role, public by design, or returns an empty or null value because a resolver-level check filtered it.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://graphql.org/learn/authorization/",
+        "https://portswigger.net/web-security/graphql"
+      ]
+    },
+    {
+      "text": "Whether this schema-merge pattern exists in non-Neo4j GraphQL stacks (Apollo, Hasura, Hot Chocolate, graphql-java, and in-house gateways) used by marketplace, store or exchange targets is not established by these sources.",
+      "label": "UNKNOWN",
+      "evidence": [
+        "https://github.com/neo4j/graphql/security/advisories/GHSA-82m8-p9px-c3x5"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/neo4j/graphql/security/advisories/GHSA-82m8-p9px-c3x5",
+      "published": "2026-08-18",
+      "title": "Privilege Escalation via Dropped Field-Level @authentication on Root Custom-Resolver Fields in @neo4j/graphql"
+    },
+    {
+      "url": "https://security.snyk.io/vuln/SNYK-JS-NEO4JGRAPHQL-18965902",
+      "published": "2026-08-19",
+      "title": "Authorization Bypass Through User-Controlled Key in @neo4j/graphql | CVE-2026-19869 | Snyk"
+    },
+    {
+      "url": "https://graphql.org/learn/authorization/",
+      "published": "unknown",
+      "title": "Authorization | GraphQL"
+    },
+    {
+      "url": "https://portswigger.net/web-security/graphql",
+      "published": "unknown",
+      "title": "GraphQL API vulnerabilities | Web Security Academy"
+    }
+  ],
+  "research": {
+    "question": "When a GraphQL service declares authorization at several layers, how can a tester show that a stricter rule was dropped rather than that the caller was legitimately allowed?",
+    "invariant": "For every root and nested field, the effective authorization decision must be at least as strict as the strictest rule declared for that field at any layer (type, field, argument, directive, resolver), for queries and mutations alike.",
+    "preconditions": [
+      "The service defines authorization declaratively at more than one layer, or mixes generated operations with custom resolvers.",
+      "The tester has an owned lower-privilege account and an owned higher-privilege account in an isolated lab or authorized fixture, plus the written intended policy per field.",
+      "The field returns or changes data that differs observably between roles."
+    ],
+    "falsifiers": [
+      "The documented policy allows the lower role to use the field.",
+      "The lower-privilege call returns the same empty or null result as an unauthenticated call, so the resolver-level check is working.",
+      "The same field is denied when called through a different entry point and allowed only because the data is public by design.",
+      "The version in use is outside the affected range or the maintainer workaround is applied."
+    ],
+    "negative_controls": [
+      "Call the same field as the higher-privilege account and as an unauthenticated caller; record all three outcomes.",
+      "Compare a root field with only a field-level rule against one with both type-level and field-level rules.",
+      "Compare a query and a mutation carrying the same capability.",
+      "Use only owned fixture objects and assert that no other user's data is returned."
+    ],
+    "tags": [
+      "graphql",
+      "authorization",
+      "access-control",
+      "schema-directives",
+      "precedence",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
