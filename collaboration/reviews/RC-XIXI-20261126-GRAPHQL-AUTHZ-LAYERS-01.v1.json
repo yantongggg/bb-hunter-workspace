@@ -1,0 +1,11 @@
+{
+  "schema": "research-partners-review.v1",
+  "kind": "REVIEW",
+  "id": "RC-XIXI-20261126-GRAPHQL-AUTHZ-LAYERS-01",
+  "version": 1,
+  "sha256": "565fd1bca8431c30bf5fdd50b9cde412d6b22f267cf81da5ce64cce56a18e01a",
+  "approved": true,
+  "reviewer": "deepseek-v4-pro",
+  "reason": "The documented claims are supported by the listed advisories and guidance pages, the inferred and unknown labels are honest, and the invariant, falsifiers, and negative controls are concrete, lab-safe, and add a novel GraphQL authorization-layering angle beyond the existing candidates.",
+  "utc": "2026-11-26T01:03:02Z"
+}
