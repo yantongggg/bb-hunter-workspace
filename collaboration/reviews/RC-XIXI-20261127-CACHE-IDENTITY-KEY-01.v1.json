@@ -1,0 +1,11 @@
+{
+  "schema": "research-partners-review.v1",
+  "kind": "REVIEW",
+  "id": "RC-XIXI-20261127-CACHE-IDENTITY-KEY-01",
+  "version": 1,
+  "sha256": "dc44cfa24324ff6c0291531e893a0c4b8d894dc45acb4a2f1e85e432cf81ce68",
+  "approved": false,
+  "reviewer": "deepseek-v4-pro",
+  "reason": "Several DOCUMENTED claims embed author inferences (e.g., claim 5's 'second, independent way' and claim 6's 'reusable way to separate') that are not supported by the cited sources, so the labels are not fully honest.",
+  "utc": "2026-11-27T01:03:53Z"
+}
