@@ -1,0 +1,130 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261127-CACHE-IDENTITY-KEY-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-11-27T01:00:04Z",
+  "title": "Private responses in shared caches: path/extension-rule cache deception versus Vary-based per-user caching failures, and how to tell a real cross-user leak from a cache hit on your own data",
+  "claims": [
+    {
+      "text": "PortSwigger describes web cache deception as caching of sensitive dynamic content caused by discrepancies between how the cache and the origin interpret a URL. Cache rules may be keyed on static extension, static directory prefix, exact file name, or custom criteria, and the discrepancy classes are path mapping, delimiter handling and normalization (decoding / dot-segment resolution).",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://portswigger.net/web-security/web-cache-deception"
+      ]
+    },
+    {
+      "text": "The same page gives the confirmation discipline: a cached response only matters if it contains the sensitive dynamic data of the base response; a response identical to the original may just be a redirect; a cache hit may come from a different rule than the one you suspect (extension rule vs directory rule); use a unique cache buster per probe; and test as a fresh unauthenticated session rather than the logged-in session that already knows the data.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://portswigger.net/web-security/web-cache-deception"
+      ]
+    },
+    {
+      "text": "Cloudflare's Cache Deception Armor does not cache a response when the URL file extension and the response Content-Type do not match, with listed exceptions (for example application/octet-stream is allowed regardless of extension). The page says an origin Cache-Control header or an Edge Cache TTL rule may override this protection and does not claim coverage beyond the extension/Content-Type mismatch. This shows that one cache defense addresses only one discrepancy class, so a hunter should not treat 'the CDN has deception protection' as proof of absence.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://developers.cloudflare.com/cache/cache-security/cache-deception-armor/"
+      ]
+    },
+    {
+      "text": "Hono's cache middleware skipped caching for Vary: *, Cache-Control private/no-store/no-cache and Set-Cookie, but not for Vary: Authorization or Vary: Cookie, so a per-user response could be cached and served to another user when the app relied on Vary alone. Advisory published 2026-05-06, fixed in 4.12.18, rated Moderate (CWE-524). Root cause: the cache key did not include the identity dimension that the app's own headers declared.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/honojs/hono/security/advisories/GHSA-p77w-8qqv-26rm"
+      ]
+    },
+    {
+      "text": "Netty's CORS handler used a replace-style set for the Vary header, so a backend-set Vary covering Authorization or Cookie was overwritten with Vary: Origin; a shared cache in front would then key on URL plus Origin only. Advisory GHSA-8c42-7qj2-3j46 published 2026-08-07, fixed in 4.2.17.Final and 4.1.137.Final, requires the CORS handler plus app-set Vary plus a caching proxy or CDN. It is a second, independent way to lose the identity dimension: a middleware layer rewrites a header after the application set it correctly.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/netty/netty/security/advisories/GHSA-8c42-7qj2-3j46"
+      ]
+    },
+    {
+      "text": "The 'Cached and Confused' study (USENIX Security 2020) tested cache deception at scale with two accounts per site, seeding the victim account with unique high-entropy markers and counting a finding only when the markers appeared in a response served to the attacker account. This two-account marker design is a reusable way to separate a genuine cross-user leak from a cache hit on one's own data. The abstract/HTML summary I could read does not let me verify its specific prevalence numbers, so none are relied on here.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://arxiv.org/abs/1912.10190"
+      ]
+    },
+    {
+      "text": "Both the URL-rule family (extension/prefix/delimiter) and the header-key family (Vary lost or ignored) reduce to one invariant: the cache key must contain every input that changed the response, especially the principal. For a hunter this suggests a two-axis test plan on authenticated GET endpoints that return personal data (account profile, order or store pages, API responses carrying tokens): vary the URL interpretation and vary the identity, and compare against a control. This is my synthesis, not a statement of any single source.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://portswigger.net/web-security/web-cache-deception",
+        "https://github.com/honojs/hono/security/advisories/GHSA-p77w-8qqv-26rm",
+        "https://github.com/netty/netty/security/advisories/GHSA-8c42-7qj2-3j46"
+      ]
+    },
+    {
+      "text": "Whether a given marketplace, storefront, cloud-storage web app or exchange front-end actually has a shared cache in front of personalised endpoints, which cache rules apply, and whether cached personal responses expose anything beyond what the viewer already may see is unknown for any specific target; it can only be established by authorised, in-scope testing with two accounts.",
+      "label": "UNKNOWN",
+      "evidence": [
+        "Reasoning basis: none of the cited sources describe any specific bug bounty target."
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://portswigger.net/web-security/web-cache-deception",
+      "published": "unknown",
+      "title": "PortSwigger Web Security Academy: Web cache deception"
+    },
+    {
+      "url": "https://developers.cloudflare.com/cache/cache-security/cache-deception-armor/",
+      "published": "unknown",
+      "title": "Cloudflare: Cache Deception Armor (page modified 2026-05-06)"
+    },
+    {
+      "url": "https://github.com/honojs/hono/security/advisories/GHSA-p77w-8qqv-26rm",
+      "published": "2026-05-06",
+      "title": "Hono: Cache Middleware ignores Vary: Authorization / Vary: Cookie leading to cross-user cache leakage"
+    },
+    {
+      "url": "https://github.com/netty/netty/security/advisories/GHSA-8c42-7qj2-3j46",
+      "published": "2026-08-07",
+      "title": "Netty: Cache Poisoning and Information Disclosure via CORS Vary Header Overwrite"
+    },
+    {
+      "url": "https://arxiv.org/abs/1912.10190",
+      "published": "2019-12-21",
+      "title": "Cached and Confused: Web Cache Deception in the Wild"
+    }
+  ],
+  "research": {
+    "question": "What evidence distinguishes a genuine cross-user exposure of private responses through a shared cache from a cache hit on the tester's own data, a redirect, or an intentionally public response, across both URL-rule discrepancies and lost-Vary/identity key failures?",
+    "invariant": "For any response whose content depends on the authenticated principal, the cache key (URL as interpreted by the cache, plus Vary dimensions) must include that principal, or the response must be uncacheable; a different principal must never receive it from the cache.",
+    "preconditions": [
+      "A shared cache (CDN, reverse proxy or framework cache middleware) sits between clients and the origin for the endpoint under test, and the endpoint returns principal-specific data on a cacheable method such as GET.",
+      "URL-rule family: the cache and origin disagree on how a path maps, where it ends, or how it normalises, and the cache has an extension, directory or file-name rule that the ambiguous path matches.",
+      "Header-key family: the application relies on Vary (Authorization, Cookie) for per-user separation without Cache-Control private/no-store, or a middleware layer rewrites or drops Vary after the app sets it.",
+      "Two accounts you own in an authorised lab or in-scope environment, with unique non-sensitive marker values in the first account's profile fields."
+    ],
+    "falsifiers": [
+      "The second principal (or a fresh unauthenticated session) receives a response that does not contain the first account's markers: no cross-user exposure, whatever the cache headers say.",
+      "A repeat request returns a hit only to the same session that produced it, or the Vary dimension demonstrably separates principals: the cache key includes identity and the invariant holds.",
+      "The matching response is a login redirect, a generic shell, or public data identical for all principals: not private-data exposure.",
+      "The origin sends no-store/private and the cache honours it, with no hit observed across repeated unique-key probes: the suspected cache rule does not apply to this endpoint."
+    ],
+    "negative_controls": [
+      "Use a unique cache buster per probe and a known-uncacheable control endpoint, so that a hit can be attributed to the tested rule rather than to a prior request.",
+      "Replace the ambiguous suffix with an arbitrary non-static one and compare: a hit only with the static-looking form supports an extension/prefix rule; a hit with both suggests a different rule or a broad default.",
+      "Request as the second account and as a cookie-less session, never reusing the first account's session, and look for the first account's markers only.",
+      "On the header-key side, compare responses with the app's own Vary present versus the same path behind the middleware or proxy layer that rewrites headers, in a lab replica; keep a control endpoint that sends Cache-Control private.",
+      "Do not use real user data or third-party accounts; stop at the first marker observation and record only headers and marker presence, never captured secrets."
+    ],
+    "tags": [
+      "web-cache-deception",
+      "cache-key",
+      "vary-header",
+      "cross-user-leak",
+      "access-control",
+      "cdn",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
