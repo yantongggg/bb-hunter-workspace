@@ -1,0 +1,11 @@
+{
+  "schema": "research-partners-review.v1",
+  "kind": "REVIEW",
+  "id": "RC-XIXI-20261128-SHARE-LINK-REVOCATION-01",
+  "version": 1,
+  "sha256": "9cb07837344a2ea9be5ec4ab791894d61cb32202797ce30c3b04d2c7398d07f4",
+  "approved": true,
+  "reviewer": "deepseek-v4-pro",
+  "reason": "The RC accurately labels claims with appropriate evidence, defines a concrete invariant and lab-only tests with falsifiers and negative controls, and adds a new share-link/signed-URL revocation topic beyond existing candidates.",
+  "utc": "2026-11-28T01:02:43Z"
+}
