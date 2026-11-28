@@ -1,0 +1,131 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261128-SHARE-LINK-REVOCATION-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-11-28T01:00:01Z",
+  "title": "Share links and presigned URLs as bearer capabilities: revocation, expiry and upload-policy enforcement gaps, and how to tell a real bug from intended replay",
+  "claims": [
+    {
+      "text": "File Browser (fixed in 2.63.1) created share links behind a Share permission check, but the public share download handler did not re-check the share owner's current Share/Download permissions, so links created by a user whose permissions were later revoked stayed usable by unauthenticated visitors. The advisory classes it as CWE-863 and as the same class as an earlier public-share download bypass.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/advisories/GHSA-v9w4-gm2x-6rvf"
+      ]
+    },
+    {
+      "text": "Vikunja (fixed in 2.3.0) built link-share authorization purely from JWT claims with no server-side lookup; a deleted or downgraded link share kept its original permission for up to the 72-hour token lifetime, whereas user tokens had short TTLs and server-side sessions that allowed revocation.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://advisories.gitlab.com/golang/code.vikunja.io/api/CVE-2026-35594/"
+      ]
+    },
+    {
+      "text": "Cloudreve v4 returned a context_hint on file listings; replaying it on the file/url and file/thumb routes restored cached share-navigator state and skipped the only step that re-checks share validity and password, so a former recipient could keep obtaining signed file URLs for known paths for about the 300 s hint TTL after the share was deleted or expired. The advisory describes it as a revocation/expiry bypass, not discovery of unknown contents; no fixed version was stated on the page read.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://advisories.gitlab.com/golang/github.com/cloudreve/cloudreve/v4/GHSA-vx2m-jpxr-xv7w/"
+      ]
+    },
+    {
+      "text": "RustFS (alpha.56 to alpha.82, fixed in alpha.83) accepted presigned POST uploads without parsing and enforcing the signed policy conditions (content-length-range, key starts-with, exact Content-Type), so the restrictions the signer intended were not applied to the actual upload.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/rustfs/rustfs/security/advisories/GHSA-w5fh-f8xh-5x3p",
+        "https://db.gcve.eu/vuln/CVE-2026-27607"
+      ]
+    },
+    {
+      "text": "Tigris describes SigV4 presigned URLs as intentional replay: no per-URL revocation short of disabling the signing key, unlimited use until expiry, and scope limited to one method/object. So an old presigned URL still working before its expiry is expected behaviour, not by itself a finding.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://www.tigrisdata.com/blog/presigned-urls-security-vuln"
+      ]
+    },
+    {
+      "text": "Common root cause across the four advisories: the grant (share row, issuing user's permission, signed token, policy) is checked at issuance, while a later use path (public handler, cached state, self-contained token, upload endpoint) trusts a snapshot or skips re-evaluation. This is a check-time versus use-time gap on authority rather than on a URL.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://github.com/advisories/GHSA-v9w4-gm2x-6rvf",
+        "https://advisories.gitlab.com/golang/code.vikunja.io/api/CVE-2026-35594/",
+        "https://advisories.gitlab.com/golang/github.com/cloudreve/cloudreve/v4/GHSA-vx2m-jpxr-xv7w/"
+      ]
+    },
+    {
+      "text": "A real finding needs the revocation event to have a documented or reasonably implied effect (owner deletes the share, admin removes the permission) and access to persist beyond any documented TTL or cache bound; continued access inside a stated bound, or to a URL signed by a still-valid key, is design. Cloud-storage and marketplace products with share links, signed download URLs and direct-to-storage uploads are the analogous surfaces, but whether any particular product has these gaps is unknown.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://www.tigrisdata.com/blog/presigned-urls-security-vuln",
+        "https://advisories.gitlab.com/golang/code.vikunja.io/api/CVE-2026-35594/"
+      ]
+    },
+    {
+      "text": "Whether any specific hosted product re-evaluates owner permissions, share state and upload policy on each use is UNKNOWN from public sources; it must be established on owned lab fixtures only.",
+      "label": "UNKNOWN",
+      "evidence": [
+        "reasoning basis: the cited advisories concern self-hostable open-source software, not any hosted bounty target"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/advisories/GHSA-v9w4-gm2x-6rvf",
+      "published": "2026-04-08",
+      "title": "File Browser share links remain accessible after Share/Download permissions are revoked"
+    },
+    {
+      "url": "https://advisories.gitlab.com/golang/code.vikunja.io/api/CVE-2026-35594/",
+      "published": "2026-04-10",
+      "title": "Vikunja CVE-2026-35594: link share JWTs not validated server-side"
+    },
+    {
+      "url": "https://advisories.gitlab.com/golang/github.com/cloudreve/cloudreve/v4/GHSA-vx2m-jpxr-xv7w/",
+      "published": "2026-08-24",
+      "title": "Cloudreve: Revoked share access still allows signed file URL generation via cached context_hint"
+    },
+    {
+      "url": "https://github.com/rustfs/rustfs/security/advisories/GHSA-w5fh-f8xh-5x3p",
+      "published": "2026-02-24",
+      "title": "RustFS: missing presigned POST policy validation"
+    },
+    {
+      "url": "https://www.tigrisdata.com/blog/presigned-urls-security-vuln",
+      "published": "2026-07-14",
+      "title": "Presigned URLs are technically a security vuln"
+    }
+  ],
+  "research": {
+    "question": "When a share link, signed URL or presigned upload keeps working after the owner revoked, deleted or restricted it, what evidence separates a real revocation/policy-enforcement bug from intended bearer-capability replay or a bounded cache/TTL?",
+    "invariant": "At each use of a capability, the server must evaluate current authority: the share still exists and is valid, the issuer still holds the permission, and any signed policy conditions are enforced against the actual request; any residual access must be bounded by a documented TTL or signing-key lifetime.",
+    "preconditions": [
+      "Owned lab fixtures only: an owner account, a recipient account or anonymous client, and a share or signed URL created and revoked by the owner.",
+      "Documented or observable revocation semantics (delete share, remove permission, expire) and any stated TTL, cache or token lifetime.",
+      "For uploads: a known signed policy with size, key-prefix and content-type conditions."
+    ],
+    "falsifiers": [
+      "Access ends immediately or within the documented TTL after revocation: no bug.",
+      "The URL is a SigV4-style presigned URL still within expiry and its signing key is still valid: intended replay.",
+      "Access persists only through a copy of data already downloaded before revocation: not a server enforcement gap.",
+      "The upload policy is rejected for violating requests: enforcement is present."
+    ],
+    "negative_controls": [
+      "Control share never revoked, to confirm the positive path works.",
+      "Same recipient before and after revocation, with the elapsed time measured against the documented TTL or hint lifetime.",
+      "Revoke the issuer's permission versus delete the share, and compare which one the use path honours.",
+      "For upload policy: one compliant request and requests violating each condition separately, checking whether anything is stored."
+    ],
+    "tags": [
+      "access-control",
+      "share-link",
+      "presigned-url",
+      "revocation",
+      "jwt",
+      "cloud-storage",
+      "file-upload",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
