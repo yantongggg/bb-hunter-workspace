@@ -1,0 +1,11 @@
+{
+  "schema": "research-partners-review.v1",
+  "kind": "REVIEW",
+  "id": "RC-XIXI-20261129-ACCOUNT-RECOVERY-ORDERING-01",
+  "version": 1,
+  "sha256": "ae997972f74b6b025e3ba9d4aeaeba93b430a1f0dc8b33037a9ee632ce844238",
+  "approved": true,
+  "reviewer": "deepseek-v4-pro",
+  "reason": "The candidate's labels are honest for the cited sources, the invariant and falsifiers are concrete and testable in a lab, it avoids real targets and payloads, and it adds account-recovery and pre-hijacking coverage beyond the listed existing candidates.",
+  "utc": "2026-11-29T01:02:47Z"
+}
