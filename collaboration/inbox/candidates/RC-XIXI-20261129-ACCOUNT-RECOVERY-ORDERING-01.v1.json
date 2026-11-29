@@ -1,0 +1,133 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261129-ACCOUNT-RECOVERY-ORDERING-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-11-29T01:00:05Z",
+  "title": "Account recovery and pre-hijacking: step-ordering, token-to-user binding and surviving capabilities, and how to tell a real takeover path from a normal recovery flow",
+  "claims": [
+    {
+      "label": "DOCUMENTED",
+      "text": "Kudelski Security describes CVE-2026-18963 in Red Hat Build of Keycloak as a CWE-640 weak password recovery flaw: the root cause is a broken step-ordering constraint in the reset-credentials flow, where intermediate authentication-session state is trusted without enforcing that the email-verification step completed. The page lists a detection idea: password-update events not preceded by a verify-email or action-token event, to be correlated with legitimate resets.",
+      "evidence": [
+        "https://kudelskisecurity.com/research/cve-2026-18963---keycloak-credential-reset-authentication-bypass"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Safe Security attributes the Keycloak issue to two defects that are critical only in combination: a flow note recording that a screen was shown became a plain constant instead of an execution-scoped value, so it persisted across flow restarts; and the email step's action handler succeeded without checking that the action-token user matched the session user. The fix scopes the note and rejects a user mismatch. Safe Security is a vendor write-up and I did not cross-check it against the upstream Keycloak advisory.",
+      "evidence": [
+        "https://safe.security/?p=25579"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Sudhodanan and Paverd describe five pre-hijacking attacks that need only the victim's email address: classic-federated merge, unexpired session, trojan identifier, unexpired email change and non-verifying IdP. They attribute the general root cause to the service not verifying ownership of the identifier before allowing use of the account, which leaves a window of vulnerability.",
+      "evidence": [
+        "https://www.microsoft.com/en-us/msrc/blog/2022/05/pre-hijacking-attacks",
+        "https://arxiv.org/abs/2205.10174"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The MSRC mitigations map to specific invariants: on password reset, sign out other sessions, cancel pending email-change actions and surface or unlink extra identifiers; on account merge, require proof of control of both accounts; on email change, keep confirmation lifetimes short. Verifying the identifier before any further use is said to mitigate all five.",
+      "evidence": [
+        "https://www.microsoft.com/en-us/msrc/blog/2022/05/pre-hijacking-attacks"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The OWASP Forgot Password Cheat Sheet requires reset tokens to be linked to an individual user, single use and expiring; consistent responses and timing for existing and non-existing accounts; reset URLs built from an allowlisted domain rather than the Host header; no automatic login after reset; and, in its compromise-recovery section, invalidation of existing sessions and outstanding reset links. In the ordinary reset step it offers session invalidation as a user choice, so absence of invalidation alone is a weaker signal than the stricter section implies. The page shows no date.",
+      "evidence": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "Both the 2026 Keycloak bug and the 2022 pre-hijacking classes are the same shape as earlier RCs in this workspace: a state transition (reach the password-update step; confirm a pending change; merge identities) is authorized by something other than proof tied to the same user and the same flow instance. For hunters the testable question is whether each recovery step is bound to (user, flow instance, proof of mailbox control) and whether older capabilities die when recovery completes.",
+      "evidence": [
+        "https://safe.security/?p=25579",
+        "https://www.microsoft.com/en-us/msrc/blog/2022/05/pre-hijacking-attacks"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "On marketplace, gaming-account and exchange-style products, the pre-hijacking classes matter wherever there is both password signup and social login, or an unverified-email grace period before features unlock. This is reasoning about product shape, not a statement about any specific program, and nothing here was tested against a target.",
+      "evidence": [
+        "https://www.microsoft.com/en-us/msrc/blog/2022/05/pre-hijacking-attacks"
+      ]
+    },
+    {
+      "label": "UNKNOWN",
+      "text": "The exact Keycloak affected version ranges are inconsistent across the sources I read (the Safe Security table has an apparently inconsistent RHBK 24.x range, and the Kudelski page defers to Red Hat advisories I did not read). Whether any commonly deployed identity product other than Keycloak shares the state-scoping defect is unknown.",
+      "evidence": [
+        "https://safe.security/?p=25579",
+        "https://kudelskisecurity.com/research/cve-2026-18963---keycloak-credential-reset-authentication-bypass"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://kudelskisecurity.com/research/cve-2026-18963---keycloak-credential-reset-authentication-bypass",
+      "published": "2026-08-24",
+      "title": "CVE-2026-18963 - Keycloak credential reset authentication bypass (Kudelski Security)"
+    },
+    {
+      "url": "https://safe.security/?p=25579",
+      "published": "2026-11-04",
+      "title": "CVE-2026-18963 Inside the Keycloak Reset-Credentials Bypass and Pre-Auth Account Takeover (Safe Security)"
+    },
+    {
+      "url": "https://www.microsoft.com/en-us/msrc/blog/2022/05/pre-hijacking-attacks",
+      "published": "2022-05-23",
+      "title": "Pre-hijacking attacks (Microsoft MSRC)"
+    },
+    {
+      "url": "https://arxiv.org/abs/2205.10174",
+      "published": "2022-05-20",
+      "title": "Pre-hijacked accounts: An Empirical Study of Security Failures in User Account Creation on the Web"
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html",
+      "published": "unknown",
+      "title": "OWASP Forgot Password Cheat Sheet"
+    }
+  ],
+  "research": {
+    "question": "What evidence distinguishes a real account-recovery or pre-hijacking takeover path (a recovery step reachable without bound proof of mailbox control, or a pre-planted capability that survives recovery) from a normal, intended recovery flow?",
+    "invariant": "Every recovery or identity-change step must be authorized by proof bound to the same user and the same flow instance, and completing recovery must retire every capability created before it: sessions, pending email or phone changes, extra identifiers and outstanding reset tokens.",
+    "preconditions": [
+      "Step-ordering: a multi-step recovery flow keeps intermediate server-side state, and a later step (set password) can be requested after only some earlier steps completed. Establish with two owned test accounts which earlier step is the proof of mailbox control.",
+      "Token binding: an action token and the session's target user are separate values, so a token issued for one account could be presented in a flow targeting another. Use only owned accounts in a lab or self-hosted instance.",
+      "Pre-hijack: the product allows use of an account before the identifier is verified, or accepts email-based merging of password and federated accounts, or does not retire pending email-change links and extra identifiers when a password reset completes.",
+      "Product documentation or policy states whether sessions are meant to survive a reset, since the OWASP sheet treats that as a user choice in the ordinary reset step."
+    ],
+    "falsifiers": [
+      "The password-update step cannot be reached until the email-link step has completed for the same user and the same flow instance: the step-ordering hypothesis is falsified for that flow.",
+      "A token issued for account A is rejected when the flow targets account B: the token-binding hypothesis is falsified.",
+      "After a completed reset, the pre-planted session, pending email change, extra identifier and old reset link are all rejected: the surviving-capability hypothesis is falsified.",
+      "A reset that succeeds only after the owned mailbox link was followed is intended behaviour, not a bypass, regardless of how many redirects the flow involves.",
+      "Account merge requires proof of control of both accounts or a verified identity-provider email claim: the merge hypothesis is falsified."
+    ],
+    "negative_controls": [
+      "Run the same recovery flow on a fixture account that follows the emailed link normally, and confirm the audit trail shows a verify-email or action-token event before the password update; this is the baseline a bypass must differ from.",
+      "Repeat with a deliberately wrong action token or a token for a different owned account and confirm rejection, so a rejection is observed before any bypass claim.",
+      "Check a fresh browser context against a long-lived one, so a stale cookie or cached session is not mistaken for a recovery bypass.",
+      "For surviving capabilities, compare a pending change that was never planted against one that was, using separate owned accounts, so a pre-existing legitimate session is not counted as a finding.",
+      "Do not treat generic enumeration differences, rate-limit messages or reset emails that arrive late as takeover evidence; require an actual state change on an account you own."
+    ],
+    "tags": [
+      "account-recovery",
+      "password-reset",
+      "pre-hijacking",
+      "authentication",
+      "state-machine",
+      "token-binding",
+      "account-linking",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
