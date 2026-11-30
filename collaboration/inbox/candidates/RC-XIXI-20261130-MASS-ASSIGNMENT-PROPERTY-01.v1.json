@@ -1,0 +1,123 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261130-MASS-ASSIGNMENT-PROPERTY-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-11-30T01:00:01Z",
+  "title": "Writable properties are an authorization surface: self-service updates that bind role, admin flag or object id, and how to tell a real property-level write bug from an ignored or cosmetic field",
+  "claims": [
+    {
+      "label": "DOCUMENTED",
+      "text": "OWASP API3:2023 (Broken Object Property Level Authorization) states that APIs accept client writes to properties the caller should not change, and that the control missing is per-property authorization; it recommends not auto-binding client input to internal objects and allowing changes only to properties the client is meant to update.",
+      "evidence": [
+        "https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Neko (CVE-2026-39386, published 2026-04-21): an authenticated low-privilege user could set an administrator flag through the profile update API because the privilege field was bound from client input; fixed in 3.0.11 and 3.1.2. The write was to the caller's own object, so there was no cross-user element at all.",
+      "evidence": [
+        "https://dev.to/cverports/cve-2026-39386-cve-2026-39386-mass-assignment-privilege-escalation-in-neko-webrtc-browser-1d4e"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "REBUILD (advisory dated 2026-11-16): a low-privilege user can change their own roleId through generic record-save endpoints; a field-level updatable=false restriction was not enforced on the generic save path. The advisory links code at the record creator and user service, and lists no fixed version.",
+      "evidence": [
+        "https://www.vulncheck.com/advisories/rebuild-3.5.0-through-4.5.4-privilege-escalation-via-roleid-mass-assignment"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Craft CMS (CVE-2026-50281, 2026-07-02, fixed in 5.9.21): in the bulk-duplicate action an unfiltered newAttributes parameter could carry an id, overriding the routine's own id reset, so a user allowed only to duplicate their own entries overwrote an existing entry owned by someone else. The bug is a client value taking precedence over a server-set default, and it turns a create-like action into an update of another object.",
+      "evidence": [
+        "https://advisories.gitlab.com/composer/craftcms/cms/CVE-2026-50281/"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "The three advisories share one root cause: a generic bind/save layer (profile update, generic entity save, bulk duplicate) is shared by many callers, and field-level metadata or allow-lists are enforced in the UI or in a specific service rather than in the shared write path. So a bug hunter should look for generic or multi-purpose write endpoints and for schema flags such as read-only, not at a single named field.",
+      "evidence": [
+        "https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/",
+        "https://www.vulncheck.com/advisories/rebuild-3.5.0-through-4.5.4-privilege-escalation-via-roleid-mass-assignment",
+        "https://advisories.gitlab.com/composer/craftcms/cms/CVE-2026-50281/"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "A 2xx response that echoes an extra property is not evidence. Frameworks often accept and silently drop unknown fields, or echo the request body without persisting it. A real finding needs the property read back from an independent read path (a fresh session, another endpoint or the permission-checked behaviour that depends on it), and a changed server-side effect such as a new capability the account did not have.",
+      "evidence": [
+        "https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/"
+      ]
+    },
+    {
+      "label": "ANALOGY",
+      "text": "For marketplaces, game stores and exchanges the same shape would apply to account, listing, order or wallet-settings objects with internal properties (price, role, tier, verification status, owner id, balance-adjacent flags). This is an analogy to documented cases in other products, not a claim about any particular program.",
+      "evidence": [
+        "https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/"
+      ]
+    },
+    {
+      "label": "UNKNOWN",
+      "text": "The Neko and Craft pages do not describe the code change, and the REBUILD advisory gives no fixed version, so which fix pattern (allow-list DTO, per-field policy, or stripping keys) is most robust is not established by these sources. Whether any given production API exposes this class is unknown.",
+      "evidence": [
+        "https://dev.to/cverports/cve-2026-39386-cve-2026-39386-mass-assignment-privilege-escalation-in-neko-webrtc-browser-1d4e",
+        "https://www.vulncheck.com/advisories/rebuild-3.5.0-through-4.5.4-privilege-escalation-via-roleid-mass-assignment"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/",
+      "published": "unknown",
+      "title": "API3:2023 Broken Object Property Level Authorization - OWASP API Security Top 10"
+    },
+    {
+      "url": "https://dev.to/cverports/cve-2026-39386-cve-2026-39386-mass-assignment-privilege-escalation-in-neko-webrtc-browser-1d4e",
+      "published": "2026-04-21",
+      "title": "CVE-2026-39386: Mass Assignment Privilege Escalation in Neko WebRTC Browser"
+    },
+    {
+      "url": "https://www.vulncheck.com/advisories/rebuild-3.5.0-through-4.5.4-privilege-escalation-via-roleid-mass-assignment",
+      "published": "2026-11-16",
+      "title": "REBUILD 3.5.0 through 4.5.4 Privilege Escalation via roleId Mass Assignment"
+    },
+    {
+      "url": "https://advisories.gitlab.com/composer/craftcms/cms/CVE-2026-50281/",
+      "published": "2026-07-02",
+      "title": "Craft CMS: mass assignment via id in newAttributes during bulk duplicate overwrites existing elements"
+    }
+  ],
+  "research": {
+    "question": "What evidence separates a real property-level authorization failure (a client-writable privileged or identity property) from a framework that ignores, echoes or only cosmetically accepts extra fields?",
+    "invariant": "For every write path, the set of properties a caller may change must be decided server-side per caller and per object, and server-set values (role, ownership, id, status, price) must not be overridable by client input on any caller of the shared write layer.",
+    "preconditions": [
+      "Two lab accounts of different privilege, with an object the low-privilege account legitimately owns and may update.",
+      "A write endpoint that binds a structured body to a model, especially a generic, bulk, import, duplicate or profile endpoint shared by several features.",
+      "An independent read path or behavioural check for the property (second session, other endpoint, a permission-gated action) that does not depend on the write response."
+    ],
+    "falsifiers": [
+      "The property is unchanged when read back through an independent path after a fresh login: the field was ignored or echoed, not persisted.",
+      "The change is allowed by documented policy for that role, such as an owner editing their own display tier.",
+      "The persisted change does not alter any server-side decision (no new capability, no different object access): cosmetic, not a security effect.",
+      "The effect only appears for the caller's own object and the product documents that property as user-controlled."
+    ],
+    "negative_controls": [
+      "Send the same write as an account that already holds the higher privilege and confirm the behaviour matches; then compare with the low-privilege account.",
+      "Repeat with an obviously nonexistent property name and compare response and persisted state, to learn whether unknown fields are echoed, rejected or dropped.",
+      "After any apparent change, log in fresh and test a privileged action with the low-privilege account and with an untouched twin account to confirm the capability is real and not cached.",
+      "For id-like properties, use two lab-owned objects and verify ownership of the target before and after, so a legitimate overwrite of your own object is not reported as cross-user."
+    ],
+    "tags": [
+      "mass-assignment",
+      "bopla",
+      "access-control",
+      "privilege-escalation",
+      "api",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
