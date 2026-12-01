@@ -1,0 +1,7 @@
+{
+  "platform": "immunefi",
+  "target": "compound-cusdcv3",
+  "program_url": "https://immunefi.com/bug-bounty/compoundfinance/scope/",
+  "asset_type": "smart-contract",
+  "notes": "Narrow lane: mainnet cUSDCv3 market and immediate implementation dependencies; local fixtures only."
+}

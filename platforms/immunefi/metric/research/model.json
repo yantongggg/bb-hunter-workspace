@@ -1,0 +1,41 @@
+{
+  "schema": "bbintel.target_model.v1",
+  "platform": "immunefi",
+  "target": "metric",
+  "updated_utc": "2026-12-01T14:20:01Z",
+  "architecture": {
+    "style": "smart-contract-oracle-amm",
+    "components": [
+      {"id": "actor", "name": "Trader or unprivileged pusher", "kind": "eoa", "trust_zone": "untrusted"},
+      {"id": "oracle", "name": "Compressed, Pyth or Chainlink oracle", "kind": "contract", "trust_zone": "authenticated-price-input"},
+      {"id": "provider", "name": "AnchoredPriceProvider", "kind": "contract", "trust_zone": "band-and-freshness-control"},
+      {"id": "pool", "name": "MetricOmmPool and factory", "kind": "contract", "trust_zone": "asset-custody"},
+      {"id": "router", "name": "MetricOmmSimpleRouter", "kind": "contract", "trust_zone": "user-settlement"}
+    ],
+    "trust_boundaries": [
+      {"id": "TB-001", "from": "actor", "to": "oracle", "control": "signature or creator namespace", "notes": "A push cannot alter another creator's feed."},
+      {"id": "TB-002", "from": "oracle", "to": "provider", "control": "freshness, spread and price guards", "notes": "Invalid reference halts quoting."},
+      {"id": "TB-003", "from": "provider", "to": "pool", "control": "bid/ask/reference validation and inSwap attribution", "notes": "Pool executes against accepted quote."},
+      {"id": "TB-004", "from": "pool", "to": "router", "control": "factory registration, expected callback and balance delta", "notes": "Callback pays requested input."}
+    ],
+    "data_flows": [
+      {"from": "actor", "to": "oracle", "data": "price update"},
+      {"from": "oracle", "to": "provider", "data": "mid, spread, timestamp"},
+      {"from": "provider", "to": "pool", "data": "Q64.64 bid, ask, reference"},
+      {"from": "pool", "to": "router", "data": "swap deltas and token callback"}
+    ]
+  },
+  "endpoints": [],
+  "actors": [
+    {"ref": "creator", "role": "feed creator", "privileges": ["own namespace push"], "tenant": "self"},
+    {"ref": "attacker", "role": "unprivileged wallet", "privileges": ["own namespace push", "swap"], "tenant": "self"},
+    {"ref": "trader", "role": "ordinary swapper", "privileges": ["swap"], "tenant": "self"},
+    {"ref": "curator", "role": "pool and provider owner", "privileges": ["configuration"], "tenant": "self"}
+  ],
+  "objects": ["feed", "price provider", "pool", "token balances"],
+  "authz_matrix": [],
+  "workflows": ["price update -> provider quote -> pool swap -> router callback -> token settlement"],
+  "state_machines": [],
+  "cross_feature": ["oracle namespace to pool price", "provider staleness to swap", "router callback to balances"],
+  "notes": "Source-assisted model from three official scoped repositories. Public CVE search on 2026-12-01 found no directly relevant Metric advisory; known issues are excluded. Deployed-bytecode equivalence not yet verified."
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "bbintel.scope.v1",
+  "platform": "immunefi",
+  "target": "compound-cusdcv3",
+  "program_url": "https://immunefi.com/bug-bounty/compoundfinance/scope/",
+  "retrieved_utc": "2026-12-01T14:28:23Z",
+  "source_url": "https://immunefi.com/bug-bounty/compoundfinance/scope/",
+  "source_kind": "official-brief-file",
+  "retrieval_status": "recorded",
+  "source_hash": "98062cb3de4e330ab205c365f455a1a0526d3d053a2cf1ad229093cfd0b4acb9",
+  "in_scope": [
+    {"kind": "contract", "value": "0xc3d688B66703497DAA19211EEdff47f25384cdc3", "notes": "Officially listed cUSDCv3 Mainnet USDC; this run's narrow asset."},
+    {"kind": "contract", "value": "0x285617313887d43256F852cAE0Ee4de4b68D45B0", "notes": "Officially listed cUSDCv3 extension, immediately connected to the selected market."}
+  ],
+  "out_of_scope": [
+    {"kind": "component", "value": "testnet and mock-file-only effects", "notes": "Official program excludes these under Primacy of Impact."},
+    {"kind": "attack", "value": "privileged-key or third-party oracle incorrect-data assumptions", "notes": "Official program exclusions."}
+  ],
+  "permissions": [],
+  "exclusions": [],
+  "rate_limits": [],
+  "known_issues": [],
+  "ambiguous": [],
+  "notes": "Official program rules are the authority. Local files must reflect them, not replace them.",
+  "raw_excerpt": "# Compound Finance ongoing Immunefi bounty · narrow cUSDCv3 lane · 2026-12-01\n\nOfficial pages: https://immunefi.com/bug-bounty/compoundfinance/information/ ; https://immunefi.com/bug-bounty/compoundfinance/scope/ ; https://immunefi.com/bug-bounty/compoundfinance/resources/ .\n\nThe public program currently lists `cUSDCv3 (Mainnet USDC)` at `0xc3d688B66703497DAA19211EEdff47f25384cdc3`, its extension, configurator, factory, rewards, bulker, governance and other assets. This run narrows to the cUSDCv3 market and its immediately required contracts. It does not treat a source file alone as a deployed implementation.\n\nAccepted impacts include direct theft, permanent freezing, insolvency and governance outcome manipulation at Critical; temporary freeze and theft/freezing of unclaimed yield at High. A runnable impact PoC is required. Testnet/mock-file effects alone, third-party oracle incorrect data, privileged-key access, best-practice-only claims and previously audited unfixed issues are excluded.\n\nResearch in this workspace is source review and local EVM fixtures only. No mainnet or public testnet transactions. The official page remains the authority if its content changes.\n"
+}

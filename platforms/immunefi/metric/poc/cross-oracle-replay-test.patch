@@ -1,0 +1,28 @@
+diff --git a/test/oracles/compressed/CompressedOracle.t.sol b/test/oracles/compressed/CompressedOracle.t.sol
+index ac69272..8a57099 100644
+--- a/test/oracles/compressed/CompressedOracle.t.sol
++++ b/test/oracles/compressed/CompressedOracle.t.sol
+@@ -306,6 +306,23 @@ contract CompressedOracleTest is Test {
+         assertEq(TimeMs.unwrap(data.timestampMs), uint256(tsMs), "signed update timestamp mismatch");
+     }
+ 
++    function testBBCrossOracleSignatureReplayCannotWriteFeed() public {
++        uint56 tsMs = uint56(block.timestamp * 1000);
++        uint48 raw = _packRaw(1_500_000, 4, 2);
++        uint256 slotValue = _slotValue(11, 0, raw, tsMs);
++        bytes memory sig = _signSlotValue(CREATOR_KEY, creator, slotValue);
++
++        assertTrue(oracle.updateBySignature(creator, slotValue, sig), "valid baseline must update oracle A");
++        CompressedOracleV1 other = new CompressedOracleV1(address(this), 0);
++        vm.expectRevert();
++        other.updateBySignature(creator, slotValue, sig);
++
++        IOffchainOracle.OracleData memory a = oracle.getOracleData(oracle.feedIdOf(creator, 11, 0));
++        IOffchainOracle.OracleData memory b = other.getOracleData(other.feedIdOf(creator, 11, 0));
++        assertGt(a.price, 0, "baseline should persist");
++        assertEq(b.price, 0, "cross-instance replay must not persist");
++    }
++
+     function testUpdateBySignatureNonNewerReturnsFalse() public {
+         uint56 tsMs = uint56(block.timestamp * 1000);
+         uint256 first = _slotValue(11, 0, _packRaw(1_500_000, 4, 2), tsMs);

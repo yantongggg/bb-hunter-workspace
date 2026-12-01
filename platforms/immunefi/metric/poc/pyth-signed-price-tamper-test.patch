@@ -1,0 +1,41 @@
+diff --git a/test/oracles/PythOracle.t.sol b/test/oracles/PythOracle.t.sol
+index e5c9061..90e08de 100644
+--- a/test/oracles/PythOracle.t.sol
++++ b/test/oracles/PythOracle.t.sol
+@@ -139,6 +139,36 @@ contract PythOracleTest is Test {
+         assertEq(refTime, updateTime);
+     }
+ 
++    function testBBTamperedSignedPriceUpdateCannotChangeFeed() public {
++        bytes32 feedId = bytes32(uint256(1));
++        _pushUpdate();
++        oracle.addIntegrator(address(this));
++        (uint256 initialPrice,,,) = oracle.integratorPrice(feedId);
++        assertEq(initialPrice, 20e8, "initial signed price baseline");
++
++        uint64 newerTime = uint64((updateTime + 1) * 1_000_000);
++        bytes[] memory feeds = new bytes[](1);
++        feeds[0] = LazerTestPayload.buildFeed(1, 30e8, -8, 100_000, newerTime);
++        bytes memory signedUpdate = LazerTestPayload.signAndWrap(LazerTestPayload.buildPayload(newerTime, 1, feeds));
++        bytes memory valid = abi.encodePacked(uint16(1), uint32(1), signedUpdate);
++        vm.warp(updateTime + 1);
++        _fundOracle();
++
++        uint256 snapshot = vm.snapshotState();
++        (bool validOk,) = address(oracle).call(valid);
++        assertTrue(validOk, "valid newer update baseline");
++        (uint256 updatedPrice,,,) = oracle.integratorPrice(feedId);
++        assertEq(updatedPrice, 30e8, "valid update persists");
++
++        vm.revertToState(snapshot);
++        bytes memory tampered = valid;
++        tampered[tampered.length - 1] = bytes1(uint8(tampered[tampered.length - 1]) ^ 1);
++        (bool tamperedOk,) = address(oracle).call(tampered);
++        assertFalse(tamperedOk, "one-byte mutation must fail verification");
++        (uint256 finalPrice,,,) = oracle.integratorPrice(feedId);
++        assertEq(finalPrice, initialPrice, "tampered update must not alter stored price");
++    }
++
+     /// Reading a feed id that never received a verified push reverts FeedNotFound.
+     function test_read_revertsForNeverPushedFeed() public {
+         _pushUpdate(); // feeds 1..4 exist, 999 does not

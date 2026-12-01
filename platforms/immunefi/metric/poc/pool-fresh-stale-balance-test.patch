@@ -1,0 +1,32 @@
+diff --git a/test/MetricOmmPool.anchorE2E.t.sol b/test/MetricOmmPool.anchorE2E.t.sol
+index a43b174..e8c3303 100644
+--- a/test/MetricOmmPool.anchorE2E.t.sol
++++ b/test/MetricOmmPool.anchorE2E.t.sol
+@@ -121,6 +121,27 @@ contract MetricOmmPoolAnchorE2ETest is MetricOmmPoolBaseTest {
+     _swap(SWAPPER, swapper, false, _i128ExactIn(100_000), type(uint128).max);
+   }
+ 
++  function test_bb_freshSwapTransfersAndStaleSwapPreservesBalances() public {
++    address caller = _getCallerAddress(SWAPPER);
++    uint256 outBefore = token0.balanceOf(swapper);
++    uint256 inBefore = token1.balanceOf(caller);
++
++    (int256 amount0, int256 amount1) =
++      _swap(SWAPPER, swapper, false, _i128ExactIn(100_000), type(uint128).max);
++    assertLt(amount0, 0);
++    assertGt(amount1, 0);
++    assertEq(token0.balanceOf(swapper) - outBefore, uint256(-amount0));
++    assertEq(inBefore - token1.balanceOf(caller), uint256(amount1));
++
++    uint256 outAfterFresh = token0.balanceOf(swapper);
++    uint256 inAfterFresh = token1.balanceOf(caller);
++    vm.warp(block.timestamp + MAX_STALENESS + 1);
++    vm.expectRevert();
++    _swap(SWAPPER, swapper, false, _i128ExactIn(100_000), type(uint128).max);
++    assertEq(token0.balanceOf(swapper), outAfterFresh);
++    assertEq(token1.balanceOf(caller), inAfterFresh);
++  }
++
+   // ── Synthetic ratio feed: price(base)/price(quote) ─────────────────────────
+ 
+   function test_e2e_syntheticRatioQuote() public {

@@ -1,0 +1,7 @@
+{
+  "platform": "immunefi",
+  "target": "metric",
+  "program_url": "https://immunefi.com/bug-bounty/metric/scope/",
+  "asset_type": "smart-contract",
+  "notes": "Ongoing Metric bounty. Local source and fork tests only; the official program policy controls deployed asset scope."
+}

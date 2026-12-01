@@ -1,0 +1,27 @@
+{
+  "schema": "bbintel.scope.v1",
+  "platform": "immunefi",
+  "target": "metric",
+  "program_url": "https://immunefi.com/bug-bounty/metric/scope/",
+  "retrieved_utc": "2026-12-01T13:59:46Z",
+  "source_url": "https://immunefi.com/bug-bounty/metric/scope/",
+  "source_kind": "official-brief-file",
+  "retrieval_status": "recorded",
+  "source_hash": "b50c9a88c1b9e29c88ed0174ba26d3a8d330093ece3462e7d4dc9e87c04c0532",
+  "in_scope": [
+    {"kind": "repository", "value": "https://github.com/Metricxyz/oracle-contracts", "notes": "Oracle and price-provider contracts; any reported flaw must match a currently deployed listed implementation."},
+    {"kind": "repository", "value": "https://github.com/Metricxyz/pool-contracts", "notes": "Pool contracts in the official asset list."},
+    {"kind": "repository", "value": "https://github.com/Metricxyz/periphery-contracts", "notes": "Periphery contracts in the official asset list."}
+  ],
+  "out_of_scope": [
+    {"kind": "network", "value": "production and public testnet deployments", "notes": "The policy requires local-fork PoCs and prohibits testing mainnet or testnet deployments."},
+    {"kind": "component", "value": "off-chain API, SDK, app, admin dashboard and docs", "notes": "Explicit Metric exclusion."}
+  ],
+  "permissions": [],
+  "exclusions": [],
+  "rate_limits": [],
+  "known_issues": [],
+  "ambiguous": [],
+  "notes": "Official program rules are the authority. Local files must reflect them, not replace them.",
+  "raw_excerpt": "# Metric ongoing Immunefi bug bounty — scope snapshot 2026-12-01\n\nOfficial program: https://immunefi.com/bug-bounty/metric/information/\nOfficial scope: https://immunefi.com/bug-bounty/metric/scope/\nOfficial resources: https://immunefi.com/bug-bounty/metric/resources/\n\nThe program is an ongoing bug bounty, live since 2026-11-10, with a maximum listed bounty of $500,000 and runnable PoC requirement. Assets include Metric's pool contracts, periphery contracts, and oracle / price-provider contracts. The candidate lane here is the public `Metricxyz/oracle-contracts` repository, with any claimed issue ultimately tied to the currently deployed, listed implementation.\n\nAccepted impact examples include an oracle accepting an update without valid Pyth or Chainlink signature or an unauthorized compressed-feed push; direct theft, permanent freezing, insolvency, bypassing admin fee caps or price-provider timelock, and an anchored-pool swap outside its configured band or staleness limit.\n\nRules relevant to this run: report only an impact that is actually executable in the deployed version; a local-fork runnable PoC is required. Do not test mainnet or testnet deployments. Trusted-role misconduct, malicious pool configuration, incorrect third-party oracle data, off-chain services, and known audit issues are excluded. Known-issue register: https://github.com/Metricxyz/Known_issues.\n\nThis snapshot permits source review and local fixture work only. The official page controls if it changes.\n"
+}
