@@ -1,0 +1,7 @@
+{
+  "platform": "bugcrowd",
+  "target": "coindesk-data-api",
+  "program_url": "https://bugcrowd.com/engagements/CCData-mbb-og",
+  "base_url": "https://data-api.coindesk.com",
+  "notes": "Only the exact Data API host is enabled for first-phase tests. The official table also lists tools-api.cryptocompare.com, but the brief's prose conflicts with that listing; keep it disabled pending policy resolution."
+}
