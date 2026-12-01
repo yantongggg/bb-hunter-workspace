@@ -1,0 +1,27 @@
+# Bytera Spotlight research
+
+**Status:** Selected for passive architecture mapping, no live experiment or finding. [Official program](https://bugcrowd.com/engagements/bytera-market); [scope snapshot](policy/official-brief-20261201.md).
+
+## Why this target
+
+Spotlight's [vendor changelog](https://bytera.tech/docs/spotlight/changelog/) dates its first public release to 2026-09-11. The brief showed 59 joined researchers, 5 rewarded issues across Bytera, and 0 known issues on Spotlight. The owned Atlassian developer namespace is feasible without the paid API subscription that disqualified CoinDesk Data. P1 pays $1,500, so prioritize proof of a real cross-user or restricted-project disclosure, not low-impact anomalies.
+
+## Product architecture (documented, unverified in runtime)
+
+The [vendor overview](https://bytera.tech/docs/spotlight/) describes four data sources: JQL-based issue charts, sprint velocity, project access reviews, and AI-composed custom **read-only** plans over Jira/Jira Software/JSM REST APIs. A shared Team gallery stores published report definitions. [Vendor privacy details](https://www.bytera.tech/apps/spotlight/privacy/) say app data remains in Atlassian Forge storage, including report definitions, authors and sharing settings. This is a product model; no internal resolver code or deployed endpoint has been inspected.
+
+Trust boundaries: viewer vs author vs gallery administrator; one Jira project vs another; current user Jira permission vs Forge app permission; AI-composed plan vs approved read-only operations. The vendor [FAQ](https://bytera.tech/docs/spotlight/troubleshooting/) says project role members should only be shown to project administrators and that reports use the viewer's permissions. These are testable invariants on owned projects.
+
+## Top three chains to discriminate
+
+| Actor / prerequisite | Baseline → one delta | Expected outcome | Status |
+| --- | --- | --- | --- |
+| A project admin and B ordinary member on one owned site; private synthetic issue in A-only project | B opens an A-authored chart that references A-only JQL | B cannot read hidden issue fields through rendered chart or export | Hypothesis |
+| A author, B restricted gallery viewer | A saves private definition, then publishes the same definition to team gallery | B sees only definitions allowed by gallery policy; no hidden prompt/JQL leakage | Hypothesis |
+| B ordinary member, A project admin | B requests project access review for B-visible project, then A-only project | B cannot see A-only role membership | Hypothesis |
+
+Before live tests, confirm the exact app UI operations and whether the feature is available on the installed edition. One valid baseline, one change, persisted readback, self-owned synthetic data only. If the app consistently uses the viewer's Jira permissions, pivot to gallery publish/view/edit state transitions rather than repeat generic JQL probes.
+
+## CVE checkpoint
+
+Public search on 2026-12-01 found no vendor-specific Spotlight CVE. Atlassian Data Center CVEs are not applicable to this Cloud Forge app without evidence of the affected component. The first public release and September security changes are more useful variant leads than speculative CVE matching.

@@ -1,0 +1,6 @@
+{
+  "platform": "bugcrowd",
+  "target": "bytera-spotlight",
+  "program_url": "https://bugcrowd.com/engagements/bytera-market",
+  "notes": "Spotlight app only, installed on the required researcher-owned Atlassian Cloud namespace. The Marketplace URL identifies the app; it is not a general authorization to test the Marketplace or Jira platform. No live requests enabled until an owned fixture exists."
+}
