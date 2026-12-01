@@ -5,7 +5,7 @@ Use this before creating a new target. The live program brief is authoritative f
 ## Hard gates
 
 - Ongoing **paid bug bounty**, not a VDP, audit competition, or employer/internal system.
-- Explicit in-scope API or application surface, with a feasible way to obtain self-owned fixtures.
+- Explicit in-scope API or application surface, with a feasible way to obtain self-owned fixtures. Verify current free/trial access and API entitlements from the vendor before scoring testability; a signup link alone is insufficient.
 - Rules permit the intended low-rate, manual experiments. Record the official brief with `bbctl scope` before active target requests.
 - No unlisted domain, customer account, real-money transfer, or production disruption is needed to prove the first invariant.
 

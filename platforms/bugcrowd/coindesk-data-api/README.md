@@ -1,6 +1,6 @@
 # CoinDesk Data — Data API research
 
-**Status:** Official brief checked; architecture mapping in progress; no vulnerability confirmed. **Selected 2026-12-01:** API-only digital-asset data bounty with lower visible competition than the previously tried Bitso program. It is older, so freshness scores poorly. See [target selection](../../../docs/TARGET_SELECTION.md) and [official scope snapshot](policy/official-brief-20261201.md).
+**Status:** Official brief checked; architecture mapped from public docs; no vulnerability confirmed. **Deferred 2026-12-01:** the vendor retired its free API tier in May 2026, leaving no practical self-owned data fixture without a subscription. Keep this research as a candidate record, not an active sprint. See [target selection](../../../docs/TARGET_SELECTION.md) and [official scope snapshot](policy/official-brief-20261201.md).
 
 ## Architecture, with provenance
 
@@ -20,8 +20,8 @@ The API may be data-only and offer no user-owned objects or mutations. If so, di
 
 ## CVE and source checkpoint
 
-Public searches on 2026-12-01 for `CoinDesk Data`, `CryptoCompare`, `data-api` and CVE did not identify a credible vendor-specific CVE applicable to this API. This is a search result, not proof that no CVE exists. Recheck against any confirmed component/version before attempting an N-day variant. The supported API, deprecated Min API and May 2026 free-tier change are more concrete architecture/version leads than an unverified CVE match.
+Public searches on 2026-12-01 for `CoinDesk Data`, `CryptoCompare`, `data-api` and CVE did not identify a credible vendor-specific CVE applicable to this API. This is a search result, not proof that no CVE exists. Recheck against any confirmed component/version before attempting an N-day variant. The supported API, deprecated Min API and [May 2026 free-tier retirement](https://data.coindesk.com/blogs/changes-to-coindesk-data-indices-api-free-tier-access) are more concrete architecture/version leads than an unverified CVE match.
 
 ## Next experiment
 
-Passively extract route families and auth requirements from the official OpenAPI documentation. Then create two program-compliant self-owned fixtures and test one low-rate, in-scope entitlement boundary with a valid baseline and readback. Keep keys and raw responses outside Git; save only sanitized outcomes in a timestamped run.
+Resume only if a program-compliant subscription or vendor-provided research access is available. Until then, use the selection rubric to find a newer, lower-competition API with a free self-owned fixture.
