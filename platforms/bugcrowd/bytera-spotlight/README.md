@@ -1,6 +1,6 @@
 # Bytera Spotlight research
 
-**Status:** Selected for passive architecture mapping, no live experiment or finding. [Official program](https://bugcrowd.com/engagements/bytera-market); [scope snapshot](policy/official-brief-20261201.md).
+**Status:** The single permitted researcher-owned site `bugbounty-test-cici.atlassian.net` was created on 2026-12-02. Spotlight installation is pending approval at the Marketplace's final trial/terms step. No live app experiment or finding. [Official program](https://bugcrowd.com/engagements/bytera-market); [scope snapshot](policy/official-brief-20261201.md).
 
 ## Why this target
 
@@ -25,3 +25,9 @@ Before live tests, confirm the exact app UI operations and whether the feature i
 ## CVE checkpoint
 
 Public search on 2026-12-01 found no vendor-specific Spotlight CVE. Atlassian Data Center CVEs are not applicable to this Cloud Forge app without evidence of the affected component. The first public release and September security changes are more useful variant leads than speculative CVE matching.
+
+## Current deployment checkpoint
+
+The live Marketplace listing on 2026-12-02 displayed Spotlight 4.0.0 released 2026-12-01. Its release notes say `report:personal-data` was added. The install review lists read access to Jira issues, projects, JQL, boards, sprints, and user information, plus app storage. It shows a 30-day free trial followed by an estimated USD 12.50/month for the 5-user developer site. The vendor [pricing page](https://bytera.tech/pricing/) says free for sites up to 10 users, which conflicts with the live Marketplace estimate; treat the Marketplace checkout as the current billing signal. Starting the trial also accepts Marketplace and Bytera agreements, so installation waits for action-time approval. No payment method was entered.
+
+The owned site now contains one company-managed Jira Service Management project, `BBSYN` ("BB Synthetic Restricted"), with request-channel access set to Restricted. Synthetic issue `BBSYN-1` has marker `BBSYN_PRIVATE_CONTROL_20261202`; the owner read it back. This setting controls request submission, so project browsing privacy is **not yet established**. Before a Spotlight cross-user test, obtain a second self-owned identity and prove its direct Jira baseline cannot read the marker. No app test has run.
