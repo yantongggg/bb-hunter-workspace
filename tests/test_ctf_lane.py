@@ -7,6 +7,7 @@ import pathlib
 import tempfile
 import unittest
 import zipfile
+from datetime import datetime, timedelta
 
 from tools import ctf_lane
 
@@ -30,6 +31,9 @@ class CTFLaneTests(unittest.TestCase):
             output.mkdir()
             result = ctf_lane.solve(request, output)
             self.assertEqual(result["verification_status"], "candidate_found")
+            recorded_at = datetime.fromisoformat(result["recorded_at"].replace("Z", "+00:00"))
+            self.assertEqual(recorded_at.utcoffset(), timedelta(0))
+            self.assertTrue(result["recorded_at"].endswith("Z"))
             self.assertNotIn("synthetic-bb-lane", json.dumps(result))
             self.assertTrue(pathlib.Path(result["private_writeup_reference"]).is_file())
 
