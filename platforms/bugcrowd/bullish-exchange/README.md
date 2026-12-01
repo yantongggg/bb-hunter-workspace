@@ -1,6 +1,6 @@
 # Bullish Exchange research
 
-**Status:** architecture mapped from official brief and public OpenAPI. No active test or finding.
+**Status:** architecture mapped from official brief and public OpenAPI. SimNext web access is unavailable from the current location; no account, API test, or finding.
 
 ## Source and trust boundary
 
@@ -20,6 +20,7 @@ These are route-level candidates, not findings. Before tests, verify signup, API
 
 ## Next state
 
-1. Obtain two self-owned SimNext accounts through the approved Ninja mailbox flow.
-2. Confirm current official brief and API availability with one minimal request per control.
-3. Record an actor × object × operation matrix and run only the highest-value one-delta case.
+1. Revisit only if SimNext is available from the researcher's normal authorized location; the 2026-12-01 site returned a geographic availability notice. Do not bypass the restriction.
+2. Obtain two self-owned SimNext accounts through the approved Ninja mailbox flow.
+3. Confirm current official brief and API availability with one minimal request per control.
+4. Record an actor × object × operation matrix and run only the highest-value one-delta case.
