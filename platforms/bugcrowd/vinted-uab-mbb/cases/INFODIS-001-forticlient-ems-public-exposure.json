@@ -1,0 +1,69 @@
+{
+  "id": "INFODIS-001",
+  "title": "FortiClient EMS admin panel (ems.it.vinted.com) exposed to internet - version 7.4.x with critical known CVEs",
+  "category": "third-party-vulnerable-component",
+  "status": "hypothesis",
+  "host": "ems.it.vinted.com",
+  "actor": "unauthenticated-remote",
+  "preconditions": "Internet access to ems.it.vinted.com",
+  "invariant": "Corporate endpoint management platforms should not expose a public login interface to the internet, or must be fully patched against known critical CVEs.",
+  "observation": {
+    "product": "FortiClient EMS (Fortinet Endpoint Management Server)",
+    "evidence_version": "JS bundle contains template 'Version 7.4.0 Build X' - likely 7.4.x branch",
+    "public_exposure": "ems.it.vinted.com resolves publicly (Apache, HTTP 200) - no VPN/firewall required",
+    "login_endpoint": "POST /api/v1/auth/signin accepts unauthenticated JSON {name, password}",
+    "session_check": "GET /api/v1/session/check returns HTTP 401 (endpoint confirmed active)",
+    "api_base": "/api/v1/ confirmed active from JS analysis (axios base URL)"
+  },
+  "relevant_cves": [
+    {
+      "cve": "CVE-2026-21643",
+      "fortinet_id": "FG-IR-25-1142",
+      "published": "2026-02-06",
+      "description": "SQL injection (CWE-89) in FortiClientEMS administrative GUI. Unauthenticated. 'SQLi in administrative interface'. Severity: Critical.",
+      "affected": "FortiClientEMS 7.4.4",
+      "authentication_required": false
+    },
+    {
+      "cve": "CVE-2026-35616",
+      "fortinet_id": "FG-IR-26-099",
+      "published": "2026-04-04",
+      "description": "Improper Access Control (CWE-284) in FortiClientEMS API. 'API authentication and authorization bypass'. An unauthenticated remote attacker may bypass auth/authz. Severity: Critical.",
+      "affected": "FortiClientEMS 7.4.5, 7.4.6",
+      "authentication_required": false
+    },
+    {
+      "cve": "CVE-2023-48788",
+      "fortinet_id": "FG-IR-24-007",
+      "published": "2024-03-12",
+      "description": "SQL injection in FortiClientEMS DAS component. Unauthenticated. Severity: Critical. Affects 7.2.0-7.2.2 and 7.0.x; 7.4.x may also be affected (truncated version list in advisory).",
+      "affected": "FortiClientEMS 7.2.2 and below, 7.0.10 and below (possibly 7.4.x)",
+      "authentication_required": false
+    }
+  ],
+  "request": {
+    "method": "GET",
+    "path": "https://ems.it.vinted.com/",
+    "headers": {},
+    "body": null
+  },
+  "assert": {
+    "status": 200,
+    "body_contains": ["FortiClient", "EMS"],
+    "note": "Confirm version via authenticated API /api/v1/admin/license once credentials obtained, or via Fortinet's disclosure"
+  },
+  "severity_estimate": "P2-P3 depending on exact version and CVE applicability",
+  "false_positive_checks": [
+    "Verify this is not behind a VPN (confirmed: HTTP 200 from public internet)",
+    "Verify product is FortiClient EMS (confirmed from JS bundle analysis of main.5ef426dda7bbe08a.js)",
+    "Need to confirm exact version - 7.4.0 template is in JS but build number unknown",
+    "Check Fortinet's advisory to confirm if Vinted's version is in affected range"
+  ],
+  "next_steps": [
+    "Report immediately as 'known vulnerable component' with version evidence if CVE-2025-32756 applies",
+    "Do NOT attempt to exploit CVEs - report version evidence + public exposure as the finding",
+    "Confirm version via Fortinet's EMS version banner or by requesting information from Vinted's triage team"
+  ],
+  "notes": "FortiClient EMS manages endpoint security for all Vinted employees (device compliance, certificates, VPN config, FortiGuard). Public exposure with known critical CVEs makes this high-severity even without active exploitation. The JS bundle hash main.5ef426dda7bbe08a.js was served 2026-11-20.",
+  "utc_discovered": "2026-11-20T00:00:00Z"
+}

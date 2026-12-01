@@ -1,0 +1,27 @@
+{
+  "id": "AUTHZ-003",
+  "title": "NordLocker DropLink receiver — does nodeId in path check ownership or just link validity?",
+  "category": "api-authz-hunter",
+  "status": "hypothesis",
+  "host": "api.nordlocker.com",
+  "actor": "unauthenticated-with-drop-link",
+  "preconditions": "Account A creates a DropLink (recipient upload URL) scoped to folder F. DropLink ID is in BB_NORDLOCKER_DROP_LINK_ID. Account B's folder has node ID BB_NORDLOCKER_NODE_B.",
+  "invariant": "The DropLink receiver endpoint must only permit access to the specific nodeId it was scoped to. It must not allow traversal to arbitrary nodeIds.",
+  "attack": "Substitute BB_NORDLOCKER_NODE_B for the DropLink's intended nodeId in the path. If the endpoint validates only the DropLink token (not the nodeId ownership), it may expose files or journal entries of arbitrary nodes.",
+  "request": {
+    "method": "GET",
+    "path": "/drop-link/receiver/${BB_NORDLOCKER_DROP_LINK_ID}/${BB_NORDLOCKER_NODE_B}",
+    "headers": {
+      "Accept": "application/json",
+      "User-Agent": "BB-Hunter-Workspace/1.0"
+    },
+    "body": null
+  },
+  "host_note": "Frontend route: /drop-link/receiver/:currentNodeJournalId/:currentNodeId — API call likely to api.nordlocker.com",
+  "assert": {
+    "status": [403, 404],
+    "note": "200 with node metadata of BB_NORDLOCKER_NODE_B = confirmed IDOR"
+  },
+  "severity_estimate": "P2 if exploitable (read arbitrary file metadata/keys through DropLink token)",
+  "utc_discovered": "2026-11-20T00:00:00Z"
+}

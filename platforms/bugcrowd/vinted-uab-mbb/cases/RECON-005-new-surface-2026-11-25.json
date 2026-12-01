@@ -1,0 +1,104 @@
+{
+  "id": "RECON-005",
+  "title": "Extended surface discovery: vinted.com subdomains + design.vintedgo.com subdomain takeover hypothesis (2026-11-25)",
+  "category": "recon",
+  "status": "confirmed",
+  "date": "2026-11-25",
+  "source": "certspotter API v1 for *.vinted.com and *.vintedgo.com; DNS recheck; direct HTTP probes",
+
+  "finding_hypothesis": {
+    "id": "TAKEOVER-001",
+    "host": "design.vintedgo.com",
+    "type": "Subdomain Takeover (hypothesis — not confirmed without claiming)",
+    "severity_estimate": "P3-P4",
+    "evidence": {
+      "dns": "design.vintedgo.com CNAME → zeroheight.com (IPs: 52.51.23.169, 54.195.237.234, 63.33.17.94)",
+      "tls": "TLS cert is CN=zeroheight.com with NO SAN for design.vintedgo.com → SSL handshake fails",
+      "http": "HTTP/1.1 301 redirects to HTTPS → HTTPS fails (cert mismatch)",
+      "zeroheight_response": "Direct request to zeroheight.com with Host: design.vintedgo.com → HTTP 404 (domain not registered in any zeroheight account)",
+      "not_in_can_i_take_over_xyz": "zeroheight not listed in EdOverflow/can-i-take-over-xyz as of 2026-11-25"
+    },
+    "attack": "If zeroheight allows registering custom domains (they do for paid plans), attacker registers design.vintedgo.com as their custom domain → serves malicious content at design.vintedgo.com (a Vinted subdomain). Phishing, malware, misleading users into trusting Vinted's design/brand subdomain.",
+    "status": "HYPOTHESIS — requires manual verification by attempting to claim on zeroheight (do NOT claim without Vinted's consent). Can be reported with current evidence as 'suspected subdomain takeover' — Vinted's security team can verify/confirm.",
+    "notes": "zeroheight is not in can-i-take-over-xyz, but the SSL cert mismatch + 404 from zeroheight is the classic unclaimed CNAME pattern. The lack of a provisioned SSL cert for the custom domain (zeroheight provisions Let's Encrypt for claimed custom domains) is strong evidence the domain is unclaimed."
+  },
+
+  "new_subdomains_vinted_com": {
+    "dead_internal": [
+      "consul.int.vinted.com (NXDOMAIN)",
+      "grafana.int.vinted.com (NXDOMAIN)",
+      "netbox.int.vinted.com (NXDOMAIN)",
+      "loki.int.vinted.com (NXDOMAIN)",
+      "thanos.int.vinted.com (NXDOMAIN)",
+      "vt.int.vinted.com (NXDOMAIN)",
+      "k8s.vinted.com (NXDOMAIN)",
+      "ingress.*.k8s.vinted.com (all NXDOMAIN)",
+      "edge.vinted.com (NXDOMAIN)",
+      "challenge.vinted.com (NXDOMAIN)"
+    ],
+    "live_assets_private_s3": [
+      "fraud-moderation.vinted.com → CloudFront + S3, 403 (private bucket)",
+      "van-creatives.vinted.com → AmazonS3, 403",
+      "k7v3q2.vinted.com → AmazonS3, 403",
+      "carrier-assets.vinted.com",
+      "crm-static.vinted.com",
+      "cs-tool-web-assets.vinted.com → CloudFront, 403",
+      "help-center-static.vinted.com",
+      "localisation-assets.vinted.com",
+      "marketplace-web-assets.vinted.com",
+      "moderation-platform-assets.vinted.com",
+      "press-center-static.vinted.com",
+      "static-assets.vinted.com",
+      "web-ui-assets.vinted.com",
+      "legal-assets.vinted.com",
+      "item-verification-images.vinted.com",
+      "artefact-storage.vinted.com"
+    ],
+    "live_cloudflare_protected": [
+      "svc-okta-insights-scim-sandbox.svc.vinted.com → Cloudflare WAF/challenge, 403 (all SCIM paths blocked)",
+      "gh-events.svc.vinted.com → Cloudflare 403",
+      "shipping.vinted.com → Cloudflare 403",
+      "shipping-sandbox.vinted.com",
+      "research-open-ends-analyzer-tool.svc.vinted.com → Cloudflare 403"
+    ],
+    "live_api_gateway": [
+      {
+        "host": "api.edge.vinted.com",
+        "tech": "Cloudflare, JSON API gateway",
+        "observation": "All paths return 404 {code:NOT_FOUND, message:'Route not found.'} except /metrics which returns 403 {code:FORBIDDEN}. API gateway is live but correct route paths are not known. Needs Vinted API path enumeration (from mobile app binary or JS bundle analysis).",
+        "notable": "The structured JSON 404 response confirms this is a live API gateway, not a CNAME to static hosting."
+      }
+    ],
+    "live_other": [
+      "reinvinted.vinted.com → 301 to vinted.com (alias)",
+      "app.bloom-ai-poc.svc.vinted.com → DNS resolves, TCP 000 (port closed/firewall)",
+      "application-playground.svc.vinted.com → DNS resolves, TCP 000 (port closed/firewall)"
+    ],
+    "not_checked_yet": [
+      "shipping.vinted.com (Cloudflare, could be a carrier-facing portal)",
+      "shipping-sandbox.vinted.com",
+      "van-creatives.vinted.com (S3 — static creative assets, low priority)"
+    ]
+  },
+
+  "new_subdomains_vintedgo_com": {
+    "new_since_recon004": [
+      {
+        "host": "cdn.email-relay.vintedgo.com",
+        "status": "403 CloudFront + S3 (private bucket, email CDN assets)"
+      },
+      {
+        "host": "sandbox.api.vintedgo.com",
+        "status": "403 Cloudflare Bot Management challenge — cannot probe without browser"
+      }
+    ]
+  },
+
+  "recommendations": [
+    "TAKEOVER-001: Document design.vintedgo.com as suspected subdomain takeover, submit to Bugcrowd as hypothesis with TLS/DNS evidence",
+    "api.edge.vinted.com: Need Vinted mobile app binary or JS bundle analysis to enumerate real API paths",
+    "svc-okta-insights-scim-sandbox: Cloudflare WAF blocking all SCIM probes — only accessible from browser or authenticated session",
+    "sandbox.api.vintedgo.com: Cloudflare WAF challenge — test via browser",
+    "PRIORITY: Register cici@bugcrowdninja.com on vinted.com to access authenticated flows — all high-impact surface (IDOR, auth bypass) is behind authentication"
+  ]
+}
