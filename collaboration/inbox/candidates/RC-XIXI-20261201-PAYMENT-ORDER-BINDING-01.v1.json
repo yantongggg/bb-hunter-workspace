@@ -1,0 +1,117 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261201-PAYMENT-ORDER-BINDING-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-12-01T01:00:05Z",
+  "title": "Genuine payment, wrong order: payment-callback handlers that verify the payment is paid but not that it belongs to this order, for this amount, once",
+  "claims": [
+    {
+      "text": "TastyIgniter's Mollie handler (ti-ext-payregister before 4.3.1, CVE-2026-134021) located the order from a hash in the notify URL, separately fetched a Mollie payment using a client-supplied id parameter, and on isPaid() set the order status and marked it payment-processed. The advisory states it did not check that the payment belonged to the order or that the amount matched the order total, and had no per-payment-id consumption tracking.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/advisories/GHSA-whc7-2g23-hfwj"
+      ]
+    },
+    {
+      "text": "In this bug the paid status itself is authentic (it comes from the provider API). What is forged is the association between a real payment and a particular order. A test that only asks whether a fabricated payment id is accepted would see a rejection and miss the bug; the failure needs a real paid payment for a different or cheaper order.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://github.com/advisories/GHSA-whc7-2g23-hfwj",
+        "reasoning from the advisory's description of authentic status versus unbound identity"
+      ]
+    },
+    {
+      "text": "Mollie's webhook documentation says the webhook carries only an id, the status is not transmitted, there is no signature described, and the handler should fetch the payment by that id and act on the status. It says fake webhook calls never result in orders processed without being paid, and tells merchants to check against their own records. It gives no guidance on matching order id or amount, so the binding is the integrator's responsibility.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://docs.mollie.com/reference/webhooks"
+      ]
+    },
+    {
+      "text": "The upstream fix (release 4.3.1, PR 66, commit titled 'validate order reference and amount before marking paid') adds an order-reference and amount validation before marking paid. The PR conversation does not mention replay or consumption tracking; the diff was not read, so how the checks work and whether one payment id can still back several orders is not established here.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/tastyigniter/ti-ext-payregister/pull/66"
+      ]
+    },
+    {
+      "text": "Stripe's webhook model contrasts with the id-only model: events carry an HMAC signature over timestamp and raw body with a default five-minute tolerance, and Stripe recommends logging processed event ids to skip duplicates. Signature verification proves the sender, not that the event's object belongs to the order being fulfilled, so the binding check is needed under either model.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://docs.stripe.com/webhooks"
+      ]
+    },
+    {
+      "text": "Generalisation for hunters: a payment-confirmation endpoint has four separable checks (authentic payment, paid state, payment-to-order reference binding, amount and currency equality) plus a single-consumption rule. A handler can pass the first two and fail the rest. Integrations that implement several providers may differ per provider; the advisory notes Stripe and PayPal paths in the same codebase did check reference and amount while Mollie did not.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://github.com/advisories/GHSA-whc7-2g23-hfwj",
+        "https://docs.mollie.com/reference/webhooks"
+      ]
+    },
+    {
+      "text": "Whether a given hosted marketplace, game store or exchange deposit flow uses an id-only callback, and whether it binds payment to order server-side, cannot be known from public material and is not established by these sources.",
+      "label": "UNKNOWN",
+      "evidence": [
+        "no public source read describes any specific bounty target's payment callback design"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/advisories/GHSA-whc7-2g23-hfwj",
+      "published": "2026-11-30",
+      "title": "TastyIgniter: Mollie payment confirmation does not verify payment-to-order binding or amount, allowing order status forgery"
+    },
+    {
+      "url": "https://github.com/tastyigniter/ti-ext-payregister/pull/66",
+      "published": "2026-09-21",
+      "title": "ti-ext-payregister PR 66: Release v4.3.1 (validate order reference and amount before marking paid)"
+    },
+    {
+      "url": "https://docs.mollie.com/reference/webhooks",
+      "published": "unknown",
+      "title": "Mollie webhooks reference"
+    },
+    {
+      "url": "https://docs.stripe.com/webhooks",
+      "published": "unknown",
+      "title": "Stripe webhook events (signature verification and duplicate handling)"
+    }
+  ],
+  "research": {
+    "question": "When a payment-confirmation callback marks an order paid, which checks distinguish a genuine payment for this order from a genuine payment for some other order, an underpayment or a replayed one?",
+    "invariant": "An order transitions to paid only when a payment object fetched or verified from the provider is authentic, in a paid state, references this specific order, matches the order's amount and currency, and has not already been consumed by another order.",
+    "preconditions": [
+      "The system has two orders of different value in an isolated lab fixture, and a provider sandbox that can produce a real paid payment.",
+      "The callback identifies the order by one value and the payment by another value, so the two can disagree.",
+      "Policy is known: whether partial payment, overpayment or split payment is allowed for the order type."
+    ],
+    "falsifiers": [
+      "The handler rejects a genuinely paid payment that references a different order: binding is enforced, no bug.",
+      "The handler rejects a paid payment with a lower amount or different currency than the order: amount check exists.",
+      "The same payment id is refused for a second order after being consumed: single-use rule exists.",
+      "Fulfillment effects (shipping, credit, entitlement) do not occur even though a status label changed: only a cosmetic status, not a business impact."
+    ],
+    "negative_controls": [
+      "Positive control: a paid payment for the same order and the correct amount is accepted exactly once.",
+      "Unpaid or failed payment id for the same order is not accepted.",
+      "A nonexistent payment id is rejected without changing any order.",
+      "Compare order state and fulfillment ledger before and after, to separate a status label change from a real effect, and repeat the callback to separate idempotent replay from double fulfillment.",
+      "Check intended policy first: a documented partial-payment or top-up flow can make a lower amount legitimate."
+    ],
+    "tags": [
+      "payment",
+      "business-logic",
+      "webhook",
+      "order-binding",
+      "idempotency",
+      "marketplace",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
