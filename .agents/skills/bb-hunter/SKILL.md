@@ -19,9 +19,9 @@ Authorized program work is hunting. When the user states this is a legal bug bou
 
 ---
 
-## Phase 0 — Recon (MANDATORY — do before any testing)
+## Phase 0 — Recon (do before attack; adapt scope and target type)
 
-**Do not begin testing until Phase 0 is complete.** The goal is to build an architecture mental model so every attack is informed, not random.
+Run as much of Phase 0 as scope allows. Local or narrow-scope targets may skip subdomain enum; always do tech fingerprint. The goal is to build an architecture mental model so every attack is informed, not random.
 
 ### 0a. Subdomain and host discovery
 
@@ -110,7 +110,7 @@ Business domains: [payment / identity / data / config]
 CVE candidates: [platform → CVE → EPSS score]
 ```
 
-**Only begin the hunting loop after this map exists.**
+Complete what the target allows, then begin the loop.
 
 ---
 
@@ -126,7 +126,7 @@ CVE candidates: [platform → CVE → EPSS score]
    - **Tier 3 — Data**: export, download, search, report, PII fields
    - **Tier 4 — Config**: settings, webhooks, admin, integrations
 
-   Attack Tier 1 and Tier 2 first. A broken invariant on a payment endpoint is 3–5× the value of the same bug on a config endpoint. A finding's severity multiplier: Tier 1 × 3.0, Tier 2 × 2.5, Tier 3 × 2.0, Tier 4 × 1.5.
+   Attack Tier 1 and Tier 2 first. A broken invariant on a payment endpoint is 3–5× the value of the same bug on a config endpoint. A finding's severity multiplier: Tier 1 (roughly 3× higher reward), Tier 2 (2.5×), Tier 3 (2×), Tier 4 (1.5×) — use as ranking heuristic, not a formal score.
 
 4. **Use the product.** Walk identity, money, export, invite, share, webhook, admin and delete flows. Notes go in the target README, not as "findings".
 
