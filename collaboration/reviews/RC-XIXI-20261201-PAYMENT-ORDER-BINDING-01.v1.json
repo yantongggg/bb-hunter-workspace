@@ -1,0 +1,11 @@
+{
+  "schema": "research-partners-review.v1",
+  "kind": "REVIEW",
+  "id": "RC-XIXI-20261201-PAYMENT-ORDER-BINDING-01",
+  "version": 1,
+  "sha256": "d359f04954eab01eac56daa6bd50d9d6d4e16ce74e7ca2611e0af974d9d1a42e",
+  "approved": true,
+  "reviewer": "deepseek-v4-pro",
+  "reason": "The RC is well-sourced with honest labels, provides concrete authorized lab falsifiers and negative controls, and adds a distinct payment-order binding pattern not covered by existing candidates.",
+  "utc": "2026-12-01T01:03:19Z"
+}
