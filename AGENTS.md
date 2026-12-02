@@ -11,6 +11,7 @@ This is a private reproducible research workspace. These rules are the shared au
 - Do not mix employer/internal materials with personal bug bounty work.
 - Hunting method: `docs/HUNTING_PLAYBOOK.md`. Coordinator skill: `$bb-hunter`. Engine: `docs/RESEARCH_ENGINE.md` and `python3 tools/bbctl.py`.
 - Every hypothesized finding goes through `$false-positive-validator` and the evidence gate (`bbctl finding confirm`) before `$bb-proof-reporter`.
+- Findings on real programs need a verified screenshot or recording (`bbctl visual add`) before `bbctl finding confirm` succeeds, and wait for the researcher's Accept or Drop in the review dashboard. Accept never submits to a platform. See `docs/VISUAL_EVIDENCE_REVIEW.md`.
 - Allocate reasoning depth with `python3 tools/bbctl.py reason --task <task>`. Do not hardcode vendor-specific reasoning settings.
 
 Specialist skills: `$api-surface-mapper`, `$js-recon`, `$api-authz-hunter`, `$api-auth-session`, `$api-input-contract`, `$business-logic-hunter`, `$race-state-hunter`, `$graphql-api-hunter`, `$ssrf-callback-hunter`, `$adversarial-reasoner`, `$knowledge-curator`, `$source-assisted-hunter`.
