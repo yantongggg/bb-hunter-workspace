@@ -29,3 +29,30 @@ existing `$ctf-solver` workflow and must not be counted as implemented runtime
 automation merely because the skill exists.
 
 Record statuses as untested, in progress, blocked, candidate flag, or verified flag. Do not commit secrets or undisclosed private competition flags. Use $scopeweaver-operator when a challenge benefits from ScopeWeaver's independent lab scanning engine.
+
+## Minimal GPT/Codex RAW Solver
+
+`tools/raw_solver.py` is an independent, opt-in solver path. It runs one Codex
+app-server turn with one dynamic tool: a deny-by-default macOS Seatbelt shell
+rooted at the explicitly supplied local challenge directory. Apps, plugins,
+web search, MCP servers, built-in shell, and multi-agent features are disabled.
+Existing Codex ChatGPT authentication is reused; credentials are not copied
+into the run artifact. It does not invoke or alter `tools/ctf_lane.py`.
+
+~~~bash
+python3 tools/raw_solver.py /absolute/path/to/challenge \
+  --statement "Recover the token and leave an executable solve.py." \
+  --expected-sha256 EXPECTED_CANDIDATE_SHA256 \
+  --run-dir /absolute/path/outside/challenge/run-001 \
+  --approve-cloud-transfer
+~~~
+
+The default primary model is `gpt-6-chat-thinking`, selected from the active
+Codex account's model catalog. A run is `verified` only when the original inputs
+remain unchanged, `solve.py` reproduces the candidate in a fresh isolated
+directory, and the candidate matches an independently held expected hash.
+Without an expected hash the result remains `candidate_unverified`.
+
+Ollama is optional and is not on this execution path. Claude review is a
+separate receipt/status and must remain `PENDING` or `BLOCKED` until a real
+Claude review or isolated retest is performed.
