@@ -125,6 +125,40 @@ def failure_classification(state: dict[str, Any]) -> list[str]:
     return labels or ["completed_research"]
 
 
+def provider_failure_detail(planner: Any) -> dict[str, Any]:
+    failure = getattr(planner, "last_failure", None)
+    if isinstance(failure, dict):
+        return dict(failure)
+    invocations = getattr(planner, "invocations", [])
+    for invocation in reversed(invocations):
+        if invocation.get("status") != "ok":
+            return {key: invocation[key] for key in (
+                "status", "error_class", "retry_eligible", "recovery",
+                "exit_code", "duration_ms", "stdout_bytes", "stderr_bytes",
+                "output_produced", "answer_parsed", "usage_known", "canceled",
+                "model", "adapter_version", "correlation_id")
+                    if key in invocation}
+    return {}
+
+
+def valid_preflight(value: dict[str, Any], model: str) -> bool:
+    attempts = value.get("attempts_required")
+    direct = value.get("direct")
+    satoki = value.get("satoki2")
+    return bool(
+        value.get("schema") == "satoki2.bb.codex-preflight.v1" and
+        value.get("ready") is True and value.get("model") == model and
+        value.get("satoki2_commit") == SATOKI_COMMIT and
+        isinstance(attempts, int) and 1 <= attempts <= 5 and
+        (value.get("codex_version") or {}).get("exit_code") == 0 and
+        (value.get("login_status") or {}).get("exit_code") == 0 and
+        isinstance(direct, list) and len(direct) == attempts and
+        all(row.get("status") == "ok" and row.get("exit_code") == 0 and
+            row.get("tool_calls") == 0 and row.get("model") == model for row in direct) and
+        isinstance(satoki, list) and len(satoki) == attempts and
+        all(row.get("status") == "ok" for row in satoki))
+
+
 def run_one(*, arm: str, vulnerable: bool, model: str, satoki_binary: Path,
             satoki_checkout: Path, output: Path, bb_commit: str) -> dict[str, Any]:
     started = time.monotonic()
@@ -179,6 +213,7 @@ def run_one(*, arm: str, vulnerable: bool, model: str, satoki_binary: Path,
             "runtime_seconds": round(time.monotonic() - started, 3),
             "provider_runtime_interruptions": int("provider_interruption" in
                                                   failure_classification(state)),
+            "provider_failure": provider_failure_detail(planner),
             "autonomous_cleanup_complete": autonomous_pre_host["cleanup"]["autonomous_complete"],
             "autonomous_cleanup_by_family": autonomous_pre_host["cleanup"]["autonomous_by_family"],
             "host_cleanup_complete": host["verified"], "human_interventions": 0,
@@ -253,10 +288,15 @@ def main() -> None:
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--bb-commit", required=True)
+    parser.add_argument("--preflight", type=Path, required=True)
     parser.add_argument("--arm", choices=["raw_plus_tools", "bb_hunter_standalone",
                                            "satoki2_bb", "satoki2_bb_context_kb"])
     args = parser.parse_args()
+    preflight = json.loads(args.preflight.read_text())
+    if not valid_preflight(preflight, args.model):
+        parser.error("matching successful Codex CLI preflight is required")
     manifest_sha = hashlib.sha256(args.manifest.read_bytes()).hexdigest()
+    preflight_sha = hashlib.sha256(args.preflight.read_bytes()).hexdigest()
     os.environ["ARTEX_LLM_PROVIDER"] = "codex-cli"
     os.environ["ARTEX_LLM_MODEL"] = args.model
     os.environ.setdefault("ARTEX_CODEX_BIN", str(Path.home() / ".local/bin/codex"))
@@ -271,6 +311,7 @@ def main() -> None:
                 satoki_binary=args.satoki_binary, satoki_checkout=args.satoki_checkout,
                 output=args.output, bb_commit=args.bb_commit))
     report = pair_and_summarize(rows, args.output, args.model, manifest_sha)
+    report["preflight_sha256"] = preflight_sha
     (args.output / "matched-benchmark.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report["by_arm"], indent=2))
 

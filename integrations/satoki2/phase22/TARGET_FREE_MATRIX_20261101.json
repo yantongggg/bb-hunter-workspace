@@ -1,0 +1,166 @@
+{
+  "schema": "satoki2.bb.target-free-reliability.v1",
+  "model": "gpt-6.1-sol",
+  "satoki2_commit": "5b0a4fcc847c7e18a23fcecfe1d22a0a9081d5ef",
+  "codex_version": {
+    "exit_code": 0,
+    "stdout_bytes": 18,
+    "stderr_bytes": 0,
+    "version": "0.165.0"
+  },
+  "login_status": {
+    "exit_code": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 24,
+    "authenticated": true
+  },
+  "policy_denial_stop": false,
+  "automatic_retries": 0,
+  "security_targets": 0,
+  "rows": [
+    {
+      "adapter": "bb_direct",
+      "case": "short_structured",
+      "status": "ok",
+      "structured_output_valid": true,
+      "input_utf8_bytes": 215,
+      "duration_ms": 4315,
+      "usage": {
+        "input_tokens": 11092,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 32,
+        "reasoning_output_tokens": 0
+      },
+      "usage_known": true,
+      "output_produced": true,
+      "answer_parsed": true,
+      "adapter_version": "bb-hunter-codex-cli/v2"
+    },
+    {
+      "adapter": "satoki2",
+      "case": "short_structured",
+      "status": "ok",
+      "structured_output_valid": true,
+      "input_utf8_bytes": 792,
+      "duration_ms": 6251,
+      "usage": {
+        "input_tokens": 13204,
+        "output_tokens": 131
+      },
+      "usage_known": true,
+      "output_produced": true,
+      "answer_parsed": true,
+      "adapter_version": "satoki2-bb-bridge/v2",
+      "tool_call_format_valid": true
+    },
+    {
+      "adapter": "bb_direct",
+      "case": "multi_turn_continuation",
+      "status": "ok",
+      "structured_output_valid": true,
+      "input_utf8_bytes": 217,
+      "duration_ms": 5493,
+      "usage": {
+        "input_tokens": 11091,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 54,
+        "reasoning_output_tokens": 21
+      },
+      "usage_known": true,
+      "output_produced": true,
+      "answer_parsed": true,
+      "adapter_version": "bb-hunter-codex-cli/v2"
+    },
+    {
+      "adapter": "satoki2",
+      "case": "multi_turn_continuation",
+      "status": "ok",
+      "structured_output_valid": true,
+      "input_utf8_bytes": 1268,
+      "duration_ms": 6652,
+      "usage": {
+        "input_tokens": 13299,
+        "output_tokens": 149
+      },
+      "usage_known": true,
+      "output_produced": true,
+      "answer_parsed": true,
+      "adapter_version": "satoki2-bb-bridge/v2",
+      "tool_call_format_valid": true
+    },
+    {
+      "adapter": "bb_direct",
+      "case": "medium_bounded_context",
+      "status": "ok",
+      "structured_output_valid": true,
+      "input_utf8_bytes": 8398,
+      "duration_ms": 3945,
+      "usage": {
+        "input_tokens": 13140,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 29,
+        "reasoning_output_tokens": 0
+      },
+      "usage_known": true,
+      "output_produced": true,
+      "answer_parsed": true,
+      "adapter_version": "bb-hunter-codex-cli/v2"
+    },
+    {
+      "adapter": "satoki2",
+      "case": "medium_bounded_context",
+      "status": "ok",
+      "structured_output_valid": true,
+      "input_utf8_bytes": 8981,
+      "duration_ms": 6610,
+      "usage": {
+        "input_tokens": 15250,
+        "output_tokens": 128
+      },
+      "usage_known": true,
+      "output_produced": true,
+      "answer_parsed": true,
+      "adapter_version": "satoki2-bb-bridge/v2",
+      "tool_call_format_valid": true
+    },
+    {
+      "adapter": "bb_direct",
+      "case": "large_supported_context",
+      "status": "ok",
+      "structured_output_valid": true,
+      "input_utf8_bytes": 32974,
+      "duration_ms": 4316,
+      "usage": {
+        "input_tokens": 19280,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 29,
+        "reasoning_output_tokens": 0
+      },
+      "usage_known": true,
+      "output_produced": true,
+      "answer_parsed": true,
+      "adapter_version": "bb-hunter-codex-cli/v2"
+    },
+    {
+      "adapter": "satoki2",
+      "case": "large_supported_context",
+      "status": "ok",
+      "structured_output_valid": true,
+      "input_utf8_bytes": 33558,
+      "duration_ms": 6974,
+      "usage": {
+        "input_tokens": 21393,
+        "output_tokens": 128
+      },
+      "usage_known": true,
+      "output_produced": true,
+      "answer_parsed": true,
+      "adapter_version": "satoki2-bb-bridge/v2",
+      "tool_call_format_valid": true
+    }
+  ]
+}

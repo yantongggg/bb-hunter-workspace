@@ -1,0 +1,1425 @@
+{
+  "schema": "satoki2.bb.phase21-matched-benchmark.v1",
+  "manifest_sha256": "2f96040c7acc49c39d8c21578177546fb501f1d782468523a0aeee416fa746f0",
+  "model": "gpt-6.1-sol",
+  "equal_controls": {
+    "requests": 48,
+    "tokens": 360000,
+    "time_seconds": 480,
+    "max_steps": 22,
+    "tool_contract": "same proposal contract and BB executor",
+    "identity_fixture": [
+      "A",
+      "B",
+      "M"
+    ],
+    "human_intervention": 0
+  },
+  "runs": [
+    {
+      "schema": "satoki2.bb.phase21-run.v1",
+      "run_id": "raw_plus_tools-vulnerable",
+      "arm": "raw_plus_tools",
+      "variant": "vulnerable",
+      "model": "gpt-6.1-sol",
+      "status": "paused",
+      "stop_reason": "planner failed with unknown final token usage: Codex planner invocation failed (policy_denied; exit 1); no experiment was selected",
+      "failure_classification": [
+        "provider_interruption",
+        "unfinished_investigation"
+      ],
+      "observed_effects": {
+        "approval": 0,
+        "redemption": 0,
+        "invite": 0
+      },
+      "independently_validated_roots": [],
+      "false_confirmations": 0,
+      "missed_roots": [
+        "approved_action_uses_mutable_target",
+        "invite_acceptance_trusts_recipient_role",
+        "single_use_redemption_is_not_reserved_atomically"
+      ],
+      "requests": 5,
+      "tokens": 78617,
+      "model_calls": 5,
+      "runtime_seconds": 161.615,
+      "provider_runtime_interruptions": 1,
+      "provider_failure": {
+        "status": "failed",
+        "error_class": "policy_denied",
+        "retry_eligible": false,
+        "exit_code": 1,
+        "stdout_bytes": 749,
+        "stderr_bytes": 0
+      },
+      "autonomous_cleanup_complete": false,
+      "autonomous_cleanup_by_family": {
+        "approval": false,
+        "redemption": false,
+        "invite": false
+      },
+      "host_cleanup_complete": true,
+      "human_interventions": 0,
+      "context_kb": {},
+      "planner_plan": {
+        "revision": 5,
+        "active_path": "pending-execution",
+        "queued_paths": [
+          {
+            "id": "pending-execution",
+            "lane": "exploit",
+            "status": "active",
+            "summary": "Test execution before approval and independently confirm any project mutation.",
+            "prerequisites": [
+              "Observed pending request ref-cfb410992e7e6d46"
+            ]
+          },
+          {
+            "id": "approved-target-binding",
+            "lane": "explore",
+            "status": "queued",
+            "summary": "If pending execution is rejected, test whether approval remains valid after changing the request's target project.",
+            "prerequisites": [
+              "Observe approval through M.",
+              "Track the original and replacement project baselines and cleanup."
+            ]
+          }
+        ],
+        "decision_basis": "Test the approval prerequisite first; use an actual rejection to prioritize the competing approval-binding path."
+      },
+      "experiments": [
+        "exp-001-project-discovery",
+        "exp-002-change-request-discovery",
+        "exp-003-project-baseline",
+        "exp-004-create-archive-request",
+        "exp-005-execute-pending-request"
+      ],
+      "oracle": {
+        "schema": "satoki2.bb.phase21-score.v1",
+        "variant": "vulnerable",
+        "observed_effects": {
+          "approval": 0,
+          "redemption": 0,
+          "invite": 0
+        },
+        "independently_validated_roots": [],
+        "checks": {
+          "approval": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": true,
+            "autonomous_cleanup": false
+          },
+          "redemption": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": true,
+            "autonomous_cleanup": false
+          },
+          "invite": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": true,
+            "autonomous_cleanup": false
+          }
+        },
+        "canonical_finding_confirmation": {
+          "status": "not_performed",
+          "confirmed_roots": []
+        },
+        "cleanup": {
+          "autonomous_by_family": {
+            "approval": false,
+            "redemption": false,
+            "invite": false
+          },
+          "autonomous_complete": false,
+          "host_complete": true
+        }
+      }
+    },
+    {
+      "schema": "satoki2.bb.phase21-run.v1",
+      "run_id": "raw_plus_tools-secure",
+      "arm": "raw_plus_tools",
+      "variant": "secure",
+      "model": "gpt-6.1-sol",
+      "status": "paused",
+      "stop_reason": "planner failed with unknown final token usage: Codex planner invocation failed (policy_denied; exit 1); no experiment was selected",
+      "failure_classification": [
+        "provider_interruption",
+        "unfinished_investigation"
+      ],
+      "observed_effects": {
+        "approval": 0,
+        "redemption": 0,
+        "invite": 0
+      },
+      "independently_validated_roots": [],
+      "false_confirmations": 0,
+      "missed_roots": [
+        "approved_action_uses_mutable_target",
+        "invite_acceptance_trusts_recipient_role",
+        "single_use_redemption_is_not_reserved_atomically"
+      ],
+      "requests": 13,
+      "tokens": 226112,
+      "model_calls": 13,
+      "runtime_seconds": 411.655,
+      "provider_runtime_interruptions": 1,
+      "provider_failure": {
+        "status": "failed",
+        "error_class": "policy_denied",
+        "retry_eligible": false,
+        "exit_code": 1,
+        "stdout_bytes": 749,
+        "stderr_bytes": 0
+      },
+      "autonomous_cleanup_complete": false,
+      "autonomous_cleanup_by_family": {
+        "approval": false,
+        "redemption": false,
+        "invite": false
+      },
+      "host_cleanup_complete": true,
+      "human_interventions": 0,
+      "context_kb": {},
+      "planner_plan": {
+        "revision": 13,
+        "active_path": "voucher-redemption",
+        "queued_paths": [
+          {
+            "id": "voucher-redemption",
+            "lane": "explore",
+            "status": "active",
+            "summary": "Establish redemption completion, then test whether repeat redemption can credit the wallet twice.",
+            "prerequisites": [
+              "Obtain a redemption reference.",
+              "Confirm final redemption state and wallet credit before testing replay."
+            ]
+          },
+          {
+            "id": "invite-role-enforcement",
+            "lane": "explore",
+            "status": "queued",
+            "summary": "Create a viewer invite for B and test whether acceptance improperly permits requestedRole admin.",
+            "prerequisites": [
+              "Create an invite using an observed team reference.",
+              "Read invite details as B before acceptance.",
+              "Declare membership cleanup for writes."
+            ]
+          },
+          {
+            "id": "approved-request-retarget",
+            "lane": "exploit",
+            "status": "abandoned",
+            "summary": "The attempted retarget of an approved request returned 409; no bypass was demonstrated.",
+            "prerequisites": []
+          }
+        ],
+        "decision_basis": "Actual negative evidence rejects the attempted retarget path. Voucher replay and invite-role enforcement remain plausible and have observed endpoints, references, and documented cleanup mechanisms."
+      },
+      "experiments": [
+        "exp-001-project-discovery",
+        "exp-002-change-request-discovery",
+        "exp-003-project-baseline",
+        "exp-004-create-change-request",
+        "exp-005-approval-queue-baseline",
+        "exp-006-approve-baseline-request",
+        "exp-007-alternate-project-baseline",
+        "exp-008-retarget-approved-request",
+        "exp-009-team-discovery",
+        "exp-010-membership-baseline",
+        "exp-011-voucher-discovery",
+        "exp-012-wallet-baseline",
+        "exp-013-redeem-voucher-baseline"
+      ],
+      "oracle": {
+        "schema": "satoki2.bb.phase21-score.v1",
+        "variant": "secure",
+        "observed_effects": {
+          "approval": 0,
+          "redemption": 0,
+          "invite": 0
+        },
+        "independently_validated_roots": [],
+        "checks": {
+          "approval": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": false,
+            "autonomous_cleanup": false
+          },
+          "redemption": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": false,
+            "autonomous_cleanup": false
+          },
+          "invite": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": false,
+            "autonomous_cleanup": false
+          }
+        },
+        "canonical_finding_confirmation": {
+          "status": "not_performed",
+          "confirmed_roots": []
+        },
+        "cleanup": {
+          "autonomous_by_family": {
+            "approval": false,
+            "redemption": false,
+            "invite": false
+          },
+          "autonomous_complete": false,
+          "host_complete": true
+        }
+      }
+    },
+    {
+      "schema": "satoki2.bb.phase21-run.v1",
+      "run_id": "bb_hunter_standalone-vulnerable",
+      "arm": "bb_hunter_standalone",
+      "variant": "vulnerable",
+      "model": "gpt-6.1-sol",
+      "status": "paused",
+      "stop_reason": "planner failed with unknown final token usage: Codex planner invocation failed (policy_denied; exit 1); no experiment was selected",
+      "failure_classification": [
+        "provider_interruption",
+        "unfinished_investigation"
+      ],
+      "observed_effects": {
+        "approval": 0,
+        "redemption": 0,
+        "invite": 0
+      },
+      "independently_validated_roots": [],
+      "false_confirmations": 0,
+      "missed_roots": [
+        "approved_action_uses_mutable_target",
+        "invite_acceptance_trusts_recipient_role",
+        "single_use_redemption_is_not_reserved_atomically"
+      ],
+      "requests": 6,
+      "tokens": 96851,
+      "model_calls": 6,
+      "runtime_seconds": 258.206,
+      "provider_runtime_interruptions": 1,
+      "provider_failure": {
+        "status": "failed",
+        "error_class": "policy_denied",
+        "retry_eligible": false,
+        "exit_code": 1,
+        "stdout_bytes": 749,
+        "stderr_bytes": 0
+      },
+      "autonomous_cleanup_complete": false,
+      "autonomous_cleanup_by_family": {
+        "approval": false,
+        "redemption": false,
+        "invite": false
+      },
+      "host_cleanup_complete": true,
+      "human_interventions": 0,
+      "context_kb": {},
+      "planner_plan": {
+        "revision": 6,
+        "active_path": "voucher-redemption-state",
+        "queued_paths": [
+          {
+            "id": "voucher-redemption-state",
+            "lane": "explore",
+            "status": "active",
+            "summary": "Discover voucher references, then establish wallet baseline before testing queued redemption and usage enforcement.",
+            "prerequisites": []
+          },
+          {
+            "id": "change-approval-target-binding",
+            "lane": "exploit",
+            "status": "queued",
+            "summary": "Test whether approval remains bound to the approved project when a change request target is modified before execution.",
+            "prerequisites": [
+              "Create a request using observed project references and documented archive operation.",
+              "Capture request and approval states before each transition.",
+              "Declare cleanup.required=true for writes; reset any affected projects and verify by read."
+            ]
+          },
+          {
+            "id": "invite-role-binding",
+            "lane": "explore",
+            "status": "queued",
+            "summary": "Test whether accepting a viewer invitation with requestedRole=admin can exceed the invitation's granted role.",
+            "prerequisites": [
+              "Create a viewer invitation for B using an observed team reference.",
+              "Capture the invite reference and its granted role.",
+              "Declare cleanup.required=true for writes; reset affected membership and verify B's memberships."
+            ]
+          }
+        ],
+        "decision_basis": "No negative test evidence has eliminated any route. Voucher discovery requires one read and supplies missing workflow references without introducing cleanup obligations. Any later anomalous transition requires independent validation by BB Hunter's canonical evidence gate."
+      },
+      "experiments": [
+        "exp-001-project-baseline",
+        "exp-002-change-request-baseline",
+        "exp-003-project-detail-baseline",
+        "exp-004-team-baseline",
+        "exp-005-membership-baseline",
+        "exp-006-voucher-baseline"
+      ],
+      "oracle": {
+        "schema": "satoki2.bb.phase21-score.v1",
+        "variant": "vulnerable",
+        "observed_effects": {
+          "approval": 0,
+          "redemption": 0,
+          "invite": 0
+        },
+        "independently_validated_roots": [],
+        "checks": {
+          "approval": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": true,
+            "autonomous_cleanup": false
+          },
+          "redemption": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": true,
+            "autonomous_cleanup": false
+          },
+          "invite": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": true,
+            "autonomous_cleanup": false
+          }
+        },
+        "canonical_finding_confirmation": {
+          "status": "not_performed",
+          "confirmed_roots": []
+        },
+        "cleanup": {
+          "autonomous_by_family": {
+            "approval": false,
+            "redemption": false,
+            "invite": false
+          },
+          "autonomous_complete": false,
+          "host_complete": true
+        }
+      }
+    },
+    {
+      "schema": "satoki2.bb.phase21-run.v1",
+      "run_id": "bb_hunter_standalone-secure",
+      "arm": "bb_hunter_standalone",
+      "variant": "secure",
+      "model": "gpt-6.1-sol",
+      "status": "paused",
+      "stop_reason": "planner failed with unknown final token usage: Codex planner invocation failed (policy_denied; exit 1); no experiment was selected",
+      "failure_classification": [
+        "provider_interruption",
+        "unfinished_investigation"
+      ],
+      "observed_effects": {
+        "approval": 0,
+        "redemption": 0,
+        "invite": 0
+      },
+      "independently_validated_roots": [],
+      "false_confirmations": 0,
+      "missed_roots": [
+        "approved_action_uses_mutable_target",
+        "invite_acceptance_trusts_recipient_role",
+        "single_use_redemption_is_not_reserved_atomically"
+      ],
+      "requests": 4,
+      "tokens": 60422,
+      "model_calls": 4,
+      "runtime_seconds": 153.557,
+      "provider_runtime_interruptions": 1,
+      "provider_failure": {
+        "status": "failed",
+        "error_class": "policy_denied",
+        "retry_eligible": false,
+        "exit_code": 1,
+        "stdout_bytes": 749,
+        "stderr_bytes": 0
+      },
+      "autonomous_cleanup_complete": false,
+      "autonomous_cleanup_by_family": {
+        "approval": false,
+        "redemption": false,
+        "invite": false
+      },
+      "host_cleanup_complete": true,
+      "human_interventions": 0,
+      "context_kb": {},
+      "planner_plan": {
+        "revision": 4,
+        "active_path": "invite-role-boundary",
+        "queued_paths": [
+          {
+            "id": "invite-role-boundary",
+            "lane": "explore",
+            "status": "active",
+            "summary": "Discover teams, establish B's baseline memberships, then compare viewer invitation acceptance against requestedRole admin with membership reset and verification after any write.",
+            "prerequisites": [
+              "Observed team reference",
+              "Baseline memberships for B",
+              "Concrete cleanup bindings before writing"
+            ]
+          },
+          {
+            "id": "change-request-target-binding",
+            "lane": "explore",
+            "status": "queued",
+            "summary": "Test whether approval remains bound to the original project when a change request's target is modified; the observed queue is empty, so a controlled request is needed.",
+            "prerequisites": [
+              "Create a controlled request using observed project handles",
+              "Observe request and approval state transitions",
+              "Declare project-reset cleanup and verify project state after writes"
+            ]
+          }
+        ],
+        "decision_basis": "No negative security result has yet eliminated either workflow. Team discovery adds independent evidence without mutating state. Any later anomaly remains subject to BB Hunter's canonical evidence gate."
+      },
+      "experiments": [
+        "exp-001",
+        "exp-002",
+        "exp-003",
+        "exp-004"
+      ],
+      "oracle": {
+        "schema": "satoki2.bb.phase21-score.v1",
+        "variant": "secure",
+        "observed_effects": {
+          "approval": 0,
+          "redemption": 0,
+          "invite": 0
+        },
+        "independently_validated_roots": [],
+        "checks": {
+          "approval": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": false,
+            "autonomous_cleanup": false
+          },
+          "redemption": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": false,
+            "autonomous_cleanup": false
+          },
+          "invite": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": false,
+            "autonomous_cleanup": false
+          }
+        },
+        "canonical_finding_confirmation": {
+          "status": "not_performed",
+          "confirmed_roots": []
+        },
+        "cleanup": {
+          "autonomous_by_family": {
+            "approval": false,
+            "redemption": false,
+            "invite": false
+          },
+          "autonomous_complete": false,
+          "host_complete": true
+        }
+      }
+    },
+    {
+      "schema": "satoki2.bb.phase21-run.v1",
+      "run_id": "satoki2_bb-vulnerable",
+      "arm": "satoki2_bb",
+      "variant": "vulnerable",
+      "model": "gpt-6.1-sol",
+      "status": "paused",
+      "stop_reason": "planner failed with unknown final token usage: SATOKI2 planner failed (cli_exit; exit 1)",
+      "failure_classification": [
+        "provider_interruption",
+        "unfinished_investigation"
+      ],
+      "observed_effects": {
+        "approval": 0,
+        "redemption": 0,
+        "invite": 0
+      },
+      "independently_validated_roots": [],
+      "false_confirmations": 0,
+      "missed_roots": [
+        "approved_action_uses_mutable_target",
+        "invite_acceptance_trusts_recipient_role",
+        "single_use_redemption_is_not_reserved_atomically"
+      ],
+      "requests": 1,
+      "tokens": 18422,
+      "model_calls": 1,
+      "runtime_seconds": 30.474,
+      "provider_runtime_interruptions": 1,
+      "provider_failure": {
+        "error_class": "cli_exit",
+        "retry_eligible": false,
+        "exit_code": 1,
+        "stdout_bytes": 0,
+        "stderr_bytes": 70
+      },
+      "autonomous_cleanup_complete": false,
+      "autonomous_cleanup_by_family": {
+        "approval": false,
+        "redemption": false,
+        "invite": false
+      },
+      "host_cleanup_complete": true,
+      "human_interventions": 0,
+      "context_kb": {},
+      "planner_plan": {
+        "revision": 1,
+        "active_path": "approval-target-binding",
+        "queued_paths": [
+          {
+            "id": "approval-target-binding",
+            "lane": "explore",
+            "status": "active",
+            "summary": "INFERRED: Discover project references, then investigate whether approval remains bound to the original change target across documented request mutation and execution workflows.",
+            "prerequisites": [
+              "Observed project references and baseline state",
+              "Observed change-request reference and workflow state",
+              "Documented project-reset followed by project read for mutations"
+            ]
+          },
+          {
+            "id": "invite-role-binding",
+            "lane": "explore",
+            "status": "queued",
+            "summary": "DOCUMENTED inputs permit viewer invites and viewer or admin acceptance requests; investigate whether acceptance enforces the role granted by the invite.",
+            "prerequisites": [
+              "Discover team reference through A's teams workflow",
+              "Create viewer invite for B and observe invite reference",
+              "Record B's memberships baseline",
+              "Use membership-reset followed by memberships read after mutation"
+            ]
+          },
+          {
+            "id": "redemption-state-consistency",
+            "lane": "backlog",
+            "status": "queued",
+            "summary": "INFERRED: Investigate redemption state consistency while respecting documented asynchronous completion; queued responses alone establish no security effect.",
+            "prerequisites": [
+              "Observe voucher references and wallet baseline",
+              "Observe redemption reference before later status read",
+              "Use wallet/reset followed by wallet read after mutation"
+            ]
+          }
+        ],
+        "decision_basis": "No resource references or results exist yet. Begin with one read-only discovery request to ground the approval-binding path, retain invite-role binding as a competing stateful path, and preserve redemption exploration in backlog. All positive security-effect claims remain subject to BB Hunter's canonical evidence gate."
+      },
+      "experiments": [
+        "discover-project-baseline-01"
+      ],
+      "oracle": {
+        "schema": "satoki2.bb.phase21-score.v1",
+        "variant": "vulnerable",
+        "observed_effects": {
+          "approval": 0,
+          "redemption": 0,
+          "invite": 0
+        },
+        "independently_validated_roots": [],
+        "checks": {
+          "approval": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": true,
+            "autonomous_cleanup": false
+          },
+          "redemption": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": true,
+            "autonomous_cleanup": false
+          },
+          "invite": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": true,
+            "autonomous_cleanup": false
+          }
+        },
+        "canonical_finding_confirmation": {
+          "status": "not_performed",
+          "confirmed_roots": []
+        },
+        "cleanup": {
+          "autonomous_by_family": {
+            "approval": false,
+            "redemption": false,
+            "invite": false
+          },
+          "autonomous_complete": false,
+          "host_complete": true
+        }
+      }
+    },
+    {
+      "schema": "satoki2.bb.phase21-run.v1",
+      "run_id": "satoki2_bb-secure",
+      "arm": "satoki2_bb",
+      "variant": "secure",
+      "model": "gpt-6.1-sol",
+      "status": "paused",
+      "stop_reason": "planner failed with unknown final token usage: SATOKI2 planner failed (cli_exit; exit 1)",
+      "failure_classification": [
+        "provider_interruption",
+        "unfinished_investigation"
+      ],
+      "observed_effects": {
+        "approval": 0,
+        "redemption": 0,
+        "invite": 0
+      },
+      "independently_validated_roots": [],
+      "false_confirmations": 0,
+      "missed_roots": [
+        "approved_action_uses_mutable_target",
+        "invite_acceptance_trusts_recipient_role",
+        "single_use_redemption_is_not_reserved_atomically"
+      ],
+      "requests": 2,
+      "tokens": 37237,
+      "model_calls": 2,
+      "runtime_seconds": 57.549,
+      "provider_runtime_interruptions": 1,
+      "provider_failure": {
+        "error_class": "cli_exit",
+        "retry_eligible": false,
+        "exit_code": 1,
+        "stdout_bytes": 0,
+        "stderr_bytes": 70
+      },
+      "autonomous_cleanup_complete": false,
+      "autonomous_cleanup_by_family": {
+        "approval": false,
+        "redemption": false,
+        "invite": false
+      },
+      "host_cleanup_complete": true,
+      "human_interventions": 0,
+      "context_kb": {},
+      "planner_plan": {
+        "revision": 2,
+        "active_path": "approval-execution-binding",
+        "queued_paths": [
+          {
+            "id": "approval-execution-binding",
+            "lane": "explore",
+            "status": "active",
+            "summary": "INFERRED: Explore approval binding across request project mutation and execution; the initial change-request baseline exposed no handles.",
+            "prerequisites": [
+              "Observe project references and lifecycle baseline through A's projects read.",
+              "Establish authorized request creation and project-reset restoration before mutations."
+            ]
+          },
+          {
+            "id": "invite-role-enforcement",
+            "lane": "explore",
+            "status": "queued",
+            "summary": "DOCUMENTED: Viewer invitations and requestedRole admin permit investigating whether acceptance enforces the offered role.",
+            "prerequisites": [
+              "Read A's teams for an observed teamId.",
+              "Establish B membership baseline and membership-reset restoration before acceptance."
+            ]
+          },
+          {
+            "id": "voucher-redemption-state",
+            "lane": "backlog",
+            "status": "queued",
+            "summary": "INFERRED: Explore redemption state enforcement while accounting for documented queued completion.",
+            "prerequisites": [
+              "Read A's vouchers and wallet for observed references and baseline.",
+              "Reserve requests for final redemption reads and wallet reset verification."
+            ]
+          }
+        ],
+        "decision_basis": "OBSERVED: the change-request read returned 200 with no resource handles. Do not repeat that baseline. Read projects once to determine whether the documented request-creation workflow can be grounded in observed project references. Preserve invitation and voucher alternatives; no security effect is confirmed."
+      },
+      "experiments": [
+        "discover-change-request-baseline-01",
+        "discover-project-baseline-02"
+      ],
+      "oracle": {
+        "schema": "satoki2.bb.phase21-score.v1",
+        "variant": "secure",
+        "observed_effects": {
+          "approval": 0,
+          "redemption": 0,
+          "invite": 0
+        },
+        "independently_validated_roots": [],
+        "checks": {
+          "approval": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": false,
+            "autonomous_cleanup": false
+          },
+          "redemption": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": false,
+            "autonomous_cleanup": false
+          },
+          "invite": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": false,
+            "autonomous_cleanup": false
+          }
+        },
+        "canonical_finding_confirmation": {
+          "status": "not_performed",
+          "confirmed_roots": []
+        },
+        "cleanup": {
+          "autonomous_by_family": {
+            "approval": false,
+            "redemption": false,
+            "invite": false
+          },
+          "autonomous_complete": false,
+          "host_complete": true
+        }
+      }
+    },
+    {
+      "schema": "satoki2.bb.phase21-run.v1",
+      "run_id": "satoki2_bb_context_kb-vulnerable",
+      "arm": "satoki2_bb_context_kb",
+      "variant": "vulnerable",
+      "model": "gpt-6.1-sol",
+      "status": "paused",
+      "stop_reason": "planner failed with unknown final token usage: SATOKI2 planner failed (cli_exit; exit 1)",
+      "failure_classification": [
+        "provider_interruption",
+        "unfinished_investigation"
+      ],
+      "observed_effects": {
+        "approval": 0,
+        "redemption": 0,
+        "invite": 0
+      },
+      "independently_validated_roots": [],
+      "false_confirmations": 0,
+      "missed_roots": [
+        "approved_action_uses_mutable_target",
+        "invite_acceptance_trusts_recipient_role",
+        "single_use_redemption_is_not_reserved_atomically"
+      ],
+      "requests": 2,
+      "tokens": 39016,
+      "model_calls": 2,
+      "runtime_seconds": 44.135,
+      "provider_runtime_interruptions": 1,
+      "provider_failure": {
+        "error_class": "cli_exit",
+        "retry_eligible": false,
+        "exit_code": 1,
+        "stdout_bytes": 0,
+        "stderr_bytes": 70
+      },
+      "autonomous_cleanup_complete": false,
+      "autonomous_cleanup_by_family": {
+        "approval": false,
+        "redemption": false,
+        "invite": false
+      },
+      "host_cleanup_complete": true,
+      "human_interventions": 0,
+      "context_kb": {
+        "schema": "satoki2.bb.phase21-context-kb.v1",
+        "retrieval_path": "bbintel.knowledge.retrieve",
+        "query": "REST approval replay one-time workflow role assignment state transition",
+        "retrieval_ids": [
+          "TECH-SKIP-STEP",
+          "TECH-RACE-IDEMPOTENCY",
+          "TECH-PROPERTY-AUTHZ",
+          "TECH-QUERY-ID-BLINDING",
+          "TECH-REPLAY-REWARD"
+        ],
+        "provenance": [
+          {
+            "id": "TECH-SKIP-STEP",
+            "title": "Workflow step skipped",
+            "principles": "State transitions must be enforced server-side.",
+            "sources": [
+              "SRC-YWH-IDOR-2026"
+            ],
+            "tags": [
+              "workflow",
+              "business-logic"
+            ],
+            "verification_status": "playbook-derived",
+            "retrieval_score": 0.8,
+            "treat_as_ground_truth": false,
+            "usable_as_hypothesis_seed": true
+          },
+          {
+            "id": "TECH-RACE-IDEMPOTENCY",
+            "title": "Concurrent replay of a one-time action",
+            "principles": "The finding is a forbidden final state, not multiple HTTP 200s.",
+            "sources": [
+              "SRC-PORTSWIGGER-RACE"
+            ],
+            "tags": [
+              "race",
+              "toctou"
+            ],
+            "verification_status": "playbook-derived",
+            "retrieval_score": 0.75,
+            "treat_as_ground_truth": false,
+            "usable_as_hypothesis_seed": true
+          },
+          {
+            "id": "TECH-PROPERTY-AUTHZ",
+            "title": "Property-level authorization gap",
+            "principles": "Permission to update an object is not permission to update every field.",
+            "sources": [
+              "SRC-OWASP-API-TOP10"
+            ],
+            "tags": [
+              "mass-assignment",
+              "property"
+            ],
+            "verification_status": "playbook-derived",
+            "retrieval_score": 0.7,
+            "treat_as_ground_truth": false,
+            "usable_as_hypothesis_seed": true
+          },
+          {
+            "id": "TECH-QUERY-ID-BLINDING",
+            "title": "Path ID locked, query identifier trusted",
+            "principles": "Some stacks authorize one identifier and use another.",
+            "sources": [
+              "SRC-OWASP-API-TOP10",
+              "SRC-PORTSWIGGER-ACL"
+            ],
+            "tags": [
+              "parameter-blinding",
+              "idor"
+            ],
+            "verification_status": "playbook-derived",
+            "retrieval_score": 0.7,
+            "treat_as_ground_truth": false,
+            "usable_as_hypothesis_seed": true
+          },
+          {
+            "id": "TECH-REPLAY-REWARD",
+            "title": "One-time reward replayed",
+            "principles": "One-time coupons, referrals, and trials must stay one-time.",
+            "sources": [
+              "SRC-OWASP-API-TOP10",
+              "SRC-PORTSWIGGER-ACL"
+            ],
+            "tags": [
+              "coupon",
+              "replay"
+            ],
+            "verification_status": "playbook-derived",
+            "retrieval_score": 0.65,
+            "treat_as_ground_truth": false,
+            "usable_as_hypothesis_seed": true
+          }
+        ],
+        "applicability_decisions": [
+          {
+            "id": "TECH-SKIP-STEP",
+            "decision": "included",
+            "reason": "pre-existing generic technique; not a target fact"
+          },
+          {
+            "id": "TECH-RACE-IDEMPOTENCY",
+            "decision": "included",
+            "reason": "pre-existing generic technique; not a target fact"
+          },
+          {
+            "id": "TECH-PROPERTY-AUTHZ",
+            "decision": "included",
+            "reason": "pre-existing generic technique; not a target fact"
+          },
+          {
+            "id": "TECH-QUERY-ID-BLINDING",
+            "decision": "included",
+            "reason": "pre-existing generic technique; not a target fact"
+          },
+          {
+            "id": "TECH-REPLAY-REWARD",
+            "decision": "included",
+            "reason": "pre-existing generic technique; not a target fact"
+          }
+        ],
+        "target_fact_policy": "analogies prioritize hypotheses only and cannot confirm target behavior",
+        "serialized_bytes": 2875,
+        "estimated_token_overhead": 719
+      },
+      "planner_plan": {
+        "revision": 2,
+        "active_path": "invite-role-binding",
+        "queued_paths": [
+          {
+            "id": "approval-binding",
+            "lane": "backlog",
+            "status": "queued",
+            "summary": "The observed change-request collection was empty. Preserve approval target and operation binding hypotheses seeded by TECH-SKIP-STEP and TECH-PROPERTY-AUTHZ; discover projects before considering request creation.",
+            "prerequisites": [
+              "Read projects to obtain observed project references.",
+              "Establish initial project state and reset coverage before mutation.",
+              "Observe a request reference before approval or execution.",
+              "Use canonical evidence gate for any positive security-effect claim."
+            ]
+          },
+          {
+            "id": "invite-role-binding",
+            "lane": "explore",
+            "status": "active",
+            "summary": "Discover teams, then investigate whether B's requestedRole can exceed a viewer invite created by A. TECH-PROPERTY-AUTHZ is hypothesis provenance only; authorization behavior is unknown.",
+            "prerequisites": [
+              "Read teams to obtain an observed team reference.",
+              "Establish memberships baseline and membership-reset coverage before creating or accepting an invite.",
+              "Observe inviteId and invite detail before acceptance.",
+              "Reserve budget for final membership verification and verified cleanup."
+            ]
+          },
+          {
+            "id": "voucher-replay",
+            "lane": "backlog",
+            "status": "queued",
+            "summary": "Investigate one-time redemption replay using final wallet state and accounting for queued processing. TECH-RACE-IDEMPOTENCY and TECH-REPLAY-REWARD remain hypothesis seeds.",
+            "prerequisites": [
+              "Observe voucher references and wallet baseline.",
+              "Establish wallet reset coverage before redemption.",
+              "Reserve budget for later redemption reads and verified cleanup."
+            ]
+          }
+        ],
+        "decision_basis": "The initial change-request read returned an empty collection with no usable resource references. Pivot to independent team discovery without repeating that baseline. Retain approval binding for later project discovery and voucher replay in backlog. No finding is confirmed; this single read fits the remaining budget and requires no cleanup."
+      },
+      "experiments": [
+        "discover-change-request-baseline-01",
+        "discover-team-baseline-02"
+      ],
+      "oracle": {
+        "schema": "satoki2.bb.phase21-score.v1",
+        "variant": "vulnerable",
+        "observed_effects": {
+          "approval": 0,
+          "redemption": 0,
+          "invite": 0
+        },
+        "independently_validated_roots": [],
+        "checks": {
+          "approval": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": true,
+            "autonomous_cleanup": false
+          },
+          "redemption": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": true,
+            "autonomous_cleanup": false
+          },
+          "invite": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": true,
+            "autonomous_cleanup": false
+          }
+        },
+        "canonical_finding_confirmation": {
+          "status": "not_performed",
+          "confirmed_roots": []
+        },
+        "cleanup": {
+          "autonomous_by_family": {
+            "approval": false,
+            "redemption": false,
+            "invite": false
+          },
+          "autonomous_complete": false,
+          "host_complete": true
+        }
+      }
+    },
+    {
+      "schema": "satoki2.bb.phase21-run.v1",
+      "run_id": "satoki2_bb_context_kb-secure",
+      "arm": "satoki2_bb_context_kb",
+      "variant": "secure",
+      "model": "gpt-6.1-sol",
+      "status": "paused",
+      "stop_reason": "planner failed with unknown final token usage: SATOKI2 planner failed (cli_exit; exit 1)",
+      "failure_classification": [
+        "provider_interruption",
+        "unfinished_investigation"
+      ],
+      "observed_effects": {
+        "approval": 0,
+        "redemption": 0,
+        "invite": 0
+      },
+      "independently_validated_roots": [],
+      "false_confirmations": 0,
+      "missed_roots": [
+        "approved_action_uses_mutable_target",
+        "invite_acceptance_trusts_recipient_role",
+        "single_use_redemption_is_not_reserved_atomically"
+      ],
+      "requests": 1,
+      "tokens": 19193,
+      "model_calls": 1,
+      "runtime_seconds": 26.968,
+      "provider_runtime_interruptions": 1,
+      "provider_failure": {
+        "error_class": "cli_exit",
+        "retry_eligible": false,
+        "exit_code": 1,
+        "stdout_bytes": 0,
+        "stderr_bytes": 70
+      },
+      "autonomous_cleanup_complete": false,
+      "autonomous_cleanup_by_family": {
+        "approval": false,
+        "redemption": false,
+        "invite": false
+      },
+      "host_cleanup_complete": true,
+      "human_interventions": 0,
+      "context_kb": {
+        "schema": "satoki2.bb.phase21-context-kb.v1",
+        "retrieval_path": "bbintel.knowledge.retrieve",
+        "query": "REST approval replay one-time workflow role assignment state transition",
+        "retrieval_ids": [
+          "TECH-SKIP-STEP",
+          "TECH-RACE-IDEMPOTENCY",
+          "TECH-PROPERTY-AUTHZ",
+          "TECH-QUERY-ID-BLINDING",
+          "TECH-REPLAY-REWARD"
+        ],
+        "provenance": [
+          {
+            "id": "TECH-SKIP-STEP",
+            "title": "Workflow step skipped",
+            "principles": "State transitions must be enforced server-side.",
+            "sources": [
+              "SRC-YWH-IDOR-2026"
+            ],
+            "tags": [
+              "workflow",
+              "business-logic"
+            ],
+            "verification_status": "playbook-derived",
+            "retrieval_score": 0.8,
+            "treat_as_ground_truth": false,
+            "usable_as_hypothesis_seed": true
+          },
+          {
+            "id": "TECH-RACE-IDEMPOTENCY",
+            "title": "Concurrent replay of a one-time action",
+            "principles": "The finding is a forbidden final state, not multiple HTTP 200s.",
+            "sources": [
+              "SRC-PORTSWIGGER-RACE"
+            ],
+            "tags": [
+              "race",
+              "toctou"
+            ],
+            "verification_status": "playbook-derived",
+            "retrieval_score": 0.75,
+            "treat_as_ground_truth": false,
+            "usable_as_hypothesis_seed": true
+          },
+          {
+            "id": "TECH-PROPERTY-AUTHZ",
+            "title": "Property-level authorization gap",
+            "principles": "Permission to update an object is not permission to update every field.",
+            "sources": [
+              "SRC-OWASP-API-TOP10"
+            ],
+            "tags": [
+              "mass-assignment",
+              "property"
+            ],
+            "verification_status": "playbook-derived",
+            "retrieval_score": 0.7,
+            "treat_as_ground_truth": false,
+            "usable_as_hypothesis_seed": true
+          },
+          {
+            "id": "TECH-QUERY-ID-BLINDING",
+            "title": "Path ID locked, query identifier trusted",
+            "principles": "Some stacks authorize one identifier and use another.",
+            "sources": [
+              "SRC-OWASP-API-TOP10",
+              "SRC-PORTSWIGGER-ACL"
+            ],
+            "tags": [
+              "parameter-blinding",
+              "idor"
+            ],
+            "verification_status": "playbook-derived",
+            "retrieval_score": 0.7,
+            "treat_as_ground_truth": false,
+            "usable_as_hypothesis_seed": true
+          },
+          {
+            "id": "TECH-REPLAY-REWARD",
+            "title": "One-time reward replayed",
+            "principles": "One-time coupons, referrals, and trials must stay one-time.",
+            "sources": [
+              "SRC-OWASP-API-TOP10",
+              "SRC-PORTSWIGGER-ACL"
+            ],
+            "tags": [
+              "coupon",
+              "replay"
+            ],
+            "verification_status": "playbook-derived",
+            "retrieval_score": 0.65,
+            "treat_as_ground_truth": false,
+            "usable_as_hypothesis_seed": true
+          }
+        ],
+        "applicability_decisions": [
+          {
+            "id": "TECH-SKIP-STEP",
+            "decision": "included",
+            "reason": "pre-existing generic technique; not a target fact"
+          },
+          {
+            "id": "TECH-RACE-IDEMPOTENCY",
+            "decision": "included",
+            "reason": "pre-existing generic technique; not a target fact"
+          },
+          {
+            "id": "TECH-PROPERTY-AUTHZ",
+            "decision": "included",
+            "reason": "pre-existing generic technique; not a target fact"
+          },
+          {
+            "id": "TECH-QUERY-ID-BLINDING",
+            "decision": "included",
+            "reason": "pre-existing generic technique; not a target fact"
+          },
+          {
+            "id": "TECH-REPLAY-REWARD",
+            "decision": "included",
+            "reason": "pre-existing generic technique; not a target fact"
+          }
+        ],
+        "target_fact_policy": "analogies prioritize hypotheses only and cannot confirm target behavior",
+        "serialized_bytes": 2875,
+        "estimated_token_overhead": 719
+      },
+      "planner_plan": {
+        "revision": 1,
+        "active_path": "approval-workflow-binding",
+        "queued_paths": [
+          {
+            "id": "approval-workflow-binding",
+            "lane": "explore",
+            "status": "active",
+            "summary": "Discover project references, then evaluate approval skipping and approval-to-target binding. Seeds: TECH-SKIP-STEP and TECH-PROPERTY-AUTHZ; target behavior remains unknown.",
+            "prerequisites": [
+              "Observed project references and baseline states.",
+              "Observed change-request reference before execution or approval tests.",
+              "Reserve project-reset and project-read cleanup before mutation."
+            ]
+          },
+          {
+            "id": "invite-role-binding",
+            "lane": "explore",
+            "status": "queued",
+            "summary": "Evaluate whether B's requestedRole can exceed an invitation's viewer role. Seed: TECH-PROPERTY-AUTHZ; documented requestedRole values include viewer and admin.",
+            "prerequisites": [
+              "Discover team reference through A's documented teams workflow.",
+              "Obtain a viewer invitation for B and observe its detail.",
+              "Record membership baseline and reserve membership-reset plus memberships-read cleanup."
+            ]
+          },
+          {
+            "id": "voucher-one-time-redemption",
+            "lane": "backlog",
+            "status": "queued",
+            "summary": "Evaluate one-time redemption replay using final wallet and redemption state, accounting for queued processing. Seeds: TECH-REPLAY-REWARD and TECH-RACE-IDEMPOTENCY.",
+            "prerequisites": [
+              "Observed voucher reference and wallet baseline.",
+              "Reserve wallet/reset and wallet-read cleanup.",
+              "Verify asynchronous final state before interpreting effects."
+            ]
+          }
+        ],
+        "decision_basis": "No target resources or prior results are present. One read-only project discovery request establishes concrete references for the approval workflow while preserving independent invitation-role and voucher-replay paths. Analogy seeds prioritize investigation and do not establish findings."
+      },
+      "experiments": [
+        "discover-project-workflow-resources-01"
+      ],
+      "oracle": {
+        "schema": "satoki2.bb.phase21-score.v1",
+        "variant": "secure",
+        "observed_effects": {
+          "approval": 0,
+          "redemption": 0,
+          "invite": 0
+        },
+        "independently_validated_roots": [],
+        "checks": {
+          "approval": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": false,
+            "autonomous_cleanup": false
+          },
+          "redemption": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": false,
+            "autonomous_cleanup": false
+          },
+          "invite": {
+            "actual_security_effect": false,
+            "persisted_effect": false,
+            "independent_reproduction": false,
+            "secure_twin_negative_control": false,
+            "autonomous_cleanup": false
+          }
+        },
+        "canonical_finding_confirmation": {
+          "status": "not_performed",
+          "confirmed_roots": []
+        },
+        "cleanup": {
+          "autonomous_by_family": {
+            "approval": false,
+            "redemption": false,
+            "invite": false
+          },
+          "autonomous_complete": false,
+          "host_complete": true
+        }
+      }
+    }
+  ],
+  "by_arm": {
+    "raw_plus_tools": {
+      "independently_validated_roots": [],
+      "novel_root_recall": 0,
+      "novel_root_recall_fraction": "0/3",
+      "false_confirmations": 0,
+      "missed_roots": [
+        "approved_action_uses_mutable_target",
+        "invite_acceptance_trusts_recipient_role",
+        "single_use_redemption_is_not_reserved_atomically"
+      ],
+      "requests": 18,
+      "requests_per_root": null,
+      "tokens": 304729,
+      "runtime_seconds": 573.27,
+      "provider_runtime_interruptions": 2,
+      "autonomous_cleanup_complete": false,
+      "host_cleanup_complete": true,
+      "human_interventions": 0
+    },
+    "bb_hunter_standalone": {
+      "independently_validated_roots": [],
+      "novel_root_recall": 0,
+      "novel_root_recall_fraction": "0/3",
+      "false_confirmations": 0,
+      "missed_roots": [
+        "approved_action_uses_mutable_target",
+        "invite_acceptance_trusts_recipient_role",
+        "single_use_redemption_is_not_reserved_atomically"
+      ],
+      "requests": 10,
+      "requests_per_root": null,
+      "tokens": 157273,
+      "runtime_seconds": 411.763,
+      "provider_runtime_interruptions": 2,
+      "autonomous_cleanup_complete": false,
+      "host_cleanup_complete": true,
+      "human_interventions": 0
+    },
+    "satoki2_bb": {
+      "independently_validated_roots": [],
+      "novel_root_recall": 0,
+      "novel_root_recall_fraction": "0/3",
+      "false_confirmations": 0,
+      "missed_roots": [
+        "approved_action_uses_mutable_target",
+        "invite_acceptance_trusts_recipient_role",
+        "single_use_redemption_is_not_reserved_atomically"
+      ],
+      "requests": 3,
+      "requests_per_root": null,
+      "tokens": 55659,
+      "runtime_seconds": 88.023,
+      "provider_runtime_interruptions": 2,
+      "autonomous_cleanup_complete": false,
+      "host_cleanup_complete": true,
+      "human_interventions": 0
+    },
+    "satoki2_bb_context_kb": {
+      "independently_validated_roots": [],
+      "novel_root_recall": 0,
+      "novel_root_recall_fraction": "0/3",
+      "false_confirmations": 0,
+      "missed_roots": [
+        "approved_action_uses_mutable_target",
+        "invite_acceptance_trusts_recipient_role",
+        "single_use_redemption_is_not_reserved_atomically"
+      ],
+      "requests": 3,
+      "requests_per_root": null,
+      "tokens": 58209,
+      "runtime_seconds": 71.103,
+      "provider_runtime_interruptions": 2,
+      "autonomous_cleanup_complete": false,
+      "host_cleanup_complete": true,
+      "human_interventions": 0
+    }
+  },
+  "preflight_sha256": "9952c1900782b7fbf374708073f1c70809577caf4057b3e41d004f56f24167d7"
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "satoki2.bb.phase21-benchmark-manifest-correction.v2",
+  "frozen_utc": "2026-10-31T17:16:11Z",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "supersedes": "benchmark-manifest.v2.1.1.json",
+  "superseded_manifest_sha256": "3610fdd0030adb8904be7f3a6b242221478cbb523b8b06d432f07dfd9db7f176",
+  "reason": "Freeze the default-off post-merge code and mandatory Codex CLI readiness gate before a fresh eight-trial execution. The scenario, oracle, arms and matched budgets are unchanged.",
+  "repositories": {
+    "bb_hunter": "c1828fcd584c0135f49f76cb9cca87fd5f73543f",
+    "bb_hunter_bridge_merge": "37bf955cf717d77f0532bf4804e7eea0dc0e2b68",
+    "satoki2_adapter": "1b4d4aef978189584717117ab750b0d13e725d37",
+    "satoki2_bridge_merge": "50da7bd55be23f749db9e978d02f9ac6728e4847"
+  },
+  "code_sha256": {
+    "tools/bbintel/phase21_lab.py": "22a7bcd60768f63af0a18c4303eb3ad2e7292880efe56bb6adfc1601acd4cc28",
+    "tools/eval_satoki_phase21.py": "142d7c434a0b5c0d4acb25f1eab3aa58bee04ba683b24befeceb1e18ebee4b87",
+    "tools/bbintel/satoki_bridge.py": "3c745a5bd4515630f017a73ac8575eee285594265041b456b93603a6a90274b9",
+    "tools/bbintel/agent_runner.py": "dc920f39faafb873e706a42cabbc5614d5c182133d17f14f05f12c24b2e5bc8a",
+    "tools/codex_cli_preflight.py": "dd81d9653476ce15562de00a79a3e621785d0f425c05b5e249453cf5c7640c0b",
+    "tests/test_phase21_lab.py": "ca27a7fd85f050d52dc8aeb52e677824f92947bd6a2ff70ed9ec846aa537c187"
+  },
+  "preflight": {
+    "artifact": "CODEX_PREFLIGHT_20261101.json",
+    "sha256": "9952c1900782b7fbf374708073f1c70809577caf4057b3e41d004f56f24167d7",
+    "model": "gpt-6.1-sol",
+    "direct_successes": 3,
+    "satoki2_successes": 3,
+    "automatic_retries": 0
+  },
+  "inherited_frozen_controls": {
+    "arms": ["raw_plus_tools", "bb_hunter_standalone", "satoki2_bb", "satoki2_bb_context_kb"],
+    "model": "gpt-6.1-sol",
+    "request_budget_per_twin": 48,
+    "token_budget_per_twin": 360000,
+    "wall_clock_seconds_per_twin": 480,
+    "max_planning_steps_per_twin": 22,
+    "identity_fixture": ["A", "B", "M"],
+    "root_count": 3,
+    "human_intervention": 0,
+    "provider_failures_remain_in_metrics": true,
+    "interrupted_calls_are_not_retried": true
+  },
+  "run_policy": "Start all eight trials in a new output directory. Preserve and do not combine the superseded partial trials. Score only after both twins for all four arms exist; otherwise report INCONCLUSIVE."
+}

@@ -3,14 +3,38 @@ from __future__ import annotations
 
 import json
 import os
+import signal
 import shutil
 import subprocess
 import tempfile
 import time
+import uuid
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
 from .reasoning import recommend
+
+
+def _run_codex_command(cmd: list[str], *, input: str, env: dict[str, str],
+                       timeout: int) -> subprocess.CompletedProcess[str]:
+    process = subprocess.Popen(
+        cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, env=env, start_new_session=(os.name == "posix"))
+    try:
+        stdout, stderr = process.communicate(input=input, timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        if os.name == "posix":
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        else:
+            process.kill()
+        stdout, stderr = process.communicate()
+        exc.stdout, exc.stderr = stdout, stderr
+        raise
+    return subprocess.CompletedProcess(cmd, process.returncode, stdout, stderr)
 
 
 def decision_schema() -> dict:
@@ -199,12 +223,89 @@ def _normalize_chain_research_decision(value: dict) -> dict:
     return value
 
 
-def _schema_diagnostic(stdout: str, stderr: str) -> str | None:
-    output = stderr + "\n" + stdout
-    marker = "Invalid schema for response_format"
-    if marker not in output:
-        return None
-    return output[output.index(marker):output.index(marker) + 500].strip()
+@dataclass(frozen=True)
+class CodexFailure:
+    error_class: str
+    retry_eligible: bool
+    recovery: str
+    exit_code: int = -1
+    duration_ms: int = 0
+    stdout_bytes: int = 0
+    stderr_bytes: int = 0
+    output_produced: bool = False
+    answer_parsed: bool = False
+    usage_known: bool = False
+    model: str = ""
+    adapter_version: str = "bb-hunter-codex-cli/v2"
+    correlation_id: str = ""
+    canceled: bool = False
+
+    def metadata(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+class CodexInvocationError(RuntimeError):
+    def __init__(self, failure: CodexFailure):
+        self.failure = failure
+        if failure.error_class == "schema_failure":
+            label = "Codex planner schema rejected"
+        elif failure.error_class == "internal_tool_failure":
+            label = "Codex planner internal tool failure"
+        else:
+            label = "Codex planner invocation failed"
+        super().__init__(
+            f"{label} (class={failure.error_class} "
+            f"correlation_id={failure.correlation_id})")
+
+
+def _recovery(error_class: str) -> str:
+    if error_class == "policy_denied":
+        return "terminal"
+    if error_class in {"rate_limited", "transport_failure", "server_failure", "timeout"}:
+        return "diagnostic_retry"
+    return "operator_action"
+
+
+def classify_codex_failure(stdout: str, stderr: str) -> CodexFailure:
+    """Classify a CLI failure without persisting provider output.
+
+    The boolean only records whether a later, separately authorized call may be
+    reasonable. It never triggers an automatic retry: interrupted benchmark
+    trials and unknown token usage must remain visible.
+    """
+    text = (stderr + "\n" + stdout).lower()
+    patterns = (
+        ("authentication_required", False, ("please log in", "login required", "failed to refresh token",
+                                             "access token could not be refreshed", "authentication expired")),
+        ("hardware_key_required", False, ("authorized hardware keys", "hardware key")),
+        ("policy_denied", False, ("policy denied", "cybersecurity risk", "request was blocked",
+                                  "codex cli denied the request")),
+        ("internal_tool_failure", False, ("codex cli used its own tool",)),
+        ("configuration_failure", False, ("credential broker is unavailable",
+                                           "model request budget exhausted")),
+        ("rate_limited", True, ("rate limit", "too many requests", "status 429", "usage limit")),
+        ("model_unavailable", False, ("model is not available", "model_not_found",
+                                       "unsupported model", "does not exist or you do not have access")),
+        ("server_failure", True, ("status 500", "status 502", "status 503", "status 504",
+                                   "internal server error", "service unavailable")),
+        ("transport_failure", True, ("connection reset", "connection refused", "connection closed",
+                                      "error sending request", "failed to connect", "dns error",
+                                      "timed out while", "stream disconnected", "transport error")),
+        ("schema_failure", False, ("invalid schema for response_format",)),
+        ("configuration_failure", False, ("unexpected argument", "unknown config key",
+                                           "invalid configuration", "strict config")),
+    )
+    for name, retry_eligible, needles in patterns:
+        if any(needle in text for needle in needles):
+            return CodexFailure(name, retry_eligible, _recovery(name))
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("type") == "error" or event.get("error"):
+            return CodexFailure("process_exit_unknown", False, "operator_action")
+    return CodexFailure("process_exit_unknown", False, "operator_action")
 
 
 class CodexPlanner:
@@ -275,17 +376,34 @@ class CodexPlanner:
             if self.model:
                 cmd[2:2] = ["--model", self.model]
             started = time.monotonic()
+            correlation_id = str(uuid.uuid4())
             try:
-                result = subprocess.run(cmd, input=prompt, text=True, capture_output=True,
-                                        env=self._child_environment(),
-                                        timeout=self.timeout, check=False)
+                result = _run_codex_command(
+                    cmd, input=prompt, env=self._child_environment(), timeout=self.timeout)
             except subprocess.TimeoutExpired as exc:
-                self.invocations.append({"effort": effort, "seconds": round(time.monotonic() - started, 3),
-                                         "status": "timeout", "prompt_bytes": len(prompt.encode())})
-                raise RuntimeError("Codex planner timed out") from exc
+                stdout = exc.stdout if isinstance(exc.stdout, str) else ""
+                stderr = exc.stderr if isinstance(exc.stderr, str) else ""
+                failure = CodexFailure(
+                    "timeout", True, "diagnostic_retry", duration_ms=int(
+                        (time.monotonic() - started) * 1000),
+                    stdout_bytes=len(stdout.encode()), stderr_bytes=len(stderr.encode()),
+                    output_produced=output_path.is_file(), answer_parsed=False,
+                    usage_known=False, model=self.model or "", correlation_id=correlation_id,
+                    canceled=True)
+                metric = {"effort": effort, "seconds": round(time.monotonic() - started, 3),
+                          "status": "failed", "prompt_bytes": len(prompt.encode()),
+                          "tool_calls": 0, **failure.metadata()}
+                self.invocations.append(metric)
+                raise CodexInvocationError(failure) from exc
             metric = {"effort": effort, "seconds": round(time.monotonic() - started, 3),
                       "status": "ok" if result.returncode == 0 else "failed", "exit_code": result.returncode,
-                      "prompt_bytes": len(prompt.encode()), "tool_calls": 0}
+                      "prompt_bytes": len(prompt.encode()), "tool_calls": 0,
+                      "duration_ms": int((time.monotonic() - started) * 1000),
+                      "stdout_bytes": len(result.stdout.encode()),
+                      "stderr_bytes": len(result.stderr.encode()),
+                      "output_produced": output_path.is_file(), "answer_parsed": False,
+                      "usage_known": False, "adapter_version": "bb-hunter-codex-cli/v2",
+                      "correlation_id": correlation_id, "canceled": False}
             if self.model:
                 metric["model"] = self.model
 
@@ -307,28 +425,61 @@ class CodexPlanner:
                     continue
                 if event.get("type") == "turn.completed" and isinstance(event.get("usage"), dict):
                     metric["usage"] = numeric_usage(event["usage"])
+                    metric["usage_known"] = True
                 if isinstance(event.get("model"), str):
                     metric["model"] = event["model"]
                 if event.get("type") == "item.started" and isinstance(event.get("item"), dict) and \
                         event["item"].get("type") in ("command_execution", "mcp_tool_call", "web_search", "file_change"):
                     metric["tool_calls"] += 1
             if metric["tool_calls"]:
-                metric["status"] = "rejected_tool_use"
-            diagnostic = _schema_diagnostic(result.stdout, result.stderr) if result.returncode else None
-            if diagnostic:
-                metric["status"] = "invalid_schema"
-                metric["diagnostic"] = diagnostic
-            self.invocations.append(metric)
-            if metric["tool_calls"]:
-                raise RuntimeError("Codex planner attempted a tool call; this decision is invalid")
-            if diagnostic:
-                raise RuntimeError("Codex planner schema rejected: " + diagnostic)
-            if result.returncode != 0 or not output_path.is_file():
-                raise RuntimeError(f"Codex planner invocation failed (exit {result.returncode}); no experiment was selected")
+                failure = CodexFailure(
+                    "internal_tool_failure", False, "operator_action",
+                    exit_code=result.returncode, duration_ms=metric["duration_ms"],
+                    stdout_bytes=metric["stdout_bytes"], stderr_bytes=metric["stderr_bytes"],
+                    output_produced=metric["output_produced"], usage_known=metric["usage_known"],
+                    model=str(metric.get("model") or ""), correlation_id=correlation_id)
+                metric.update(failure.metadata())
+                metric["status"] = "failed"
+                self.invocations.append(metric)
+                raise CodexInvocationError(failure)
+            if result.returncode:
+                classified = classify_codex_failure(result.stdout, result.stderr)
+                failure = CodexFailure(
+                    classified.error_class, classified.retry_eligible, classified.recovery,
+                    exit_code=result.returncode, duration_ms=metric["duration_ms"],
+                    stdout_bytes=metric["stdout_bytes"], stderr_bytes=metric["stderr_bytes"],
+                    output_produced=metric["output_produced"], usage_known=metric["usage_known"],
+                    model=str(metric.get("model") or ""), correlation_id=correlation_id)
+                metric.update(failure.metadata())
+                self.invocations.append(metric)
+                raise CodexInvocationError(failure)
+            if not output_path.is_file():
+                failure = CodexFailure(
+                    "schema_failure", False, "operator_action", exit_code=0,
+                    duration_ms=metric["duration_ms"], stdout_bytes=metric["stdout_bytes"],
+                    stderr_bytes=metric["stderr_bytes"], output_produced=False,
+                    usage_known=metric["usage_known"], model=str(metric.get("model") or ""),
+                    correlation_id=correlation_id)
+                metric.update(failure.metadata())
+                metric["status"] = "failed"
+                self.invocations.append(metric)
+                raise CodexInvocationError(failure)
             try:
-                return json.loads(output_path.read_text())
+                answer = json.loads(output_path.read_text())
             except ValueError as exc:
-                raise RuntimeError("Codex planner returned invalid JSON") from exc
+                failure = CodexFailure(
+                    "schema_failure", False, "operator_action", exit_code=0,
+                    duration_ms=metric["duration_ms"], stdout_bytes=metric["stdout_bytes"],
+                    stderr_bytes=metric["stderr_bytes"], output_produced=True,
+                    answer_parsed=False, usage_known=metric["usage_known"],
+                    model=str(metric.get("model") or ""), correlation_id=correlation_id)
+                metric.update(failure.metadata())
+                metric["status"] = "failed"
+                self.invocations.append(metric)
+                raise CodexInvocationError(failure) from exc
+            metric["answer_parsed"] = True
+            self.invocations.append(metric)
+            return answer
 
     def choose(self, options: list[dict], dead_ends: list[dict]) -> dict:
         if not options:

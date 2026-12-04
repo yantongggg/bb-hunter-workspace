@@ -1,0 +1,47 @@
+{
+  "schema": "satoki2.bb.target-free-deterministic-reliability.v1",
+  "security_targets": 0,
+  "automatic_retries": 0,
+  "cases": [
+    {
+      "case": "tool_call_formatting_without_execution",
+      "bb_direct": {"status": "not_applicable", "reason": "Direct adapter intentionally accepts structured intentions and rejects native tool events."},
+      "satoki2": {"status": "pass", "evidence": "Four real target-free planning calls returned one valid bridge action each."}
+    },
+    {
+      "case": "clean_subprocess_cancellation",
+      "bb_direct": {"status": "pass", "test": "test_codex_process_tree_cancellation_is_bounded"},
+      "satoki2": {"status": "pass", "tests": ["TestCodexCLICancellationIsBoundedAndTyped", "test_stdio_adapter_timeout_terminates_process_tree_and_is_typed"]}
+    },
+    {
+      "case": "model_timeout",
+      "bb_direct": {"status": "pass", "test": "test_codex_timeout_and_invalid_output_have_complete_safe_metadata", "error_class": "timeout"},
+      "satoki2": {"status": "pass", "test": "TestCodexCLICancellationIsBoundedAndTyped", "error_class": "timeout"}
+    },
+    {
+      "case": "simulated_process_exit",
+      "bb_direct": {"status": "pass", "test": "test_codex_failure_is_classified_without_persisting_provider_text", "error_class": "transport_failure"},
+      "satoki2": {"status": "pass", "test": "TestCodexCLIUnknownFailureNeverLeaksRawOutputAndKeepsUsage", "error_class": "process_exit_unknown"}
+    },
+    {
+      "case": "invalid_structured_output",
+      "bb_direct": {"status": "pass", "test": "test_codex_timeout_and_invalid_output_have_complete_safe_metadata", "error_class": "schema_failure"},
+      "satoki2": {"status": "pass", "test": "TestCodexCLIInvalidAnswerIsSchemaFailureWithoutLeak", "error_class": "schema_failure"}
+    },
+    {
+      "case": "missing_usage_metadata",
+      "bb_direct": {"status": "pass", "test": "test_codex_success_without_usage_is_explicit", "usage_known": false},
+      "satoki2": {"status": "pass", "test": "TestCodexCLIUsageReportsMissingMetadataExplicitly", "usage_known": false}
+    },
+    {
+      "case": "secret_redaction",
+      "bb_direct": {"status": "pass", "tests": ["test_schema_rejection_is_diagnostic_and_invalid_output_fails_closed", "test_preflight_command_metadata_never_persists_raw_output", "test_provider_failure_checkpoint_is_sanitized_and_resume_does_not_replay"]},
+      "satoki2": {"status": "pass", "tests": ["TestCodexCLIUnknownFailureNeverLeaksRawOutputAndKeepsUsage", "TestWriteBridgeErrorEmitsOnlyTypedSafeProviderMetadata", "TestWriteBridgeErrorSanitizesGenericErrors"]}
+    },
+    {
+      "case": "interrupted_resume_integrity",
+      "bb_direct": {"status": "pass", "test": "test_provider_failure_checkpoint_is_sanitized_and_resume_does_not_replay", "unknown_usage_preserved": true, "ambiguous_replay": false},
+      "satoki2": {"status": "pass", "evidence": "Typed child failure metadata is propagated through the stdio contract without raw output."}
+    }
+  ]
+}

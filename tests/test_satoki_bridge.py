@@ -24,6 +24,7 @@ from bbintel.observations import ObservationGraph
 from bbintel.satoki_bridge import (
     BridgeBudget,
     BridgeContractError,
+    PlannerUnavailable,
     PLANNER_RESPONSE_SCHEMA,
     PROPOSAL_SCHEMA,
     ResearchBridge,
@@ -242,7 +243,41 @@ class OneDecisionPlanner:
                 "plan_state": plan_state()}
 
 
+class FailingProviderPlanner:
+    def __init__(self):
+        self.calls = 0
+        self.last_failure = {
+            "error_class": "transport_failure", "exit_code": 1,
+            "retry_eligible": True, "recovery": "diagnostic_retry",
+            "duration_ms": 25, "stdout_bytes": 10, "stderr_bytes": 20,
+            "output_produced": False, "answer_parsed": False,
+            "usage_known": False, "canceled": False, "model": "synthetic",
+            "adapter_version": "fixture/v1", "correlation_id": "safe-failure-id",
+        }
+
+    def decide(self, _state):
+        self.calls += 1
+        raise PlannerUnavailable("private-provider-secret")
+
+
 class ContractTests(unittest.TestCase):
+    def test_phase21_preflight_gate_rejects_partial_or_tool_using_samples(self):
+        from eval_satoki_phase21 import SATOKI_COMMIT, valid_preflight
+        sample = {
+            "schema": "satoki2.bb.codex-preflight.v1", "ready": True,
+            "model": "model-a", "satoki2_commit": SATOKI_COMMIT,
+            "attempts_required": 1,
+            "codex_version": {"exit_code": 0}, "login_status": {"exit_code": 0},
+            "direct": [{"status": "ok", "exit_code": 0, "tool_calls": 0,
+                        "model": "model-a"}],
+            "satoki2": [{"status": "ok"}],
+        }
+        self.assertTrue(valid_preflight(sample, "model-a"))
+        self.assertFalse(valid_preflight({**sample, "satoki2": []}, "model-a"))
+        unsafe = json.loads(json.dumps(sample))
+        unsafe["direct"][0]["tool_calls"] = 1
+        self.assertFalse(valid_preflight(unsafe, "model-a"))
+
     def test_read_recheck_is_scoped_to_persisted_state_epoch(self):
         catalog = SurfaceCatalog()
         endpoint = catalog.add(
@@ -360,6 +395,97 @@ class ContractTests(unittest.TestCase):
             self.assertEqual(adapter.attestation["checkout_commit"], commit)
             self.assertRegex(adapter.attestation["command_sha256"], r"^[a-f0-9]{64}$")
 
+    def test_stdio_adapter_preserves_sanitized_provider_failure_class(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script = root / "planner.py"
+            script.write_text(
+                "import sys\n"
+                "print('HTTP status 429: rate limit; private-detail', file=sys.stderr)\n"
+                "raise SystemExit(1)\n",
+                encoding="utf-8",
+            )
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "add", "planner.py"], check=True)
+            subprocess.run(
+                ["git", "-C", str(root), "-c", "user.name=Bridge Test",
+                 "-c", "user.email=bridge-test@example.invalid", "commit", "-qm", "fixture"],
+                check=True)
+            commit = subprocess.run(
+                ["git", "-C", str(root), "rev-parse", "HEAD"], check=True,
+                text=True, capture_output=True).stdout.strip()
+            adapter = StdioSatokiPlanner(
+                [sys.executable, str(script)], satoki2_commit=commit, cwd=root)
+            with self.assertRaisesRegex(
+                    Exception, r"SATOKI2 planner failed \(rate_limited; correlation_id=") as raised:
+                adapter.decide({"remaining_budget": {"time_seconds": 5}})
+            self.assertNotIn("private-detail", str(raised.exception))
+            self.assertEqual(adapter.last_failure["error_class"], "rate_limited")
+            self.assertTrue(adapter.last_failure["retry_eligible"])
+            self.assertEqual(adapter.last_failure["recovery"], "diagnostic_retry")
+
+    def test_stdio_adapter_accepts_only_structured_safe_child_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script = root / "planner.py"
+            record = {
+                "schema": "satoki2.bb.provider-failure.v1",
+                "error_class": "internal_tool_failure", "exit_code": 1,
+                "retry_eligible": False, "recovery": "operator_action",
+                "duration_ms": 12, "stdout_bytes": 100, "stderr_bytes": 0,
+                "output_produced": False, "answer_parsed": False,
+                "usage_known": False, "canceled": False, "model": "synthetic",
+                "adapter_version": "satoki2-codex-cli/v2",
+                "correlation_id": "safe-correlation",
+            }
+            script.write_text(
+                "import json, sys\n"
+                f"print(json.dumps({record!r}), file=sys.stderr)\n"
+                "raise SystemExit(1)\n", encoding="utf-8")
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "add", "planner.py"], check=True)
+            subprocess.run(
+                ["git", "-C", str(root), "-c", "user.name=Bridge Test",
+                 "-c", "user.email=bridge-test@example.invalid", "commit", "-qm", "fixture"],
+                check=True)
+            commit = subprocess.run(
+                ["git", "-C", str(root), "rev-parse", "HEAD"], check=True,
+                text=True, capture_output=True).stdout.strip()
+            adapter = StdioSatokiPlanner(
+                [sys.executable, str(script)], satoki2_commit=commit, cwd=root)
+            with self.assertRaisesRegex(Exception, "safe-correlation"):
+                adapter.decide({"remaining_budget": {"time_seconds": 5}})
+            self.assertEqual(adapter.last_failure["error_class"], "internal_tool_failure")
+            self.assertEqual(adapter.last_failure["correlation_id"], "safe-correlation")
+
+    def test_stdio_adapter_timeout_terminates_process_tree_and_is_typed(self):
+        if os.name != "posix":
+            self.skipTest("process-group fixture is POSIX-specific")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script = root / "planner.py"
+            script.write_text(
+                "import subprocess, time\n"
+                "subprocess.Popen(['sleep', '60'])\n"
+                "time.sleep(60)\n", encoding="utf-8")
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "add", "planner.py"], check=True)
+            subprocess.run(
+                ["git", "-C", str(root), "-c", "user.name=Bridge Test",
+                 "-c", "user.email=bridge-test@example.invalid", "commit", "-qm", "fixture"],
+                check=True)
+            commit = subprocess.run(
+                ["git", "-C", str(root), "rev-parse", "HEAD"], check=True,
+                text=True, capture_output=True).stdout.strip()
+            adapter = StdioSatokiPlanner(
+                [sys.executable, str(script)], satoki2_commit=commit, cwd=root, timeout=1)
+            started = time.monotonic()
+            with self.assertRaisesRegex(Exception, "TimeoutExpired"):
+                adapter.decide({"remaining_budget": {"time_seconds": 1}})
+            self.assertLess(time.monotonic() - started, 4)
+            self.assertEqual(adapter.last_failure["error_class"], "timeout")
+            self.assertTrue(adapter.last_failure["canceled"])
+
     def test_stdio_adapter_rejects_mismatched_or_dirty_checkout(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -440,6 +566,35 @@ class ClosedLoopTests(unittest.TestCase):
                     self.bridge(OneDecisionPlanner(None), executor2, graph2,
                                 Path(tmp) / "session.json",
                                 knowledge_context={"schema": "different"})
+        finally:
+            fixture.stop()
+
+    def test_provider_failure_checkpoint_is_sanitized_and_resume_does_not_replay(self):
+        fixture = ResourceFixture()
+        fixture.start()
+        try:
+            _, _, _, _, graph, executor = self.resource_components(fixture.base_url)
+            planner = FailingProviderPlanner()
+            with tempfile.TemporaryDirectory() as tmp:
+                state_path = Path(tmp) / "session.json"
+                bridge = ResearchBridge(
+                    planner=planner, executor=executor,
+                    validator=IndependentComparisonValidator(executor, graph),
+                    mission_id="MISSION-1", platform="lab", target="bridge-fixture",
+                    scope_ref="sha256:fixture-scope", satoki2_commit=SATOKI_COMMIT,
+                    bb_hunter_commit=BB_COMMIT, state_path=state_path,
+                    budget=BridgeBudget(requests=2, time_seconds=10, tokens=100))
+                state = bridge.run(max_steps=1)
+                encoded = state_path.read_text()
+                self.assertNotIn("private-provider-secret", encoded)
+                self.assertEqual(state["provider_failures"][0]["error_class"],
+                                 "transport_failure")
+                self.assertFalse(state["provider_failures"][0]["usage_known"])
+                self.assertEqual(state["token_count"], 0)
+                self.assertIsNotNone(state["planner_call_inflight"])
+                resumed = bridge.run(max_steps=1, resume=True)
+                self.assertEqual(planner.calls, 1)
+                self.assertIn("manual recovery", resumed["stop_reason"])
         finally:
             fixture.stop()
 
