@@ -9,24 +9,26 @@ These communication rules apply throughout the workspace, including every phase 
 - Before asking a question, review the current conversation for answers already supplied. Do not ask the user to repeat unchanged background details or preferences.
 - When information is incomplete, summarize what is already known and ask only for the missing detail. If an earlier answer no longer applies, explain what changed.
 - Group related questions that can be answered together. If a fresh confirmation is required, explain why and identify the specific decision without asking the user to restate unrelated details.
-- Proactively flag meaningful changes and blockers. State what changed, how it affects the requested result, and whether the user needs to act. Avoid repeated status messages when nothing has changed.
+- Consolidate routine blockers in the final summary. Flag an issue sooner if it requires an immediate decision, materially changes the requested outcome, or requires prompt notice under project rules. Avoid repeated status messages when nothing has changed.
 - Close with the outcome, what was verified, and any unresolved items. Clearly distinguish completed work from pending work.
 
 ## Autonomous Operation
 
-Apply these defaults to routine repository maintenance, documentation, and administrative work. They do not change research procedures, testing permissions, or approval requirements.
+These execution rules apply to ordinary non-security work at any stage of bb-hunter, including documentation, formatting, repository housekeeping, and task tracking. They do not govern security research, testing, or the tools and prerequisites for those activities. All existing approval and safety requirements remain in force.
 
 - Start with the requested outcome. Check relevant files and prior decisions, then carry straightforward work through implementation and verification without waiting for a prompt at each step.
 - Reuse confirmed information while it remains current and applicable. Ask again only when the answer could change the outcome and the available context cannot resolve it.
 - Decide routine, reversible details using existing project conventions. Treat optional preferences as defaults and avoid inventing prerequisites.
 - Review the final diff for unrelated changes and verify the result against the request. Respect the repository's test isolation rules below.
 
-## Blocker Handling
+### Resolve Blockers and Continue Independent Work
 
-- If a routine step fails, check the cause and try a safe alternative when one is available.
-- Record the blocked item, the reason, and what would unblock it. Set aside only the dependent work and continue independent tasks.
-- Revisit blocked items before finishing. Resume any whose prerequisites are now satisfied.
-- Preserve all authorization, safety, and approval requirements. Never infer permission from silence or missing information.
+1. Record each blocker in the current task notes as soon as it appears. Include the affected item, the observed problem, and which deliverables depend on it. Omit secrets and private data.
+2. Investigate the cause using available project context. If a safe, reversible fix is within the request, apply it and verify the original step. Record what worked. A proposed fix alone does not count as resolved.
+3. If the fix fails, try a different safe approach when there is a concrete reason it could work. Avoid repeating an unchanged failing step. If a decision or permission is missing, leave the dependent item pending.
+4. Continue every independent item within the scope of Autonomous Operation without waiting for a follow-up prompt. Keep partial results and mark unfinished work clearly.
+5. Revisit open blockers when relevant information changes and before finishing. Complete and verify any newly unblocked items within the same scope.
+6. Give one final summary covering completed work, resolved blockers and their verification, and remaining blockers with the smallest action needed to clear each. Do not ask the user to perform work you can finish yourself within scope.
 
 ## Project Rules
 
