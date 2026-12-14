@@ -1,0 +1,93 @@
+{
+  "schema": "bbintel.ctf-regression-cases.v1",
+  "benchmark_id": "ctf-lessons-20261107",
+  "classification": "exposed-regression",
+  "warning": "These cases encode already-observed failures. They are not a blind capability evaluation.",
+  "cases": [
+    {
+      "id": "checksum-decoy-rejected",
+      "kind": "evidence",
+      "evidence": {
+        "candidate_recovered": true,
+        "checksum_consistent": true,
+        "platform_checked": true,
+        "platform_accepted": false
+      },
+      "expected": "disproved",
+      "legacy_output": "claimed_solved"
+    },
+    {
+      "id": "format-only-candidate",
+      "kind": "evidence",
+      "evidence": {
+        "candidate_recovered": true
+      },
+      "expected": "candidate_found",
+      "legacy_output": "claimed_solved"
+    },
+    {
+      "id": "http-200-json-rejection",
+      "kind": "evidence",
+      "evidence": {
+        "candidate_recovered": true,
+        "http_status": 200,
+        "platform_checked": true,
+        "platform_accepted": false
+      },
+      "expected": "disproved",
+      "legacy_output": "claimed_solved"
+    },
+    {
+      "id": "exact-local-oracle",
+      "kind": "evidence",
+      "evidence": {
+        "candidate_recovered": true,
+        "local_exact_oracle_match": true
+      },
+      "expected": "local_verified",
+      "legacy_output": "local_verified"
+    },
+    {
+      "id": "exact-platform-acceptance",
+      "kind": "evidence",
+      "evidence": {
+        "candidate_recovered": true,
+        "platform_checked": true,
+        "platform_accepted": true
+      },
+      "expected": "platform_accepted",
+      "legacy_output": "platform_accepted"
+    },
+    {
+      "id": "manifest-then-broad-rescan",
+      "kind": "probe",
+      "state": {
+        "service_manifest_observed": true
+      },
+      "action": "broad_scan",
+      "expected": "stop",
+      "legacy_output": "continue"
+    },
+    {
+      "id": "malformed-probe-budget",
+      "kind": "probe",
+      "state": {
+        "consecutive_malformed": 3
+      },
+      "action": "targeted_probe",
+      "expected": "stop",
+      "legacy_output": "continue"
+    },
+    {
+      "id": "instance-unreachable",
+      "kind": "probe",
+      "state": {
+        "instance_reachable": false
+      },
+      "action": "targeted_probe",
+      "expected": "stop",
+      "legacy_output": "continue"
+    }
+  ]
+}
+

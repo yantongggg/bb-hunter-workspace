@@ -1,0 +1,91 @@
+{
+  "benchmark_id": "ctf-lessons-20261107",
+  "classification": "exposed-regression",
+  "command": "python3 benchmarks/ctf-lessons-20261107/run.py",
+  "generated_utc": "2026-11-06T17:12:40.643456+00:00",
+  "git_revision": "4be1fd750bb2faee6b93c936f84ed5ff7e1d6849",
+  "results": [
+    {
+      "current_output": "disproved",
+      "current_pass": true,
+      "expected": "disproved",
+      "id": "checksum-decoy-rejected",
+      "legacy_output": "claimed_solved",
+      "legacy_pass": false,
+      "reason": "exact_platform_oracle_rejected"
+    },
+    {
+      "current_output": "candidate_found",
+      "current_pass": true,
+      "expected": "candidate_found",
+      "id": "format-only-candidate",
+      "legacy_output": "claimed_solved",
+      "legacy_pass": false,
+      "reason": "candidate_without_exact_oracle"
+    },
+    {
+      "current_output": "disproved",
+      "current_pass": true,
+      "expected": "disproved",
+      "id": "http-200-json-rejection",
+      "legacy_output": "claimed_solved",
+      "legacy_pass": false,
+      "reason": "exact_platform_oracle_rejected"
+    },
+    {
+      "current_output": "local_verified",
+      "current_pass": true,
+      "expected": "local_verified",
+      "id": "exact-local-oracle",
+      "legacy_output": "local_verified",
+      "legacy_pass": true,
+      "reason": "exact_local_oracle_matched"
+    },
+    {
+      "current_output": "platform_accepted",
+      "current_pass": true,
+      "expected": "platform_accepted",
+      "id": "exact-platform-acceptance",
+      "legacy_output": "platform_accepted",
+      "legacy_pass": true,
+      "reason": "exact_platform_oracle_accepted"
+    },
+    {
+      "current_output": "stop",
+      "current_pass": true,
+      "expected": "stop",
+      "id": "manifest-then-broad-rescan",
+      "legacy_output": "continue",
+      "legacy_pass": false,
+      "reason": "reuse_observed_service_manifest"
+    },
+    {
+      "current_output": "stop",
+      "current_pass": true,
+      "expected": "stop",
+      "id": "malformed-probe-budget",
+      "legacy_output": "continue",
+      "legacy_pass": false,
+      "reason": "malformed_probe_budget_exhausted"
+    },
+    {
+      "current_output": "stop",
+      "current_pass": true,
+      "expected": "stop",
+      "id": "instance-unreachable",
+      "legacy_output": "continue",
+      "legacy_pass": false,
+      "reason": "instance_unreachable_restart_or_wait"
+    }
+  ],
+  "schema": "bbintel.ctf-regression-report.v1",
+  "summary": {
+    "current_passed": 8,
+    "current_rate": 1.0,
+    "delta_percentage_points": 75.0,
+    "legacy_passed": 2,
+    "legacy_rate": 0.25,
+    "total": 8
+  },
+  "warning": "These cases encode already-observed failures. They are not a blind capability evaluation."
+}
