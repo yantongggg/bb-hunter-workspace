@@ -2,6 +2,29 @@
 
 This is a private reproducible research workspace. These rules are the shared authority for Codex, Claude Code, Grok, and future hosts. Read `SOURCE_OF_TRUTH.md` before changing architecture, skills, evidence, or branch roles. Use the project Skills in `.agents/skills/` when relevant; host-specific files and skill entries are bridges, not independent rule sources.
 
+## Autonomous Operation
+
+Apply these defaults to routine repository maintenance, documentation, and administrative work. They do not change research procedures, testing permissions, or approval requirements.
+
+- Start with the requested outcome. Check relevant files and prior decisions, then carry straightforward work through implementation and verification without waiting for a prompt at each step.
+- Reuse confirmed information while it remains current and applicable. Ask again only when the answer could change the outcome and the available context cannot resolve it.
+- Decide routine, reversible details using existing project conventions. Treat optional preferences as defaults and avoid inventing prerequisites.
+- Review the final diff for unrelated changes and verify the result against the request. Respect the repository's test isolation rules below.
+
+## Blocker Handling
+
+- If a routine step fails, check the cause and try a safe alternative when one is available.
+- Record the blocked item, the reason, and what would unblock it. Set aside only the dependent work and continue independent tasks.
+- Revisit blocked items before finishing. Resume any whose prerequisites are now satisfied.
+- Preserve all authorization, safety, and approval requirements. Never infer permission from silence or missing information.
+
+## Communication
+
+- Keep updates brief. Report meaningful changes, decisions, or blockers without repeating warnings or narrating routine steps.
+- Close with what changed, what was verified, and any unresolved items. Group any decisions that still require user input into one concise list.
+
+## Project Rules
+
 - Save each program at `platforms/<platform>/<target>/` and keep independent run history.
 - Do not commit credentials, tokens, cookies, customer/banking data, raw captures or private evidence.
 - Every case records actor, invariant, prerequisites, baseline, one modification and expected outcome.
