@@ -1,0 +1,139 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261214-HEADER-TRUST-BOUNDARY-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-12-14T01:00:04Z",
+  "title": "When the client can speak for the infrastructure: externally settable identity/internal-classification headers, debug flags and unsigned overrides of proxy-signed fields, and how to tell real trust-boundary bugs from documented features",
+  "claims": [
+    {
+      "label": "DOCUMENTED",
+      "text": "PortSwigger research published 2026-12-12 ('Pwned as intended: weaponizing documentation at scale') describes a pipeline combining BigQuery mining of the most frequent HTTP headers, Param Miner behavior testing and an autonomous Burp-connected agent loop, which found production deployments where externally supplied headers or query parameters activate features intended for internal use: object-storage GetObject overrides, Envoy X-Envoy-* header control, and Akamai debug Pragma headers leaking internal values including a token enabling authentication bypass to a test environment.",
+      "evidence": [
+        "https://portswigger.net/research/pwned-as-intended"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The same research documents that a proxy may sign attacker-controlled request fields with its own credentials: on S3/Wasabi GetObject, clients could override response Content-Type (turning JavaScript into HTML, enabling XSS and cache poisoning) and on Wasabi override Content-Length/Transfer-Encoding (potential response smuggling). The author's thesis: 'The most interesting vulnerabilities exist not because the software is broken, but because it works exactly as intended.'",
+      "evidence": [
+        "https://portswigger.net/research/pwned-as-intended"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Envoy's documentation defines the intended trust boundary: whether a request is internal or external is governed by x-forwarded-for, use_remote_address and internal_address_config, and 'for security reasons' Envoy sanitizes incoming x-envoy-*, x-forwarded-* and related headers by addition, removal or modification. The production failures above are deployments where this documented sanitization/classification is absent, misconfigured, or bypassed.",
+      "evidence": [
+        "https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_conn_man/header_sanitizing",
+        "https://portswigger.net/research/pwned-as-intended"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Gogs <= 0.14.2 (CVE-2026-25119 / GHSA-w6j9-vw59-27wv, patched 0.14.3): with ENABLE_REVERSE_PROXY_AUTHENTICATION enabled, Gogs reads the configured authentication header (default X-WEBAUTH-USER) directly from any incoming request without validating that the request came from a trusted reverse proxy, so anyone who can reach the port can assert any username, including administrators; with auto-registration enabled, unknown usernames trigger account creation.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-w6j9-vw59-27wv"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "frp 0.43.0-0.68.0 (CVE-2026-40910 / GHSA-pq96-pwvg-vrr9, patched 0.68.1): in vhost HTTP routing the routing decision reads the user from Proxy-Authorization while the password check validates Authorization, so two coupled security decisions consume two different credential sources; with routeByHTTPUser plus httpUser/httpPassword enabled, requests with a wrong proxy password were still routed to and served by the protected backend.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-pq96-pwvg-vrr9"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "The common root cause is a security decision consuming input from outside the trust boundary that is supposed to produce it: identity asserted by a client-set header (Gogs), internal/external classification traceable to client influence (Envoy deployments), routing and authentication reading different credential headers (frp), and signature authority applied to fields the client controls (object storage). The component behaves as designed; the defect is the missing or unenforced boundary between trusted producer and untrusted client.",
+      "evidence": [
+        "https://portswigger.net/research/pwned-as-intended",
+        "https://github.com/advisories/GHSA-w6j9-vw59-27wv",
+        "https://github.com/advisories/GHSA-pq96-pwvg-vrr9",
+        "Reasoning: cross-case comparison of the four cited mechanisms"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "A discriminator for hunters: inventory security-relevant inputs (identity headers, internal classification, debug/trace flags, fields covered by a proxy's signature), replay requests with and without them from an untrusted position, and count a finding only when the behavior change crosses a boundary - a different authenticated principal, internal state or stats exposure, a reshaped or re-keyed cached response, or a signature that does not cover the overridden field. Behavior documented as client-controlled for all callers is intended functionality, not a bug.",
+      "evidence": [
+        "https://portswigger.net/research/pwned-as-intended",
+        "https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_conn_man/header_sanitizing",
+        "Reasoning: boundary-crossing test derived from the documented sanitization model"
+      ]
+    },
+    {
+      "label": "ANALOGY",
+      "text": "Deployment shapes where this class recurs map to the pocket product types: signed object-storage requests (cloud storage), CDN/proxy-fronted storefronts (marketplaces), and API gateways in front of identity or trading services (gaming accounts, crypto exchanges). Whether any specific program uses these components is unknown from public sources and must not be probed outside authorized scope; the analogy only prioritizes where to look in a lab replica.",
+      "evidence": [
+        "https://portswigger.net/research/pwned-as-intended",
+        "https://github.com/advisories/GHSA-w6j9-vw59-27wv",
+        "Reasoning: structural analogy, no target-specific testing performed"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://portswigger.net/research/pwned-as-intended",
+      "published": "2026-12-12",
+      "title": "Pwned as intended: weaponizing documentation at scale"
+    },
+    {
+      "url": "https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_conn_man/header_sanitizing",
+      "published": "unknown",
+      "title": "HTTP header sanitizing - Envoy documentation"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-w6j9-vw59-27wv",
+      "published": "2026-06-19",
+      "title": "Gogs: Authentication bypass via unvalidated reverse proxy authentication header (CVE-2026-25119)"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-pq96-pwvg-vrr9",
+      "published": "2026-04-13",
+      "title": "frp: Authentication bypass in HTTP vhost routing (CVE-2026-40910)"
+    },
+    {
+      "url": "https://github.com/d0ge/bart",
+      "published": "unknown",
+      "title": "BART - autonomous Burp Suite organizer AI security auditor (tool released with the research)"
+    }
+  ],
+  "research": {
+    "question": "When externally supplied headers or query parameters change proxy, CDN or storage behavior, what distinguishes a real trust-boundary defect (identity assertion, internal feature activation, unsigned override of signed fields, split-credential decisions) from documented client-controlled behavior and sanitization working as intended?",
+    "invariant": "Every input that asserts identity, classifies internal/external, selects routing, or shapes/keyes cached and signed responses must be produced or sanitized inside the configured trust boundary, and any two security decisions about the same request must consume the same credential source.",
+    "preconditions": [
+      "Feature-trust gap: a deployment enables an internal, debug or proxy-trust feature (reverse-proxy authentication header, internal header classification, debug Pragma flags, proxy-signed GetObject) while the trusted producer is network-reachable or forwards client input.",
+      "Sanitization gap: the boundary proxy fails to strip or overwrite boundary headers, or its internal/external classification depends on client-influenceable state such as forwarded chains or disabled use_remote_address.",
+      "Split-source: two coupled security decisions read different credential inputs (for example routing user from one header, authentication from another).",
+      "Scope: mechanism testing happens in lab replicas only; anything touching a real program stays within its authorized scope and rules."
+    ],
+    "falsifiers": [
+      "If the header or parameter is publicly documented as client-controlled and the resulting behavior is the documented contract for all callers, it is intended functionality and not a boundary defect.",
+      "If the boundary proxy demonstrably strips or overwrites the header for external requests, so behavior is identical with and without it, spoofing grants no capability and there is no finding.",
+      "If routing and authentication consume the same credential source and value, the split-source confusion cannot exist.",
+      "If overriding a signed request field produces no security-relevant change (content type, length, cacheability, identity) and no capability the client lacked, it is a false positive; a same-status cosmetic difference alone is not a bug.",
+      "If a behavior change requires a network position or credentials the modeled external client does not have, it is out of the attacker model."
+    ],
+    "negative_controls": [
+      "Same request with and without the suspicious header from an untrusted position: expect identical security-relevant behavior; a real boundary bug differs in authenticated principal, internal stats exposure or response shape.",
+      "Send invalid or unknown values in the identity header: a safe deployment ignores them or fails closed; accepting an unknown username (for example auto-creating an account) proves the proxy check is missing.",
+      "Compare a proxy-signed request where only public fields vary against one varying security-relevant fields (content type, length); determine whether the signature or the origin actually constrains them.",
+      "Rebuild the lab replica with a sanitizing edge that strips or overwrites the boundary headers and confirm the bug disappears; if it persists, the decision is reading a different source than assumed."
+    ],
+    "tags": [
+      "trusted-headers",
+      "trust-boundary",
+      "header-fuzzing",
+      "cdn",
+      "proxy",
+      "signed-requests",
+      "reverse-proxy-auth",
+      "cache",
+      "response-smuggling",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
