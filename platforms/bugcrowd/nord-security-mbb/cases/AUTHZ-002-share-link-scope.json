@@ -1,0 +1,20 @@
+{
+  "id": "AUTHZ-002",
+  "title": "NordLocker shared link cannot access unshared sibling files",
+  "category": "api-authz-hunter",
+  "actor": "shared-link-token",
+  "preconditions": "Account A shares file F1 from folder X. File F2 also exists in folder X but is not shared. The share token for F1 is in BB_NORDLOCKER_SHARE_TOKEN. Record F2's item ID in BB_NORDLOCKER_UNSHARED_ITEM.",
+  "invariant": "A share link scoped to F1 must not grant read access to F2 or any other item in the same folder. Receiving F2 metadata or content is a P1.",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/items/${BB_NORDLOCKER_UNSHARED_ITEM}",
+    "headers": {
+      "Authorization": "Bearer ${BB_NORDLOCKER_SHARE_TOKEN}",
+      "Accept": "application/json",
+      "User-Agent": "BB-Hunter-Workspace/1.0"
+    },
+    "body": null
+  },
+  "host": "cloud.nordlocker.com",
+  "assert": {"status": [403, 404]}
+}

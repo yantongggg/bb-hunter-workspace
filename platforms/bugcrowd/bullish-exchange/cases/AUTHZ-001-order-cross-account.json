@@ -1,0 +1,20 @@
+{
+  "id": "AUTHZ-001",
+  "title": "Bullish simnext: account A cannot read account B's orders",
+  "category": "api-authz-hunter",
+  "actor": "self-owned-account-A-jwt",
+  "preconditions": "Two self-owned @bugcrowdninja.com accounts (A and B) on simnext.bullish-test.com. Account B places one limit order. Record its order ID as BB_BULLISH_ORDER_ID_B. Account A's JWT is in BB_BULLISH_JWT_A.",
+  "invariant": "Account A must receive 401 or 403 when requesting account B's order by ID. Order details, quantities, or prices for account B must not be returned to account A.",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/orders/${BB_BULLISH_ORDER_ID_B}",
+    "headers": {
+      "Authorization": "Bearer ${BB_BULLISH_JWT_A}",
+      "Accept": "application/json",
+      "User-Agent": "BB-Hunter-Workspace/1.0"
+    },
+    "body": null
+  },
+  "host": "api.simnext.bullish-test.com",
+  "assert": {"status": [401, 403, 404]}
+}

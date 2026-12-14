@@ -1,0 +1,35 @@
+{
+  "id": "RECON-003",
+  "title": "New in-scope target recon: aim-marketplace, qnrs.vintedgo.com, integrations.vintedgo.com",
+  "category": "recon",
+  "status": "confirmed",
+  "date": "2026-11-20",
+  "targets": [
+    {
+      "host": "aim-marketplace.vinted.com",
+      "tech": "Google Cloud (GFE), JSON API, Bearer JWT auth",
+      "status_summary": "Internal API backend, all api/v1/* endpoints return 401 'Jwt is missing'. JWT likely issued by Vinted's main auth system. Need registered Vinted account to test meaningfully.",
+      "finding": "All paths under api/v1/ respond with JSON 401 error. The api/v1/* namespace exists (401 not 404). www-authenticate: Bearer realm=url is set. No unauthenticated endpoints found.",
+      "next_steps": ["Register cici@bugcrowdninja.com on vinted.com and get JWT", "Map all api/v1/ endpoints with valid JWT", "Test for IDOR, privilege escalation, mass assignment"]
+    },
+    {
+      "host": "qnrs.vintedgo.com",
+      "tech": "Next.js (Endatix Hub open-source forms platform), Keycloak SSO (backend), NextAuth credentials",
+      "status_summary": "Survey/questionnaire tool. Frontend is Next.js; Endatix .NET backend is called server-side only. Auth: NextAuth credentials with Endatix backend.",
+      "unauthenticated_endpoints": [
+        {"path": "GET /api/health", "response": "{\"status\":\"ok\"}", "note": "Next.js health route"},
+        {"path": "GET /api/auth/providers", "response": "{\"endatix\":{\"id\":\"endatix\",\"name\":\"Endatix\",\"type\":\"credentials\",\"signinUrl\":\"...\",\"callbackUrl\":\"...\"}}", "note": "Leaks auth provider configuration"}
+      ],
+      "telemetry": ["Sentry (error tracking)", "PostHog (analytics)"],
+      "finding": "Auth provider endpoint is unauthenticated. All form-related paths require login. Endatix backend API URL is not exposed client-side (server-side calls only). /forms/* redirects to signin.",
+      "next_steps": ["Get Vinted account to test authenticated form flows", "Look for form IDOR (can user B access user A's form submissions?)", "Find Endatix backend API URL via network traffic analysis"]
+    },
+    {
+      "host": "*.integrations.vintedgo.com",
+      "tech": "AWS ELB, wildcard DNS",
+      "status_summary": "Wildcard DNS record pointing to a single catch-all backend returning HTTP 200 'OK' for all paths.",
+      "finding": "All subdomains and all paths return 'OK' (2 bytes, text/plain). This is a catch-all healthcheck handler, not a real API. No security-relevant content found.",
+      "next_steps": ["Try legitimate integration subdomain names from Vinted's known integrations (Stripe, etc.)", "Check DNS for real integration endpoints"]
+    }
+  ]
+}

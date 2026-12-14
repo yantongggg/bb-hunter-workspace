@@ -1,0 +1,7 @@
+{
+  "platform": "bugcrowd",
+  "target": "vinted-uab-mbb",
+  "program_url": "https://bugcrowd.com/engagements/vinted-uab-mbb",
+  "base_url": "https://www.vinted.com",
+  "notes": "Launched 2026-08-11 (public). 598+ researchers joined. In-scope: www.vinted.com, badger.it.vinted.com, ems.it.vinted.com, aim-marketplace.vinted.com, vintedgo.com cluster. P1 $3800-$8000. Cloudflare on main site and vintedgo.com. EMS and badger are Apache without Cloudflare."
+}
