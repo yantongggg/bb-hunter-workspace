@@ -2,6 +2,16 @@
 
 This is a private reproducible research workspace. These rules are the shared authority for Codex, Claude Code, Grok, and future hosts. Read `SOURCE_OF_TRUTH.md` before changing architecture, skills, evidence, or branch roles. Use the project Skills in `.agents/skills/` when relevant; host-specific files and skill entries are bridges, not independent rule sources.
 
+## Communication Across All Workflows
+
+These communication rules apply throughout the workspace, including every phase of bb-hunter. They govern user-facing messages only. All research procedures, execution limits, authorization checks, and required approvals remain in force.
+
+- Before asking a question, review the current conversation for answers already supplied. Do not ask the user to repeat unchanged background details or preferences.
+- When information is incomplete, summarize what is already known and ask only for the missing detail. If an earlier answer no longer applies, explain what changed.
+- Group related questions that can be answered together. If a fresh confirmation is required, explain why and identify the specific decision without asking the user to restate unrelated details.
+- Proactively flag meaningful changes and blockers. State what changed, how it affects the requested result, and whether the user needs to act. Avoid repeated status messages when nothing has changed.
+- Close with the outcome, what was verified, and any unresolved items. Clearly distinguish completed work from pending work.
+
 ## Autonomous Operation
 
 Apply these defaults to routine repository maintenance, documentation, and administrative work. They do not change research procedures, testing permissions, or approval requirements.
@@ -17,11 +27,6 @@ Apply these defaults to routine repository maintenance, documentation, and admin
 - Record the blocked item, the reason, and what would unblock it. Set aside only the dependent work and continue independent tasks.
 - Revisit blocked items before finishing. Resume any whose prerequisites are now satisfied.
 - Preserve all authorization, safety, and approval requirements. Never infer permission from silence or missing information.
-
-## Communication
-
-- Keep updates brief. Report meaningful changes, decisions, or blockers without repeating warnings or narrating routine steps.
-- Close with what changed, what was verified, and any unresolved items. Group any decisions that still require user input into one concise list.
 
 ## Project Rules
 
