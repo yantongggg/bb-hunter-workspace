@@ -1,0 +1,617 @@
+[
+  {
+    "cve_id": "CVE-2023-48788",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2025-10-21",
+    "affected_component": "FortiClient EMS",
+    "cwe": [
+      "CWE-89"
+    ],
+    "advisory": "https://fortiguard.com/psirt/FG-IR-24-007",
+    "root_cause": "数据和数据库语句的边界处理不当。",
+    "fix_summary": "登记包含厂商解决方案，按具体产品的维护分支核对公告。",
+    "security_principle": "数据库操作应将指令和数据分开。",
+    "prevention": "将服务端管理组件单独纳入更新清单。",
+    "regression_tests": "更新后，标准报表仍能正确显示带标点的样例名称。"
+  },
+  {
+    "cve_id": "CVE-2024-4629",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-11-27",
+    "affected_component": "Keycloak",
+    "cwe": [
+      "CWE-837"
+    ],
+    "advisory": "https://access.redhat.com/security/cve/CVE-2024-4629",
+    "root_cause": "对操作唯一性的约束不充分。",
+    "fix_summary": "登记列有 Red Hat 更新公告，核对当前发行版对应的勘误记录。",
+    "security_principle": "同一状态变化只能生效一次。",
+    "prevention": "统一维护登录流程的状态计数规则。",
+    "regression_tests": "用合成事件做单元测试，核对一次事件只产生一次状态变化。"
+  },
+  {
+    "cve_id": "CVE-2024-5967",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-03-26",
+    "affected_component": "Keycloak",
+    "cwe": [
+      "CWE-276"
+    ],
+    "advisory": "https://access.redhat.com/security/cve/CVE-2024-5967",
+    "root_cause": "默认权限设置不当。",
+    "fix_summary": "登记列有 Red Hat 更新公告，核对当前发行版对应的勘误记录。",
+    "security_principle": "管理功能也应遵守最小可见原则。",
+    "prevention": "把敏感配置与可展示字段分开管理。",
+    "regression_tests": "管理界面的示例数据快照只包含允许展示的字段。"
+  },
+  {
+    "cve_id": "CVE-2025-14546",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2025-12-19",
+    "affected_component": "fastapi-sso",
+    "cwe": [
+      "CWE-285"
+    ],
+    "advisory": "https://security.snyk.io/vuln/SNYK-PYTHON-FASTAPISSO-14386403",
+    "root_cause": "登记的文字分类与 CWE 标注侧重点不同，具体原因需对照原公告。",
+    "fix_summary": "Snyk 公告建议升级 fastapi-sso，按公告核对依赖版本。",
+    "security_principle": "身份确认、用户意愿和业务权限应分别确认。",
+    "prevention": "依赖升级时复核应用自身的角色规则。",
+    "regression_tests": "示例角色的菜单和可用功能与已审批权限表一致。"
+  },
+  {
+    "cve_id": "CVE-2025-29927",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2025-04-08",
+    "affected_component": "Next.js",
+    "cwe": [
+      "CWE-285"
+    ],
+    "advisory": "https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw",
+    "root_cause": "授权检查不充分。",
+    "fix_summary": "项目公告列出了修复版本，按实际使用的发行分支核对更新。",
+    "security_principle": "受保护数据应有明确的服务端授权责任人。",
+    "prevention": "为应用和框架分别记录权限职责。",
+    "regression_tests": "升级后核对不同角色的正常页面内容与预期一致。"
+  },
+  {
+    "cve_id": "CVE-2025-32756",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-02-26",
+    "affected_component": "FortiNDR、FortiCamera、FortiRecorder、FortiVoice、FortiMail",
+    "cwe": [
+      "CWE-121"
+    ],
+    "advisory": "https://fortiguard.fortinet.com/psirt/FG-IR-25-254",
+    "root_cause": "栈内存的容量边界处理不当。",
+    "fix_summary": "登记包含厂商解决方案，按具体产品的维护分支核对公告。",
+    "security_principle": "组件处理数据时应遵守内存容量限制。",
+    "prevention": "按产品分别核对厂商维护分支。",
+    "regression_tests": "维护记录中每个产品都有独立版本凭证和健康检查结果。"
+  },
+  {
+    "cve_id": "CVE-2025-65107",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2025-11-24",
+    "affected_component": "Langfuse",
+    "cwe": [
+      "CWE-285",
+      "CWE-352"
+    ],
+    "advisory": "https://github.com/langfuse/langfuse/security/advisories/GHSA-w9pw-c549-5m6w",
+    "root_cause": "授权与请求意愿检查均存在不足。",
+    "fix_summary": "项目公告列出了修复版本，按实际使用的发行分支核对更新。",
+    "security_principle": "用户意愿和操作权限都需要独立确认。",
+    "prevention": "为重要设置变更保留确认和审计记录。",
+    "regression_tests": "正常保存和取消操作在审计记录中可以清楚区分。"
+  },
+  {
+    "cve_id": "CVE-2026-105519",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-12-14",
+    "affected_component": "Microsoft IIS",
+    "cwe": [
+      "CWE-41"
+    ],
+    "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519",
+    "root_cause": "等价路径的处理不一致。",
+    "fix_summary": "微软登记列出了补丁入口，按产品和系统版本核对适用更新。",
+    "security_principle": "同一资源在各处理层应有一致的名称。",
+    "prevention": "用同一份规范维护站点资源映射。",
+    "regression_tests": "升级后，文档中列出的正常链接仍指向预期资源。"
+  },
+  {
+    "cve_id": "CVE-2026-109481",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-12-11",
+    "affected_component": "ASP.NET Core",
+    "cwe": [
+      "CWE-352"
+    ],
+    "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-109481",
+    "root_cause": "请求与用户实际意愿的关联检查不足。",
+    "fix_summary": "微软登记列出了补丁入口，按产品和系统版本核对适用更新。",
+    "security_principle": "重要状态变更应能追溯到使用者的明确操作。",
+    "prevention": "优先保留框架的表单保护默认设置。",
+    "regression_tests": "正常提交、取消和返回操作符合界面说明。"
+  },
+  {
+    "cve_id": "CVE-2026-11800",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-07-15",
+    "affected_component": "Red Hat Keycloak 相关发行版",
+    "cwe": [
+      "CWE-347"
+    ],
+    "advisory": "https://access.redhat.com/security/cve/CVE-2026-11800",
+    "root_cause": "数字签名校验不充分。",
+    "fix_summary": "登记列有 Red Hat 更新公告，核对当前发行版对应的勘误记录。",
+    "security_principle": "签名验证应使用明确的信任配置。",
+    "prevention": "维护批准使用的签名方案和更新责任人。",
+    "regression_tests": "在离线测试中核对官方示例的签名验证结果。"
+  },
+  {
+    "cve_id": "CVE-2026-126210",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-11-13",
+    "affected_component": "Hono Node.js adapter",
+    "cwe": [
+      "CWE-436"
+    ],
+    "advisory": "https://github.com/honojs/node-server/security/advisories/GHSA-jpvv-r467-5p4w",
+    "root_cause": "不同组件对数据的解释存在差异。",
+    "fix_summary": "项目公告列出了修复版本，按实际使用的发行分支核对更新。",
+    "security_principle": "各组件对同一消息的理解应一致。",
+    "prevention": "在接口文档中统一约定消息格式。",
+    "regression_tests": "标准样例在各层解析出的字段与同一份预期结果一致。"
+  },
+  {
+    "cve_id": "CVE-2026-126344",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-11-13",
+    "affected_component": "Hono Node.js adapter",
+    "cwe": [
+      "CWE-1385"
+    ],
+    "advisory": "https://github.com/honojs/node-server/security/advisories/GHSA-7v5p-43qr-wch5",
+    "root_cause": "实时连接的来源校验不足。",
+    "fix_summary": "项目公告列出了修复版本，按实际使用的发行分支核对更新。",
+    "security_principle": "实时连接应遵守应用的来源策略。",
+    "prevention": "明确记录受信任的应用来源。",
+    "regression_tests": "正常实时连接的配置快照与审批记录一致。"
+  },
+  {
+    "cve_id": "CVE-2026-133275",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-12-03",
+    "affected_component": "Mitel MiCollab",
+    "cwe": [
+      "CWE-434"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0012",
+    "root_cause": "文件类型限制不足。",
+    "fix_summary": "Mitel 在 MISA-2026-0012 中提供了 MiCollab 补丁说明。此编号属于此前的公告。",
+    "security_principle": "文件应按批准的用途和类型处理。",
+    "prevention": "审批文件处理规则，并与产品更新一起复核。",
+    "regression_tests": "产品更新后，受支持的示例文档仍可正常使用。"
+  },
+  {
+    "cve_id": "CVE-2026-133303",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-12-03",
+    "affected_component": "Mitel MiCollab",
+    "cwe": [
+      "CWE-91"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0012",
+    "root_cause": "XML 结构和内容的边界处理不当。",
+    "fix_summary": "Mitel 在 MISA-2026-0012 中提供了 MiCollab 补丁说明。此编号属于此前的公告。",
+    "security_principle": "结构化文档的内容与格式应分开处理。",
+    "prevention": "使用标准序列化组件维护文档格式。",
+    "regression_tests": "示例文档导入再导出后保留相同的字段结构。"
+  },
+  {
+    "cve_id": "CVE-2026-133311",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-12-03",
+    "affected_component": "Mitel MiCollab",
+    "cwe": [
+      "CWE-1390"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0012",
+    "root_cause": "身份验证强度不足。",
+    "fix_summary": "Mitel 在 MISA-2026-0012 中提供了 MiCollab 补丁说明。此编号属于此前的公告。",
+    "security_principle": "身份确认策略需要明确且一致。",
+    "prevention": "将组织的身份策略与配置基线一并归档。",
+    "regression_tests": "服务升级后，已批准的正常登录流程仍符合策略。"
+  },
+  {
+    "cve_id": "CVE-2026-133323",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-12-03",
+    "affected_component": "Mitel MiCollab",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0012",
+    "root_cause": "系统操作与外部数据的边界处理不当。",
+    "fix_summary": "Mitel 在 MISA-2026-0012 中提供了 MiCollab 补丁说明。此编号属于此前的公告。",
+    "security_principle": "业务数据应与系统操作分离。",
+    "prevention": "将可用的维护动作限定在审核过的操作清单中。",
+    "regression_tests": "维护流程产生的操作记录与预定任务清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-133324",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-12-03",
+    "affected_component": "Mitel MiCollab",
+    "cwe": [
+      "CWE-636"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0012",
+    "root_cause": "出错时未能保持安全状态。",
+    "fix_summary": "Mitel 在 MISA-2026-0012 中提供了 MiCollab 补丁说明。此编号属于此前的公告。",
+    "security_principle": "出现错误时应保留安全默认值。",
+    "prevention": "为配置不可用的情况明确规定安全状态。",
+    "regression_tests": "离线状态机测试确认异常处理保留原有权限边界。"
+  },
+  {
+    "cve_id": "CVE-2026-134021",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-11-24",
+    "affected_component": "TastyIgniter",
+    "cwe": [
+      "CWE-345"
+    ],
+    "advisory": "https://github.com/tastyigniter/TastyIgniter/security/advisories/GHSA-whc7-2g23-hfwj",
+    "root_cause": "数据真实性校验不足。",
+    "fix_summary": "项目公告列出了修复版本，按实际使用的发行分支核对更新。",
+    "security_principle": "重要数据要有可核实的来源。",
+    "prevention": "为数据接收流程规定完整性检查责任。",
+    "regression_tests": "标准样例的来源和审批记录在导入后仍可追溯。"
+  },
+  {
+    "cve_id": "CVE-2026-140097",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-12-14",
+    "affected_component": "Vite、vite-plus",
+    "cwe": [
+      "CWE-116"
+    ],
+    "advisory": "https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7",
+    "root_cause": "输出编码或转义不当。",
+    "fix_summary": "项目公告单列 Vite 与 vite-plus 的修复信息，应分别核对。",
+    "security_principle": "输出编码应与实际使用环境一致。",
+    "prevention": "分别维护构建工具及其封装组件的版本清单。",
+    "regression_tests": "重新构建示例项目后，依赖锁文件和输出文本符合预期。"
+  },
+  {
+    "cve_id": "CVE-2026-142748",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-12-14",
+    "affected_component": "Microsoft .NET Framework",
+    "cwe": [
+      "CWE-94"
+    ],
+    "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748",
+    "root_cause": "生成代码与数据之间的边界处理不当。",
+    "fix_summary": "微软登记列出了补丁入口，按产品和系统版本核对适用更新。",
+    "security_principle": "应用代码和业务数据应分开管理。",
+    "prevention": "独立核对框架和操作系统的更新凭证。",
+    "regression_tests": "例行更新后，框架版本和示例应用的启动结果均有记录。"
+  },
+  {
+    "cve_id": "CVE-2026-145705",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-12-14",
+    "affected_component": "Windows HTTP.sys",
+    "cwe": [
+      "CWE-125"
+    ],
+    "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705",
+    "root_cause": "内存读取范围超出有效边界。",
+    "fix_summary": "微软登记列出了补丁入口，按产品和系统版本核对适用更新。",
+    "security_principle": "数据读取应遵守已声明的有效范围。",
+    "prevention": "按微软登记的 HTTP.sys 核对 Windows 更新，保留新闻中 IIS 的历史表述。",
+    "regression_tests": "核对系统更新清单和正常服务健康记录，两者独立留档。"
+  },
+  {
+    "cve_id": "CVE-2026-18963",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-11-12",
+    "affected_component": "Red Hat Keycloak 相关发行版",
+    "cwe": [
+      "CWE-640"
+    ],
+    "advisory": "https://access.redhat.com/security/cve/CVE-2026-18963",
+    "root_cause": "账户恢复机制的保障不足。",
+    "fix_summary": "登记列有 Red Hat 更新公告，核对当前发行版对应的勘误记录。",
+    "security_principle": "账户恢复应保持与正常使用相称的身份保障。",
+    "prevention": "为恢复流程设置清晰的责任人与审核要求。",
+    "regression_tests": "演练记录显示正常恢复流程按顺序完成各项批准步骤。"
+  },
+  {
+    "cve_id": "CVE-2026-19621",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-10-16",
+    "affected_component": "Mattermost",
+    "cwe": [
+      "CWE-200"
+    ],
+    "advisory": "https://mattermost.com/security-updates",
+    "root_cause": "信息披露范围过宽。",
+    "fix_summary": "登记包含厂商解决方案，按具体产品的维护分支核对公告。",
+    "security_principle": "信息展示应遵守最小披露原则。",
+    "prevention": "用明确的字段清单管理用户可见数据。",
+    "regression_tests": "用示例数据生成的界面快照只包含批准展示的字段。"
+  },
+  {
+    "cve_id": "CVE-2026-19869",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-08-19",
+    "affected_component": "Neo4j GraphQL",
+    "cwe": [
+      "CWE-639"
+    ],
+    "advisory": "https://github.com/neo4j/graphql/security/advisories/GHSA-82m8-p9px-c3x5",
+    "root_cause": "对象的授权约束不足。",
+    "fix_summary": "项目公告列出了修复版本，按实际使用的发行分支核对更新。",
+    "security_principle": "数据访问应同时考虑角色和对象归属。",
+    "prevention": "把数据所有权规则写进权限设计文档。",
+    "regression_tests": "合成数据的可见范围与已批准的归属表一致。"
+  },
+  {
+    "cve_id": "CVE-2026-21643",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-11-06",
+    "affected_component": "FortiClient EMS",
+    "cwe": [
+      "CWE-89"
+    ],
+    "advisory": "https://fortiguard.fortinet.com/psirt/FG-IR-25-1142",
+    "root_cause": "数据和数据库语句的边界处理不当。",
+    "fix_summary": "登记包含厂商解决方案，按具体产品的维护分支核对公告。",
+    "security_principle": "数据库查询应使用固定结构处理业务数据。",
+    "prevention": "单独核对本次厂商公告与现有更新记录的对应关系。",
+    "regression_tests": "升级验收表应引用本次公告，不能沿用其他年份的结论。"
+  },
+  {
+    "cve_id": "CVE-2026-22588",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-01-08",
+    "affected_component": "Spree",
+    "cwe": [
+      "CWE-639"
+    ],
+    "advisory": "https://github.com/spree/spree/security/advisories/GHSA-g268-72p7-9j6j",
+    "root_cause": "对象的授权约束不足。",
+    "fix_summary": "项目公告列出了修复版本，按实际使用的发行分支核对更新。",
+    "security_principle": "业务对象应遵循明确的归属和权限规则。",
+    "prevention": "用业务角色表维护不同数据的可见范围。",
+    "regression_tests": "示例订单视图与角色表中批准的显示范围一致。"
+  },
+  {
+    "cve_id": "CVE-2026-25119",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-06-25",
+    "affected_component": "Gogs",
+    "cwe": [
+      "CWE-290"
+    ],
+    "advisory": "https://github.com/gogs/gogs/security/advisories/GHSA-w6j9-vw59-27wv",
+    "root_cause": "对身份来源的真实性检查不足。",
+    "fix_summary": "项目公告列出了修复版本，按实际使用的发行分支核对更新。",
+    "security_principle": "身份来源应由受信任的组件确认。",
+    "prevention": "明确记录身份服务与应用之间的职责。",
+    "regression_tests": "常规登录产生的审计信息与示例身份一致。"
+  },
+  {
+    "cve_id": "CVE-2026-27607",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-02-25",
+    "affected_component": "RustFS",
+    "cwe": [
+      "CWE-20",
+      "CWE-863"
+    ],
+    "advisory": "https://github.com/rustfs/rustfs/security/advisories/GHSA-w5fh-f8xh-5x3p",
+    "root_cause": "输入校验与授权判断不充分。",
+    "fix_summary": "项目公告列出预发布修复版本，需核实所属发行渠道。",
+    "security_principle": "数据格式检查和权限决定各有独立责任。",
+    "prevention": "为存储操作记录格式约定和权限基线。",
+    "regression_tests": "正常样例的存储结果和权限元数据都符合基线。"
+  },
+  {
+    "cve_id": "CVE-2026-27825",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-03-10",
+    "affected_component": "MCP Atlassian",
+    "cwe": [
+      "CWE-22",
+      "CWE-73"
+    ],
+    "advisory": "https://github.com/sooperset/mcp-atlassian/security/advisories/GHSA-xjgw-4wvw-rgm4",
+    "root_cause": "文件路径的范围限制不充分。",
+    "fix_summary": "项目公告列出了修复版本，按实际使用的发行分支核对更新。",
+    "security_principle": "文件操作应限制在预先批准的工作目录。",
+    "prevention": "统一管理文件路径和保存位置。",
+    "regression_tests": "本地示例导出的文件都位于指定工作目录。"
+  },
+  {
+    "cve_id": "CVE-2026-27826",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-03-10",
+    "affected_component": "MCP Atlassian",
+    "cwe": [
+      "CWE-918"
+    ],
+    "advisory": "https://github.com/sooperset/mcp-atlassian/security/advisories/GHSA-7r34-79r5-rcc9",
+    "root_cause": "服务端对外部请求目的地的限制不足。",
+    "fix_summary": "项目公告列出了修复版本，按实际使用的发行分支核对更新。",
+    "security_principle": "外部服务连接应有明确的业务目的。",
+    "prevention": "维护经过批准的外部依赖清单。",
+    "regression_tests": "离线配置检查确认每项连接都有批准记录。"
+  },
+  {
+    "cve_id": "CVE-2026-35594",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-04-14",
+    "affected_component": "Vikunja",
+    "cwe": [
+      "CWE-613"
+    ],
+    "advisory": "https://github.com/go-vikunja/vikunja/security/advisories/GHSA-96q5-xm3p-7m84",
+    "root_cause": "会话有效期管理不充分。",
+    "fix_summary": "项目公告列出了修复版本，按实际使用的发行分支核对更新。",
+    "security_principle": "登录有效期应与账户生命周期一致。",
+    "prevention": "记录组织的退出与有效期策略。",
+    "regression_tests": "合成时钟测试显示各状态转换与策略时间表一致。"
+  },
+  {
+    "cve_id": "CVE-2026-35616",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-07-08",
+    "affected_component": "FortiClient EMS",
+    "cwe": [
+      "CWE-284"
+    ],
+    "advisory": "https://fortiguard.fortinet.com/psirt/FG-IR-26-099",
+    "root_cause": "访问控制不足。",
+    "fix_summary": "登记包含厂商解决方案，按具体产品的维护分支核对公告。",
+    "security_principle": "管理功能应遵守明确的访问控制策略。",
+    "prevention": "根据厂商公告单独登记管理服务的维护状态。",
+    "regression_tests": "升级后的管理角色配置与变更审批单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-39386",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-04-22",
+    "affected_component": "Neko",
+    "cwe": [
+      "CWE-20",
+      "CWE-269",
+      "CWE-284",
+      "CWE-639",
+      "CWE-862"
+    ],
+    "advisory": "https://github.com/m1k1o/neko/security/advisories/GHSA-2gw9-c2r2-f5qf",
+    "root_cause": "输入、授权与权限管理涉及多项约束。",
+    "fix_summary": "项目公告列出了修复版本，按实际使用的发行分支核对更新。",
+    "security_principle": "权限调整应由明确的管理流程批准。",
+    "prevention": "区分个人资料设置和角色管理职责。",
+    "regression_tests": "普通资料更新前后，示例账户的角色保持不变。"
+  },
+  {
+    "cve_id": "CVE-2026-40910",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-04-21",
+    "affected_component": "frp",
+    "cwe": [
+      "CWE-287"
+    ],
+    "advisory": "https://github.com/fatedier/frp/security/advisories/GHSA-pq96-pwvg-vrr9",
+    "root_cause": "身份验证不充分。",
+    "fix_summary": "项目公告列出了修复版本，按实际使用的发行分支核对更新。",
+    "security_principle": "参与通信的服务需要有明确身份。",
+    "prevention": "维护服务身份与部署配置的对应表。",
+    "regression_tests": "部署验收记录中的服务身份与审批清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-49998",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-07-17",
+    "affected_component": "Centrifugo",
+    "cwe": [
+      "CWE-347"
+    ],
+    "advisory": "https://github.com/centrifugal/centrifugo/security/advisories/GHSA-g6vg-wj8f-48cj",
+    "root_cause": "数字签名校验不充分。",
+    "fix_summary": "项目公告列出了修复版本，按实际使用的发行分支核对更新。",
+    "security_principle": "消息可信度取决于正确的签名校验。",
+    "prevention": "对签名配置实施版本管理并保留变更审核。",
+    "regression_tests": "离线签名测试样例的验证结果与官方说明一致。"
+  },
+  {
+    "cve_id": "CVE-2026-50281",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-07-02",
+    "affected_component": "Craft CMS",
+    "cwe": [
+      "CWE-915"
+    ],
+    "advisory": "https://github.com/craftcms/cms/security/advisories/GHSA-x5m4-g2cq-52pq",
+    "root_cause": "可变字段范围缺少明确控制。",
+    "fix_summary": "项目公告列出了修复版本，按实际使用的发行分支核对更新。",
+    "security_principle": "可编辑字段应由业务规则明确指定。",
+    "prevention": "将用户可编辑字段和系统管理字段分开定义。",
+    "regression_tests": "正常编辑示例内容后，仅预期的业务字段发生变化。"
+  },
+  {
+    "cve_id": "CVE-2026-9795",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-07-15",
+    "affected_component": "Red Hat Keycloak 相关发行版",
+    "cwe": [
+      "CWE-266"
+    ],
+    "advisory": "https://access.redhat.com/security/cve/CVE-2026-9795",
+    "root_cause": "权限分配不准确。",
+    "fix_summary": "登记列有 Red Hat 更新公告，核对当前发行版对应的勘误记录。",
+    "security_principle": "权限分配应符合角色的最小职责。",
+    "prevention": "按发行版保存角色与权限的审批基线。",
+    "regression_tests": "更新前后对照权限清单，确认每项调整都有变更记录。"
+  },
+  {
+    "cve_id": "CVE-2026-9800",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-15",
+    "registry_updated": "2026-10-20",
+    "affected_component": "Red Hat Keycloak 相关发行版",
+    "cwe": [
+      "CWE-1025"
+    ],
+    "advisory": "https://access.redhat.com/security/cve/CVE-2026-9800",
+    "root_cause": "比较操作选择了不恰当的判断因素。",
+    "fix_summary": "登记列有 Red Hat 更新公告，核对当前发行版对应的勘误记录。",
+    "security_principle": "比较值之前应统一类型和表示方式。",
+    "prevention": "在数据契约中规定字段类型及比较语义。",
+    "regression_tests": "用标准数据样例核对类型转换前后的预期比较结果。"
+  }
+]

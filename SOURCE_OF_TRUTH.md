@@ -6,6 +6,7 @@ Updated: 2026-12-15 (Asia/Kuala_Lumpur)
 
 | Concern | Source of truth | Boundary |
 | --- | --- | --- |
+| CVE reading notes | [Learning data](knowledge/learning.json) and [reading rules](knowledge/README.md#learning) | [Handbook](knowledge/LEARNING.md) is generated. Learning notes never change the verification status of a source or case. |
 | Public sources and CVE citations | [Layer 1](knowledge/layer1-sources/) and [reviewed references](knowledge/references.json) | [Index](knowledge/INDEX.md) is generated. A citation does not verify a finding. |
 | Shared agent rules | `AGENTS.md` | `CLAUDE.md` and host configuration are thin entry points only. |
 | Skill logic | `.agents/skills/<name>/SKILL.md` | `.grok/skills` and any global Claude/Codex/Grok installations are bridges only. |

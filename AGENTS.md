@@ -2,6 +2,20 @@
 
 This is a private reproducible research workspace. These rules are the shared authority for Codex, Claude Code, Grok, and future hosts. Read `SOURCE_OF_TRUTH.md` before changing architecture, skills, evidence, or branch roles. Use the project Skills in `.agents/skills/` when relevant; host-specific files and skill entries are bridges, not independent rule sources.
 
+## Shared CVE reading protocol
+
+For every agent handling KB maintenance, public advisory summaries or patch
+documentation, follow [the reading guide](knowledge/README.md#learning).
+Read the full [CVE register](knowledge/INDEX.md#cve-register) and
+[learning handbook](knowledge/LEARNING.md) before a full review. For a single
+question, use its linked card and primary source. For a refresh, reconcile all
+IDs and read every new, pending or changed card. In long reviews, read in
+batches and track covered and pending IDs. Report incomplete coverage honestly.
+Distinguish a cited fact, a maintenance recommendation and an unresolved
+question. Never mark an agent as trained or an issue as verified just because
+a file was read or a check passed. Keep learning notes out of target selection,
+testing plans, operational skills and verification decisions.
+
 ## Communication Across All Workflows
 
 These communication rules apply throughout the workspace, including every phase of bb-hunter. They govern user-facing messages only. All research procedures, execution limits, authorization checks, and required approvals remain in force.
