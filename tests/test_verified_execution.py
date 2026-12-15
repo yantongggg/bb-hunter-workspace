@@ -19,6 +19,8 @@ from bbintel.lab import LabServer
 from bbintel import lab
 from bbintel.report import confirm_finding
 from bbintel.scope import record_scope
+from bbintel.visual_evidence import add_visual, visual_dir
+from bbintel import review_queue
 
 
 class VerifiedExecutionTests(unittest.TestCase):
@@ -31,7 +33,18 @@ class VerifiedExecutionTests(unittest.TestCase):
     def test_anonymously_public_resource_cannot_confirm_as_private(self):
         self.exercise("token-b", expected_confirmed=False, public_resource=True)
 
-    def exercise(self, b_token: str, *, expected_confirmed: bool, public_resource: bool = False):
+    def test_confirmation_requires_screenshot_or_recording(self):
+        self.exercise("token-b", expected_confirmed=False, visual=False)
+
+    def test_review_queue_accept_and_drop(self):
+        self.exercise("token-b", expected_confirmed=True, review="accept")
+        self.exercise("token-b", expected_confirmed=True, review="drop")
+
+    def test_tampered_capture_blocks_acceptance(self):
+        self.exercise("token-b", expected_confirmed=True, review="tamper")
+
+    def exercise(self, b_token: str, *, expected_confirmed: bool, public_resource: bool = False,
+                 visual: bool = True, review: str = ""):
         with tempfile.TemporaryDirectory() as tmp, patch.object(core, "ROOT", Path(tmp)), patch.object(run_cases, "ROOT", Path(tmp)):
             target = Path(tmp) / "platforms/lab/verified-fixture"
             cases = target / "cases"
@@ -89,10 +102,35 @@ class VerifiedExecutionTests(unittest.TestCase):
                     "in_scope": True, "actual": "B read A order fields", "negative_control": "B reads own order",
                     "sensitive_field": "amount" if role == "effect" else "", "ownership_path": "owner_id",
                     "reproduction_status": "reproduced", "status_only": False})
-            result = confirm_finding("lab", "verified-fixture", "H-001", "ignored claim")
+            if visual:
+                shot = Path(tmp) / "shot.png"
+                shot.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\0\0\0\rIHDR" + (800).to_bytes(4, "big") + (600).to_bytes(4, "big") + b"\0" * 4096)
+                add_visual("lab", "verified-fixture", "H-001", shot, "step 3: B reads A's order", redacted_reviewed=True)
+            result = confirm_finding("lab", "verified-fixture", "H-001", "ignored claim", require_visual=True)
             self.assertEqual(result["gate"]["confirmed"], expected_confirmed)
+            if not visual:
+                self.assertIn("visual_evidence", result["gate"]["missing"])
+                self.assertEqual(hyp["status"], "hypothesis")
             if not expected_confirmed:
                 self.assertIsNone(result["finding"])
+                return
+            finding = result["finding"]
+            self.assertEqual(finding["review"]["status"], "pending")
+            self.assertEqual(len(finding["visual_evidence"]), 1)
+            self.assertTrue(review_queue.preflight("lab", "verified-fixture", finding["id"])["ok"])
+            self.assertEqual(len(review_queue.pending()), 1)
+            if review == "accept":
+                self.assertEqual(review_queue.decide("lab", "verified-fixture", finding["id"], "accept")["review"]["status"], "accepted")
+                with self.assertRaises(ValueError):
+                    review_queue.decide("lab", "verified-fixture", finding["id"], "drop")
+            elif review == "drop":
+                self.assertEqual(review_queue.decide("lab", "verified-fixture", finding["id"], "drop")["status"], "dropped")
+            elif review == "tamper":
+                next(visual_dir("lab", "verified-fixture").glob("V-001.png")).write_bytes(b"swapped")
+                self.assertFalse(review_queue.preflight("lab", "verified-fixture", finding["id"])["ok"])
+                with self.assertRaises(ValueError):
+                    review_queue.decide("lab", "verified-fixture", finding["id"], "accept")
+                self.assertEqual(review_queue.decide("lab", "verified-fixture", finding["id"], "drop")["review"]["status"], "dropped")
                 return
             self.assertEqual(result["finding"]["demonstrated_impact"], "amount")
             (runs[0] / "results.jsonl").write_text("tampered\n")
