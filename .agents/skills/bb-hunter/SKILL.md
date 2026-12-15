@@ -116,73 +116,54 @@ Complete what the target allows, then begin the loop.
 
 ## Autonomous execution via ARTEX
 
-When the user wants to run a full autonomous hunt (not just a focused experiment), use ARTEX as the execution layer. ARTEX is a self-hosted multi-agent pentest platform — a planner decomposes the goal, workers execute real tools, and every finding is bound to captured HTTP evidence.
+For a broad, authorized web or network engagement, ARTEX can run the exploration while this workspace tracks scope, experiments, and validation. First check whether the existing ScopeWeaver/ARTEX service is already available; `integrations/scopeweaver/README.md` describes the pinned local integration. Do not install a second copy merely because a fork has a different name. For a narrow hypothesis or a local smart-contract PoC, use the direct test harness instead.
 
 **When to use ARTEX vs manual loop:**
-- Use ARTEX for wide surface area (10+ hosts, full subdomain scope)
-- Use manual loop for targeted, single-hypothesis experiments where you need precise one-delta control
+- Use ARTEX when the program actually authorizes a wide surface and the service is configured. The number of hosts is a cue, not a threshold.
+- Use the manual loop for a targeted experiment that needs precise one-delta control, including local Foundry or protocol tests.
 
-### Setup (one-time)
+### Setup (one-time, only if no service is already available)
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git ~/artex
-cd ~/artex
+git clone https://github.com/BaaRai/ARTEX.git /absolute/path/to/external/artex
+cd /absolute/path/to/external/artex
 cp .env.example .env
 ```
 
-Edit `.env` to pick the LLM backend — ARTEX is model-agnostic:
+Follow the checked-out revision's `INSTALL.md` and `.env.example`. Set a unique `POSTGRES_PASSWORD` and `ARTEX_RUNNER_TOKEN` in the untracked `.env`; configure the LLM in ARTEX's UI or with its supported variables. For an OpenAI-compatible DeepSeek or GLM endpoint, the relevant environment names are `ARTEX_LLM_PROVIDER=openai`, `ARTEX_LLM_BASE_URL`, `ARTEX_LLM_MODEL`, and `OPENAI_API_KEY`. For Anthropic, use `ANTHROPIC_API_KEY` and `ARTEX_LLM_PROVIDER=anthropic`. Verify the provider endpoint and model ID in its own documentation. Never put API keys in this repository or paste real keys into an engagement goal.
+
+On macOS Docker Desktop, use ARTEX's `docker-compose.desktop.yml` overlay so the agent-isolation self-test can enforce its file permissions. Build the runner and worker images required by the default sandbox before starting the stack:
 
 ```bash
-# Option A: DeepSeek (cheapest, strong reasoning)
-LLM_BASE_URL=https://api.deepseek.com/v1
-LLM_API_KEY=sk-...
-LLM_MODEL=deepseek-chat
-
-# Option B: GLM-4 (Zhipu AI)
-LLM_BASE_URL=https://open.bigmodel.cn/api/paas/v4/
-LLM_API_KEY=...
-LLM_MODEL=glm-4-plus
-
-# Option C: Anthropic (default)
-LLM_API_KEY=sk-ant-...
-LLM_MODEL=claude-sonnet-4-5
-```
-
-```bash
-docker compose up -d --build   # starts ARTEX + PostgreSQL
-# First login: use the setup token from docker compose logs artex | grep token
+docker compose -f docker-compose.yml -f docker-compose.desktop.yml build artex artex-runner
+docker compose -f docker-compose.yml -f docker-compose.desktop.yml --profile build-only build artex-worker artex-egress-proxy
+docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d
+# Read the setup token from the artex service logs, then open http://127.0.0.1:8787/setup.
 ```
 
 ### Feed Phase 0 findings into ARTEX
 
-After completing Phase 0, the architecture map becomes the ARTEX starting context:
+After the applicable recon work, use the architecture map as task context. Keep the setup proportional to the authorized target:
 
-1. Create a new engagement in ARTEX UI: name = `<platform>/<target>`, date = today
+1. Create a task in ARTEX UI: name = `<platform>/<target>`
 2. Add scope: paste the in-scope hosts from the program policy
 3. Add deny list: out-of-scope hosts, excluded paths, rate-limit notes
 4. Set the goal using the Phase 0 architecture map as context:
 
 ```
 Goal: "Authorized bug bounty research on <target>.
-Architecture: [paste 0e map]
-Priority: Tier 1 (payment/auth) first. Focus on:
-- Unauthenticated API endpoints
-- CORS origin reflection + ACAC
-- Spring Boot actuator exposure
-- Environment variants: staging/sandbox/nonprod
-- Tech stack CVEs: [list from 0d]
-Evidence required for each finding. No brute force on live users."
+Architecture: [paste the verified map]
+Prioritize the highest-impact reachable trust boundary from this product's actual workflows.
+Use only the official in-scope assets and permitted methods. Test with self-owned fixtures.
+For every lead, preserve the baseline, one changed variable, and the observed state or data effect."
 ```
 
-5. Set token budget and approval gates — require human approval before any write/delete operations
-6. After run: export findings from ARTEX, import confirmed ones into `bbctl finding confirm`
+5. Set a bounded task budget, rate limit, scope allowlist, and deny list. Configure approval gates for destructive or irreversible operations and any action the program requires a fresh decision for. Routine writes to self-owned fixtures that the user has already authorized need no new approval.
+6. After the run, inspect ARTEX's captured exchanges and export. Treat its `verified` label as a lead until an independent one-delta reproduction and the workspace evidence gate pass.
 
-### ARTEX finding → bbctl import
+### ARTEX finding → workspace evidence
 
-```bash
-# ARTEX exports findings as JSON; import confirmed ones to bbctl
-python3 tools/bbctl.py finding import --file artex-export.json --platform <p> --target <t>
-```
+`bbctl finding import` is not implemented. Convert a sanitized ARTEX export into a target case and timestamped run, review it with `$false-positive-validator`, then use the existing `bbctl finding confirm` gate. Keep raw traffic and secrets out of git. Never label an imported ARTEX finding confirmed solely from the export.
 
 ---
 
@@ -208,7 +189,7 @@ python3 tools/bbctl.py finding import --file artex-export.json --platform <p> --
 
 7. **Dispatch.** Authz/IDOR → `$api-authz-hunter`. Session/OAuth → `$api-auth-session`. Mass assignment/parser → `$api-input-contract`. Money/workflow → `$business-logic-hunter`. Concurrency → `$race-state-hunter`. GraphQL → `$graphql-api-hunter`. Webhooks/URL fetch → `$ssrf-callback-hunter`. Reporting → `$bb-proof-reporter`.
 
-   If running as Claude Code subagents, the following agents from [0xSteph/pentest-ai-agents](https://github.com/0xSteph/pentest-ai-agents) are compatible: `api-security` (REST/GraphQL/JWT), `bizlogic-hunter` (payment/workflow), `recon-advisor` (scan output parsing), `poc-validator` (evidence validation), `risk-scorer` (CVSS 4.0 + EPSS).
+   [0xSteph/pentest-ai-agents](https://github.com/0xSteph/pentest-ai-agents) is a Claude Code agent collection. Its `api-security`, `bizlogic-hunter`, `recon-advisor`, `poc-validator`, and `risk-scorer` prompts can inform a specialist task, but they are not installed or automatically dispatched by this workspace.
 
 8. **Experiment.** One valid baseline, one changed variable, expected invariant, observed response **and** persisted state. Prefer `tools/run_cases.py`, `tools/ab_compare.py`, `tools/race_run.py`.
 
@@ -258,4 +239,4 @@ A finding is `confirmed` only when `bbctl finding confirm` passes the evidence g
 
 ## Output
 
-Scope snapshot; architecture map (Phase 0); tech stack + CVE candidates; ARTEX engagement link (if autonomous run); actor/resource model; ranked hypotheses with business tier; experiment matrix; confirmed/disproved/blocked; next three pivots from finding chains. Separate tested from guessed.
+Scope snapshot; architecture map (Phase 0); tech stack + CVE candidates; ARTEX task link (if used); actor/resource model; ranked hypotheses with business tier; experiment matrix; confirmed/disproved/blocked; next three pivots from finding chains. Separate tested from guessed.
