@@ -1,0 +1,15 @@
+{
+  "id": "SRC-RC-FB809888A902120BFFAB1C75",
+  "title": "RFC 7009 OAuth 2.0 Token Revocation",
+  "url": "https://www.rfc-editor.org/rfc/rfc7009",
+  "published": "2013-08",
+  "verification_status": "unverified",
+  "pipeline_status": "source_recorded",
+  "collaboration_ref": {
+    "id": "RC-XIXI-20261105-IDENTITY-STATE-01",
+    "version": 2
+  },
+  "schema": "bbintel.source.v1",
+  "layer": 1,
+  "recorded_utc": "2026-11-05T07:34:30Z"
+}

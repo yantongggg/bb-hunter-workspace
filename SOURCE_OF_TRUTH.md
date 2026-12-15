@@ -1,11 +1,12 @@
 # BB Hunter source of truth
 
-Updated: 2026-10-30 (Asia/Kuala_Lumpur)
+Updated: 2026-12-15 (Asia/Kuala_Lumpur)
 
 ## Authority map
 
 | Concern | Source of truth | Boundary |
 | --- | --- | --- |
+| Public sources and CVE citations | [Layer 1](knowledge/layer1-sources/) and [reviewed references](knowledge/references.json) | [Index](knowledge/INDEX.md) is generated. A citation does not verify a finding. |
 | Shared agent rules | `AGENTS.md` | `CLAUDE.md` and host configuration are thin entry points only. |
 | Skill logic | `.agents/skills/<name>/SKILL.md` | `.grok/skills` and any global Claude/Codex/Grok installations are bridges only. |
 | Research engine | `tools/bbintel/` and `tools/bbctl.py` | Documentation describes behavior; tests and code decide what is implemented. |

@@ -13,6 +13,26 @@ The project is designed around a simple rule: an HTTP status or model claim is
 not a finding. Live-program candidates require scope authorization, linked run
 evidence, controls, reproduction and independent semantic review.
 
+## Knowledge base and CVEs · 知识库
+
+**[查 CVE / CVE register](knowledge/INDEX.md#cve-register)** ·
+[其他来源 / Other sources](knowledge/INDEX.md#other-sources) ·
+[收录规则 / KB guide](knowledge/README.md)
+
+在索引里搜索完整 CVE 编号。点编号查看公开登记页，点 **Open** 查看中文摘要、报道日期和原文。
+**Primary** 表示报道重点，**Background** 表示历史背景，**Reference only** 表示仓库资料仅提到了这个编号。
+这三种标签都不代表已在项目中验证。
+
+Use [`knowledge/`](knowledge/) as the shared KB. The [index](knowledge/INDEX.md)
+lists each CVE once and links every public source record. Source counts include
+standards and documentation. CVE counts also include citations without a source
+record. Keep project notes in their original folders.
+
+A device-side Codex task checks The Hacker News daily at **09:00 Asia/Kuala_Lumpur**.
+When records change, it updates the index and pushes the reviewed file set to
+`main`. The cross-branch citation snapshot is dated separately. See the
+[update instructions](knowledge/README.md#updates) for local checks.
+
 ## Current state
 
 As of 2026-10-30 the main research engine supports:
@@ -39,7 +59,7 @@ and runtime cost. See [review findings](docs/REVIEW_AND_OPEN_ISSUES_20261030.md)
 
 ```text
 .agents/skills/              coordinator and specialist research skills
-knowledge/                   sources, verified cases, techniques and failures
+knowledge/                   shared KB, CVE index and source records
 platforms/<platform>/<name>/ target, scope, cases, research and sanitized runs
 templates/case-library/      reusable authorization and business-logic cases
 tools/bbintel/               research engine, evidence, scope and workflow core
