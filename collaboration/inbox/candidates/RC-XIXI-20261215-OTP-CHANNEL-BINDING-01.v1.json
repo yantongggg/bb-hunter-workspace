@@ -1,0 +1,142 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261215-OTP-CHANNEL-BINDING-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-12-15T01:00:05Z",
+  "title": "Proof from the wrong channel: OTP verification codes that honor verified flags and identifiers across email/phone channels (Convex Auth GHSA-v5f6-vr9p-5pr6)",
+  "claims": [
+    {
+      "label": "DOCUMENTED",
+      "text": "GitHub advisory GHSA-v5f6-vr9p-5pr6 states that in @convex-dev/auth before 0.0.99 an unauthenticated attacker can take over existing user accounts in apps using a phone (SMS) sign-in provider, and that a related variant lets an attacker 'add any phone number to their own account as verified, without having access to that number'. It is classified CWE-287, critical (CVSS v4 9.3), patched in 0.0.99; a temporary server-side mitigation was rolled out to Convex cloud deployments on Dec 1-2, 2026, but self-hosted deployments got no mitigation.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-v5f6-vr9p-5pr6"
+      ]
+    },
+    {
+      "label": "OBSERVED",
+      "text": "Fix commit a0474d3 shows the missing bindings in code: createVerificationCode cast the provider blindly to EmailConfig|PhoneConfig, looked the account up with q.eq(\"providerAccountId\", email ?? phone!) and passed both { email, phone } into generateUniqueVerificationCode, while verifyCodeOnly destructured both emailVerified and phoneVerified straight off the code record. The fix binds the identifier to the provider's type (provider.type === \"email\" ? email : phone), rejects providers that do not send codes, and gates each flag on the redeeming channel (methodProvider.type === \"email\" ? verificationCode.emailVerified : undefined).",
+      "evidence": [
+        "https://github.com/get-convex/convex-auth/commit/a0474d3"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "Root cause is a missing channel-to-identifier binding: proof-of-possession demonstrated over one channel was stored as a verified flag on a shared code record and honored when redeemed through the other channel, so controlling an email inbox could end up verifying a phone number — and a phone number for which the attacker never received a code could become a sign-in credential for the account it is bound to. The exact end-to-end request composition is not published by the advisory; only the code-level missing checks are observed.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-v5f6-vr9p-5pr6",
+        "https://github.com/get-convex/convex-auth/commit/a0474d3"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The same 0.0.99 patch also fixed GHSA-8294-qrgq-r2pw, which states the package 'does not apply its failed sign-in rate limit to every path that checks a password', so an attacker who knows a target email can brute-force the password indefinitely even while the account appears locked. This is a limiter-coverage gap: the limit exists on one verification path but not on sibling paths sharing the same password check. Changelog commit 2e0457b lists both fixes under 0.0.99.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-8294-qrgq-r2pw",
+        "https://github.com/get-convex/convex-auth/commit/2e0457b"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "NIST SP 800-63B defines binding as 'the establishment of an association between a specific authenticator and a subscriber's account' (sec 6.1) and states 'Changing the pre-registered telephone number is considered to be the binding of a new authenticator' (sec 5.1.3.3). Treating phone verification as authenticator binding means the proof must be commensurate with that channel and scoped to that identifier, which a shared, channel-agnostic verified flag fails to guarantee.",
+      "evidence": [
+        "https://pages.nist.gov/800-63-3/sp800-63b.html"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The OWASP Multifactor Authentication Cheat Sheet's OTP section requires single-use codes, strict attempt limits, short TTL and resend-overwrite, but contains no requirement to bind a verification code to the identifier or to the channel that redeems it. Checklist-driven testing alone will not surface this bug class; it needs channel-binding-specific checks.",
+      "evidence": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "Discriminating a real cross-channel bleed from false positives in lab tests requires both (a) the verified flag surviving redemption through the other channel and (b) the flagged identifier resolving to an account the attacker does not control. Seeing phoneVerified change after an email verification is only a bug if no documented policy intentionally propagates trust across channels; a code store that keeps exactly one channel-matched identifier per record is the correct design, not a bug.",
+      "evidence": [
+        "https://github.com/get-convex/convex-auth/commit/a0474d3",
+        "https://pages.nist.gov/800-63-3/sp800-63b.html"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "Product types most exposed are those chaining email and phone OTP providers through one auth library — gaming account stores, exchange onboarding with SMS verification, marketplace logins. The methodology check to add is: for every 'verified' state, ask which channel produced the proof and whether the flag and identifier are scoped to that channel; the sibling limiter check is to enumerate every path that validates a credential and confirm each is covered by the same limiter.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-v5f6-vr9p-5pr6",
+        "https://github.com/advisories/GHSA-8294-qrgq-r2pw"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/advisories/GHSA-v5f6-vr9p-5pr6",
+      "published": "2026-12-14",
+      "title": "Convex Auth v1: Account takeover with phone sign-in (GHSA-v5f6-vr9p-5pr6)"
+    },
+    {
+      "url": "https://github.com/get-convex/convex-auth/commit/a0474d3",
+      "published": "unknown",
+      "title": "Fix for GHSA-v5f6-vr9p-5pr6 (commit a0474d3, get-convex/convex-auth)"
+    },
+    {
+      "url": "https://github.com/get-convex/convex-auth/commit/2e0457b",
+      "published": "unknown",
+      "title": "Changelog for 0.0.99 (commit 2e0457b, get-convex/convex-auth)"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-8294-qrgq-r2pw",
+      "published": "2026-12-14",
+      "title": "Password brute force bypassing the sign-in rate limit (GHSA-8294-qrgq-r2pw)"
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html",
+      "published": "unknown",
+      "title": "OWASP Multifactor Authentication Cheat Sheet"
+    },
+    {
+      "url": "https://pages.nist.gov/800-63-3/sp800-63b.html",
+      "published": "unknown",
+      "title": "NIST SP 800-63B: Digital Identity Guidelines — Authentication and Lifecycle Management"
+    }
+  ],
+  "research": {
+    "question": "In multi-channel OTP verification flows (email and phone served by one auth library), what evidence distinguishes a real cross-channel verification bleed — proof obtained over one channel marking another channel's identifier verified, enabling account takeover — from intended multi-provider design or a correctly scoped single-identifier code store?",
+    "invariant": "A 'verified' state for an identifier may only be derived from proof obtained over that identifier's own channel: the code record must carry exactly one channel-matched identifier chosen by the creating provider's type, the account lookup at code creation must use that identifier (no email ?? phone fallback), and redemption through a given provider type may honor only that type's verified flag.",
+    "preconditions": [
+      "Auth flow exposes two or more OTP channels (email and phone) sharing verification-code records, an account upsert helper, or a verified-flag store, as @convex-dev/auth before 0.0.99 did.",
+      "The attacker controls an identifier on one channel (e.g., an email they can receive) and can reach an identifier on the other channel (e.g., a phone number already bound to a victim account) through the API surface.",
+      "At code creation the identifier is chosen by fallback (email ?? phone style) or the code record stores more than one identifier, rather than being bound to the provider's type.",
+      "At redemption the verified flag is read from the code record without re-deriving it from the redeeming provider's type — commit a0474d3 gates emailVerified/phoneVerified on methodProvider.type precisely because this check was missing.",
+      "Lab-only: reproduce in a self-hosted instance of the patched/unpatched library; never exercise any of this against a pocket program host."
+    ],
+    "falsifiers": [
+      "If the verification-code record stores exactly one identifier selected by the creating channel, and redemption re-derives the verified flag from the redeeming channel or rejects cross-channel redemption, the bleed explanation is falsified for that implementation.",
+      "If redeeming a code through channel A never changes channel B's verified state on any account, the takeover-via-flag-bleed path is falsified.",
+      "If adding a phone number always requires a fresh proof delivered to that number regardless of email-code state, the 'verify a phone you do not control' variant is falsified.",
+      "If a documented policy intentionally propagates verification between channels (e.g., an admin-verified trust mark or a tenant-level trust propagation), the observed flag change is intended behavior, not this bug class.",
+      "For the sibling rate-limit class: if every password-checking path routes through the same wrapped/limited helper with one shared counter, a GHSA-8294-style coverage gap is falsified for that app."
+    ],
+    "negative_controls": [
+      "Positive control: request and redeem a code through its own channel; the matching flag flips and the sibling channel's flag stays unchanged.",
+      "Cross-channel control: redeem an email-channel code through the phone redemption path (same record, same endpoint family); a correct implementation rejects the redemption or leaves the phone flag false.",
+      "Identifier-binding control: request a code while supplying only the non-matching identifier (a phone param against an email provider); correct code rejects with a missing-parameter or wrong-provider error rather than falling back to another identifier.",
+      "Rate-limit coverage control: drive repeated wrong-password attempts against each distinct verification endpoint and compare lockout behavior — identical limits suggest one shared limiter, divergent limits expose a coverage gap like GHSA-8294-qrgq-r2pw.",
+      "Intent control: check the app's policy and documentation for explicit cross-channel trust propagation before labeling any observed flag change a vulnerability."
+    ],
+    "tags": [
+      "otp",
+      "verification-code",
+      "channel-binding",
+      "account-takeover",
+      "authentication",
+      "phone-verification",
+      "email-verification",
+      "rate-limit-coverage",
+      "auth-library",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
