@@ -2,17 +2,137 @@
 
 [返回统一索引](INDEX.md) · [阅读和维护规则](README.md#learning)
 
-共 **38** 个编号，**38** 个已核对公开登记，**0** 个待核对。
+共 **180** 个编号，**179** 个已核对公开登记，**1** 个待核对。
 
 每张卡先列出登记信息，再给出维护建议。组件名是简写，适用范围和更新要求以对应公告为准。登记分类不能证明具体代码根因，回归标准也不代表已经执行过测试。
 
 阅读后请用自己的话说明一条有出处的事实、一条维护建议和一个仍需核实的问题。新闻中的历史背景与当前公告分开处理。
 
+## CVE-2026-149137
+
+**FortiAnalyzer、FortiAnalyzer Cloud、FortiManager、FortiManager Cloud** · CWE-22 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-149137) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-149137.json) · [公告](https://fortiguard.fortinet.com/psirt/FG-IR-26-295)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　资源边界。
+- **更新依据**　登记包含解决方案。厂商公告正文暂未取得，具体更新要求待核。
+- **设计原则**　文件和服务应有明确的允许访问范围。
+- **维护建议**　区分本地部署和云服务，分别核对维护公告及更新凭证。
+- **验收标准**　示例工作流使用的资源与审批清单一致。
+
+## CVE-2026-148045
+
+**Google Chrome** · CWE-122 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-148045) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-148045.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_01009249016.html)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　Chrome 桌面稳定版更新公告列出了该项修复。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　按平台和发布渠道核对浏览器更新状态。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-147989
+
+**Google Chrome** · CWE-457 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-147989) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-147989.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_01009249016.html)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　Chrome 桌面稳定版更新公告列出了该项修复。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　按平台和发布渠道核对浏览器更新状态。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-147933
+
+**Google Chrome** · CWE-122 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-147933) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-147933.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_01009249016.html)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　Chrome 桌面稳定版更新公告列出了该项修复。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　按平台和发布渠道核对浏览器更新状态。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-147577
+
+**FortiAnalyzer、FortiAnalyzer Cloud、FortiManager、FortiManager Cloud** · CWE-287 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-147577) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-147577.json) · [公告](https://fortiguard.fortinet.com/psirt/FG-IR-26-290)
+
+登记更新于 2026-12-15，核对于 2026-12-16。
+
+- **原因分类**　身份与操作确认。
+- **更新依据**　登记包含解决方案。厂商公告正文暂未取得，具体更新要求待核。
+- **设计原则**　重要操作应保留身份及意愿确认。
+- **维护建议**　区分本地部署和云服务，分别核对维护公告及更新凭证。
+- **验收标准**　正常操作的身份记录与审批流程一致，取消操作不会改变状态。
+
+## CVE-2026-147086
+
+**Firefox、Thunderbird** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-147086) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-147086.json) · [公告](https://www.mozilla.org/security/advisories/mfsa2026-136/)
+
+登记更新于 2026-12-15，核对于 2026-12-16。
+
+- **原因分类**　并发与内存生命周期。
+- **更新依据**　Mozilla 的 Firefox 162 公告列有此项修复，其他渠道需分别核对。
+- **设计原则**　浏览器与邮件客户端应保留各自的更新依据。
+- **维护建议**　分别查阅 Firefox 与 Thunderbird 对应渠道的更新说明。
+- **验收标准**　升级后，常用浏览功能的正常样例通过，版本记录与批准的发行渠道一致。
+
+## CVE-2026-147025
+
+**Firefox、Thunderbird** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-147025) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-147025.json) · [公告](https://www.mozilla.org/security/advisories/mfsa2026-136/)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　缓存边界处理。
+- **更新依据**　Mozilla 的 Firefox 162 公告列有此项修复，其他渠道需分别核对。
+- **设计原则**　浏览器与邮件客户端应保留各自的更新依据。
+- **维护建议**　分别查阅 Firefox 与 Thunderbird 对应渠道的更新说明。
+- **验收标准**　升级后，常用浏览功能的正常样例通过，版本记录与批准的发行渠道一致。
+
+## CVE-2026-145795
+
+**pgAdmin 4** · CWE-78、CWE-176 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-145795) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-145795.json) · [公告](https://www.pgadmin.org/news/)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离、数据格式与类型。
+- **更新依据**　pgAdmin 发布记录列出了安全更新，请对应实际安装渠道核对。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　核对 pgAdmin 4 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-145782
+
+**pgAdmin 4** · CWE-22 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-145782) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-145782.json) · [公告](https://www.pgadmin.org/news/)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　资源边界。
+- **更新依据**　pgAdmin 发布记录列出了安全更新，请对应实际安装渠道核对。
+- **设计原则**　文件和服务应有明确的允许访问范围。
+- **维护建议**　核对 pgAdmin 4 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　示例工作流使用的资源与审批清单一致。
+
+## CVE-2026-145717
+
+**BIG-IP** · CWE-95 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-145717) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-145717.json) · [公告](https://my.f5.com/manage/s/article/K000163963)
+
+登记更新于 2026-12-10，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　按产品和实际发行分支核对 F5 公告。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
 ## CVE-2026-145705
 
 **Windows HTTP.sys** · CWE-125 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-145705) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-145705.json) · [公告](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705)
 
-登记更新于 2026-12-14，核对于 2026-12-15。
+登记更新于 2026-12-15，核对于 2026-12-16。
 
 - **原因分类**　内存读取范围超出有效边界。
 - **更新依据**　微软登记列出了补丁入口，按产品和系统版本核对适用更新。
@@ -20,17 +140,341 @@
 - **维护建议**　按微软登记的 HTTP.sys 核对 Windows 更新，保留新闻中 IIS 的历史表述。
 - **验收标准**　核对系统更新清单和正常服务健康记录，两者独立留档。
 
+## CVE-2026-144435
+
+**F5 AI Guardrails and Red Team** · CWE-918 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-144435) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-144435.json) · [公告](https://my.f5.com/manage/s/article/K000163962)
+
+登记更新于 2026-12-10，核对于 2026-12-16。
+
+- **原因分类**　资源边界。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　文件和服务应有明确的允许访问范围。
+- **维护建议**　按产品和实际发行分支核对 F5 公告。
+- **验收标准**　示例工作流使用的资源与审批清单一致。
+
+## CVE-2026-143948
+
+**Node.js** · CWE-400 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-143948) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-143948.json) · [公告](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases)
+
+登记更新于 2026-12-15，核对于 2026-12-16。
+
+- **原因分类**　资源使用。
+- **更新依据**　Node.js 12 月 9 日的安全发布说明列出此项，请按所用发行线核对更新。
+- **设计原则**　工作量应与业务需求和运行预算相符。
+- **维护建议**　核对 Node.js 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　固定样本的运行时间与资源占用符合预设预算。
+
+## CVE-2026-143943
+
+**Node.js** · CWE-295 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-143943) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-143943.json) · [公告](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases)
+
+登记更新于 2026-12-14，核对于 2026-12-16。
+
+- **原因分类**　信任与完整性。
+- **更新依据**　Node.js 12 月 9 日的安全发布说明列出此项，请按所用发行线核对更新。
+- **设计原则**　组件来源和完整性应有独立的验证记录。
+- **维护建议**　核对 Node.js 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　正常更新包的来源、签名或摘要与发布方记录相符。
+
+## CVE-2026-143942
+
+**Node.js** · CWE-295 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-143942) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-143942.json) · [公告](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases)
+
+登记更新于 2026-12-14，核对于 2026-12-16。
+
+- **原因分类**　信任与完整性。
+- **更新依据**　Node.js 12 月 9 日的安全发布说明列出此项，请按所用发行线核对更新。
+- **设计原则**　组件来源和完整性应有独立的验证记录。
+- **维护建议**　核对 Node.js 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　正常更新包的来源、签名或摘要与发布方记录相符。
+
+## CVE-2026-143941
+
+**Node.js** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-143941) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-143941.json) · [公告](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases)
+
+登记更新于 2026-12-14，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　Node.js 12 月 9 日的安全发布说明列出此项，请按所用发行线核对更新。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对 Node.js 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-143532
+
+**Linux 内核** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-143532) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-143532.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2026-143532)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　未确认，见登记分类。
+- **更新依据**　内核登记引用了上游修订，发行版回补情况仍需单独核对。
+- **设计原则**　更新记录应能追溯到具体组件与发布渠道。
+- **维护建议**　按所用发行版核对内核更新，区分上游修订与发行版回补。
+- **验收标准**　更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。
+
+## CVE-2026-143466
+
+**Linux 内核** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-143466) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-143466.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2026-143466)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　未确认，见登记分类。
+- **更新依据**　内核登记引用了上游修订，发行版回补情况仍需单独核对。
+- **设计原则**　更新记录应能追溯到具体组件与发布渠道。
+- **维护建议**　按所用发行版核对内核更新，区分上游修订与发行版回补。
+- **验收标准**　更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。
+
+## CVE-2026-143204
+
+**Linux 内核** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-143204) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-143204.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2026-143204)
+
+登记更新于 2026-12-06，核对于 2026-12-16。
+
+- **原因分类**　未确认，见登记分类。
+- **更新依据**　内核登记引用了上游修订，发行版回补情况仍需单独核对。
+- **设计原则**　更新记录应能追溯到具体组件与发布渠道。
+- **维护建议**　按所用发行版核对内核更新，区分上游修订与发行版回补。
+- **验收标准**　更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。
+
 ## CVE-2026-142748
 
 **Microsoft .NET Framework** · CWE-94 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-142748) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-142748.json) · [公告](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748)
 
-登记更新于 2026-12-14，核对于 2026-12-15。
+登记更新于 2026-12-15，核对于 2026-12-16。
 
 - **原因分类**　生成代码与数据之间的边界处理不当。
 - **更新依据**　微软登记列出了补丁入口，按产品和系统版本核对适用更新。
 - **设计原则**　应用代码和业务数据应分开管理。
 - **维护建议**　独立核对框架和操作系统的更新凭证。
 - **验收标准**　例行更新后，框架版本和示例应用的启动结果均有记录。
+
+## CVE-2026-142511
+
+**WatchGuard System Manager** · CWE-306、CWE-862 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-142511) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-142511.json) · [公告](https://psirt.watchguard.com/CVE-2026-142511)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　权限管理、身份与操作确认。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　核对 WatchGuard System Manager 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-142383
+
+**FortiWeb** · CWE-22 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-142383) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-142383.json) · [公告](https://fortiguard.fortinet.com/psirt/FG-IR-26-280)
+
+登记更新于 2026-12-14，核对于 2026-12-16。
+
+- **原因分类**　资源边界。
+- **更新依据**　登记包含解决方案。厂商公告正文暂未取得，具体更新要求待核。
+- **设计原则**　文件和服务应有明确的允许访问范围。
+- **维护建议**　区分本地部署和云服务，分别核对维护公告及更新凭证。
+- **验收标准**　示例工作流使用的资源与审批清单一致。
+
+## CVE-2026-142125
+
+**OpenVPN** · CWE-501、CWE-829 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-142125) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-142125.json) · [公告](https://community.openvpn.net/Security%20Announcements/CVE-2026-142125)
+
+登记更新于 2026-12-15，核对于 2026-12-16。
+
+- **原因分类**　信任与完整性、数据格式与类型。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　组件来源和完整性应有独立的验证记录。
+- **维护建议**　按安装渠道核对客户端或服务端的更新记录。
+- **验收标准**　正常更新包的来源、签名或摘要与发布方记录相符。
+
+## CVE-2026-142094
+
+**OpenVPN** · CWE-476、CWE-617 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-142094) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-142094.json) · [公告](https://community.openvpn.net/Security%20Announcements/CVE-2026-142094)
+
+登记更新于 2026-12-14，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界、错误处理。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　按安装渠道核对客户端或服务端的更新记录。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-142041
+
+**Endpoint Security** · CWE-129、CWE-787 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-142041) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-142041.json) · [公告](https://psirt.watchguard.com/CVE-2026-142041)
+
+登记更新于 2026-12-02，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　WatchGuard 公告建议更新到相应发行分支的修复版本。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对 Endpoint Security 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-141501
+
+**Adobe Experience Manager as a Cloud Service、Adobe Experience Manager 6.5 LTS、Adobe Experience Manager 6.5** · CWE-94 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-141501) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-141501.json) · [公告](https://www.adobe.com/trust/security/products/experience-manager/apsb26-236.html)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-141500
+
+**Adobe Experience Manager as a Cloud Service、Adobe Experience Manager 6.5 LTS、Adobe Experience Manager 6.5** · CWE-611 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-141500) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-141500.json) · [公告](https://www.adobe.com/trust/security/products/experience-manager/apsb26-236.html)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　数据格式与类型。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　数据类型和格式应由清楚的接口契约定义。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　标准数据样例经过转换后，字段类型与约定一致。
+
+## CVE-2026-141475
+
+**Dreamweaver Desktop** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-141475) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-141475.json) · [公告](https://www.adobe.com/trust/security/products/dreamweaver/apsb26-224.html)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-141275
+
+**Virtual Traffic Manager** · CWE-306 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-141275) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-141275.json) · [公告](https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-Virtual-Traffic-Manager-CVE-2026-141275-CVE-2026-142393)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　身份与操作确认。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　重要操作应保留身份及意愿确认。
+- **维护建议**　核对 Virtual Traffic Manager 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　正常操作的身份记录与审批流程一致，取消操作不会改变状态。
+
+## CVE-2026-141168
+
+**Dreamweaver Desktop** · CWE-20 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-141168) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-141168.json) · [公告](https://www.adobe.com/trust/security/products/dreamweaver/apsb26-224.html)
+
+登记更新于 2026-12-10，核对于 2026-12-16。
+
+- **原因分类**　数据格式与类型。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　数据类型和格式应由清楚的接口契约定义。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　标准数据样例经过转换后，字段类型与约定一致。
+
+## CVE-2026-141165
+
+**Dreamweaver Desktop** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-141165) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-141165.json) · [公告](https://www.adobe.com/trust/security/products/dreamweaver/apsb26-224.html)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-141162
+
+**Dreamweaver Desktop** · CWE-95 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-141162) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-141162.json) · [公告](https://www.adobe.com/trust/security/products/dreamweaver/apsb26-224.html)
+
+登记更新于 2026-12-10，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-141161
+
+**Dreamweaver Desktop** · CWE-22 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-141161) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-141161.json) · [公告](https://www.adobe.com/trust/security/products/dreamweaver/apsb26-224.html)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　资源边界。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　文件和服务应有明确的允许访问范围。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　示例工作流使用的资源与审批清单一致。
+
+## CVE-2026-141138
+
+**NGINX Open Source、NGINX Plus** · CWE-787 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-141138) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-141138.json) · [公告](https://my.f5.com/manage/s/article/K000163958)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　按产品和实际发行分支核对 F5 公告。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-141135
+
+**NGINX Open Source、NGINX Plus** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-141135) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-141135.json) · [公告](https://my.f5.com/manage/s/article/K000163957)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　按产品和实际发行分支核对 F5 公告。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-141133
+
+**NGINX Open Source、NGINX Plus** · CWE-908 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-141133) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-141133.json) · [公告](https://my.f5.com/manage/s/article/K000163956)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　按产品和实际发行分支核对 F5 公告。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-141132
+
+**NGINX Open Source、NGINX Plus** · CWE-787 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-141132) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-141132.json) · [公告](https://my.f5.com/manage/s/article/K000163955)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　按产品和实际发行分支核对 F5 公告。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-141128
+
+**NGINX Open Source、NGINX Plus** · CWE-843 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-141128) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-141128.json) · [公告](https://my.f5.com/manage/s/article/K000163953)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　数据格式与类型。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据类型和格式应由清楚的接口契约定义。
+- **维护建议**　按产品和实际发行分支核对 F5 公告。
+- **验收标准**　标准数据样例经过转换后，字段类型与约定一致。
+
+## CVE-2026-141110
+
+**Citrix NetScaler SVM** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-141110) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-141110.json) · [公告](https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390)
+
+登记更新于 2026-12-15，核对于 2026-12-16。
+
+- **原因分类**　身份确认与访问控制。
+- **更新依据**　Citrix 在 CTX697390 中建议安装适用更新。
+- **设计原则**　各管理组件需分别保留身份核验和更新记录。
+- **维护建议**　按 CTX697390 中 SVM 对应的维护分支核对更新，分别记录各组件的维护结果。
+- **验收标准**　更新清单单独列出 SVM 版本，例行管理功能符合已批准配置。
 
 ## CVE-2026-140097
 
@@ -43,6 +487,378 @@
 - **设计原则**　输出编码应与实际使用环境一致。
 - **维护建议**　分别维护构建工具及其封装组件的版本清单。
 - **验收标准**　重新构建示例项目后，依赖锁文件和输出文本符合预期。
+
+## CVE-2026-139995
+
+**react-router** · CWE-400、CWE-407 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-139995) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-139995.json) · [公告](https://github.com/remix-run/react-router/security/advisories/GHSA-2rq8-3rm6-2w8f)
+
+登记更新于 2026-12-10，核对于 2026-12-16。
+
+- **原因分类**　资源使用。
+- **更新依据**　维护方在项目安全公告中列出了修复版本，按实际使用的发行分支核对。
+- **设计原则**　工作量应与业务需求和运行预算相符。
+- **维护建议**　核对 react-router 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　固定样本的运行时间与资源占用符合预设预算。
+
+## CVE-2026-139951
+
+**7-Zip、p7zip** · CWE-125 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-139951) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-139951.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2026-139951)
+
+登记更新于 2026-12-07，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　登记资料标注了补丁参考，实际安装状态需另行确认。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　分别核对 7-Zip 与发行版所含 p7zip 的维护记录。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-139950
+
+**7-Zip、p7zip** · CWE-125 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-139950) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-139950.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2026-139950)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　登记资料标注了补丁参考，实际安装状态需另行确认。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　分别核对 7-Zip 与发行版所含 p7zip 的维护记录。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-139949
+
+**7-Zip、p7zip** · CWE-476 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-139949) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-139949.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2026-139949)
+
+登记更新于 2026-12-07，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　分别核对 7-Zip 与发行版所含 p7zip 的维护记录。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-139948
+
+**7-Zip、p7zip** · CWE-127 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-139948) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-139948.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2026-139948)
+
+登记更新于 2026-12-07，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　分别核对 7-Zip 与发行版所含 p7zip 的维护记录。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-139947
+
+**7-Zip、p7zip** · CWE-122 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-139947) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-139947.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2026-139947)
+
+登记更新于 2026-12-10，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　登记资料标注了补丁参考，实际安装状态需另行确认。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　分别核对 7-Zip 与发行版所含 p7zip 的维护记录。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-138723
+
+**Endpoint Security** · CWE-665 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-138723) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-138723.json) · [公告](https://psirt.watchguard.com/CVE-2026-138723)
+
+登记更新于 2026-12-02，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　WatchGuard 公告建议更新到相应发行分支的修复版本。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对 Endpoint Security 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-138722
+
+**Endpoint Security** · CWE-390、CWE-755 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-138722) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-138722.json) · [公告](https://psirt.watchguard.com/CVE-2026-138722)
+
+登记更新于 2026-12-02，核对于 2026-12-16。
+
+- **原因分类**　错误处理。
+- **更新依据**　WatchGuard 公告建议更新到相应发行分支的修复版本。
+- **设计原则**　异常处理应保留明确且可预期的状态。
+- **维护建议**　核对 Endpoint Security 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　离线回归中的错误状态与产品文档一致。
+
+## CVE-2026-138721
+
+**Endpoint Security** · CWE-416、CWE-476 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-138721) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-138721.json) · [公告](https://psirt.watchguard.com/CVE-2026-138721)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　WatchGuard 公告建议更新到相应发行分支的修复版本。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对 Endpoint Security 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-138716
+
+**Endpoint Security** · CWE-121、CWE-125、CWE-476 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-138716) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-138716.json) · [公告](https://psirt.watchguard.com/CVE-2026-138716)
+
+登记更新于 2026-12-02，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　WatchGuard 公告建议更新到相应发行分支的修复版本。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对 Endpoint Security 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-138715
+
+**Endpoint Security** · CWE-362、CWE-367、CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-138715) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-138715.json) · [公告](https://psirt.watchguard.com/CVE-2026-138715)
+
+登记更新于 2026-12-02，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界、并发一致性。
+- **更新依据**　WatchGuard 公告建议更新到相应发行分支的修复版本。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对 Endpoint Security 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-138697
+
+**Endpoint Security** · CWE-306、CWE-749 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-138697) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-138697.json) · [公告](https://psirt.watchguard.com/CVE-2026-138697)
+
+登记更新于 2026-12-02，核对于 2026-12-16。
+
+- **原因分类**　权限管理、身份与操作确认。
+- **更新依据**　WatchGuard 公告建议更新到相应发行分支的修复版本。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　核对 Endpoint Security 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-138296
+
+**7-Zip、p7zip** · CWE-122 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-138296) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-138296.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2026-138296)
+
+登记更新于 2026-12-07，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　登记资料标注了补丁参考，实际安装状态需另行确认。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　分别核对 7-Zip 与发行版所含 p7zip 的维护记录。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-138009
+
+**ColdFusion 2025、ColdFusion 2023** · CWE-94 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-138009) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-138009.json) · [公告](https://www.adobe.com/trust/security/products/coldfusion/apsb26-192.html)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-138008
+
+**ColdFusion 2025、ColdFusion 2023** · CWE-79 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-138008) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-138008.json) · [公告](https://www.adobe.com/trust/security/products/coldfusion/apsb26-192.html)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-137827
+
+**Apache HTTP Server** · CWE-820 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-137827) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-137827.json) · [公告](https://httpd.apache.org/security/vulnerabilities_24.html)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　并发一致性。
+- **更新依据**　Apache 在 HTTP Server 安全公告中列出了升级建议。
+- **设计原则**　同一业务状态的变更应保持一致。
+- **维护建议**　核对 Apache HTTP Server 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　标准并发单元测试的最终状态与预期一致。
+
+## CVE-2026-137663
+
+**NGINX Open Source、NGINX Plus** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-137663) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-137663.json) · [公告](https://my.f5.com/manage/s/article/K000163952)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　按产品和实际发行分支核对 F5 公告。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-136817
+
+**Arista Edge Threat Management - Arista NG Firewall** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-136817) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-136817.json) · [公告](https://www.arista.com/en/support/advisories-notices/security-advisory/25285-security-advisory-0238)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　核对 Arista Edge Threat Management - Arista NG Firewall 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-136813
+
+**Arista Edge Threat Management - Arista NG Firewall** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-136813) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-136813.json) · [公告](https://www.arista.com/en/support/advisories-notices/security-advisory/25284-security-advisory-0237)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　核对 Arista Edge Threat Management - Arista NG Firewall 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-136812
+
+**Arista Edge Threat Management - Arista NG Firewall** · CWE-749 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-136812) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-136812.json) · [公告](https://www.arista.com/en/support/advisories-notices/security-advisory/25284-security-advisory-0237)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　权限管理。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　核对 Arista Edge Threat Management - Arista NG Firewall 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-136811
+
+**VeloCloud Edge** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-136811) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-136811.json) · [公告](https://www.arista.com/en/support/advisories-notices/security-advisory/25283-security-advisory-0236)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　核对 VeloCloud Edge 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-136809
+
+**CloudVision Portal** · CWE-295 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-136809) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-136809.json) · [公告](https://www.arista.com/en/support/advisories-notices/security-advisory/25279-security-advisory-0232)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　信任与完整性。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　组件来源和完整性应有独立的验证记录。
+- **维护建议**　核对 CloudVision Portal 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　正常更新包的来源、签名或摘要与发布方记录相符。
+
+## CVE-2026-136807
+
+**DANZ Monitoring Fabric** · CWE-918 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-136807) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-136807.json) · [公告](https://www.arista.com/en/support/advisories-notices/security-advisory/25282-security-advisory-0235)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　资源边界。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　文件和服务应有明确的允许访问范围。
+- **维护建议**　核对 DANZ Monitoring Fabric 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　示例工作流使用的资源与审批清单一致。
+
+## CVE-2026-136805
+
+**DANZ Monitoring Fabric** · CWE-306 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-136805) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-136805.json) · [公告](https://www.arista.com/en/support/advisories-notices/security-advisory/25281-security-advisory-0234)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　身份与操作确认。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　重要操作应保留身份及意愿确认。
+- **维护建议**　核对 DANZ Monitoring Fabric 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　正常操作的身份记录与审批流程一致，取消操作不会改变状态。
+
+## CVE-2026-136791
+
+**ColdFusion 2025、ColdFusion 2023** · CWE-863 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-136791) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-136791.json) · [公告](https://www.adobe.com/trust/security/products/coldfusion/apsb26-192.html)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　权限管理。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-136790
+
+**ColdFusion 2025、ColdFusion 2023** · CWE-20 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-136790) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-136790.json) · [公告](https://www.adobe.com/trust/security/products/coldfusion/apsb26-192.html)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　数据格式与类型。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　数据类型和格式应由清楚的接口契约定义。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　标准数据样例经过转换后，字段类型与约定一致。
+
+## CVE-2026-136785
+
+**ColdFusion 2025、ColdFusion 2023** · CWE-94 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-136785) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-136785.json) · [公告](https://www.adobe.com/trust/security/products/coldfusion/apsb26-192.html)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-136774
+
+**DANZ Monitoring Fabric** · CWE-940 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-136774) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-136774.json) · [公告](https://www.arista.com/en/support/advisories-notices/security-advisory/25280-security-advisory-0233)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　身份与操作确认。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　重要操作应保留身份及意愿确认。
+- **维护建议**　核对 DANZ Monitoring Fabric 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　正常操作的身份记录与审批流程一致，取消操作不会改变状态。
+
+## CVE-2026-136773
+
+**DANZ Monitoring Fabric** · CWE-99 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-136773) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-136773.json) · [公告](https://www.arista.com/en/support/advisories-notices/security-advisory/25280-security-advisory-0233)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　资源边界。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　文件和服务应有明确的允许访问范围。
+- **维护建议**　核对 DANZ Monitoring Fabric 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　示例工作流使用的资源与审批清单一致。
+
+## CVE-2026-136270
+
+**glibc** · CWE-270、CWE-184 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-136270) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-136270.json) · [公告](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0033;hb=HEAD)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　权限管理、数据格式与类型。
+- **更新依据**　登记资料标注了补丁参考，实际安装状态需另行确认。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　核对操作系统维护方的回补说明，区分上游及发行版版本。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-135412
+
+**OpenVPN** · CWE-407、CWE-1284 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-135412) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-135412.json) · [公告](https://community.openvpn.net/Security%20Announcements/CVE-2026-135412)
+
+登记更新于 2026-12-14，核对于 2026-12-16。
+
+- **原因分类**　资源使用、数据格式与类型。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　工作量应与业务需求和运行预算相符。
+- **维护建议**　按安装渠道核对客户端或服务端的更新记录。
+- **验收标准**　固定样本的运行时间与资源占用符合预设预算。
 
 ## CVE-2026-134021
 
@@ -116,6 +932,174 @@
 - **维护建议**　审批文件处理规则，并与产品更新一起复核。
 - **验收标准**　产品更新后，受支持的示例文档仍可正常使用。
 
+## CVE-2026-133164
+
+**Fireware OS** · CWE-125、CWE-1284、CWE-191、CWE-680、CWE-787 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-133164) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-133164.json) · [公告](https://psirt.watchguard.com/CVE-2026-133164)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界、数据格式与类型。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对 Fireware OS 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-132874
+
+**AEM Forms JEE 6.5、AEM Forms 6.5 LTS JEE** · CWE-918 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-132874) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-132874.json) · [公告](https://www.adobe.com/trust/security/products/aem-forms/apsb26-106.html)
+
+登记更新于 2026-12-15，核对于 2026-12-16。
+
+- **原因分类**　资源边界。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　文件和服务应有明确的允许访问范围。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　示例工作流使用的资源与审批清单一致。
+
+## CVE-2026-132869
+
+**AEM Forms JEE 6.5、AEM Forms 6.5 LTS JEE** · CWE-863 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-132869) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-132869.json) · [公告](https://www.adobe.com/trust/security/products/aem-forms/apsb26-106.html)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　权限管理。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-132868
+
+**AEM Forms JEE 6.5、AEM Forms 6.5 LTS JEE** · CWE-502 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-132868) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-132868.json) · [公告](https://www.adobe.com/trust/security/products/aem-forms/apsb26-106.html)
+
+登记更新于 2026-12-12，核对于 2026-12-16。
+
+- **原因分类**　数据格式与类型。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　数据类型和格式应由清楚的接口契约定义。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　标准数据样例经过转换后，字段类型与约定一致。
+
+## CVE-2026-131530
+
+**Cisco Secure Email** · CWE-95 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-131530) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-131530.json) · [公告](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-code-inj-8zUTerfW)
+
+登记更新于 2026-12-10，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　Cisco 已发布软件更新，适用范围以产品公告为准。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　核对 Cisco Secure Email 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-130526
+
+**ColdFusion 2025、ColdFusion 2023** · CWE-611 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-130526) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-130526.json) · [公告](https://www.adobe.com/trust/security/products/coldfusion/apsb26-192.html)
+
+登记更新于 2026-12-14，核对于 2026-12-16。
+
+- **原因分类**　数据格式与类型。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　数据类型和格式应由清楚的接口契约定义。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　标准数据样例经过转换后，字段类型与约定一致。
+
+## CVE-2026-129189
+
+**Fireware OS** · CWE-415、CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-129189) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-129189.json) · [公告](https://psirt.watchguard.com/CVE-2026-129189)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对 Fireware OS 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-129184
+
+**Fireware OS** · CWE-253、CWE-287、CWE-347 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-129184) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-129184.json) · [公告](https://psirt.watchguard.com/CVE-2026-129184)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　身份与操作确认、信任与完整性、错误处理。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　重要操作应保留身份及意愿确认。
+- **维护建议**　核对 Fireware OS 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　正常操作的身份记录与审批流程一致，取消操作不会改变状态。
+
+## CVE-2026-129183
+
+**Fireware OS** · CWE-121、CWE-20、CWE-787 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-129183) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-129183.json) · [公告](https://psirt.watchguard.com/CVE-2026-129183)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界、数据格式与类型。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对 Fireware OS 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-129112
+
+**WatchGuard System Manager** · CWE-269、CWE-306、CWE-74 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-129112) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-129112.json) · [公告](https://psirt.watchguard.com/CVE-2026-129112)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离、权限管理、身份与操作确认。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　核对 WatchGuard System Manager 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-129093
+
+**WatchGuard System Manager** · CWE-287、CWE-306 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-129093) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-129093.json) · [公告](https://psirt.watchguard.com/CVE-2026-129093)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　身份与操作确认。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　重要操作应保留身份及意愿确认。
+- **维护建议**　核对 WatchGuard System Manager 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　正常操作的身份记录与审批流程一致，取消操作不会改变状态。
+
+## CVE-2026-127033
+
+**AEM Forms JEE 6.5、AEM Forms 6.5 LTS JEE** · CWE-352 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-127033) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-127033.json) · [公告](https://www.adobe.com/trust/security/products/aem-forms/apsb26-106.html)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　身份与操作确认。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　重要操作应保留身份及意愿确认。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　正常操作的身份记录与审批流程一致，取消操作不会改变状态。
+
+## CVE-2026-126765
+
+**glibc** · CWE-415 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-126765) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-126765.json) · [公告](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0032)
+
+登记更新于 2026-11-19，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　登记资料标注了补丁参考，实际安装状态需另行确认。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对操作系统维护方的回补说明，区分上游及发行版版本。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-126533
+
+**kube-controller-manager、client-go** · CWE-918 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-126533) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-126533.json) · [公告](https://groups.google.com/g/kubernetes-security-announce/c/i2_GDfSIzrw)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　资源边界。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　文件和服务应有明确的允许访问范围。
+- **维护建议**　区分集群组件与应用依赖，分别保存维护凭证。
+- **验收标准**　示例工作流使用的资源与审批清单一致。
+
 ## CVE-2026-126344
 
 **Hono Node.js adapter** · CWE-1385 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-126344) · [公告](https://github.com/honojs/node-server/security/advisories/GHSA-7v5p-43qr-wch5)
@@ -140,6 +1124,324 @@
 - **维护建议**　在接口文档中统一约定消息格式。
 - **验收标准**　标准样例在各层解析出的字段与同一份预期结果一致。
 
+## CVE-2026-126127
+
+**IT Service Management、Ivanti IT Service Management (On-Prem)** · CWE-89 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-126127) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-126127.json) · [公告](https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-ITSM-Multiple-CVEs)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　核对 IT Service Management、Ivanti IT Service Management (On-Prem) 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-126126
+
+**IT Service Management、Ivanti IT Service Management (On-Prem)** · CWE-89 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-126126) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-126126.json) · [公告](https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-ITSM-Multiple-CVEs)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　核对 IT Service Management、Ivanti IT Service Management (On-Prem) 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-126125
+
+**IT Service Management、Ivanti IT Service Management (On-Prem)** · CWE-89 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-126125) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-126125.json) · [公告](https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-ITSM-Multiple-CVEs)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　核对 IT Service Management、Ivanti IT Service Management (On-Prem) 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-126124
+
+**IT Service Management、Ivanti IT Service Management (On-Prem)** · CWE-502 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-126124) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-126124.json) · [公告](https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-ITSM-Multiple-CVEs)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　数据格式与类型。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据类型和格式应由清楚的接口契约定义。
+- **维护建议**　核对 IT Service Management、Ivanti IT Service Management (On-Prem) 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　标准数据样例经过转换后，字段类型与约定一致。
+
+## CVE-2026-124275
+
+**kube-apiserver、client-go** · CWE-362 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-124275) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-124275.json) · [公告](https://groups.google.com/g/kubernetes-security-announce/c/h0JlheCtCpk)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　并发一致性。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　同一业务状态的变更应保持一致。
+- **维护建议**　区分集群组件与应用依赖，分别保存维护凭证。
+- **验收标准**　标准并发单元测试的最终状态与预期一致。
+
+## CVE-2026-124024
+
+**glibc** · CWE-126 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-124024) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-124024.json) · [公告](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-00231)
+
+登记更新于 2026-12-03，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对操作系统维护方的回补说明，区分上游及发行版版本。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-123457
+
+**DCS for Windows** · CWE-829 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-123457) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-123457.json) · [公告](https://fortra.com/security/advisories/product-security/fi-2026-037)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　信任与完整性。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　组件来源和完整性应有独立的验证记录。
+- **维护建议**　核对 DCS for Windows 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　正常更新包的来源、签名或摘要与发布方记录相符。
+
+## CVE-2026-123456
+
+**DCS for Windows** · CWE-201 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-123456) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-123456.json) · [公告](https://fortra.com/security/advisories/product-security/fi-2026-036)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　最小披露。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　仅保留正常业务需要的信息。
+- **维护建议**　核对 DCS for Windows 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　合成样例的输出及日志只含审核通过的字段。
+
+## CVE-2026-123454
+
+**DCS for Windows** · CWE-201 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-123454) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-123454.json) · [公告](https://fortra.com/security/advisories/product-security/fi-2026-035)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　最小披露。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　仅保留正常业务需要的信息。
+- **维护建议**　核对 DCS for Windows 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　合成样例的输出及日志只含审核通过的字段。
+
+## CVE-2026-123452
+
+**DCS for Windows** · CWE-367 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-123452) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-123452.json) · [公告](https://fortra.com/security/advisories/product-security/fi-2026-033)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　并发一致性。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　同一业务状态的变更应保持一致。
+- **维护建议**　核对 DCS for Windows 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　标准并发单元测试的最终状态与预期一致。
+
+## CVE-2026-123451
+
+**DCS for Windows** · CWE-266 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-123451) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-123451.json) · [公告](https://fortra.com/security/advisories/product-security/fi-2026-032)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　权限管理。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　核对 DCS for Windows 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-123422
+
+**DCS for Windows** · CWE-347 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-123422) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-123422.json) · [公告](https://fortra.com/security/advisories/product-security/fi-2026-026)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　信任与完整性。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　组件来源和完整性应有独立的验证记录。
+- **维护建议**　核对 DCS for Windows 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　正常更新包的来源、签名或摘要与发布方记录相符。
+
+## CVE-2026-122376
+
+**AEM Forms JEE 6.5、AEM Forms 6.5 LTS JEE** · CWE-352 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-122376) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-122376.json) · [公告](https://www.adobe.com/trust/security/products/aem-forms/apsb26-106.html)
+
+登记更新于 2026-12-12，核对于 2026-12-16。
+
+- **原因分类**　身份与操作确认。
+- **更新依据**　Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。
+- **设计原则**　重要操作应保留身份及意愿确认。
+- **维护建议**　按产品和订阅渠道核对公告适用范围。
+- **验收标准**　正常操作的身份记录与审批流程一致，取消操作不会改变状态。
+
+## CVE-2026-121827
+
+**ManageEngine Applications Manager** · CWE-306 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-121827) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-121827.json) · [公告](https://www.manageengine.com/products/applications_manager/security-updates/security-updates-cve-2026-121827.html)
+
+登记更新于 2026-12-07，核对于 2026-12-16。
+
+- **原因分类**　身份与操作确认。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　重要操作应保留身份及意愿确认。
+- **维护建议**　核对 ManageEngine Applications Manager 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　正常操作的身份记录与审批流程一致，取消操作不会改变状态。
+
+## CVE-2026-121758
+
+**glibc** · CWE-126 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-121758) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-121758.json) · [公告](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-00230)
+
+登记更新于 2026-11-24，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对操作系统维护方的回补说明，区分上游及发行版版本。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-120506
+
+**orjson** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-120506) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-120506.json) · [公告](https://kb.cert.org/vuls/id/691395)
+
+登记更新于 2026-12-15，核对于 2026-12-16。
+
+- **原因分类**　未确认，见登记分类。
+- **更新依据**　CERT/CC 建议持续跟进上游发布，具体修复状态待核实。
+- **设计原则**　更新记录应能追溯到具体组件与发布渠道。
+- **维护建议**　核对 orjson 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。
+
+## CVE-2026-120505
+
+[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-120505) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-120505.json) · 待核对（2026-12-16）
+
+CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表均返回 404，暂不推断登记或修复状态。
+
+## CVE-2026-120172
+
+**SAP HANA (network protocol handler)** · CWE-94 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-120172) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-120172.json) · [公告](https://me.sap.com/notes/3804938)
+
+登记更新于 2026-12-10，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　核对 SAP 安全说明编号和实际安装的组件清单。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-120171
+
+**SAP Commerce Cloud (yForms)** · CWE-494 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-120171) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-120171.json) · [公告](https://me.sap.com/notes/3847861)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　信任与完整性。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　组件来源和完整性应有独立的验证记录。
+- **维护建议**　核对 SAP 安全说明编号和实际安装的组件清单。
+- **验收标准**　正常更新包的来源、签名或摘要与发布方记录相符。
+
+## CVE-2026-120166
+
+**SAP Cloud SDK for JavaScript OpenAPI Generator** · CWE-94 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-120166) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-120166.json) · [公告](https://github.com/SAP/cloud-sdk-js/security/advisories/GHSA-8h93-fq5g-cghx)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　维护方在项目安全公告中列出了修复版本，按实际使用的发行分支核对。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　核对 SAP 安全说明编号和实际安装的组件清单。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-120164
+
+**SAP Kyma API Gateway** · CWE-863 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-120164) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-120164.json) · [公告](https://github.com/kyma-project/api-gateway/security/advisories/GHSA-5gqh-vj87-4rjh)
+
+登记更新于 2026-12-14，核对于 2026-12-16。
+
+- **原因分类**　权限管理。
+- **更新依据**　维护方在项目安全公告中列出了修复版本，按实际使用的发行分支核对。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　核对 SAP 安全说明编号和实际安装的组件清单。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-120161
+
+**SAP Web Dispatcher (SAP Extended Passport (EPP) Processing)** · CWE-120 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-120161) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-120161.json) · [公告](https://me.sap.com/notes/3808549)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对 SAP 安全说明编号和实际安装的组件清单。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-115819
+
+**glibc** · CWE-193 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-115819) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-115819.json) · [公告](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0027)
+
+登记更新于 2026-11-17，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对操作系统维护方的回补说明，区分上游及发行版版本。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-111189
+
+**orjson** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-111189) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-111189.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2026-111189)
+
+登记更新于 2026-12-14，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对依赖锁文件中的 orjson 发行记录，等待维护方给出明确修复说明。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-111186
+
+**orjson** · CWE-122 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-111186) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-111186.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2026-111186)
+
+登记更新于 2026-12-14，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对依赖锁文件中的 orjson 发行记录，等待维护方给出明确修复说明。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-111182
+
+**orjson** · CWE-1025、CWE-328 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-111182) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-111182.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2026-111182)
+
+登记更新于 2026-12-15，核对于 2026-12-16。
+
+- **原因分类**　信任与完整性、数据格式与类型。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　组件来源和完整性应有独立的验证记录。
+- **维护建议**　核对依赖锁文件中的 orjson 发行记录，等待维护方给出明确修复说明。
+- **验收标准**　正常更新包的来源、签名或摘要与发布方记录相符。
+
+## CVE-2026-109795
+
+**S4CRM** · CWE-94 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-109795) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-109795.json) · [公告](https://me.sap.com/notes/3834842)
+
+登记更新于 2026-11-11，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　核对 SAP 安全说明编号和实际安装的组件清单。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
 ## CVE-2026-109481
 
 **ASP.NET Core** · CWE-352 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-109481) · [公告](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-109481)
@@ -152,17 +1454,257 @@
 - **维护建议**　优先保留框架的表单保护默认设置。
 - **验收标准**　正常提交、取消和返回操作符合界面说明。
 
+## CVE-2026-108145
+
+**Veeam Backup & Replication** · CWE-863 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-108145) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-108145.json) · [公告](https://www.veeam.com/kb4948)
+
+登记更新于 2026-12-07，核对于 2026-12-16。
+
+- **原因分类**　权限管理。
+- **更新依据**　Veeam 的 KB4948 列出 Backup & Replication 的安全修复，请核对实际发行分支。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-108144
+
+**Veeam Backup & Replication** · CWE-306 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-108144) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-108144.json) · [公告](https://www.veeam.com/kb4948)
+
+登记更新于 2026-12-07，核对于 2026-12-16。
+
+- **原因分类**　身份与操作确认。
+- **更新依据**　Veeam 的 KB4948 列出 Backup & Replication 的安全修复，请核对实际发行分支。
+- **设计原则**　重要操作应保留身份及意愿确认。
+- **维护建议**　核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　正常操作的身份记录与审批流程一致，取消操作不会改变状态。
+
+## CVE-2026-108142
+
+**Veeam Backup & Replication** · CWE-636 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-108142) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-108142.json) · [公告](https://www.veeam.com/kb4948)
+
+登记更新于 2026-11-04，核对于 2026-12-16。
+
+- **原因分类**　权限管理。
+- **更新依据**　Veeam 的 KB4948 列出 Backup & Replication 的安全修复，请核对实际发行分支。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-107846
+
+**bitcoinjs-lib** · CWE-354 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-107846) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-107846.json) · [公告](https://github.com/bitcoinjs/bitcoinjs-lib/security/advisories/GHSA-8vv3-6qpc-gpw6)
+
+登记更新于 2026-11-09，核对于 2026-12-16。
+
+- **原因分类**　信任与完整性。
+- **更新依据**　维护方在项目安全公告中列出了修复版本，按实际使用的发行分支核对。
+- **设计原则**　组件来源和完整性应有独立的验证记录。
+- **维护建议**　核对 bitcoinjs-lib 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　正常更新包的来源、签名或摘要与发布方记录相符。
+
 ## CVE-2026-105519
 
 **Microsoft IIS** · CWE-41 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-105519) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-105519.json) · [公告](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519)
 
-登记更新于 2026-12-14，核对于 2026-12-15。
+登记更新于 2026-12-15，核对于 2026-12-16。
 
 - **原因分类**　等价路径的处理不一致。
 - **更新依据**　微软登记列出了补丁入口，按产品和系统版本核对适用更新。
 - **设计原则**　同一资源在各处理层应有一致的名称。
 - **维护建议**　用同一份规范维护站点资源映射。
 - **验收标准**　升级后，文档中列出的正常链接仍指向预期资源。
+
+## CVE-2026-105479
+
+**Veeam Backup & Replication** · CWE-94 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-105479) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-105479.json) · [公告](https://www.veeam.com/kb4948)
+
+登记更新于 2026-12-07，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　Veeam 的 KB4948 列出 Backup & Replication 的安全修复，请核对实际发行分支。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-103596
+
+**Fireware OS** · CWE-20、CWE-918 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-103596) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-103596.json) · [公告](https://psirt.watchguard.com/CVE-2026-103596)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　资源边界、数据格式与类型。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　文件和服务应有明确的允许访问范围。
+- **维护建议**　核对 Fireware OS 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　示例工作流使用的资源与审批清单一致。
+
+## CVE-2026-100290
+
+**glibc** · CWE-415 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-100290) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-100290.json) · [公告](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0028)
+
+登记更新于 2026-11-17，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对操作系统维护方的回补说明，区分上游及发行版版本。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-93887
+
+**Fireware OS** · CWE-122、CWE-191、CWE-787 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-93887) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-93887.json) · [公告](https://psirt.watchguard.com/CVE-2026-93887)
+
+登记更新于 2026-12-09，核对于 2026-12-16。
+
+- **原因分类**　内存与长度边界。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　数据长度与对象生命周期都应有清晰约束。
+- **维护建议**　核对 Fireware OS 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-93027
+
+**Veeam Backup & Replication** · CWE-862 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-93027) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-93027.json) · [公告](https://www.veeam.com/kb4948)
+
+登记更新于 2026-12-07，核对于 2026-12-16。
+
+- **原因分类**　权限管理。
+- **更新依据**　Veeam 的 KB4948 列出 Backup & Replication 的安全修复，请核对实际发行分支。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-93025
+
+**Veeam Backup & Replication** · CWE-862 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-93025) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-93025.json) · [公告](https://www.veeam.com/kb4948)
+
+登记更新于 2026-12-07，核对于 2026-12-16。
+
+- **原因分类**　权限管理。
+- **更新依据**　Veeam 的 KB4948 列出 Backup & Replication 的安全修复，请核对实际发行分支。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-91403
+
+**Oracle Java SE、Oracle GraalVM for JDK、Oracle GraalVM Enterprise Edition** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-91403) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-91403.json) · [公告](https://www.oracle.com/security-alerts/alert-cve-2026-91403.html)
+
+登记更新于 2026-10-24，核对于 2026-12-16。
+
+- **原因分类**　未确认，见登记分类。
+- **更新依据**　Oracle 公告提供了 Java 更新及产品对应的补丁信息。
+- **设计原则**　信任配置的变更应经过审核并可追溯。
+- **维护建议**　区分 Java SE 与 GraalVM 的维护记录，并核对信任配置的变更说明。
+- **验收标准**　更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。
+
+## CVE-2026-87904
+
+**Veeam Backup & Replication** · CWE-862 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-87904) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-87904.json) · [公告](https://www.veeam.com/kb4948)
+
+登记更新于 2026-12-07，核对于 2026-12-16。
+
+- **原因分类**　权限管理。
+- **更新依据**　Veeam 的 KB4948 列出 Backup & Replication 的安全修复，请核对实际发行分支。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-86130
+
+**Dimension** · CWE-306、CWE-441、CWE-502 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-86130) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-86130.json) · [公告](https://psirt.watchguard.com/CVE-2026-86130)
+
+登记更新于 2026-11-19，核对于 2026-12-16。
+
+- **原因分类**　身份与操作确认、资源边界、数据格式与类型。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　重要操作应保留身份及意愿确认。
+- **维护建议**　核对 Dimension 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　正常操作的身份记录与审批流程一致，取消操作不会改变状态。
+
+## CVE-2026-86094
+
+**Dimension** · CWE-200、CWE-285、CWE-532 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-86094) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-86094.json) · [公告](https://psirt.watchguard.com/CVE-2026-86094)
+
+登记更新于 2026-11-19，核对于 2026-12-16。
+
+- **原因分类**　权限管理、最小披露。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　核对 Dimension 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-84322
+
+**Dimension** · CWE-200、CWE-285 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-84322) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-84322.json) · [公告](https://psirt.watchguard.com/CVE-2026-84322)
+
+登记更新于 2026-11-19，核对于 2026-12-16。
+
+- **原因分类**　权限管理、最小披露。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　核对 Dimension 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-65352
+
+**Apple WebKit（iOS、iPadOS、macOS、visionOS）** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-65352) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-65352.json) · [公告](https://support.apple.com/en-us/148282)
+
+登记更新于 2026-09-14，核对于 2026-12-16。
+
+- **原因分类**　隐私状态管理。
+- **更新依据**　苹果早前公告说明已改进状态管理，不能由此确定后续报道的问题已解决。
+- **设计原则**　隐私偏好应在版本升级后保持一致。
+- **维护建议**　分别记录原有 WebKit 修复与后续报道，等待苹果确认新情况。
+- **验收标准**　合成配置的隐私设置及正常功能在升级后符合批准基线。
+
+## CVE-2026-57594
+
+**HikCentral Professional** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-57594) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-57594.json) · [公告](https://www.hikvision.com/en/support/cybersecurity/security-advisory/security-vulnerabilities-in-hikcentral-professional-20261209/)
+
+登记更新于 2026-12-15，核对于 2026-12-16。
+
+- **原因分类**　未确认，见登记分类。
+- **更新依据**　登记指向海康威视的产品安全公告，具体修复状态待核实。
+- **设计原则**　更新记录应能追溯到具体组件与发布渠道。
+- **维护建议**　确认安装的产品名称和发行渠道与海康威视公告一致。
+- **验收标准**　更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。
+
+## CVE-2026-57593
+
+**HikCentral Professional** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-57593) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-57593.json) · [公告](https://www.hikvision.com/en/support/cybersecurity/security-advisory/security-vulnerabilities-in-hikcentral-professional-20261209/)
+
+登记更新于 2026-12-15，核对于 2026-12-16。
+
+- **原因分类**　未确认，见登记分类。
+- **更新依据**　登记指向海康威视的产品安全公告，具体修复状态待核实。
+- **设计原则**　更新记录应能追溯到具体组件与发布渠道。
+- **维护建议**　确认安装的产品名称和发行渠道与海康威视公告一致。
+- **验收标准**　更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。
+
+## CVE-2026-57592
+
+**HikCentral Professional** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-57592) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-57592.json) · [公告](https://www.hikvision.com/en/support/cybersecurity/security-advisory/security-vulnerabilities-in-hikcentral-professional-20261209/)
+
+登记更新于 2026-12-15，核对于 2026-12-16。
+
+- **原因分类**　未确认，见登记分类。
+- **更新依据**　登记指向海康威视的产品安全公告，具体修复状态待核实。
+- **设计原则**　更新记录应能追溯到具体组件与发布渠道。
+- **维护建议**　确认安装的产品名称和发行渠道与海康威视公告一致。
+- **验收标准**　更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。
+
+## CVE-2026-57591
+
+**HikCentral Professional** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-57591) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-57591.json) · [公告](https://www.hikvision.com/en/support/cybersecurity/security-advisory/security-vulnerabilities-in-hikcentral-professional-20261209/)
+
+登记更新于 2026-12-15，核对于 2026-12-16。
+
+- **原因分类**　未确认，见登记分类。
+- **更新依据**　登记指向海康威视的产品安全公告，具体修复状态待核实。
+- **设计原则**　更新记录应能追溯到具体组件与发布渠道。
+- **维护建议**　确认安装的产品名称和发行渠道与海康威视公告一致。
+- **验收标准**　更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。
 
 ## CVE-2026-50281
 
@@ -199,6 +1741,18 @@
 - **设计原则**　参与通信的服务需要有明确身份。
 - **维护建议**　维护服务身份与部署配置的对应表。
 - **验收标准**　部署验收记录中的服务身份与审批清单一致。
+
+## CVE-2026-40477
+
+**thymeleaf** · CWE-917、CWE-1336 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-40477) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-40477.json) · [公告](https://github.com/thymeleaf/thymeleaf/security/advisories/GHSA-r4v4-5mwr-2fwr)
+
+登记更新于 2026-08-17，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　维护方在项目安全公告中列出了修复版本，按实际使用的发行分支核对。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　核对 thymeleaf 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
 
 ## CVE-2026-39386
 
@@ -320,6 +1874,30 @@
 - **维护建议**　把数据所有权规则写进权限设计文档。
 - **验收标准**　合成数据的可见范围与已批准的归属表一致。
 
+## CVE-2026-19690
+
+**Synology Central Management System** · CWE-863 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-19690) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-19690.json) · [公告](https://www.synology.com/en-global/security/advisory/Synology_SA_26_24)
+
+登记更新于 2026-12-04，核对于 2026-12-16。
+
+- **原因分类**　权限管理。
+- **更新依据**　Synology 已为 DSM 的 Central Management System 套件发布安全更新。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　单独核对中央管理套件和 DSM 的更新记录。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-19689
+
+**Synology Central Management System** · CWE-22 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-19689) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-19689.json) · [公告](https://www.synology.com/en-global/security/advisory/Synology_SA_26_24)
+
+登记更新于 2026-12-04，核对于 2026-12-16。
+
+- **原因分类**　资源边界。
+- **更新依据**　Synology 已为 DSM 的 Central Management System 套件发布安全更新。
+- **设计原则**　文件和服务应有明确的允许访问范围。
+- **维护建议**　单独核对中央管理套件和 DSM 的更新记录。
+- **验收标准**　示例工作流使用的资源与审批清单一致。
+
 ## CVE-2026-19621
 
 **Mattermost** · CWE-200 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-19621) · [公告](https://mattermost.com/security-updates)
@@ -332,6 +1910,42 @@
 - **维护建议**　用明确的字段清单管理用户可见数据。
 - **验收标准**　用示例数据生成的界面快照只包含批准展示的字段。
 
+## CVE-2026-19216
+
+**Synology Central Management System** · CWE-89 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-19216) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-19216.json) · [公告](https://www.synology.com/en-global/security/advisory/Synology_SA_26_24)
+
+登记更新于 2026-12-04，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　Synology 已为 DSM 的 Central Management System 套件发布安全更新。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　单独核对中央管理套件和 DSM 的更新记录。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-19215
+
+**Synology Central Management System** · CWE-89 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-19215) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-19215.json) · [公告](https://www.synology.com/en-global/security/advisory/Synology_SA_26_24)
+
+登记更新于 2026-12-04，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　Synology 已为 DSM 的 Central Management System 套件发布安全更新。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　单独核对中央管理套件和 DSM 的更新记录。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-19214
+
+**Synology Central Management System** · CWE-89 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-19214) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-19214.json) · [公告](https://www.synology.com/en-global/security/advisory/Synology_SA_26_24)
+
+登记更新于 2026-12-04，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　Synology 已为 DSM 的 Central Management System 套件发布安全更新。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　单独核对中央管理套件和 DSM 的更新记录。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
 ## CVE-2026-18963
 
 **Red Hat Keycloak 相关发行版** · CWE-640 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-18963) · [公告](https://access.redhat.com/security/cve/CVE-2026-18963)
@@ -343,6 +1957,66 @@
 - **设计原则**　账户恢复应保持与正常使用相称的身份保障。
 - **维护建议**　为恢复流程设置清晰的责任人与审核要求。
 - **验收标准**　演练记录显示正常恢复流程按顺序完成各项批准步骤。
+
+## CVE-2026-18919
+
+**Synology Central Management System** · CWE-89 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-18919) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-18919.json) · [公告](https://www.synology.com/en-global/security/advisory/Synology_SA_26_24)
+
+登记更新于 2026-12-08，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　Synology 已为 DSM 的 Central Management System 套件发布安全更新。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　单独核对中央管理套件和 DSM 的更新记录。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-18543
+
+**GoAnywhere MFT** · CWE-79 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-18543) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-18543.json) · [公告](https://www.fortra.com/security/advisories/product-security/fi-2026-021)
+
+登记更新于 2026-12-07，核对于 2026-12-16。
+
+- **原因分类**　结构与数据分离。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　数据应按其用途编码，与操作指令分开处理。
+- **维护建议**　核对 GoAnywhere MFT 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-16549
+
+**Synology Central Management System** · CWE-862 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-16549) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-16549.json) · [公告](https://www.synology.com/en-global/security/advisory/Synology_SA_26_24)
+
+登记更新于 2026-12-04，核对于 2026-12-16。
+
+- **原因分类**　权限管理。
+- **更新依据**　Synology 已为 DSM 的 Central Management System 套件发布安全更新。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　单独核对中央管理套件和 DSM 的更新记录。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-13660
+
+**Synology Central Management System** · CWE-862 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-13660) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-13660.json) · [公告](https://www.synology.com/en-global/security/advisory/Synology_SA_26_24)
+
+登记更新于 2026-12-04，核对于 2026-12-16。
+
+- **原因分类**　权限管理。
+- **更新依据**　Synology 已为 DSM 的 Central Management System 套件发布安全更新。
+- **设计原则**　权限分配应遵循已批准的角色及职责范围。
+- **维护建议**　单独核对中央管理套件和 DSM 的更新记录。
+- **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-13341
+
+**mcp-konnect** · CWE-20 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-13341) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-13341.json) · [公告](https://github.com/Kong/mcp-konnect/security/advisories/GHSA-7767-3m3w-2p44)
+
+登记更新于 2026-07-06，核对于 2026-12-16。
+
+- **原因分类**　数据格式与类型。
+- **更新依据**　维护方在项目安全公告中列出了修复版本，按实际使用的发行分支核对。
+- **设计原则**　数据类型和格式应由清楚的接口契约定义。
+- **维护建议**　核对 mcp-konnect 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　标准数据样例经过转换后，字段类型与约定一致。
 
 ## CVE-2026-11800
 
@@ -379,6 +2053,18 @@
 - **设计原则**　权限分配应符合角色的最小职责。
 - **维护建议**　按发行版保存角色与权限的审批基线。
 - **验收标准**　更新前后对照权限清单，确认每项调整都有变更记录。
+
+## CVE-2026-0342
+
+**Cloud NGFW、PAN-OS、Prisma Access** · CWE-347 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-0342) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-0342.json) · [公告](https://security.paloaltonetworks.com/CVE-2026-0342)
+
+登记更新于 2026-12-11，核对于 2026-12-16。
+
+- **原因分类**　信任与完整性。
+- **更新依据**　公开登记列出了解决方案，具体更新要求以对应产品的公告为准。
+- **设计原则**　组件来源和完整性应有独立的验证记录。
+- **维护建议**　核对 Cloud NGFW、PAN-OS、Prisma Access 所属发行渠道的公告，保留对应的更新凭证。
+- **验收标准**　正常更新包的来源、签名或摘要与发布方记录相符。
 
 ## CVE-2025-65107
 
@@ -439,6 +2125,18 @@
 - **设计原则**　管理功能也应遵守最小可见原则。
 - **维护建议**　把敏感配置与可展示字段分开管理。
 - **验收标准**　管理界面的示例数据快照只包含允许展示的字段。
+
+## CVE-2024-5436
+
+**Snapchat Lenscore** · CWE-704 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2024-5436) · [新闻背景](layer1-sources/SRC-THN-CVE-2024-5436.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2024-5436)
+
+登记更新于 2024-08-01，核对于 2026-12-16。
+
+- **原因分类**　数据格式与类型。
+- **更新依据**　具体修复内容待核对，见公告。
+- **设计原则**　数据类型和格式应由清楚的接口契约定义。
+- **维护建议**　对历史公告与当前版本分别留档，保留原始发布日期。
+- **验收标准**　标准数据样例经过转换后，字段类型与约定一致。
 
 ## CVE-2024-4629
 

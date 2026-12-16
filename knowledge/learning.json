@@ -32,6 +32,22 @@
     "regression_tests": "用合成事件做单元测试，核对一次事件只产生一次状态变化。"
   },
   {
+    "cve_id": "CVE-2024-5436",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2024-08-01",
+    "affected_component": "Snapchat Lenscore",
+    "cwe": [
+      "CWE-704"
+    ],
+    "advisory": "https://cveawg.mitre.org/api/cve/CVE-2024-5436",
+    "root_cause": "数据格式与类型。",
+    "fix_summary": null,
+    "security_principle": "数据类型和格式应由清楚的接口契约定义。",
+    "prevention": "对历史公告与当前版本分别留档，保留原始发布日期。",
+    "regression_tests": "标准数据样例经过转换后，字段类型与约定一致。"
+  },
+  {
     "cve_id": "CVE-2024-5967",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-15",
@@ -113,10 +129,75 @@
     "regression_tests": "正常保存和取消操作在审计记录中可以清楚区分。"
   },
   {
+    "cve_id": "CVE-2026-0342",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "Cloud NGFW、PAN-OS、Prisma Access",
+    "cwe": [
+      "CWE-347"
+    ],
+    "advisory": "https://security.paloaltonetworks.com/CVE-2026-0342",
+    "root_cause": "信任与完整性。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "组件来源和完整性应有独立的验证记录。",
+    "prevention": "核对 Cloud NGFW、PAN-OS、Prisma Access 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "正常更新包的来源、签名或摘要与发布方记录相符。"
+  },
+  {
+    "cve_id": "CVE-2026-100290",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-11-17",
+    "affected_component": "glibc",
+    "cwe": [
+      "CWE-415"
+    ],
+    "advisory": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0028",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": null,
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对操作系统维护方的回补说明，区分上游及发行版版本。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-103596",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "Fireware OS",
+    "cwe": [
+      "CWE-20",
+      "CWE-918"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-103596",
+    "root_cause": "资源边界、数据格式与类型。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "文件和服务应有明确的允许访问范围。",
+    "prevention": "核对 Fireware OS 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "示例工作流使用的资源与审批清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-105479",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-07",
+    "affected_component": "Veeam Backup & Replication",
+    "cwe": [
+      "CWE-94"
+    ],
+    "advisory": "https://www.veeam.com/kb4948",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "Veeam 的 KB4948 列出 Backup & Replication 的安全修复，请核对实际发行分支。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
     "cve_id": "CVE-2026-105519",
     "learning_status": "registry_checked",
-    "checked_on": "2026-12-15",
-    "registry_updated": "2026-12-14",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-15",
     "affected_component": "Microsoft IIS",
     "cwe": [
       "CWE-41"
@@ -127,6 +208,70 @@
     "security_principle": "同一资源在各处理层应有一致的名称。",
     "prevention": "用同一份规范维护站点资源映射。",
     "regression_tests": "升级后，文档中列出的正常链接仍指向预期资源。"
+  },
+  {
+    "cve_id": "CVE-2026-107846",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-11-09",
+    "affected_component": "bitcoinjs-lib",
+    "cwe": [
+      "CWE-354"
+    ],
+    "advisory": "https://github.com/bitcoinjs/bitcoinjs-lib/security/advisories/GHSA-8vv3-6qpc-gpw6",
+    "root_cause": "信任与完整性。",
+    "fix_summary": "维护方在项目安全公告中列出了修复版本，按实际使用的发行分支核对。",
+    "security_principle": "组件来源和完整性应有独立的验证记录。",
+    "prevention": "核对 bitcoinjs-lib 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "正常更新包的来源、签名或摘要与发布方记录相符。"
+  },
+  {
+    "cve_id": "CVE-2026-108142",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-11-04",
+    "affected_component": "Veeam Backup & Replication",
+    "cwe": [
+      "CWE-636"
+    ],
+    "advisory": "https://www.veeam.com/kb4948",
+    "root_cause": "权限管理。",
+    "fix_summary": "Veeam 的 KB4948 列出 Backup & Replication 的安全修复，请核对实际发行分支。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-108144",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-07",
+    "affected_component": "Veeam Backup & Replication",
+    "cwe": [
+      "CWE-306"
+    ],
+    "advisory": "https://www.veeam.com/kb4948",
+    "root_cause": "身份与操作确认。",
+    "fix_summary": "Veeam 的 KB4948 列出 Backup & Replication 的安全修复，请核对实际发行分支。",
+    "security_principle": "重要操作应保留身份及意愿确认。",
+    "prevention": "核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "正常操作的身份记录与审批流程一致，取消操作不会改变状态。"
+  },
+  {
+    "cve_id": "CVE-2026-108145",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-07",
+    "affected_component": "Veeam Backup & Replication",
+    "cwe": [
+      "CWE-863"
+    ],
+    "advisory": "https://www.veeam.com/kb4948",
+    "root_cause": "权限管理。",
+    "fix_summary": "Veeam 的 KB4948 列出 Backup & Replication 的安全修复，请核对实际发行分支。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
   },
   {
     "cve_id": "CVE-2026-109481",
@@ -145,6 +290,87 @@
     "regression_tests": "正常提交、取消和返回操作符合界面说明。"
   },
   {
+    "cve_id": "CVE-2026-109795",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-11-11",
+    "affected_component": "S4CRM",
+    "cwe": [
+      "CWE-94"
+    ],
+    "advisory": "https://me.sap.com/notes/3834842",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": null,
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "核对 SAP 安全说明编号和实际安装的组件清单。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-111182",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-15",
+    "affected_component": "orjson",
+    "cwe": [
+      "CWE-1025",
+      "CWE-328"
+    ],
+    "advisory": "https://cveawg.mitre.org/api/cve/CVE-2026-111182",
+    "root_cause": "信任与完整性、数据格式与类型。",
+    "fix_summary": null,
+    "security_principle": "组件来源和完整性应有独立的验证记录。",
+    "prevention": "核对依赖锁文件中的 orjson 发行记录，等待维护方给出明确修复说明。",
+    "regression_tests": "正常更新包的来源、签名或摘要与发布方记录相符。"
+  },
+  {
+    "cve_id": "CVE-2026-111186",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-14",
+    "affected_component": "orjson",
+    "cwe": [
+      "CWE-122"
+    ],
+    "advisory": "https://cveawg.mitre.org/api/cve/CVE-2026-111186",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": null,
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对依赖锁文件中的 orjson 发行记录，等待维护方给出明确修复说明。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-111189",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-14",
+    "affected_component": "orjson",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://cveawg.mitre.org/api/cve/CVE-2026-111189",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": null,
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对依赖锁文件中的 orjson 发行记录，等待维护方给出明确修复说明。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-115819",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-11-17",
+    "affected_component": "glibc",
+    "cwe": [
+      "CWE-193"
+    ],
+    "advisory": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0027",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": null,
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对操作系统维护方的回补说明，区分上游及发行版版本。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
     "cve_id": "CVE-2026-11800",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-15",
@@ -159,6 +385,346 @@
     "security_principle": "签名验证应使用明确的信任配置。",
     "prevention": "维护批准使用的签名方案和更新责任人。",
     "regression_tests": "在离线测试中核对官方示例的签名验证结果。"
+  },
+  {
+    "cve_id": "CVE-2026-120161",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "SAP Web Dispatcher (SAP Extended Passport (EPP) Processing)",
+    "cwe": [
+      "CWE-120"
+    ],
+    "advisory": "https://me.sap.com/notes/3808549",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": null,
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对 SAP 安全说明编号和实际安装的组件清单。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-120164",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-14",
+    "affected_component": "SAP Kyma API Gateway",
+    "cwe": [
+      "CWE-863"
+    ],
+    "advisory": "https://github.com/kyma-project/api-gateway/security/advisories/GHSA-5gqh-vj87-4rjh",
+    "root_cause": "权限管理。",
+    "fix_summary": "维护方在项目安全公告中列出了修复版本，按实际使用的发行分支核对。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "核对 SAP 安全说明编号和实际安装的组件清单。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-120166",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "SAP Cloud SDK for JavaScript OpenAPI Generator",
+    "cwe": [
+      "CWE-94"
+    ],
+    "advisory": "https://github.com/SAP/cloud-sdk-js/security/advisories/GHSA-8h93-fq5g-cghx",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "维护方在项目安全公告中列出了修复版本，按实际使用的发行分支核对。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "核对 SAP 安全说明编号和实际安装的组件清单。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-120171",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "SAP Commerce Cloud (yForms)",
+    "cwe": [
+      "CWE-494"
+    ],
+    "advisory": "https://me.sap.com/notes/3847861",
+    "root_cause": "信任与完整性。",
+    "fix_summary": null,
+    "security_principle": "组件来源和完整性应有独立的验证记录。",
+    "prevention": "核对 SAP 安全说明编号和实际安装的组件清单。",
+    "regression_tests": "正常更新包的来源、签名或摘要与发布方记录相符。"
+  },
+  {
+    "cve_id": "CVE-2026-120172",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-10",
+    "affected_component": "SAP HANA (network protocol handler)",
+    "cwe": [
+      "CWE-94"
+    ],
+    "advisory": "https://me.sap.com/notes/3804938",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": null,
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "核对 SAP 安全说明编号和实际安装的组件清单。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-120505",
+    "learning_status": "pending",
+    "checked_on": "2026-12-16",
+    "reason": "CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表均返回 404，暂不推断登记或修复状态。"
+  },
+  {
+    "cve_id": "CVE-2026-120506",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-15",
+    "affected_component": "orjson",
+    "cwe": [],
+    "advisory": "https://kb.cert.org/vuls/id/691395",
+    "root_cause": null,
+    "fix_summary": "CERT/CC 建议持续跟进上游发布，具体修复状态待核实。",
+    "security_principle": "更新记录应能追溯到具体组件与发布渠道。",
+    "prevention": "核对 orjson 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。"
+  },
+  {
+    "cve_id": "CVE-2026-121758",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-11-24",
+    "affected_component": "glibc",
+    "cwe": [
+      "CWE-126"
+    ],
+    "advisory": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-00230",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": null,
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对操作系统维护方的回补说明，区分上游及发行版版本。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-121827",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-07",
+    "affected_component": "ManageEngine Applications Manager",
+    "cwe": [
+      "CWE-306"
+    ],
+    "advisory": "https://www.manageengine.com/products/applications_manager/security-updates/security-updates-cve-2026-121827.html",
+    "root_cause": "身份与操作确认。",
+    "fix_summary": null,
+    "security_principle": "重要操作应保留身份及意愿确认。",
+    "prevention": "核对 ManageEngine Applications Manager 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "正常操作的身份记录与审批流程一致，取消操作不会改变状态。"
+  },
+  {
+    "cve_id": "CVE-2026-122376",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-12",
+    "affected_component": "AEM Forms JEE 6.5、AEM Forms 6.5 LTS JEE",
+    "cwe": [
+      "CWE-352"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/aem-forms/apsb26-106.html",
+    "root_cause": "身份与操作确认。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "重要操作应保留身份及意愿确认。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "正常操作的身份记录与审批流程一致，取消操作不会改变状态。"
+  },
+  {
+    "cve_id": "CVE-2026-123422",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "DCS for Windows",
+    "cwe": [
+      "CWE-347"
+    ],
+    "advisory": "https://fortra.com/security/advisories/product-security/fi-2026-026",
+    "root_cause": "信任与完整性。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "组件来源和完整性应有独立的验证记录。",
+    "prevention": "核对 DCS for Windows 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "正常更新包的来源、签名或摘要与发布方记录相符。"
+  },
+  {
+    "cve_id": "CVE-2026-123451",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "DCS for Windows",
+    "cwe": [
+      "CWE-266"
+    ],
+    "advisory": "https://fortra.com/security/advisories/product-security/fi-2026-032",
+    "root_cause": "权限管理。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "核对 DCS for Windows 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-123452",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "DCS for Windows",
+    "cwe": [
+      "CWE-367"
+    ],
+    "advisory": "https://fortra.com/security/advisories/product-security/fi-2026-033",
+    "root_cause": "并发一致性。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "同一业务状态的变更应保持一致。",
+    "prevention": "核对 DCS for Windows 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "标准并发单元测试的最终状态与预期一致。"
+  },
+  {
+    "cve_id": "CVE-2026-123454",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "DCS for Windows",
+    "cwe": [
+      "CWE-201"
+    ],
+    "advisory": "https://fortra.com/security/advisories/product-security/fi-2026-035",
+    "root_cause": "最小披露。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "仅保留正常业务需要的信息。",
+    "prevention": "核对 DCS for Windows 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "合成样例的输出及日志只含审核通过的字段。"
+  },
+  {
+    "cve_id": "CVE-2026-123456",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "DCS for Windows",
+    "cwe": [
+      "CWE-201"
+    ],
+    "advisory": "https://fortra.com/security/advisories/product-security/fi-2026-036",
+    "root_cause": "最小披露。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "仅保留正常业务需要的信息。",
+    "prevention": "核对 DCS for Windows 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "合成样例的输出及日志只含审核通过的字段。"
+  },
+  {
+    "cve_id": "CVE-2026-123457",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "DCS for Windows",
+    "cwe": [
+      "CWE-829"
+    ],
+    "advisory": "https://fortra.com/security/advisories/product-security/fi-2026-037",
+    "root_cause": "信任与完整性。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "组件来源和完整性应有独立的验证记录。",
+    "prevention": "核对 DCS for Windows 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "正常更新包的来源、签名或摘要与发布方记录相符。"
+  },
+  {
+    "cve_id": "CVE-2026-124024",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-03",
+    "affected_component": "glibc",
+    "cwe": [
+      "CWE-126"
+    ],
+    "advisory": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-00231",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": null,
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对操作系统维护方的回补说明，区分上游及发行版版本。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-124275",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "kube-apiserver、client-go",
+    "cwe": [
+      "CWE-362"
+    ],
+    "advisory": "https://groups.google.com/g/kubernetes-security-announce/c/h0JlheCtCpk",
+    "root_cause": "并发一致性。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "同一业务状态的变更应保持一致。",
+    "prevention": "区分集群组件与应用依赖，分别保存维护凭证。",
+    "regression_tests": "标准并发单元测试的最终状态与预期一致。"
+  },
+  {
+    "cve_id": "CVE-2026-126124",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "IT Service Management、Ivanti IT Service Management (On-Prem)",
+    "cwe": [
+      "CWE-502"
+    ],
+    "advisory": "https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-ITSM-Multiple-CVEs",
+    "root_cause": "数据格式与类型。",
+    "fix_summary": null,
+    "security_principle": "数据类型和格式应由清楚的接口契约定义。",
+    "prevention": "核对 IT Service Management、Ivanti IT Service Management (On-Prem) 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "标准数据样例经过转换后，字段类型与约定一致。"
+  },
+  {
+    "cve_id": "CVE-2026-126125",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "IT Service Management、Ivanti IT Service Management (On-Prem)",
+    "cwe": [
+      "CWE-89"
+    ],
+    "advisory": "https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-ITSM-Multiple-CVEs",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": null,
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "核对 IT Service Management、Ivanti IT Service Management (On-Prem) 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-126126",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "IT Service Management、Ivanti IT Service Management (On-Prem)",
+    "cwe": [
+      "CWE-89"
+    ],
+    "advisory": "https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-ITSM-Multiple-CVEs",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": null,
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "核对 IT Service Management、Ivanti IT Service Management (On-Prem) 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-126127",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "IT Service Management、Ivanti IT Service Management (On-Prem)",
+    "cwe": [
+      "CWE-89"
+    ],
+    "advisory": "https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-ITSM-Multiple-CVEs",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": null,
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "核对 IT Service Management、Ivanti IT Service Management (On-Prem) 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
   },
   {
     "cve_id": "CVE-2026-126210",
@@ -191,6 +757,242 @@
     "security_principle": "实时连接应遵守应用的来源策略。",
     "prevention": "明确记录受信任的应用来源。",
     "regression_tests": "正常实时连接的配置快照与审批记录一致。"
+  },
+  {
+    "cve_id": "CVE-2026-126533",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "kube-controller-manager、client-go",
+    "cwe": [
+      "CWE-918"
+    ],
+    "advisory": "https://groups.google.com/g/kubernetes-security-announce/c/i2_GDfSIzrw",
+    "root_cause": "资源边界。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "文件和服务应有明确的允许访问范围。",
+    "prevention": "区分集群组件与应用依赖，分别保存维护凭证。",
+    "regression_tests": "示例工作流使用的资源与审批清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-126765",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-11-19",
+    "affected_component": "glibc",
+    "cwe": [
+      "CWE-415"
+    ],
+    "advisory": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0032",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": "登记资料标注了补丁参考，实际安装状态需另行确认。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对操作系统维护方的回补说明，区分上游及发行版版本。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-127033",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "AEM Forms JEE 6.5、AEM Forms 6.5 LTS JEE",
+    "cwe": [
+      "CWE-352"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/aem-forms/apsb26-106.html",
+    "root_cause": "身份与操作确认。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "重要操作应保留身份及意愿确认。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "正常操作的身份记录与审批流程一致，取消操作不会改变状态。"
+  },
+  {
+    "cve_id": "CVE-2026-129093",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "WatchGuard System Manager",
+    "cwe": [
+      "CWE-287",
+      "CWE-306"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-129093",
+    "root_cause": "身份与操作确认。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "重要操作应保留身份及意愿确认。",
+    "prevention": "核对 WatchGuard System Manager 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "正常操作的身份记录与审批流程一致，取消操作不会改变状态。"
+  },
+  {
+    "cve_id": "CVE-2026-129112",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "WatchGuard System Manager",
+    "cwe": [
+      "CWE-269",
+      "CWE-306",
+      "CWE-74"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-129112",
+    "root_cause": "结构与数据分离、权限管理、身份与操作确认。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "核对 WatchGuard System Manager 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-129183",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "Fireware OS",
+    "cwe": [
+      "CWE-121",
+      "CWE-20",
+      "CWE-787"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-129183",
+    "root_cause": "内存与长度边界、数据格式与类型。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对 Fireware OS 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-129184",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "Fireware OS",
+    "cwe": [
+      "CWE-253",
+      "CWE-287",
+      "CWE-347"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-129184",
+    "root_cause": "身份与操作确认、信任与完整性、错误处理。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "重要操作应保留身份及意愿确认。",
+    "prevention": "核对 Fireware OS 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "正常操作的身份记录与审批流程一致，取消操作不会改变状态。"
+  },
+  {
+    "cve_id": "CVE-2026-129189",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "Fireware OS",
+    "cwe": [
+      "CWE-415",
+      "CWE-416"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-129189",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对 Fireware OS 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-130526",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-14",
+    "affected_component": "ColdFusion 2025、ColdFusion 2023",
+    "cwe": [
+      "CWE-611"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/coldfusion/apsb26-192.html",
+    "root_cause": "数据格式与类型。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "数据类型和格式应由清楚的接口契约定义。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "标准数据样例经过转换后，字段类型与约定一致。"
+  },
+  {
+    "cve_id": "CVE-2026-131530",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-10",
+    "affected_component": "Cisco Secure Email",
+    "cwe": [
+      "CWE-95"
+    ],
+    "advisory": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-code-inj-8zUTerfW",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "Cisco 已发布软件更新，适用范围以产品公告为准。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "核对 Cisco Secure Email 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-132868",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-12",
+    "affected_component": "AEM Forms JEE 6.5、AEM Forms 6.5 LTS JEE",
+    "cwe": [
+      "CWE-502"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/aem-forms/apsb26-106.html",
+    "root_cause": "数据格式与类型。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "数据类型和格式应由清楚的接口契约定义。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "标准数据样例经过转换后，字段类型与约定一致。"
+  },
+  {
+    "cve_id": "CVE-2026-132869",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "AEM Forms JEE 6.5、AEM Forms 6.5 LTS JEE",
+    "cwe": [
+      "CWE-863"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/aem-forms/apsb26-106.html",
+    "root_cause": "权限管理。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-132874",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-15",
+    "affected_component": "AEM Forms JEE 6.5、AEM Forms 6.5 LTS JEE",
+    "cwe": [
+      "CWE-918"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/aem-forms/apsb26-106.html",
+    "root_cause": "资源边界。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "文件和服务应有明确的允许访问范围。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "示例工作流使用的资源与审批清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-133164",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "Fireware OS",
+    "cwe": [
+      "CWE-125",
+      "CWE-1284",
+      "CWE-191",
+      "CWE-680",
+      "CWE-787"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-133164",
+    "root_cause": "内存与长度边界、数据格式与类型。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对 Fireware OS 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
   },
   {
     "cve_id": "CVE-2026-133275",
@@ -273,6 +1075,22 @@
     "regression_tests": "离线状态机测试确认异常处理保留原有权限边界。"
   },
   {
+    "cve_id": "CVE-2026-13341",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-07-06",
+    "affected_component": "mcp-konnect",
+    "cwe": [
+      "CWE-20"
+    ],
+    "advisory": "https://github.com/Kong/mcp-konnect/security/advisories/GHSA-7767-3m3w-2p44",
+    "root_cause": "数据格式与类型。",
+    "fix_summary": "维护方在项目安全公告中列出了修复版本，按实际使用的发行分支核对。",
+    "security_principle": "数据类型和格式应由清楚的接口契约定义。",
+    "prevention": "核对 mcp-konnect 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "标准数据样例经过转换后，字段类型与约定一致。"
+  },
+  {
     "cve_id": "CVE-2026-134021",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-15",
@@ -287,6 +1105,528 @@
     "security_principle": "重要数据要有可核实的来源。",
     "prevention": "为数据接收流程规定完整性检查责任。",
     "regression_tests": "标准样例的来源和审批记录在导入后仍可追溯。"
+  },
+  {
+    "cve_id": "CVE-2026-135412",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-14",
+    "affected_component": "OpenVPN",
+    "cwe": [
+      "CWE-407",
+      "CWE-1284"
+    ],
+    "advisory": "https://community.openvpn.net/Security%20Announcements/CVE-2026-135412",
+    "root_cause": "资源使用、数据格式与类型。",
+    "fix_summary": null,
+    "security_principle": "工作量应与业务需求和运行预算相符。",
+    "prevention": "按安装渠道核对客户端或服务端的更新记录。",
+    "regression_tests": "固定样本的运行时间与资源占用符合预设预算。"
+  },
+  {
+    "cve_id": "CVE-2026-136270",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "glibc",
+    "cwe": [
+      "CWE-270",
+      "CWE-184"
+    ],
+    "advisory": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0033;hb=HEAD",
+    "root_cause": "权限管理、数据格式与类型。",
+    "fix_summary": "登记资料标注了补丁参考，实际安装状态需另行确认。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "核对操作系统维护方的回补说明，区分上游及发行版版本。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-13660",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-04",
+    "affected_component": "Synology Central Management System",
+    "cwe": [
+      "CWE-862"
+    ],
+    "advisory": "https://www.synology.com/en-global/security/advisory/Synology_SA_26_24",
+    "root_cause": "权限管理。",
+    "fix_summary": "Synology 已为 DSM 的 Central Management System 套件发布安全更新。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "单独核对中央管理套件和 DSM 的更新记录。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-136773",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "DANZ Monitoring Fabric",
+    "cwe": [
+      "CWE-99"
+    ],
+    "advisory": "https://www.arista.com/en/support/advisories-notices/security-advisory/25280-security-advisory-0233",
+    "root_cause": "资源边界。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "文件和服务应有明确的允许访问范围。",
+    "prevention": "核对 DANZ Monitoring Fabric 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "示例工作流使用的资源与审批清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-136774",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "DANZ Monitoring Fabric",
+    "cwe": [
+      "CWE-940"
+    ],
+    "advisory": "https://www.arista.com/en/support/advisories-notices/security-advisory/25280-security-advisory-0233",
+    "root_cause": "身份与操作确认。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "重要操作应保留身份及意愿确认。",
+    "prevention": "核对 DANZ Monitoring Fabric 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "正常操作的身份记录与审批流程一致，取消操作不会改变状态。"
+  },
+  {
+    "cve_id": "CVE-2026-136785",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "ColdFusion 2025、ColdFusion 2023",
+    "cwe": [
+      "CWE-94"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/coldfusion/apsb26-192.html",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-136790",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "ColdFusion 2025、ColdFusion 2023",
+    "cwe": [
+      "CWE-20"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/coldfusion/apsb26-192.html",
+    "root_cause": "数据格式与类型。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "数据类型和格式应由清楚的接口契约定义。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "标准数据样例经过转换后，字段类型与约定一致。"
+  },
+  {
+    "cve_id": "CVE-2026-136791",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "ColdFusion 2025、ColdFusion 2023",
+    "cwe": [
+      "CWE-863"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/coldfusion/apsb26-192.html",
+    "root_cause": "权限管理。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-136805",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "DANZ Monitoring Fabric",
+    "cwe": [
+      "CWE-306"
+    ],
+    "advisory": "https://www.arista.com/en/support/advisories-notices/security-advisory/25281-security-advisory-0234",
+    "root_cause": "身份与操作确认。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "重要操作应保留身份及意愿确认。",
+    "prevention": "核对 DANZ Monitoring Fabric 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "正常操作的身份记录与审批流程一致，取消操作不会改变状态。"
+  },
+  {
+    "cve_id": "CVE-2026-136807",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "DANZ Monitoring Fabric",
+    "cwe": [
+      "CWE-918"
+    ],
+    "advisory": "https://www.arista.com/en/support/advisories-notices/security-advisory/25282-security-advisory-0235",
+    "root_cause": "资源边界。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "文件和服务应有明确的允许访问范围。",
+    "prevention": "核对 DANZ Monitoring Fabric 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "示例工作流使用的资源与审批清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-136809",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "CloudVision Portal",
+    "cwe": [
+      "CWE-295"
+    ],
+    "advisory": "https://www.arista.com/en/support/advisories-notices/security-advisory/25279-security-advisory-0232",
+    "root_cause": "信任与完整性。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "组件来源和完整性应有独立的验证记录。",
+    "prevention": "核对 CloudVision Portal 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "正常更新包的来源、签名或摘要与发布方记录相符。"
+  },
+  {
+    "cve_id": "CVE-2026-136811",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "VeloCloud Edge",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://www.arista.com/en/support/advisories-notices/security-advisory/25283-security-advisory-0236",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "核对 VeloCloud Edge 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-136812",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "Arista Edge Threat Management - Arista NG Firewall",
+    "cwe": [
+      "CWE-749"
+    ],
+    "advisory": "https://www.arista.com/en/support/advisories-notices/security-advisory/25284-security-advisory-0237",
+    "root_cause": "权限管理。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "核对 Arista Edge Threat Management - Arista NG Firewall 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-136813",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "Arista Edge Threat Management - Arista NG Firewall",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://www.arista.com/en/support/advisories-notices/security-advisory/25284-security-advisory-0237",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "核对 Arista Edge Threat Management - Arista NG Firewall 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-136817",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "Arista Edge Threat Management - Arista NG Firewall",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://www.arista.com/en/support/advisories-notices/security-advisory/25285-security-advisory-0238",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "核对 Arista Edge Threat Management - Arista NG Firewall 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-137663",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "NGINX Open Source、NGINX Plus",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://my.f5.com/manage/s/article/K000163952",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": null,
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "按产品和实际发行分支核对 F5 公告。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-137827",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "Apache HTTP Server",
+    "cwe": [
+      "CWE-820"
+    ],
+    "advisory": "https://httpd.apache.org/security/vulnerabilities_24.html",
+    "root_cause": "并发一致性。",
+    "fix_summary": "Apache 在 HTTP Server 安全公告中列出了升级建议。",
+    "security_principle": "同一业务状态的变更应保持一致。",
+    "prevention": "核对 Apache HTTP Server 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "标准并发单元测试的最终状态与预期一致。"
+  },
+  {
+    "cve_id": "CVE-2026-138008",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "ColdFusion 2025、ColdFusion 2023",
+    "cwe": [
+      "CWE-79"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/coldfusion/apsb26-192.html",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-138009",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "ColdFusion 2025、ColdFusion 2023",
+    "cwe": [
+      "CWE-94"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/coldfusion/apsb26-192.html",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-138296",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-07",
+    "affected_component": "7-Zip、p7zip",
+    "cwe": [
+      "CWE-122"
+    ],
+    "advisory": "https://cveawg.mitre.org/api/cve/CVE-2026-138296",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": "登记资料标注了补丁参考，实际安装状态需另行确认。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "分别核对 7-Zip 与发行版所含 p7zip 的维护记录。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-138697",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-02",
+    "affected_component": "Endpoint Security",
+    "cwe": [
+      "CWE-306",
+      "CWE-749"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-138697",
+    "root_cause": "权限管理、身份与操作确认。",
+    "fix_summary": "WatchGuard 公告建议更新到相应发行分支的修复版本。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "核对 Endpoint Security 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-138715",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-02",
+    "affected_component": "Endpoint Security",
+    "cwe": [
+      "CWE-362",
+      "CWE-367",
+      "CWE-416"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-138715",
+    "root_cause": "内存与长度边界、并发一致性。",
+    "fix_summary": "WatchGuard 公告建议更新到相应发行分支的修复版本。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对 Endpoint Security 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-138716",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-02",
+    "affected_component": "Endpoint Security",
+    "cwe": [
+      "CWE-121",
+      "CWE-125",
+      "CWE-476"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-138716",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": "WatchGuard 公告建议更新到相应发行分支的修复版本。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对 Endpoint Security 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-138721",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "Endpoint Security",
+    "cwe": [
+      "CWE-416",
+      "CWE-476"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-138721",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": "WatchGuard 公告建议更新到相应发行分支的修复版本。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对 Endpoint Security 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-138722",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-02",
+    "affected_component": "Endpoint Security",
+    "cwe": [
+      "CWE-390",
+      "CWE-755"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-138722",
+    "root_cause": "错误处理。",
+    "fix_summary": "WatchGuard 公告建议更新到相应发行分支的修复版本。",
+    "security_principle": "异常处理应保留明确且可预期的状态。",
+    "prevention": "核对 Endpoint Security 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "离线回归中的错误状态与产品文档一致。"
+  },
+  {
+    "cve_id": "CVE-2026-138723",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-02",
+    "affected_component": "Endpoint Security",
+    "cwe": [
+      "CWE-665"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-138723",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": "WatchGuard 公告建议更新到相应发行分支的修复版本。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对 Endpoint Security 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-139947",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-10",
+    "affected_component": "7-Zip、p7zip",
+    "cwe": [
+      "CWE-122"
+    ],
+    "advisory": "https://cveawg.mitre.org/api/cve/CVE-2026-139947",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": "登记资料标注了补丁参考，实际安装状态需另行确认。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "分别核对 7-Zip 与发行版所含 p7zip 的维护记录。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-139948",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-07",
+    "affected_component": "7-Zip、p7zip",
+    "cwe": [
+      "CWE-127"
+    ],
+    "advisory": "https://cveawg.mitre.org/api/cve/CVE-2026-139948",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": null,
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "分别核对 7-Zip 与发行版所含 p7zip 的维护记录。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-139949",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-07",
+    "affected_component": "7-Zip、p7zip",
+    "cwe": [
+      "CWE-476"
+    ],
+    "advisory": "https://cveawg.mitre.org/api/cve/CVE-2026-139949",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": null,
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "分别核对 7-Zip 与发行版所含 p7zip 的维护记录。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-139950",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "7-Zip、p7zip",
+    "cwe": [
+      "CWE-125"
+    ],
+    "advisory": "https://cveawg.mitre.org/api/cve/CVE-2026-139950",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": "登记资料标注了补丁参考，实际安装状态需另行确认。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "分别核对 7-Zip 与发行版所含 p7zip 的维护记录。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-139951",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-07",
+    "affected_component": "7-Zip、p7zip",
+    "cwe": [
+      "CWE-125"
+    ],
+    "advisory": "https://cveawg.mitre.org/api/cve/CVE-2026-139951",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": "登记资料标注了补丁参考，实际安装状态需另行确认。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "分别核对 7-Zip 与发行版所含 p7zip 的维护记录。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-139995",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-10",
+    "affected_component": "react-router",
+    "cwe": [
+      "CWE-400",
+      "CWE-407"
+    ],
+    "advisory": "https://github.com/remix-run/react-router/security/advisories/GHSA-2rq8-3rm6-2w8f",
+    "root_cause": "资源使用。",
+    "fix_summary": "维护方在项目安全公告中列出了修复版本，按实际使用的发行分支核对。",
+    "security_principle": "工作量应与业务需求和运行预算相符。",
+    "prevention": "核对 react-router 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "固定样本的运行时间与资源占用符合预设预算。"
   },
   {
     "cve_id": "CVE-2026-140097",
@@ -305,10 +1645,316 @@
     "regression_tests": "重新构建示例项目后，依赖锁文件和输出文本符合预期。"
   },
   {
+    "cve_id": "CVE-2026-141110",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-15",
+    "affected_component": "Citrix NetScaler SVM",
+    "cwe": [],
+    "advisory": "https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390",
+    "root_cause": "身份确认与访问控制。",
+    "fix_summary": "Citrix 在 CTX697390 中建议安装适用更新。",
+    "security_principle": "各管理组件需分别保留身份核验和更新记录。",
+    "prevention": "按 CTX697390 中 SVM 对应的维护分支核对更新，分别记录各组件的维护结果。",
+    "regression_tests": "更新清单单独列出 SVM 版本，例行管理功能符合已批准配置。"
+  },
+  {
+    "cve_id": "CVE-2026-141128",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "NGINX Open Source、NGINX Plus",
+    "cwe": [
+      "CWE-843"
+    ],
+    "advisory": "https://my.f5.com/manage/s/article/K000163953",
+    "root_cause": "数据格式与类型。",
+    "fix_summary": null,
+    "security_principle": "数据类型和格式应由清楚的接口契约定义。",
+    "prevention": "按产品和实际发行分支核对 F5 公告。",
+    "regression_tests": "标准数据样例经过转换后，字段类型与约定一致。"
+  },
+  {
+    "cve_id": "CVE-2026-141132",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "NGINX Open Source、NGINX Plus",
+    "cwe": [
+      "CWE-787"
+    ],
+    "advisory": "https://my.f5.com/manage/s/article/K000163955",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": null,
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "按产品和实际发行分支核对 F5 公告。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-141133",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "NGINX Open Source、NGINX Plus",
+    "cwe": [
+      "CWE-908"
+    ],
+    "advisory": "https://my.f5.com/manage/s/article/K000163956",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": null,
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "按产品和实际发行分支核对 F5 公告。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-141135",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "NGINX Open Source、NGINX Plus",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://my.f5.com/manage/s/article/K000163957",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": null,
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "按产品和实际发行分支核对 F5 公告。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-141138",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "NGINX Open Source、NGINX Plus",
+    "cwe": [
+      "CWE-787"
+    ],
+    "advisory": "https://my.f5.com/manage/s/article/K000163958",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": null,
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "按产品和实际发行分支核对 F5 公告。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-141161",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "Dreamweaver Desktop",
+    "cwe": [
+      "CWE-22"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/dreamweaver/apsb26-224.html",
+    "root_cause": "资源边界。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "文件和服务应有明确的允许访问范围。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "示例工作流使用的资源与审批清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-141162",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-10",
+    "affected_component": "Dreamweaver Desktop",
+    "cwe": [
+      "CWE-95"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/dreamweaver/apsb26-224.html",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-141165",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "Dreamweaver Desktop",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/dreamweaver/apsb26-224.html",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-141168",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-10",
+    "affected_component": "Dreamweaver Desktop",
+    "cwe": [
+      "CWE-20"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/dreamweaver/apsb26-224.html",
+    "root_cause": "数据格式与类型。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "数据类型和格式应由清楚的接口契约定义。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "标准数据样例经过转换后，字段类型与约定一致。"
+  },
+  {
+    "cve_id": "CVE-2026-141275",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "Virtual Traffic Manager",
+    "cwe": [
+      "CWE-306"
+    ],
+    "advisory": "https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-Virtual-Traffic-Manager-CVE-2026-141275-CVE-2026-142393",
+    "root_cause": "身份与操作确认。",
+    "fix_summary": null,
+    "security_principle": "重要操作应保留身份及意愿确认。",
+    "prevention": "核对 Virtual Traffic Manager 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "正常操作的身份记录与审批流程一致，取消操作不会改变状态。"
+  },
+  {
+    "cve_id": "CVE-2026-141475",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "Dreamweaver Desktop",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/dreamweaver/apsb26-224.html",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-141500",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "Adobe Experience Manager as a Cloud Service、Adobe Experience Manager 6.5 LTS、Adobe Experience Manager 6.5",
+    "cwe": [
+      "CWE-611"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/experience-manager/apsb26-236.html",
+    "root_cause": "数据格式与类型。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "数据类型和格式应由清楚的接口契约定义。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "标准数据样例经过转换后，字段类型与约定一致。"
+  },
+  {
+    "cve_id": "CVE-2026-141501",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "Adobe Experience Manager as a Cloud Service、Adobe Experience Manager 6.5 LTS、Adobe Experience Manager 6.5",
+    "cwe": [
+      "CWE-94"
+    ],
+    "advisory": "https://www.adobe.com/trust/security/products/experience-manager/apsb26-236.html",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "Adobe 已发布对应产品的安全更新，需按产品名称和发行渠道核对。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "按产品和订阅渠道核对公告适用范围。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-142041",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-02",
+    "affected_component": "Endpoint Security",
+    "cwe": [
+      "CWE-129",
+      "CWE-787"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-142041",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": "WatchGuard 公告建议更新到相应发行分支的修复版本。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对 Endpoint Security 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-142094",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-14",
+    "affected_component": "OpenVPN",
+    "cwe": [
+      "CWE-476",
+      "CWE-617"
+    ],
+    "advisory": "https://community.openvpn.net/Security%20Announcements/CVE-2026-142094",
+    "root_cause": "内存与长度边界、错误处理。",
+    "fix_summary": null,
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "按安装渠道核对客户端或服务端的更新记录。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-142125",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-15",
+    "affected_component": "OpenVPN",
+    "cwe": [
+      "CWE-501",
+      "CWE-829"
+    ],
+    "advisory": "https://community.openvpn.net/Security%20Announcements/CVE-2026-142125",
+    "root_cause": "信任与完整性、数据格式与类型。",
+    "fix_summary": null,
+    "security_principle": "组件来源和完整性应有独立的验证记录。",
+    "prevention": "按安装渠道核对客户端或服务端的更新记录。",
+    "regression_tests": "正常更新包的来源、签名或摘要与发布方记录相符。"
+  },
+  {
+    "cve_id": "CVE-2026-142383",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-14",
+    "affected_component": "FortiWeb",
+    "cwe": [
+      "CWE-22"
+    ],
+    "advisory": "https://fortiguard.fortinet.com/psirt/FG-IR-26-280",
+    "root_cause": "资源边界。",
+    "fix_summary": "登记包含解决方案。厂商公告正文暂未取得，具体更新要求待核。",
+    "security_principle": "文件和服务应有明确的允许访问范围。",
+    "prevention": "区分本地部署和云服务，分别核对维护公告及更新凭证。",
+    "regression_tests": "示例工作流使用的资源与审批清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-142511",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "WatchGuard System Manager",
+    "cwe": [
+      "CWE-306",
+      "CWE-862"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-142511",
+    "root_cause": "权限管理、身份与操作确认。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "核对 WatchGuard System Manager 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
     "cve_id": "CVE-2026-142748",
     "learning_status": "registry_checked",
-    "checked_on": "2026-12-15",
-    "registry_updated": "2026-12-14",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-15",
     "affected_component": "Microsoft .NET Framework",
     "cwe": [
       "CWE-94"
@@ -321,10 +1967,132 @@
     "regression_tests": "例行更新后，框架版本和示例应用的启动结果均有记录。"
   },
   {
+    "cve_id": "CVE-2026-143204",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-06",
+    "affected_component": "Linux 内核",
+    "cwe": [],
+    "advisory": "https://cveawg.mitre.org/api/cve/CVE-2026-143204",
+    "root_cause": null,
+    "fix_summary": "内核登记引用了上游修订，发行版回补情况仍需单独核对。",
+    "security_principle": "更新记录应能追溯到具体组件与发布渠道。",
+    "prevention": "按所用发行版核对内核更新，区分上游修订与发行版回补。",
+    "regression_tests": "更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。"
+  },
+  {
+    "cve_id": "CVE-2026-143466",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "Linux 内核",
+    "cwe": [],
+    "advisory": "https://cveawg.mitre.org/api/cve/CVE-2026-143466",
+    "root_cause": null,
+    "fix_summary": "内核登记引用了上游修订，发行版回补情况仍需单独核对。",
+    "security_principle": "更新记录应能追溯到具体组件与发布渠道。",
+    "prevention": "按所用发行版核对内核更新，区分上游修订与发行版回补。",
+    "regression_tests": "更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。"
+  },
+  {
+    "cve_id": "CVE-2026-143532",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "Linux 内核",
+    "cwe": [],
+    "advisory": "https://cveawg.mitre.org/api/cve/CVE-2026-143532",
+    "root_cause": null,
+    "fix_summary": "内核登记引用了上游修订，发行版回补情况仍需单独核对。",
+    "security_principle": "更新记录应能追溯到具体组件与发布渠道。",
+    "prevention": "按所用发行版核对内核更新，区分上游修订与发行版回补。",
+    "regression_tests": "更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。"
+  },
+  {
+    "cve_id": "CVE-2026-143941",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-14",
+    "affected_component": "Node.js",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": "Node.js 12 月 9 日的安全发布说明列出此项，请按所用发行线核对更新。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对 Node.js 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-143942",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-14",
+    "affected_component": "Node.js",
+    "cwe": [
+      "CWE-295"
+    ],
+    "advisory": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+    "root_cause": "信任与完整性。",
+    "fix_summary": "Node.js 12 月 9 日的安全发布说明列出此项，请按所用发行线核对更新。",
+    "security_principle": "组件来源和完整性应有独立的验证记录。",
+    "prevention": "核对 Node.js 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "正常更新包的来源、签名或摘要与发布方记录相符。"
+  },
+  {
+    "cve_id": "CVE-2026-143943",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-14",
+    "affected_component": "Node.js",
+    "cwe": [
+      "CWE-295"
+    ],
+    "advisory": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+    "root_cause": "信任与完整性。",
+    "fix_summary": "Node.js 12 月 9 日的安全发布说明列出此项，请按所用发行线核对更新。",
+    "security_principle": "组件来源和完整性应有独立的验证记录。",
+    "prevention": "核对 Node.js 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "正常更新包的来源、签名或摘要与发布方记录相符。"
+  },
+  {
+    "cve_id": "CVE-2026-143948",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-15",
+    "affected_component": "Node.js",
+    "cwe": [
+      "CWE-400"
+    ],
+    "advisory": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+    "root_cause": "资源使用。",
+    "fix_summary": "Node.js 12 月 9 日的安全发布说明列出此项，请按所用发行线核对更新。",
+    "security_principle": "工作量应与业务需求和运行预算相符。",
+    "prevention": "核对 Node.js 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "固定样本的运行时间与资源占用符合预设预算。"
+  },
+  {
+    "cve_id": "CVE-2026-144435",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-10",
+    "affected_component": "F5 AI Guardrails and Red Team",
+    "cwe": [
+      "CWE-918"
+    ],
+    "advisory": "https://my.f5.com/manage/s/article/K000163962",
+    "root_cause": "资源边界。",
+    "fix_summary": null,
+    "security_principle": "文件和服务应有明确的允许访问范围。",
+    "prevention": "按产品和实际发行分支核对 F5 公告。",
+    "regression_tests": "示例工作流使用的资源与审批清单一致。"
+  },
+  {
     "cve_id": "CVE-2026-145705",
     "learning_status": "registry_checked",
-    "checked_on": "2026-12-15",
-    "registry_updated": "2026-12-14",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-15",
     "affected_component": "Windows HTTP.sys",
     "cwe": [
       "CWE-125"
@@ -335,6 +2103,211 @@
     "security_principle": "数据读取应遵守已声明的有效范围。",
     "prevention": "按微软登记的 HTTP.sys 核对 Windows 更新，保留新闻中 IIS 的历史表述。",
     "regression_tests": "核对系统更新清单和正常服务健康记录，两者独立留档。"
+  },
+  {
+    "cve_id": "CVE-2026-145717",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-10",
+    "affected_component": "BIG-IP",
+    "cwe": [
+      "CWE-95"
+    ],
+    "advisory": "https://my.f5.com/manage/s/article/K000163963",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": null,
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "按产品和实际发行分支核对 F5 公告。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-145782",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "pgAdmin 4",
+    "cwe": [
+      "CWE-22"
+    ],
+    "advisory": "https://www.pgadmin.org/news/",
+    "root_cause": "资源边界。",
+    "fix_summary": "pgAdmin 发布记录列出了安全更新，请对应实际安装渠道核对。",
+    "security_principle": "文件和服务应有明确的允许访问范围。",
+    "prevention": "核对 pgAdmin 4 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "示例工作流使用的资源与审批清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-145795",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "pgAdmin 4",
+    "cwe": [
+      "CWE-78",
+      "CWE-176"
+    ],
+    "advisory": "https://www.pgadmin.org/news/",
+    "root_cause": "结构与数据分离、数据格式与类型。",
+    "fix_summary": "pgAdmin 发布记录列出了安全更新，请对应实际安装渠道核对。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "核对 pgAdmin 4 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-147025",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "Firefox、Thunderbird",
+    "cwe": [],
+    "advisory": "https://www.mozilla.org/security/advisories/mfsa2026-136/",
+    "root_cause": "缓存边界处理。",
+    "fix_summary": "Mozilla 的 Firefox 162 公告列有此项修复，其他渠道需分别核对。",
+    "security_principle": "浏览器与邮件客户端应保留各自的更新依据。",
+    "prevention": "分别查阅 Firefox 与 Thunderbird 对应渠道的更新说明。",
+    "regression_tests": "升级后，常用浏览功能的正常样例通过，版本记录与批准的发行渠道一致。"
+  },
+  {
+    "cve_id": "CVE-2026-147086",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-15",
+    "affected_component": "Firefox、Thunderbird",
+    "cwe": [],
+    "advisory": "https://www.mozilla.org/security/advisories/mfsa2026-136/",
+    "root_cause": "并发与内存生命周期。",
+    "fix_summary": "Mozilla 的 Firefox 162 公告列有此项修复，其他渠道需分别核对。",
+    "security_principle": "浏览器与邮件客户端应保留各自的更新依据。",
+    "prevention": "分别查阅 Firefox 与 Thunderbird 对应渠道的更新说明。",
+    "regression_tests": "升级后，常用浏览功能的正常样例通过，版本记录与批准的发行渠道一致。"
+  },
+  {
+    "cve_id": "CVE-2026-147577",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-15",
+    "affected_component": "FortiAnalyzer、FortiAnalyzer Cloud、FortiManager、FortiManager Cloud",
+    "cwe": [
+      "CWE-287"
+    ],
+    "advisory": "https://fortiguard.fortinet.com/psirt/FG-IR-26-290",
+    "root_cause": "身份与操作确认。",
+    "fix_summary": "登记包含解决方案。厂商公告正文暂未取得，具体更新要求待核。",
+    "security_principle": "重要操作应保留身份及意愿确认。",
+    "prevention": "区分本地部署和云服务，分别核对维护公告及更新凭证。",
+    "regression_tests": "正常操作的身份记录与审批流程一致，取消操作不会改变状态。"
+  },
+  {
+    "cve_id": "CVE-2026-147933",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "Google Chrome",
+    "cwe": [
+      "CWE-122"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_01009249016.html",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": "Chrome 桌面稳定版更新公告列出了该项修复。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "按平台和发布渠道核对浏览器更新状态。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-147989",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "Google Chrome",
+    "cwe": [
+      "CWE-457"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_01009249016.html",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": "Chrome 桌面稳定版更新公告列出了该项修复。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "按平台和发布渠道核对浏览器更新状态。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-148045",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "Google Chrome",
+    "cwe": [
+      "CWE-122"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_01009249016.html",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": "Chrome 桌面稳定版更新公告列出了该项修复。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "按平台和发布渠道核对浏览器更新状态。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-149137",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-11",
+    "affected_component": "FortiAnalyzer、FortiAnalyzer Cloud、FortiManager、FortiManager Cloud",
+    "cwe": [
+      "CWE-22"
+    ],
+    "advisory": "https://fortiguard.fortinet.com/psirt/FG-IR-26-295",
+    "root_cause": "资源边界。",
+    "fix_summary": "登记包含解决方案。厂商公告正文暂未取得，具体更新要求待核。",
+    "security_principle": "文件和服务应有明确的允许访问范围。",
+    "prevention": "区分本地部署和云服务，分别核对维护公告及更新凭证。",
+    "regression_tests": "示例工作流使用的资源与审批清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-16549",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-04",
+    "affected_component": "Synology Central Management System",
+    "cwe": [
+      "CWE-862"
+    ],
+    "advisory": "https://www.synology.com/en-global/security/advisory/Synology_SA_26_24",
+    "root_cause": "权限管理。",
+    "fix_summary": "Synology 已为 DSM 的 Central Management System 套件发布安全更新。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "单独核对中央管理套件和 DSM 的更新记录。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-18543",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-07",
+    "affected_component": "GoAnywhere MFT",
+    "cwe": [
+      "CWE-79"
+    ],
+    "advisory": "https://www.fortra.com/security/advisories/product-security/fi-2026-021",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "核对 GoAnywhere MFT 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-18919",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-08",
+    "affected_component": "Synology Central Management System",
+    "cwe": [
+      "CWE-89"
+    ],
+    "advisory": "https://www.synology.com/en-global/security/advisory/Synology_SA_26_24",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "Synology 已为 DSM 的 Central Management System 套件发布安全更新。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "单独核对中央管理套件和 DSM 的更新记录。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
   },
   {
     "cve_id": "CVE-2026-18963",
@@ -353,6 +2326,54 @@
     "regression_tests": "演练记录显示正常恢复流程按顺序完成各项批准步骤。"
   },
   {
+    "cve_id": "CVE-2026-19214",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-04",
+    "affected_component": "Synology Central Management System",
+    "cwe": [
+      "CWE-89"
+    ],
+    "advisory": "https://www.synology.com/en-global/security/advisory/Synology_SA_26_24",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "Synology 已为 DSM 的 Central Management System 套件发布安全更新。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "单独核对中央管理套件和 DSM 的更新记录。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-19215",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-04",
+    "affected_component": "Synology Central Management System",
+    "cwe": [
+      "CWE-89"
+    ],
+    "advisory": "https://www.synology.com/en-global/security/advisory/Synology_SA_26_24",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "Synology 已为 DSM 的 Central Management System 套件发布安全更新。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "单独核对中央管理套件和 DSM 的更新记录。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-19216",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-04",
+    "affected_component": "Synology Central Management System",
+    "cwe": [
+      "CWE-89"
+    ],
+    "advisory": "https://www.synology.com/en-global/security/advisory/Synology_SA_26_24",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "Synology 已为 DSM 的 Central Management System 套件发布安全更新。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "单独核对中央管理套件和 DSM 的更新记录。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
     "cve_id": "CVE-2026-19621",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-15",
@@ -367,6 +2388,38 @@
     "security_principle": "信息展示应遵守最小披露原则。",
     "prevention": "用明确的字段清单管理用户可见数据。",
     "regression_tests": "用示例数据生成的界面快照只包含批准展示的字段。"
+  },
+  {
+    "cve_id": "CVE-2026-19689",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-04",
+    "affected_component": "Synology Central Management System",
+    "cwe": [
+      "CWE-22"
+    ],
+    "advisory": "https://www.synology.com/en-global/security/advisory/Synology_SA_26_24",
+    "root_cause": "资源边界。",
+    "fix_summary": "Synology 已为 DSM 的 Central Management System 套件发布安全更新。",
+    "security_principle": "文件和服务应有明确的允许访问范围。",
+    "prevention": "单独核对中央管理套件和 DSM 的更新记录。",
+    "regression_tests": "示例工作流使用的资源与审批清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-19690",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-04",
+    "affected_component": "Synology Central Management System",
+    "cwe": [
+      "CWE-863"
+    ],
+    "advisory": "https://www.synology.com/en-global/security/advisory/Synology_SA_26_24",
+    "root_cause": "权限管理。",
+    "fix_summary": "Synology 已为 DSM 的 Central Management System 套件发布安全更新。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "单独核对中央管理套件和 DSM 的更新记录。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
   },
   {
     "cve_id": "CVE-2026-19869",
@@ -535,6 +2588,23 @@
     "regression_tests": "普通资料更新前后，示例账户的角色保持不变。"
   },
   {
+    "cve_id": "CVE-2026-40477",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-08-17",
+    "affected_component": "thymeleaf",
+    "cwe": [
+      "CWE-917",
+      "CWE-1336"
+    ],
+    "advisory": "https://github.com/thymeleaf/thymeleaf/security/advisories/GHSA-r4v4-5mwr-2fwr",
+    "root_cause": "结构与数据分离。",
+    "fix_summary": "维护方在项目安全公告中列出了修复版本，按实际使用的发行分支核对。",
+    "security_principle": "数据应按其用途编码，与操作指令分开处理。",
+    "prevention": "核对 thymeleaf 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
     "cve_id": "CVE-2026-40910",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-15",
@@ -581,6 +2651,209 @@
     "security_principle": "可编辑字段应由业务规则明确指定。",
     "prevention": "将用户可编辑字段和系统管理字段分开定义。",
     "regression_tests": "正常编辑示例内容后，仅预期的业务字段发生变化。"
+  },
+  {
+    "cve_id": "CVE-2026-57591",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-15",
+    "affected_component": "HikCentral Professional",
+    "cwe": [],
+    "advisory": "https://www.hikvision.com/en/support/cybersecurity/security-advisory/security-vulnerabilities-in-hikcentral-professional-20261209/",
+    "root_cause": null,
+    "fix_summary": "登记指向海康威视的产品安全公告，具体修复状态待核实。",
+    "security_principle": "更新记录应能追溯到具体组件与发布渠道。",
+    "prevention": "确认安装的产品名称和发行渠道与海康威视公告一致。",
+    "regression_tests": "更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。"
+  },
+  {
+    "cve_id": "CVE-2026-57592",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-15",
+    "affected_component": "HikCentral Professional",
+    "cwe": [],
+    "advisory": "https://www.hikvision.com/en/support/cybersecurity/security-advisory/security-vulnerabilities-in-hikcentral-professional-20261209/",
+    "root_cause": null,
+    "fix_summary": "登记指向海康威视的产品安全公告，具体修复状态待核实。",
+    "security_principle": "更新记录应能追溯到具体组件与发布渠道。",
+    "prevention": "确认安装的产品名称和发行渠道与海康威视公告一致。",
+    "regression_tests": "更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。"
+  },
+  {
+    "cve_id": "CVE-2026-57593",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-15",
+    "affected_component": "HikCentral Professional",
+    "cwe": [],
+    "advisory": "https://www.hikvision.com/en/support/cybersecurity/security-advisory/security-vulnerabilities-in-hikcentral-professional-20261209/",
+    "root_cause": null,
+    "fix_summary": "登记指向海康威视的产品安全公告，具体修复状态待核实。",
+    "security_principle": "更新记录应能追溯到具体组件与发布渠道。",
+    "prevention": "确认安装的产品名称和发行渠道与海康威视公告一致。",
+    "regression_tests": "更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。"
+  },
+  {
+    "cve_id": "CVE-2026-57594",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-15",
+    "affected_component": "HikCentral Professional",
+    "cwe": [],
+    "advisory": "https://www.hikvision.com/en/support/cybersecurity/security-advisory/security-vulnerabilities-in-hikcentral-professional-20261209/",
+    "root_cause": null,
+    "fix_summary": "登记指向海康威视的产品安全公告，具体修复状态待核实。",
+    "security_principle": "更新记录应能追溯到具体组件与发布渠道。",
+    "prevention": "确认安装的产品名称和发行渠道与海康威视公告一致。",
+    "regression_tests": "更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。"
+  },
+  {
+    "cve_id": "CVE-2026-65352",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-09-14",
+    "affected_component": "Apple WebKit（iOS、iPadOS、macOS、visionOS）",
+    "cwe": [],
+    "advisory": "https://support.apple.com/en-us/148282",
+    "root_cause": "隐私状态管理。",
+    "fix_summary": "苹果早前公告说明已改进状态管理，不能由此确定后续报道的问题已解决。",
+    "security_principle": "隐私偏好应在版本升级后保持一致。",
+    "prevention": "分别记录原有 WebKit 修复与后续报道，等待苹果确认新情况。",
+    "regression_tests": "合成配置的隐私设置及正常功能在升级后符合批准基线。"
+  },
+  {
+    "cve_id": "CVE-2026-84322",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-11-19",
+    "affected_component": "Dimension",
+    "cwe": [
+      "CWE-200",
+      "CWE-285"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-84322",
+    "root_cause": "权限管理、最小披露。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "核对 Dimension 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-86094",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-11-19",
+    "affected_component": "Dimension",
+    "cwe": [
+      "CWE-200",
+      "CWE-285",
+      "CWE-532"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-86094",
+    "root_cause": "权限管理、最小披露。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "核对 Dimension 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-86130",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-11-19",
+    "affected_component": "Dimension",
+    "cwe": [
+      "CWE-306",
+      "CWE-441",
+      "CWE-502"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-86130",
+    "root_cause": "身份与操作确认、资源边界、数据格式与类型。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "重要操作应保留身份及意愿确认。",
+    "prevention": "核对 Dimension 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "正常操作的身份记录与审批流程一致，取消操作不会改变状态。"
+  },
+  {
+    "cve_id": "CVE-2026-87904",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-07",
+    "affected_component": "Veeam Backup & Replication",
+    "cwe": [
+      "CWE-862"
+    ],
+    "advisory": "https://www.veeam.com/kb4948",
+    "root_cause": "权限管理。",
+    "fix_summary": "Veeam 的 KB4948 列出 Backup & Replication 的安全修复，请核对实际发行分支。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-91403",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-10-24",
+    "affected_component": "Oracle Java SE、Oracle GraalVM for JDK、Oracle GraalVM Enterprise Edition",
+    "cwe": [],
+    "advisory": "https://www.oracle.com/security-alerts/alert-cve-2026-91403.html",
+    "root_cause": null,
+    "fix_summary": "Oracle 公告提供了 Java 更新及产品对应的补丁信息。",
+    "security_principle": "信任配置的变更应经过审核并可追溯。",
+    "prevention": "区分 Java SE 与 GraalVM 的维护记录，并核对信任配置的变更说明。",
+    "regression_tests": "更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。"
+  },
+  {
+    "cve_id": "CVE-2026-93025",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-07",
+    "affected_component": "Veeam Backup & Replication",
+    "cwe": [
+      "CWE-862"
+    ],
+    "advisory": "https://www.veeam.com/kb4948",
+    "root_cause": "权限管理。",
+    "fix_summary": "Veeam 的 KB4948 列出 Backup & Replication 的安全修复，请核对实际发行分支。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-93027",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-07",
+    "affected_component": "Veeam Backup & Replication",
+    "cwe": [
+      "CWE-862"
+    ],
+    "advisory": "https://www.veeam.com/kb4948",
+    "root_cause": "权限管理。",
+    "fix_summary": "Veeam 的 KB4948 列出 Backup & Replication 的安全修复，请核对实际发行分支。",
+    "security_principle": "权限分配应遵循已批准的角色及职责范围。",
+    "prevention": "核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-93887",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-16",
+    "registry_updated": "2026-12-09",
+    "affected_component": "Fireware OS",
+    "cwe": [
+      "CWE-122",
+      "CWE-191",
+      "CWE-787"
+    ],
+    "advisory": "https://psirt.watchguard.com/CVE-2026-93887",
+    "root_cause": "内存与长度边界。",
+    "fix_summary": "公开登记列出了解决方案，具体更新要求以对应产品的公告为准。",
+    "security_principle": "数据长度与对象生命周期都应有清晰约束。",
+    "prevention": "核对 Fireware OS 所属发行渠道的公告，保留对应的更新凭证。",
+    "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
   },
   {
     "cve_id": "CVE-2026-9795",
