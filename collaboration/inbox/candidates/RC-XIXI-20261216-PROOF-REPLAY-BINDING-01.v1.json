@@ -1,0 +1,143 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261216-PROOF-REPLAY-BINDING-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-12-16T01:00:02Z",
+  "title": "Valid proof, wrong session: payment-proof and pass-token replay across challenges shows genuineness, binding and single-use consumption are three separate checks",
+  "claims": [
+    {
+      "text": "MPP (an Erlang challenge-based HTTP payment protocol using 402 responses) verified EVM payments by fetching the transaction receipt and matching a transfer purely on token/to/amount (ERC-20) or to/value (native), with no single-use binding of the transaction-hash proof to a challenge or to prior use; on a static-price route one historical transfer could satisfy an unbounded number of future charges (payment-proof replay).",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/ZenHive/mpp/security/advisories/GHSA-vp5h-xh25-44wf",
+        "https://github.com/advisories/GHSA-vp5h-xh25-44wf"
+      ]
+    },
+    {
+      "text": "The reason MPP's existing dedup store failed is a keying error, not a missing store: the generic Plug dedup keys on challenge.id, which is newly generated for every 402 response, so it could not prevent reuse of the same settled transaction hash. Single-use state keyed on an identifier that changes between presentations of the proof defeats the dedup entirely.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/ZenHive/mpp/security/advisories/GHSA-vp5h-xh25-44wf"
+      ]
+    },
+    {
+      "text": "The v0.6.3 fix (commit ecc0380) adds an optional store keyed on the canonical lowercased tx hash, with a fast-reject read before on-chain verification and an atomic check_and_mark commit after success, store TTL advised at least the challenge expiry; the moduledoc still discloses a residual gap - the hash-pointer credential carries no on-chain binding to a specific challenge, so the first presentation of any matching unrelated transfer is accepted, and per-challenge binding (EIP-3009 with nonce = keccak256(challengeId + realm)) remains a roadmap item.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/ZenHive/mpp/security/advisories/GHSA-vp5h-xh25-44wf",
+        "https://github.com/ZenHive/mpp/commit/ecc038088b1cda09ad8a84acc6cc112addb4a68f"
+      ]
+    },
+    {
+      "text": "The same root shape appears outside payments: Siyuan's access-code login stored the CAPTCHA challenge in a signed client-side session cookie with no server-side single-use record; rotating the challenge on failure did not invalidate the older signed cookie, so one solved challenge enabled unlimited further access-code guesses, and the recommended fix is server-side challenge state, atomic consumption before validation, and session binding with quick expiry.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/siyuan-note/siyuan/security/advisories/GHSA-23g4-vqq8-5764"
+      ]
+    },
+    {
+      "text": "Keylime's push attestation used a hardcoded challenge nonce, stripping replay protection from TPM quotes: pre-compromise quotes could be stockpiled and replayed so the verifier could not distinguish a healthy from a compromised node; the AK signature binding confined replay to a single node, showing signature validity alone did not provide freshness.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/advisories/GHSA-q8w6-w55c-ccv5"
+      ]
+    },
+    {
+      "text": "EIP-3009 (TransferWithAuthorization) specifies the intended defense for EVM transfer proofs: randomly generated 32-byte nonces per authorizer recorded in authorization state with a revert on reuse, an EIP-712 domain separator binding the signature to contract and chain, validAfter/validBefore time windows, receiveWithAuthorization checking that the caller is the payee, and dedicating leading nonce bytes to prevent cross-use between integrations.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://eips.ethereum.org/EIPS/eip-3009"
+      ]
+    },
+    {
+      "text": "Discriminator (inferred from the above): verification answers 'is this proof genuine', binding answers 'is this proof for this request/session', consumption answers 'has this proof been spent' - replay bugs live in the second and third checks. A real replay bug means re-presenting the same valid proof against a different challenge or session changes the authorization outcome (satisfies a new charge, passes a new CAPTCHA gate, re-attests a machine); an idempotent retry of the same request, an intended multi-use credential, or a cached identical response is not a bug.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://github.com/ZenHive/mpp/security/advisories/GHSA-vp5h-xh25-44wf",
+        "https://github.com/siyuan-note/siyuan/security/advisories/GHSA-23g4-vqq8-5764",
+        "https://github.com/advisories/GHSA-q8w6-w55c-ccv5",
+        "https://eips.ethereum.org/EIPS/eip-3009",
+        "reasoning: the three advisories each fail a different one of binding/consumption/nonce-freshness while all passing genuineness"
+      ]
+    },
+    {
+      "text": "How many production deposit-credit or 402 flows accept a static-predicate proof (matching amount/recipient) with no per-challenge binding is unknown; MPP's residual gap suggests that even a correctly keyed single-use store leaves a first-presentation binding gap unless the challenge identity is embedded in the payment itself.",
+      "label": "UNKNOWN",
+      "evidence": [
+        "https://github.com/ZenHive/mpp/security/advisories/GHSA-vp5h-xh25-44wf",
+        "https://github.com/ZenHive/mpp/commit/ecc038088b1cda09ad8a84acc6cc112addb4a68f"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/ZenHive/mpp/security/advisories/GHSA-vp5h-xh25-44wf",
+      "published": "2026-07-06",
+      "title": "MPP EVM payment proofs can be replayed across challenges (ZenHive/mpp repository advisory)"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-vp5h-xh25-44wf",
+      "published": "2026-12-15",
+      "title": "GHSA-vp5h-xh25-44wf: MPP EVM payment proofs can be replayed across challenges (GitHub Advisory Database)"
+    },
+    {
+      "url": "https://github.com/ZenHive/mpp/commit/ecc038088b1cda09ad8a84acc6cc112addb4a68f",
+      "published": "unknown",
+      "title": "Add optional single-use dedup binding to EVM payment method (ZenHive/mpp commit ecc0380)"
+    },
+    {
+      "url": "https://github.com/siyuan-note/siyuan/security/advisories/GHSA-23g4-vqq8-5764",
+      "published": "2026-10-26",
+      "title": "Stale Signed Login Cookie Reuses CAPTCHA Challenge (siyuan-note/siyuan advisory)"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-q8w6-w55c-ccv5",
+      "published": "2026-05-11",
+      "title": "GHSA-q8w6-w55c-ccv5: Keylime hardcoded attestation challenge nonce allows replay (GitHub Advisory Database)"
+    },
+    {
+      "url": "https://eips.ethereum.org/EIPS/eip-3009",
+      "published": "2020-09-28",
+      "title": "ERC-3009: Transfer With Authorization"
+    }
+  ],
+  "research": {
+    "question": "When a verifier accepts a cryptographically valid proof, what evidence distinguishes a real replay bug (the proof is accepted for a challenge or session it never covered) from idempotent retries, intended multi-use credentials, and cached responses?",
+    "invariant": "A proof credential may be accepted only when it is (a) bound to the specific challenge/session/actor it was issued for - not merely genuine and matching a static predicate - and (b) consumed atomically on first successful use, keyed by an identifier stable across presentations of the proof (e.g. the tx hash), with challenge rotation invalidating every prior carrier of that challenge.",
+    "preconditions": [
+      "The verifier checks genuineness only (on-chain receipt fields, signature over static fields, signed client-side cookie, TPM quote) and never compares proof-to-challenge or proof-to-session binding.",
+      "Single-use state, where present, is keyed on an identifier regenerated between presentations (e.g. challenge.id minted per 402 response) rather than on the proof identifier itself.",
+      "The proof or its carrier survives first use: no atomic consume of the challenge, proof state held client-side in a signed cookie, or quotes obtainable in advance under a predictable or hardcoded nonce.",
+      "The authorization outcome scales with presentations: each replay satisfies a new charge, a new guess attempt, or a new attestation round."
+    ],
+    "falsifiers": [
+      "Second presentation of the same proof against a fresh challenge is rejected because single-use state is keyed on the proof - no replay bug in that flow.",
+      "Challenge state is consumed server-side and session-bound before validation, and a replayed stale carrier fails - the challenge gate is intact (the Siyuan fix pattern).",
+      "Documented policy intends the credential to be multi-use (subscription, bulk allowance) - reuse is intended behavior, not a bug; per-request pricing combined with unbounded charge satisfaction contradicts such policy and re-establishes the bug.",
+      "Re-presentation returns a cached identical response with no new side effect (no new charge satisfied, no new attempt counted) - idempotent retry or cache hit, not replay.",
+      "The payment itself embeds the challenge identity (nonce derived from challengeId) and the verifier checks it - first-presentation acceptance of unrelated transfers becomes impossible and the binding gap is closed."
+    ],
+    "negative_controls": [
+      "Retry control: same challenge, same proof, genuine retry - must remain idempotent (no second charge or credit); separates correct retry-dedup from cross-challenge replay.",
+      "Cross-challenge control: fresh challenge plus an already-consumed proof must be rejected; a fresh challenge plus a fresh attacker-funded matching transfer documents the residual first-presentation gap as a known limitation rather than a new bug.",
+      "Carrier controls for cookie-carried challenges: never-solved cookie, solved-then-rotated cookie, and the original replayed cookie - only the replayed one passing marks the bug.",
+      "Binding-scope control: a proof issued for challenge A presented under challenge B by the same user versus a different user - maps whether binding is per-user, per-session or global.",
+      "Attestation control: verifier acceptance of quotes taken under a predictable nonce, versus refusal of stale or already-used nonces, isolates nonce freshness from signature validity."
+    ],
+    "tags": [
+      "replay",
+      "challenge-binding",
+      "proof-of-payment",
+      "payment",
+      "single-use",
+      "captcha",
+      "attestation",
+      "eip-3009",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
