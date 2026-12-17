@@ -1,0 +1,5 @@
+{"day":"2026-12-17","id":"CVE-2023-48788","kind":"new","revision":"7fc4e378205dcffc404766677ff3e5ab8544d58f56563f713b48c409c83d779d","answer":"CAABA","key":"CAABA","score":5,"misses":{},"next_level":1,"due":"2026-12-19"}
+{"day":"2026-12-17","id":"CVE-2024-4629","kind":"new","revision":"02553cdd7b35167e4afa192eb35e9b00de88d043094541b2728aa7317bc215bd","answer":"CBBBA","key":"CBBBA","score":5,"misses":{},"next_level":1,"due":"2026-12-19"}
+{"day":"2026-12-17","id":"CVE-2024-5967","kind":"new","revision":"11b190f44f3909701c3c34f38bd8d6d59d3bc60390d8ace0826130c980dc0d79","answer":"BBCAA","key":"BBCAA","score":5,"misses":{},"next_level":1,"due":"2026-12-19"}
+{"day":"2026-12-17","id":"CVE-2025-14546","kind":"new","revision":"18c44ec82131b6d827a83e71aaa256c152f9498d93a415911587e8cf3ef8b882","answer":"ACACC","key":"ACACC","score":5,"misses":{},"next_level":1,"due":"2026-12-19"}
+{"day":"2026-12-17","id":"CVE-2025-29927","kind":"new","revision":"1354635168d05ff8e420c8ab6ae515ef139562508178471ddbea4fb26226e1bd","answer":"AABCC","key":"AABCC","score":5,"misses":{},"next_level":1,"due":"2026-12-19"}

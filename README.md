@@ -35,6 +35,22 @@ When records change, it updates the index and handbook and pushes the reviewed f
 `main`. The cross-branch citation snapshot is dated separately. See the
 [update instructions](knowledge/README.md#updates) for local checks.
 
+### 每日学习与复习
+
+[今日队列与成绩](knowledge/study/README.md) · [错题记录](knowledge/study/MISTAKES.md) · [评分与复习规则](knowledge/README.md#daily-study)
+
+吉隆坡时间每天 **09:00** 更新公开资料，**10:00** 由独立的本机 Codex 定时任务学习与复习。即使当天没有新闻，复习仍按计划进行。
+
+| 模块 | 每天做什么 |
+|---|---|
+| Learning Queue | 最多 5 张新卡或改版卡，另加最多 30 张到期卡。未核对登记的卡片暂缓。 |
+| Agent Examiner | Agent 先作答，独立的 Python 评分程序按卡片内容核对每张 5 道选择题。 |
+| Mistake Memory | 记录错选内容和更正依据，次日重考。复习通过后保留更正历史。 |
+
+按计划通过的卡片在第 3、7、14、30 天复习，之后每隔 30 天复习。
+成绩反映对卡片内容的识别能力。首次阅读后的得分和隔日复习结果分别记录。
+定时任务绑定当前设备，克隆仓库只会取得脚本与学习记录。
+
 ## Current state
 
 As of 2026-10-30 the main research engine supports:
