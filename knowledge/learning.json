@@ -1,5 +1,19 @@
 [
   {
+    "cve_id": "CVE-2023-34939",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2024-12-06",
+    "affected_component": "ONLYOFFICE Community Server",
+    "cwe": [],
+    "advisory": "https://github.com/ONLYOFFICE/CommunityServer/blob/master/CHANGELOG.md#version-1252",
+    "root_cause": null,
+    "fix_summary": "登记引用 Community Server 的历史变更记录，当前部署情况未知。",
+    "security_principle": "组件历史与套件版本应分开维护。",
+    "prevention": "依据组件变更日志核对历史维护状态。",
+    "regression_tests": "历史更新记录具有独立的组件名、版本和出处。"
+  },
+  {
     "cve_id": "CVE-2023-48788",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-15",
@@ -14,6 +28,22 @@
     "security_principle": "数据库操作应将指令和数据分开。",
     "prevention": "将服务端管理组件单独纳入更新清单。",
     "regression_tests": "更新后，标准报表仍能正确显示带标点的样例名称。"
+  },
+  {
+    "cve_id": "CVE-2024-0646",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-11-26",
+    "affected_component": "Linux 内核（Red Hat Enterprise Linux）",
+    "cwe": [
+      "CWE-787"
+    ],
+    "advisory": "https://access.redhat.com/security/cve/CVE-2024-0646",
+    "root_cause": "内存写入边界管理。",
+    "fix_summary": "Red Hat 为旧问题提供单独的安全勘误。",
+    "security_principle": "每项变更只引用适用的发行版与公告。",
+    "prevention": "保留原补丁记录，另行记录后续更新的依据。",
+    "regression_tests": "历史维护单与当前维护单各自对应正确的公告和版本。"
   },
   {
     "cve_id": "CVE-2024-4629",
@@ -112,6 +142,22 @@
     "regression_tests": "维护记录中每个产品都有独立版本凭证和健康检查结果。"
   },
   {
+    "cve_id": "CVE-2025-42884",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-11-21",
+    "affected_component": "SAP NetWeaver Enterprise Portal",
+    "cwe": [
+      "CWE-943"
+    ],
+    "advisory": "https://support.sap.com/en/my-support/knowledge-base/security-notes-news/bulletin-2025.html",
+    "root_cause": "查询表达式与数据的边界。",
+    "fix_summary": "SAP 2025 年补丁公告列有安全说明 3660969。",
+    "security_principle": "不同产品的维护状态应分别确认。",
+    "prevention": "将门户组件的更新凭证单独归档。",
+    "regression_tests": "门户应用版本与对应维护记录一致，标准页面正常显示。"
+  },
+  {
     "cve_id": "CVE-2025-65107",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-15",
@@ -176,6 +222,39 @@
     "security_principle": "文件和服务应有明确的允许访问范围。",
     "prevention": "核对 Fireware OS 所属发行渠道的公告，保留对应的更新凭证。",
     "regression_tests": "示例工作流使用的资源与审批清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-105133",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-10-26",
+    "affected_component": "AhsayCBS",
+    "cwe": [
+      "CWE-287"
+    ],
+    "advisory": "https://www.ahsay.com/en/company/announcements/patch-cve-105133-105134-update",
+    "root_cause": "身份验证约束不足。",
+    "fix_summary": "Ahsay 说明早期补丁未完全解决问题，已按产品分支发布后续更新。",
+    "security_principle": "备份管理服务应保留一致的身份策略。",
+    "prevention": "复核厂商更新公告的修订日期，保留后续更新的安装凭证。",
+    "regression_tests": "更新后的例行管理登录记录与账户基线相符。"
+  },
+  {
+    "cve_id": "CVE-2026-105134",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-10-26",
+    "affected_component": "AhsayCBS",
+    "cwe": [
+      "CWE-78",
+      "CWE-77"
+    ],
+    "advisory": "https://www.ahsay.com/en/company/announcements/patch-cve-105133-105134-update",
+    "root_cause": "业务数据与系统操作的边界处理。",
+    "fix_summary": "Ahsay 说明早期补丁未完全解决问题，已按产品分支发布后续更新。",
+    "security_principle": "备份任务参数和管理操作应分别定义。",
+    "prevention": "复核厂商更新公告的修订日期，保留后续更新的安装凭证。",
+    "regression_tests": "更新后，已批准的样例备份和恢复任务按预期完成。"
   },
   {
     "cve_id": "CVE-2026-105479",
@@ -385,6 +464,22 @@
     "security_principle": "签名验证应使用明确的信任配置。",
     "prevention": "维护批准使用的签名方案和更新责任人。",
     "regression_tests": "在离线测试中核对官方示例的签名验证结果。"
+  },
+  {
+    "cve_id": "CVE-2026-120017",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-12-16",
+    "affected_component": "SAP NetWeaver AS ABAP 与 ABAP Platform",
+    "cwe": [
+      "CWE-347"
+    ],
+    "advisory": "https://support.sap.com/en/my-support/knowledge-base/security-notes-news/november-2026.html",
+    "root_cause": "身份信息的数字签名校验不足。",
+    "fix_summary": "SAP 在 2026 年 11 月的安全补丁公告中列出了说明 3849308。",
+    "security_principle": "身份服务应使用已批准的信任配置。",
+    "prevention": "核对 SAP 组件的更新记录及信任配置变更审批。",
+    "regression_tests": "正常单点登录流程与既定角色分配规则一致。"
   },
   {
     "cve_id": "CVE-2026-120161",
@@ -631,6 +726,38 @@
     "regression_tests": "正常更新包的来源、签名或摘要与发布方记录相符。"
   },
   {
+    "cve_id": "CVE-2026-123890",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-11-21",
+    "affected_component": "VMware vCenter",
+    "cwe": [
+      "CWE-288"
+    ],
+    "advisory": "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39495",
+    "root_cause": "不同身份验证流程的约束不一致。",
+    "fix_summary": "Broadcom 的 VMSA-2026-0009 单独提供此项的更新依据。",
+    "security_principle": "同一身份应在不同服务中遵循统一策略。",
+    "prevention": "按照原始公告保留历史维护凭证。",
+    "regression_tests": "历次公告编号和版本在维护记录中可以独立追溯。"
+  },
+  {
+    "cve_id": "CVE-2026-123903",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-12-16",
+    "affected_component": "VMware vCenter Server",
+    "cwe": [
+      "CWE-287"
+    ],
+    "advisory": "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39626",
+    "root_cause": "身份验证不充分。",
+    "fix_summary": "Broadcom 提供了各产品系列的修复版本对应表。",
+    "security_principle": "维护时应保持目录中的身份归属清晰。",
+    "prevention": "按产品清单核对更新与目录服务的维护记录。",
+    "regression_tests": "例行登录和角色映射与审批记录一致。"
+  },
+  {
     "cve_id": "CVE-2026-124024",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -807,6 +934,34 @@
     "regression_tests": "正常操作的身份记录与审批流程一致，取消操作不会改变状态。"
   },
   {
+    "cve_id": "CVE-2026-127506",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-12-15",
+    "affected_component": "Oracle Text",
+    "cwe": [],
+    "advisory": "https://www.oracle.com/security-alerts/cspudec2026.html",
+    "root_cause": null,
+    "fix_summary": "Oracle 的 12 月公告将其单列为 Oracle Text 的更新项。",
+    "security_principle": "同批发布的更新可能对应不同组件。",
+    "prevention": "分别记录数据库服务器与文本组件的维护状态。",
+    "regression_tests": "正常的示例文本检索结果与升级前的预期一致。"
+  },
+  {
+    "cve_id": "CVE-2026-127507",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-12-16",
+    "affected_component": "Oracle Database Server",
+    "cwe": [],
+    "advisory": "https://www.oracle.com/security-alerts/cspudec2026.html",
+    "root_cause": null,
+    "fix_summary": "Oracle 2026 年 12 月安全更新列出该编号。",
+    "security_principle": "数据库版本和已应用的维护包需要分别登记。",
+    "prevention": "按产品发行线核对维护包及安装记录。",
+    "regression_tests": "数据库更新清单与批准的维护计划一致，例行业务查询结果正常。"
+  },
+  {
     "cve_id": "CVE-2026-129093",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -909,6 +1064,86 @@
     "security_principle": "数据类型和格式应由清楚的接口契约定义。",
     "prevention": "按产品和订阅渠道核对公告适用范围。",
     "regression_tests": "标准数据样例经过转换后，字段类型与约定一致。"
+  },
+  {
+    "cve_id": "CVE-2026-131524",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-12-16",
+    "affected_component": "Cisco Secure Firewall ASA / FTD",
+    "cwe": [
+      "CWE-122"
+    ],
+    "advisory": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV",
+    "root_cause": "内存容量管理。",
+    "fix_summary": "Cisco 已发布适用软件更新，公告列出对应版本。",
+    "security_principle": "同产品的不同安全公告应分别跟踪。",
+    "prevention": "按产品分支记录本次维护依据与升级凭证。",
+    "regression_tests": "设备软件版本与适用分支的维护要求一致，常规连接状态正常。"
+  },
+  {
+    "cve_id": "CVE-2026-131525",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-12-16",
+    "affected_component": "Cisco Secure Firewall ASA / FTD",
+    "cwe": [
+      "CWE-1259"
+    ],
+    "advisory": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x",
+    "root_cause": "身份令牌分配约束不足。",
+    "fix_summary": "Cisco 将此项列在同批四项问题的修复公告中。",
+    "security_principle": "身份信息应与已完成的认证结果一致。",
+    "prevention": "维护时保留身份策略与版本基线。",
+    "regression_tests": "标准登录流程的状态与审计结果一致。"
+  },
+  {
+    "cve_id": "CVE-2026-131526",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-12-16",
+    "affected_component": "Cisco Secure Firewall ASA / FTD",
+    "cwe": [
+      "CWE-1294"
+    ],
+    "advisory": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x",
+    "root_cause": "安全标识符管理。",
+    "fix_summary": "Cisco 将此项列在同批四项问题的修复公告中。",
+    "security_principle": "身份标识应有明确的生命周期。",
+    "prevention": "核对配置迁移清单中的身份策略。",
+    "regression_tests": "维护前后合成账户的身份和角色对应关系保持一致。"
+  },
+  {
+    "cve_id": "CVE-2026-131527",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-12-16",
+    "affected_component": "Cisco Secure Firewall ASA / FTD",
+    "cwe": [
+      "CWE-1294"
+    ],
+    "advisory": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x",
+    "root_cause": "安全标识符管理。",
+    "fix_summary": "Cisco 将此项列在同批四项问题的修复公告中。",
+    "security_principle": "每个身份标识需有可追溯的归属。",
+    "prevention": "将升级后的身份配置与审核记录对照。",
+    "regression_tests": "例行登录记录中的身份归属与样例账户一致。"
+  },
+  {
+    "cve_id": "CVE-2026-131529",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-12-16",
+    "affected_component": "Cisco Secure Firewall ASA / FTD",
+    "cwe": [
+      "CWE-187"
+    ],
+    "advisory": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x",
+    "root_cause": "字符串比较规则不完整。",
+    "fix_summary": "Cisco 将此项列在同批四项问题的修复公告中。",
+    "security_principle": "标识符应按规定的完整格式处理。",
+    "prevention": "统一配置规范与界面中的标识符格式。",
+    "regression_tests": "标准配置样例导入、导出后仍保留完整标识。"
   },
   {
     "cve_id": "CVE-2026-131530",
@@ -1901,6 +2136,23 @@
     "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
   },
   {
+    "cve_id": "CVE-2026-142119",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-12-16",
+    "affected_component": "ONLYOFFICE Workspace",
+    "cwe": [
+      "CWE-345",
+      "CWE-502"
+    ],
+    "advisory": "https://www.onlyoffice.com/blog/2026/11/onlyoffice-workspace-12-9",
+    "root_cause": "数据真实性与格式校验。",
+    "fix_summary": "公开登记列出解决方案并指向 ONLYOFFICE Workspace 12.9 的发行说明。",
+    "security_principle": "业务数据在处理前需确认来源和格式。",
+    "prevention": "核对安装渠道与套件版本，保留配置变更记录。",
+    "regression_tests": "标准示例文档的打开、编辑和保存结果符合基线。"
+  },
+  {
     "cve_id": "CVE-2026-142125",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -2154,6 +2406,20 @@
     "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
   },
   {
+    "cve_id": "CVE-2026-145930",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Linux 内核",
+    "cwe": [],
+    "advisory": "https://cveawg.mitre.org/api/cve/CVE-2026-145930",
+    "root_cause": null,
+    "fix_summary": "Linux 公开登记列出多个稳定分支的修订记录。",
+    "security_principle": "上游修订和发行版交付分别记录。",
+    "prevention": "按所用发行版核对更新来源，记录安装版本与实际运行版本。",
+    "regression_tests": "维护后，运行内核版本与维护单一致，常用服务健康记录完整。"
+  },
+  {
     "cve_id": "CVE-2026-147025",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -2260,6 +2526,22 @@
     "security_principle": "文件和服务应有明确的允许访问范围。",
     "prevention": "区分本地部署和云服务，分别核对维护公告及更新凭证。",
     "regression_tests": "示例工作流使用的资源与审批清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-151084",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-17",
+    "registry_updated": "2026-12-16",
+    "affected_component": "GitLab CE/EE 与 Image::ExifTool",
+    "cwe": [
+      "CWE-95"
+    ],
+    "advisory": "https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-6-4-released/",
+    "root_cause": "数据与动态表达式的处理边界。",
+    "fix_summary": "GitLab 补丁公告同时说明了打包版本与自行编译安装的更新要求。",
+    "security_principle": "主应用和独立安装的依赖都应有版本记录。",
+    "prevention": "分别记录 GitLab 与实际使用的 ExifTool 的更新状态。",
+    "regression_tests": "维护后，示例图片的正常上传与元数据展示符合基线。"
   },
   {
     "cve_id": "CVE-2026-16549",

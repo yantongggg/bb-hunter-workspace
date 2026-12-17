@@ -2,11 +2,23 @@
 
 [返回统一索引](INDEX.md) · [阅读和维护规则](README.md#learning)
 
-共 **180** 个编号，**179** 个已核对公开登记，**1** 个待核对。
+共 **198** 个编号，**197** 个已核对公开登记，**1** 个待核对。
 
 每张卡先列出登记信息，再给出维护建议。组件名是简写，适用范围和更新要求以对应公告为准。登记分类不能证明具体代码根因，回归标准也不代表已经执行过测试。
 
 阅读后请用自己的话说明一条有出处的事实、一条维护建议和一个仍需核实的问题。新闻中的历史背景与当前公告分开处理。
+
+## CVE-2026-151084
+
+**GitLab CE/EE 与 Image::ExifTool** · CWE-95 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-151084) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-151084.json) · [公告](https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-6-4-released/)
+
+登记更新于 2026-12-16，核对于 2026-12-17。
+
+- **原因分类**　数据与动态表达式的处理边界。
+- **更新依据**　GitLab 补丁公告同时说明了打包版本与自行编译安装的更新要求。
+- **设计原则**　主应用和独立安装的依赖都应有版本记录。
+- **维护建议**　分别记录 GitLab 与实际使用的 ExifTool 的更新状态。
+- **验收标准**　维护后，示例图片的正常上传与元数据展示符合基线。
 
 ## CVE-2026-149137
 
@@ -91,6 +103,18 @@
 - **设计原则**　浏览器与邮件客户端应保留各自的更新依据。
 - **维护建议**　分别查阅 Firefox 与 Thunderbird 对应渠道的更新说明。
 - **验收标准**　升级后，常用浏览功能的正常样例通过，版本记录与批准的发行渠道一致。
+
+## CVE-2026-145930
+
+**Linux 内核** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-145930) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-145930.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2026-145930)
+
+登记更新于 2026-12-17，核对于 2026-12-17。
+
+- **原因分类**　未确认，见登记分类。
+- **更新依据**　Linux 公开登记列出多个稳定分支的修订记录。
+- **设计原则**　上游修订和发行版交付分别记录。
+- **维护建议**　按所用发行版核对更新来源，记录安装版本与实际运行版本。
+- **验收标准**　维护后，运行内核版本与维护单一致，常用服务健康记录完整。
 
 ## CVE-2026-145795
 
@@ -283,6 +307,18 @@
 - **设计原则**　组件来源和完整性应有独立的验证记录。
 - **维护建议**　按安装渠道核对客户端或服务端的更新记录。
 - **验收标准**　正常更新包的来源、签名或摘要与发布方记录相符。
+
+## CVE-2026-142119
+
+**ONLYOFFICE Workspace** · CWE-345、CWE-502 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-142119) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-142119.json) · [公告](https://www.onlyoffice.com/blog/2026/11/onlyoffice-workspace-12-9)
+
+登记更新于 2026-12-16，核对于 2026-12-17。
+
+- **原因分类**　数据真实性与格式校验。
+- **更新依据**　公开登记列出解决方案并指向 ONLYOFFICE Workspace 12.9 的发行说明。
+- **设计原则**　业务数据在处理前需确认来源和格式。
+- **维护建议**　核对安装渠道与套件版本，保留配置变更记录。
+- **验收标准**　标准示例文档的打开、编辑和保存结果符合基线。
 
 ## CVE-2026-142094
 
@@ -992,6 +1028,66 @@
 - **维护建议**　核对 Cisco Secure Email 所属发行渠道的公告，保留对应的更新凭证。
 - **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
 
+## CVE-2026-131529
+
+**Cisco Secure Firewall ASA / FTD** · CWE-187 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-131529) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-131529.json) · [公告](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x)
+
+登记更新于 2026-12-16，核对于 2026-12-17。
+
+- **原因分类**　字符串比较规则不完整。
+- **更新依据**　Cisco 将此项列在同批四项问题的修复公告中。
+- **设计原则**　标识符应按规定的完整格式处理。
+- **维护建议**　统一配置规范与界面中的标识符格式。
+- **验收标准**　标准配置样例导入、导出后仍保留完整标识。
+
+## CVE-2026-131527
+
+**Cisco Secure Firewall ASA / FTD** · CWE-1294 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-131527) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-131527.json) · [公告](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x)
+
+登记更新于 2026-12-16，核对于 2026-12-17。
+
+- **原因分类**　安全标识符管理。
+- **更新依据**　Cisco 将此项列在同批四项问题的修复公告中。
+- **设计原则**　每个身份标识需有可追溯的归属。
+- **维护建议**　将升级后的身份配置与审核记录对照。
+- **验收标准**　例行登录记录中的身份归属与样例账户一致。
+
+## CVE-2026-131526
+
+**Cisco Secure Firewall ASA / FTD** · CWE-1294 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-131526) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-131526.json) · [公告](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x)
+
+登记更新于 2026-12-16，核对于 2026-12-17。
+
+- **原因分类**　安全标识符管理。
+- **更新依据**　Cisco 将此项列在同批四项问题的修复公告中。
+- **设计原则**　身份标识应有明确的生命周期。
+- **维护建议**　核对配置迁移清单中的身份策略。
+- **验收标准**　维护前后合成账户的身份和角色对应关系保持一致。
+
+## CVE-2026-131525
+
+**Cisco Secure Firewall ASA / FTD** · CWE-1259 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-131525) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-131525.json) · [公告](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x)
+
+登记更新于 2026-12-16，核对于 2026-12-17。
+
+- **原因分类**　身份令牌分配约束不足。
+- **更新依据**　Cisco 将此项列在同批四项问题的修复公告中。
+- **设计原则**　身份信息应与已完成的认证结果一致。
+- **维护建议**　维护时保留身份策略与版本基线。
+- **验收标准**　标准登录流程的状态与审计结果一致。
+
+## CVE-2026-131524
+
+**Cisco Secure Firewall ASA / FTD** · CWE-122 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-131524) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-131524.json) · [公告](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV)
+
+登记更新于 2026-12-16，核对于 2026-12-17。
+
+- **原因分类**　内存容量管理。
+- **更新依据**　Cisco 已发布适用软件更新，公告列出对应版本。
+- **设计原则**　同产品的不同安全公告应分别跟踪。
+- **维护建议**　按产品分支记录本次维护依据与升级凭证。
+- **验收标准**　设备软件版本与适用分支的维护要求一致，常规连接状态正常。
+
 ## CVE-2026-130526
 
 **ColdFusion 2025、ColdFusion 2023** · CWE-611 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-130526) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-130526.json) · [公告](https://www.adobe.com/trust/security/products/coldfusion/apsb26-192.html)
@@ -1063,6 +1159,30 @@
 - **设计原则**　重要操作应保留身份及意愿确认。
 - **维护建议**　核对 WatchGuard System Manager 所属发行渠道的公告，保留对应的更新凭证。
 - **验收标准**　正常操作的身份记录与审批流程一致，取消操作不会改变状态。
+
+## CVE-2026-127507
+
+**Oracle Database Server** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-127507) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-127507.json) · [公告](https://www.oracle.com/security-alerts/cspudec2026.html)
+
+登记更新于 2026-12-16，核对于 2026-12-17。
+
+- **原因分类**　未确认，见登记分类。
+- **更新依据**　Oracle 2026 年 12 月安全更新列出该编号。
+- **设计原则**　数据库版本和已应用的维护包需要分别登记。
+- **维护建议**　按产品发行线核对维护包及安装记录。
+- **验收标准**　数据库更新清单与批准的维护计划一致，例行业务查询结果正常。
+
+## CVE-2026-127506
+
+**Oracle Text** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-127506) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-127506.json) · [公告](https://www.oracle.com/security-alerts/cspudec2026.html)
+
+登记更新于 2026-12-15，核对于 2026-12-17。
+
+- **原因分类**　未确认，见登记分类。
+- **更新依据**　Oracle 的 12 月公告将其单列为 Oracle Text 的更新项。
+- **设计原则**　同批发布的更新可能对应不同组件。
+- **维护建议**　分别记录数据库服务器与文本组件的维护状态。
+- **验收标准**　正常的示例文本检索结果与升级前的预期一致。
 
 ## CVE-2026-127033
 
@@ -1195,6 +1315,30 @@
 - **设计原则**　数据长度与对象生命周期都应有清晰约束。
 - **维护建议**　核对操作系统维护方的回补说明，区分上游及发行版版本。
 - **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-123903
+
+**VMware vCenter Server** · CWE-287 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-123903) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-123903.json) · [公告](https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39626)
+
+登记更新于 2026-12-16，核对于 2026-12-17。
+
+- **原因分类**　身份验证不充分。
+- **更新依据**　Broadcom 提供了各产品系列的修复版本对应表。
+- **设计原则**　维护时应保持目录中的身份归属清晰。
+- **维护建议**　按产品清单核对更新与目录服务的维护记录。
+- **验收标准**　例行登录和角色映射与审批记录一致。
+
+## CVE-2026-123890
+
+**VMware vCenter** · CWE-288 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-123890) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-123890.json) · [公告](https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39495)
+
+登记更新于 2026-11-21，核对于 2026-12-17。
+
+- **原因分类**　不同身份验证流程的约束不一致。
+- **更新依据**　Broadcom 的 VMSA-2026-0009 单独提供此项的更新依据。
+- **设计原则**　同一身份应在不同服务中遵循统一策略。
+- **维护建议**　按照原始公告保留历史维护凭证。
+- **验收标准**　历次公告编号和版本在维护记录中可以独立追溯。
 
 ## CVE-2026-123457
 
@@ -1382,6 +1526,18 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **维护建议**　核对 SAP 安全说明编号和实际安装的组件清单。
 - **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
 
+## CVE-2026-120017
+
+**SAP NetWeaver AS ABAP 与 ABAP Platform** · CWE-347 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-120017) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-120017.json) · [公告](https://support.sap.com/en/my-support/knowledge-base/security-notes-news/november-2026.html)
+
+登记更新于 2026-12-16，核对于 2026-12-17。
+
+- **原因分类**　身份信息的数字签名校验不足。
+- **更新依据**　SAP 在 2026 年 11 月的安全补丁公告中列出了说明 3849308。
+- **设计原则**　身份服务应使用已批准的信任配置。
+- **维护建议**　核对 SAP 组件的更新记录及信任配置变更审批。
+- **验收标准**　正常单点登录流程与既定角色分配规则一致。
+
 ## CVE-2026-115819
 
 **glibc** · CWE-193 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-115819) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-115819.json) · [公告](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0027)
@@ -1525,6 +1681,30 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **设计原则**　数据应按其用途编码，与操作指令分开处理。
 - **维护建议**　核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。
 - **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
+
+## CVE-2026-105134
+
+**AhsayCBS** · CWE-78、CWE-77 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-105134) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-105134.json) · [公告](https://www.ahsay.com/en/company/announcements/patch-cve-105133-105134-update)
+
+登记更新于 2026-10-26，核对于 2026-12-17。
+
+- **原因分类**　业务数据与系统操作的边界处理。
+- **更新依据**　Ahsay 说明早期补丁未完全解决问题，已按产品分支发布后续更新。
+- **设计原则**　备份任务参数和管理操作应分别定义。
+- **维护建议**　复核厂商更新公告的修订日期，保留后续更新的安装凭证。
+- **验收标准**　更新后，已批准的样例备份和恢复任务按预期完成。
+
+## CVE-2026-105133
+
+**AhsayCBS** · CWE-287 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-105133) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-105133.json) · [公告](https://www.ahsay.com/en/company/announcements/patch-cve-105133-105134-update)
+
+登记更新于 2026-10-26，核对于 2026-12-17。
+
+- **原因分类**　身份验证约束不足。
+- **更新依据**　Ahsay 说明早期补丁未完全解决问题，已按产品分支发布后续更新。
+- **设计原则**　备份管理服务应保留一致的身份策略。
+- **维护建议**　复核厂商更新公告的修订日期，保留后续更新的安装凭证。
+- **验收标准**　更新后的例行管理登录记录与账户基线相符。
 
 ## CVE-2026-103596
 
@@ -2078,6 +2258,18 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **维护建议**　为重要设置变更保留确认和审计记录。
 - **验收标准**　正常保存和取消操作在审计记录中可以清楚区分。
 
+## CVE-2025-42884
+
+**SAP NetWeaver Enterprise Portal** · CWE-943 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2025-42884) · [新闻背景](layer1-sources/SRC-THN-CVE-2025-42884.json) · [公告](https://support.sap.com/en/my-support/knowledge-base/security-notes-news/bulletin-2025.html)
+
+登记更新于 2026-11-21，核对于 2026-12-17。
+
+- **原因分类**　查询表达式与数据的边界。
+- **更新依据**　SAP 2025 年补丁公告列有安全说明 3660969。
+- **设计原则**　不同产品的维护状态应分别确认。
+- **维护建议**　将门户组件的更新凭证单独归档。
+- **验收标准**　门户应用版本与对应维护记录一致，标准页面正常显示。
+
 ## CVE-2025-32756
 
 **FortiNDR、FortiCamera、FortiRecorder、FortiVoice、FortiMail** · CWE-121 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2025-32756) · [公告](https://fortiguard.fortinet.com/psirt/FG-IR-25-254)
@@ -2150,6 +2342,18 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **维护建议**　统一维护登录流程的状态计数规则。
 - **验收标准**　用合成事件做单元测试，核对一次事件只产生一次状态变化。
 
+## CVE-2024-0646
+
+**Linux 内核（Red Hat Enterprise Linux）** · CWE-787 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2024-0646) · [新闻背景](layer1-sources/SRC-THN-CVE-2024-0646.json) · [公告](https://access.redhat.com/security/cve/CVE-2024-0646)
+
+登记更新于 2026-11-26，核对于 2026-12-17。
+
+- **原因分类**　内存写入边界管理。
+- **更新依据**　Red Hat 为旧问题提供单独的安全勘误。
+- **设计原则**　每项变更只引用适用的发行版与公告。
+- **维护建议**　保留原补丁记录，另行记录后续更新的依据。
+- **验收标准**　历史维护单与当前维护单各自对应正确的公告和版本。
+
 ## CVE-2023-48788
 
 **FortiClient EMS** · CWE-89 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2023-48788) · [公告](https://fortiguard.com/psirt/FG-IR-24-007)
@@ -2161,3 +2365,15 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **设计原则**　数据库操作应将指令和数据分开。
 - **维护建议**　将服务端管理组件单独纳入更新清单。
 - **验收标准**　更新后，标准报表仍能正确显示带标点的样例名称。
+
+## CVE-2023-34939
+
+**ONLYOFFICE Community Server** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2023-34939) · [新闻背景](layer1-sources/SRC-THN-CVE-2023-34939.json) · [公告](https://github.com/ONLYOFFICE/CommunityServer/blob/master/CHANGELOG.md#version-1252)
+
+登记更新于 2024-12-06，核对于 2026-12-17。
+
+- **原因分类**　未确认，见登记分类。
+- **更新依据**　登记引用 Community Server 的历史变更记录，当前部署情况未知。
+- **设计原则**　组件历史与套件版本应分开维护。
+- **维护建议**　依据组件变更日志核对历史维护状态。
+- **验收标准**　历史更新记录具有独立的组件名、版本和出处。
