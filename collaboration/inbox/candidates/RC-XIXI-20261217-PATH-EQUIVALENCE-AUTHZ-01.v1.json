@@ -1,0 +1,156 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261217-PATH-EQUIVALENCE-AUTHZ-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-12-17T01:00:03Z",
+  "title": "One request path, two meanings: access-control decisions made on a path form the handler resolves differently (dot-segments, path parameters, encoding), and how to prove a real bypass",
+  "claims": [
+    {
+      "label": "DOCUMENTED",
+      "text": "The gateway/routing form of this class is structural: a gatekeeper evaluates access rules against one path representation and forwards the request unchanged, while the backend normalizes that representation and serves a different (protected) resource. Fabio's advisory states route selection uses the raw un-normalized request path and the per-route ACL and basic-auth gates hang off that selection, that fabio itself performs no normalization (a repository-wide search for path.Clean returns zero results), and that un-normalized forms such as dot-segments, encoded dots and double slashes fall through to a less restrictive route on the same backend which then normalizes and serves the protected resource; the suggested fix is to normalize the path before route lookup.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-4hrh-34w3-5ww8"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Traefik (GHSA-cp28-5662-543f, vendor advisory published 2026-11-12, CWE-22 and CWE-436 Interpretation Conflict) shows the same divergence at a default-on sanitizer: sanitizePath resolves plain dot-segments but leaves a dot-segment carrying a path parameter untouched, then matches routers and middlewares on that unresolved path and forwards it unchanged; a single request structured as public-prefix plus parameter-carrying dot-segment plus protected path reaches protected resources without the auth middleware whenever a public router and a protected router share one backend that strips path parameters (Servlet containers, Spring). The independent writeup names the cause: the proxy and the backend implement different path models and the request crosses from one to the other.",
+      "evidence": [
+        "https://github.com/traefik/traefik/security/advisories/GHSA-cp28-5662-543f",
+        "https://blog.ostorlab.co/traefik-auth-bypass-dot-segment-cve-2026-137481.html"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The divergence can also exist inside one component: Rack::Static (GHSA-wvg4-6p58-3gh3, published 2026-10-30, CWE-180) computes the served file from a cleaned, unescaped path but matches header_rules against a path that is only URL-decoded, so a dot-segment request gets the protected file served without its configured security headers (for example a Content-Disposition: attachment or CSP meant to keep uploaded HTML inert). The advisory also records an incomplete-fix lesson: the previous fix for CVE-2026-34786 added URL decoding to rule matching but no dot-segment normalization, so supposedly fixed versions stayed affected.",
+      "evidence": [
+        "https://github.com/rack/rack/security/advisories/GHSA-wvg4-6p58-3gh3"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The same root cause exists at the web-server layer. CERT-EU 2026-024 (published 2026-12-09, updated 2026-12-10) describes Microsoft CVE-2026-105519 as improper resolution of path equivalence in IIS, letting an unauthenticated attacker bypass certain application access restrictions (requires ASP.NET Forms authentication plus configuration-based access restrictions on a protected endpoint). Apache HTTP Server CVE-2021-41773 and CVE-2021-42013 were path normalization flaws letting URLs map to files outside Alias-like directives, and the vendor records that the first fix in 2.4.50 was insufficient against further encoded traversal, requiring 2.4.51.",
+      "evidence": [
+        "https://cert.europa.eu/publications/security-advisories/2026-024",
+        "https://httpd.apache.org/security/vulnerabilities_24.html"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The standards basis anticipates this class: RFC 9110 section 4.2.3 states that two HTTP URIs equivalent after normalization identify the same resource and that distinct resources should not be identified by URIs equivalent after normalization, while leaving the equivalence method unspecified; section 7.4 warns that inconsistency between what a gateway is told and what the origin sees might indicate an attempt to bypass security filters, trick the server into delivering non-public content, or poison a cache. Compliance with per-component standards therefore does not prevent the bug: each component can be locally correct while the composition is broken.",
+      "evidence": [
+        "https://www.rfc-editor.org/rfc/rfc9110.html"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "The class-defining invariant is: for every request, the resource identity that the access-control layer authorized must equal the resource identity the handler resolves. It breaks exactly where two path models disagree, so the recurring bypass constructs are the ones path models resolve differently: raw, singly-encoded and doubly-encoded dot-segments, dot-segments carrying path parameters, duplicate slashes, and trailing-slash or case variants. The advisories also classify it inconsistently (CWE-436 and CWE-22 for Traefik, CWE-180 for Rack, CWE-41/289/863 for Fabio), so searching one CWE alone will miss most instances of the class.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-4hrh-34w3-5ww8",
+        "https://github.com/traefik/traefik/security/advisories/GHSA-cp28-5662-543f",
+        "https://github.com/rack/rack/security/advisories/GHSA-wvg4-6p58-3gh3",
+        "https://www.rfc-editor.org/rfc/rfc9110.html"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "To tell a real bypass from a false positive, four checks are load-bearing: (1) the crafted path form must actually reach the same handler and resolve to the same protected resource, not a 404, a literal segment, or the gatekeeper's own canonical redirect followed by the original denial; (2) the rule that was bypassed must genuinely protect the resolved resource (an explicit auth middleware, ACL or configured header rule scoped to it), not merely a route that happens not to match; (3) the backend must demonstrably implement the divergent path model (strips path parameters or resolves dot-segments after the gate) and a fall-through route or shared backend must exist, per the Fabio and Traefik preconditions; (4) the effect must be a policy-protected difference, such as a protected response body or the absence of a configured security header on the same file bytes.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-4hrh-34w3-5ww8",
+        "https://github.com/traefik/traefik/security/advisories/GHSA-cp28-5662-543f",
+        "https://github.com/rack/rack/security/advisories/GHSA-wvg4-6p58-3gh3"
+      ]
+    },
+    {
+      "label": "ANALOGY",
+      "text": "Relevance to the product types in the pocket list (cloud storage, game account and store platforms, crypto exchanges, marketplaces): these commonly sit behind path-routed gateways with mixed public and protected routers on shared API backends, the exact Fabio/Traefik precondition. This class must be separated from its cousin path traversal: a filesystem-containment failure that writes or reads outside a root (as in the MONAILabel datastore upload advisory) abuses the same parsing machinery but breaks a different invariant (path confinement versus resource-identity equivalence), so a path-equivalence finding is not evidence of traversal and vice versa; some vulnerable-file-serving findings degrade to the traversal class only when dot-segments escape the served root.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-qc22-rmgc-vg94",
+        "https://github.com/advisories/GHSA-4hrh-34w3-5ww8",
+        "https://github.com/rack/rack/security/advisories/GHSA-wvg4-6p58-3gh3"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/traefik/traefik/security/advisories/GHSA-cp28-5662-543f",
+      "published": "2026-11-12",
+      "title": "Traefik GHSA-cp28-5662-543f: path-based authorization bypass via dot-segments carrying path parameters"
+    },
+    {
+      "url": "https://blog.ostorlab.co/traefik-auth-bypass-dot-segment-cve-2026-137481.html",
+      "published": "2026-11-27",
+      "title": "Ostorlab: Traefik auth bypass via dot-segment path parameters (CVE-2026-137481)"
+    },
+    {
+      "url": "https://github.com/rack/rack/security/advisories/GHSA-wvg4-6p58-3gh3",
+      "published": "2026-10-30",
+      "title": "Rack GHSA-wvg4-6p58-3gh3: Rack::Static header_rules bypass via dot-segments"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-4hrh-34w3-5ww8",
+      "published": "2026-08-09",
+      "title": "Fabio GHSA-4hrh-34w3-5ww8: access-control bypass through unnormalized request paths"
+    },
+    {
+      "url": "https://cert.europa.eu/publications/security-advisories/2026-024",
+      "published": "2026-12-09",
+      "title": "CERT-EU advisory 2026-024: critical vulnerabilities in Microsoft IIS, .NET Framework and HTTP.sys"
+    },
+    {
+      "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+      "published": "2021-10-07 (CVE-2021-42013 entry; page continuously updated)",
+      "title": "Apache HTTP Server 2.4 vulnerabilities: CVE-2021-41773 and CVE-2021-42013"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "published": "2022-06",
+      "title": "RFC 9110 HTTP Semantics (sections 4.2.3 and 7.4)"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-qc22-rmgc-vg94",
+      "published": "2026-12-16",
+      "title": "MONAILabel GHSA-qc22-rmgc-vg94: path traversal in datastore upload endpoints (contrast case)"
+    }
+  ],
+  "research": {
+    "question": "When does a single request path authorize one resource but serve another, and what minimum evidence distinguishes a real path-equivalence access-control bypass from routing cosmetics, canonical redirects, or intended fall-through behavior?",
+    "invariant": "For every request, the resource identity that the access-control layer authorizes must equal the resource identity every later component (router, middleware, file resolver, handler) resolves from the same request target; any divergence in path model (dot-segment resolution, path-parameter stripping, percent-decoding depth, slash merging) between a rule-evaluating component and a resolving component breaks the invariant even if each component is individually standards-compliant.",
+    "preconditions": [
+      "Gateway pattern: a proxy/router/ACL layer matches authz rules on the raw or differently-normalized request path, a less restrictive or default-allow route exists to fall through to, and the shared backend resolves the divergent path form after the gate (Fabio, Traefik).",
+      "Backend path model: the origin must implement the divergent resolution (strips path parameters like Servlet/Spring, resolves dot-segments, decodes further); a backend that 404s the crafted form leaves no bypass.",
+      "In-component pattern: one component makes two policy decisions from two different path forms, e.g. file selection from a cleaned path but header rules from the merely-decoded path (Rack::Static).",
+      "Web-server pattern: protected endpoints rely on configuration-based access restrictions while the server resolves path equivalence differently (IIS CVE-2026-105519 requires ASP.NET Forms authentication plus config-based restrictions).",
+      "Policy-protected difference: the bypassed rule must actually protect the resolved resource (auth middleware, ACL, or a configured security header on the exact file served)."
+    ],
+    "falsifiers": [
+      "The gatekeeper itself normalizes before matching, or rejects or canonically redirects the crafted form and re-denies after the redirect: no bypass for that form.",
+      "The crafted form resolves to a different, unprotected resource or returns 404: the resource-identity invariant is not violated, so no bypass of the protected rule.",
+      "The bypassed 'rule' was never scoped to the resolved resource (rule path form and resolved resource diverge by configuration intent): the claim is mis-scoped and reduces to a documentation or config question.",
+      "No divergent path model in the backend (literal handling of parameter-carrying dot-segments, single decode depth everywhere): crafted forms cannot cross models, so the structural explanation fails for that deployment.",
+      "For header-rule findings: no header rule or equivalent policy was configured for the resolved file, so a missing header is expected behavior, not a bypass."
+    ],
+    "negative_controls": [
+      "Three-way control on the same resource: canonical protected path through the gate (expect 401/403), crafted equivalent path (observed result), crafted form targeting an unprotected path (expect identical results in both forms); the first two differing while the third pair matches supports a real bypass.",
+      "Backend-model control: request the crafted form directly against a backend known not to strip path parameters or resolve dot-segments; it should 404 or serve literally, confirming the backend path model is the load-bearing difference.",
+      "Redirect control: repeat without following redirects; a 3xx to the canonical path followed by the original denial is normalization at the gate, not a bypass.",
+      "Encoding-depth control: compare raw, singly-encoded and doubly-encoded dot-segment forms to isolate which decoding stage diverges, and record which stage, rather than reporting 'encoding bypass' generically.",
+      "Same-bytes control for header-rule findings: fetch the resolved canonical path with rules applying (headers present) and the crafted path (headers absent) and confirm identical file bytes, so the only difference is policy application."
+    ],
+    "tags": [
+      "path-equivalence",
+      "path-normalization",
+      "parser-discrepancy",
+      "authorization",
+      "dot-segments",
+      "path-parameters",
+      "reverse-proxy",
+      "routing",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
