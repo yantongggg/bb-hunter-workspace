@@ -1,0 +1,132 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261218-FILTER-CONDITION-INJECTION-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-12-18T01:00:03Z",
+  "title": "Client-authored query conditions are not authorization: ORM filter fields, operators and condition arrays as a row-selection oracle (Harbor, baserCMS, LangChain4j), and how to prove cross-row extraction instead of intended search breadth",
+  "claims": [
+    {
+      "label": "DOCUMENTED",
+      "text": "ELTTAM documents the \"ORM Leak\" class: endpoints that let the user control both the filter field and the operator, where developers rely on the ORM to decide which fields are queryable instead of allowlisting which fields should be queryable. Primitives include relational traversal through related models (e.g. created_by__user__username__contains) and blind character-by-character extraction via startswith/contains/regex/gt-lt oracles using response length, timing or errors.",
+      "evidence": [
+        "https://www.elttam.com/blog/leaking-more-than-you-joined-for"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "ELTTAM states \"the introduction of an ORM Leak vulnerability does not depend on the use of a susceptible ORM\" and catalogs the class across Django, Prisma, Beego (Harbor CVE-2025-30086), Ransack, Sequelize, Directus CVE-2025-64748, Label Studio CVE-2023-47117 and ASP.NET OData $filter/$expand; Harbor's final fix was an operator allow list validating the second expression segment.",
+      "evidence": [
+        "https://www.elttam.com/blog/leaking-more-than-you-joined-for"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Harbor advisory GHSA-h27m-3qw8-3pw8 (CVE-2025-30086): the q URL parameter \"allowed the administrator to filter users by any column\" and a password=~ filter \"could be abused to leak out a user's password hash character by character\" on /api/v2.0/users; \"All endpoints that support the q URL parameter are vulnerable to this ORM leak attack\". Credited to alex@elttam.com, published 2025-07-23.",
+      "evidence": [
+        "https://github.com/goharbor/harbor/security/advisories/GHSA-h27m-3qw8-3pw8"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "baserCMS advisory GHSA-w8m6-r35w-9xrq (CVE-2026-59872): UploaderFilesService::createAdminIndexConditions() accepts a raw conditions array from query parameters and passes it directly to the ORM where() without allowlist validation or escaping; CakePHP treats array elements as raw SQL expressions, so the client effectively writes the WHERE clause (CWE-89). Patched 5.2.10 by removing conditions[] as a public surface in favor of allowlisted named parameters with bound values.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-w8m6-r35w-9xrq"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "LangChain4j advisory GHSA-6wgf-c23j-fj2v (CVE-2026-145153): embedding-store integrations built metadata-filter queries by writing non-String filter values with toString() without escaping, so the value is query syntax, not data; a map value like {\"$ne\": \"x\"} on MongoDB Atlas/Chroma was read as an operator, an injected or overrode app-added and(...) conditions letting apps read other tenants' rows, and removeAll(Filter) could delete all matching rows. Fixes: JDBC parameter binding, value-type allowlisting, explicit $eq writing.",
+      "evidence": [
+        "https://github.com/langchain4j/langchain4j/security/advisories/GHSA-6wgf-c23j-fj2v",
+        "https://blog.ostorlab.co/langchain4j-metadata-filter-sql-injection-cve-2026-145153.html"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "The shared root cause across all three cases is that the request supplies part of the query structure — the column name (Harbor q, baserCMS conditions[]), the operator (Harbor ~, Prisma __lookups, Mongo $ne) or an operator-bearing value (LangChain4j toString) — while only values for allowlisted fields should come from the client. The filterable-field set, the operator vocabulary and the tenant/owner scoping predicate must be defined server-side; otherwise the filter is a row-selection oracle rather than a search constraint.",
+      "evidence": [
+        "https://www.elttam.com/blog/leaking-more-than-you-joined-for",
+        "https://github.com/advisories/GHSA-w8m6-r35w-9xrq",
+        "https://github.com/langchain4j/langchain4j/security/advisories/GHSA-6wgf-c23j-fj2v"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "To separate a real bug from a false positive: (a) the sensitive value must not already appear in responses this principal is authorized to receive — an oracle on a field the principal can already read is not a leak; (b) at least one returned row must be one the account cannot fetch directly by ID, establishing a scoping boundary was crossed; (c) broad results on genuinely public catalog data are intended search behavior, not access control failure; (d) a 400 rejection of unknown fields, __-lookups, $-operators or condition arrays shows the allowlist control works and rules out the class on that endpoint.",
+      "evidence": [
+        "https://www.elttam.com/blog/leaking-more-than-you-joined-for",
+        "https://github.com/goharbor/harbor/security/advisories/GHSA-h27m-3qw8-3pw8"
+      ]
+    },
+    {
+      "label": "UNKNOWN",
+      "text": "How often commercial marketplace, gaming-store, exchange or cloud-storage APIs expose client-authored condition structure (vs fixed value-only parameters) is unknown; the public cases skew toward self-hosted and admin-facing tooling, which may reflect disclosure bias rather than absence in the pocket program types.",
+      "evidence": [
+        "https://www.elttam.com/blog/leaking-more-than-you-joined-for"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://www.elttam.com/blog/leaking-more-than-you-joined-for",
+      "published": "2025-12-18",
+      "title": "ORM Leaking More Than You Joined For (ELTTAM, Alex Brown)"
+    },
+    {
+      "url": "https://github.com/goharbor/harbor/security/advisories/GHSA-h27m-3qw8-3pw8",
+      "published": "2025-07-23",
+      "title": "Possible ORM Leak Vulnerability in the Harbor (GHSA-h27m-3qw8-3pw8 / CVE-2025-30086)"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-w8m6-r35w-9xrq",
+      "published": "2026-12-17 (GitHub Advisory Database; project advisory 2026-07-30)",
+      "title": "baserCMS Admin API SQL injection via unvalidated query conditions (CVE-2026-59872)"
+    },
+    {
+      "url": "https://github.com/langchain4j/langchain4j/security/advisories/GHSA-6wgf-c23j-fj2v",
+      "published": "2026-12-04",
+      "title": "LangChain4j embedding-store metadata filter injection (GHSA-6wgf-c23j-fj2v / CVE-2026-145153)"
+    },
+    {
+      "url": "https://blog.ostorlab.co/langchain4j-metadata-filter-sql-injection-cve-2026-145153.html",
+      "published": "2026-12-04 (updated 2026-12-05)",
+      "title": "LangChain4j Metadata Filter SQL Injection (CVE-2026-145153) (Ostorlab)"
+    }
+  ],
+  "research": {
+    "question": "When does a client-controlled search/filter parameter cross from a search convenience into a row-selection oracle, and what minimum evidence distinguishes real cross-row extraction from intended search breadth, already-authorized data, or a working allowlist?",
+    "invariant": "The server alone must define which fields are filterable, which operators exist and the tenant/owner scoping predicate; client input may only bind values for allowlisted fields, and every row a filter returns must also be retrievable directly by that same principal.",
+    "preconditions": [
+      "An endpoint accepts client-controlled filter structure: condition arrays (conditions[]), ORM lookup names (field__operator), q= expression strings, $-prefixed operators, OData $filter, or loosely typed filter values in JSON that reach the query layer.",
+      "Sensitive fields (password hashes, tokens, cross-user rows) are reachable from the filtered model directly or through relations.",
+      "A distinguishable oracle exists: response count, length, content, timing or error differences that depend on the target field's value."
+    ],
+    "falsifiers": [
+      "A server-side allowlist rejects unknown fields, operators or operator-bearing values before any query executes, showing the endpoint never lets the client author query structure.",
+      "The supposedly leaked value is already included in responses the same principal is authorized to receive via documented endpoints, so no confidentiality boundary is crossed.",
+      "Every row returned under the manipulated filter is also retrievable by that principal via direct object fetch, meaning the filter is a convenience over an already-authorized scope.",
+      "Response differences persist when the probe value is replaced by a random constant, indicating caching, pagination or noise rather than a value-dependent oracle."
+    ],
+    "negative_controls": [
+      "On your own account, binary-search a known secret prefix (your own stored token) with startswith/contains filters to confirm the oracle is value-dependent, then show the identical oracle fails to constrain a row outside your scope — that asymmetry is the leak.",
+      "Repeat the same filter technique against a genuinely public catalog field and confirm results are unchanged and consistent with documented search breadth.",
+      "Send a structurally valid filter with an unknown field or operator name and confirm a 400-style rejection; a working allowlist is the negative control proving the class is closed on that endpoint.",
+      "Compare filtered search with direct fetch of the same row by ID: search returns a row that direct fetch denies is the bug signature; both allowing it indicates intended sharing."
+    ],
+    "tags": [
+      "orm-filter-injection",
+      "filter-injection",
+      "query-syntax-injection",
+      "blind-extraction",
+      "authorization",
+      "idor",
+      "search",
+      "sql-injection",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
