@@ -1,5 +1,19 @@
 [
   {
+    "cve_id": "CVE-2008-2051",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2024-08-07",
+    "affected_component": "PHP 早期多字节字符处理",
+    "cwe": [],
+    "advisory": "https://www.php.net/ChangeLog-5.php",
+    "root_cause": "多字节字符处理不完整，原登记未明确具体影响。",
+    "fix_summary": "PHP 5.2.6 变更记录列出相关历史修正，该分支已属旧版。",
+    "security_principle": "历史修正应对应当时的版本与组件。",
+    "prevention": "保留旧版本变更依据，现行维护另核对受支持分支。",
+    "regression_tests": "历史修复与本轮更新在版本台账中分开列示。"
+  },
+  {
     "cve_id": "CVE-2023-34939",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-17",
@@ -46,6 +60,22 @@
     "regression_tests": "历史维护单与当前维护单各自对应正确的公告和版本。"
   },
   {
+    "cve_id": "CVE-2024-4577",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2025-10-21",
+    "affected_component": "PHP-CGI（Windows）",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://github.com/php/php-src/security/advisories/GHSA-3qgc-jrrr-25jv",
+    "root_cause": "命令参数与数据的区分不充分。",
+    "fix_summary": "PHP 变更记录列有 8.1.29、8.2.20 和 8.3.8 的历史修正，当前维护应选受支持版本。",
+    "security_principle": "参数含义应在不同字符编码下保持一致。",
+    "prevention": "核对 Windows 主机的 PHP 运行方式及维护分支。",
+    "regression_tests": "部署清单标明运行方式，标准多语言页面的输出符合预期。"
+  },
+  {
     "cve_id": "CVE-2024-4629",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-15",
@@ -60,6 +90,22 @@
     "security_principle": "同一状态变化只能生效一次。",
     "prevention": "统一维护登录流程的状态计数规则。",
     "regression_tests": "用合成事件做单元测试，核对一次事件只产生一次状态变化。"
+  },
+  {
+    "cve_id": "CVE-2024-51567",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-08-04",
+    "affected_component": "CyberPanel",
+    "cwe": [
+      "CWE-306"
+    ],
+    "advisory": "https://cyberpanel.net/blog/detials-and-fix-of-recent-security-issue-and-patch-of-cyberpanel",
+    "root_cause": "登记补充分类指向缺少身份验证。",
+    "fix_summary": "登记引用 CyberPanel 历史补丁，厂商说明了维护方式，暂不推定具体发行版。",
+    "security_principle": "管理功能应统一核验操作人身份。",
+    "prevention": "保留面板更新记录和管理员角色审批记录。",
+    "regression_tests": "安装包来源、补丁标识及管理角色清单均可追溯。"
   },
   {
     "cve_id": "CVE-2024-5436",
@@ -92,6 +138,23 @@
     "security_principle": "管理功能也应遵守最小可见原则。",
     "prevention": "把敏感配置与可展示字段分开管理。",
     "regression_tests": "管理界面的示例数据快照只包含允许展示的字段。"
+  },
+  {
+    "cve_id": "CVE-2024-8928",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
+    "affected_component": "PHP 临时文件管理",
+    "cwe": [
+      "CWE-400",
+      "CWE-459"
+    ],
+    "advisory": "https://github.com/php/php-src/security/advisories/GHSA-626f-5vcj-8h2p",
+    "root_cause": "中止后的清理不完整，可能导致资源积累。",
+    "fix_summary": "PHP 变更记录列出 8.2.37、8.3.38、8.4.29、8.5.14 和 8.6.1 的修正。",
+    "security_principle": "临时文件应有明确的回收责任和期限。",
+    "prevention": "核对临时目录清理策略和磁盘用量告警。",
+    "regression_tests": "日常任务结束后临时文件按策略清理，空间使用回到预期范围。"
   },
   {
     "cve_id": "CVE-2025-14546",
@@ -275,8 +338,8 @@
   {
     "cve_id": "CVE-2026-105519",
     "learning_status": "registry_checked",
-    "checked_on": "2026-12-16",
-    "registry_updated": "2026-12-15",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
     "affected_component": "Microsoft IIS",
     "cwe": [
       "CWE-41"
@@ -432,6 +495,23 @@
     "security_principle": "数据长度与对象生命周期都应有清晰约束。",
     "prevention": "核对依赖锁文件中的 orjson 发行记录，等待维护方给出明确修复说明。",
     "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-115560",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-11-22",
+    "affected_component": "PHP 会话序列化组件",
+    "cwe": [
+      "CWE-20",
+      "CWE-502"
+    ],
+    "advisory": "https://github.com/php/php-src/security/advisories/GHSA-658j-r8rw-q6mx",
+    "root_cause": "输入校验与反序列化格式处理不一致。",
+    "fix_summary": "PHP 登记列出的历史修复版本为 8.2.36、8.3.37、8.4.28 和 8.5.13。",
+    "security_principle": "会话的写入与读取应遵循相同的数据契约。",
+    "prevention": "变更序列化格式时记录迁移计划和兼容性要求。",
+    "regression_tests": "常规会话能按配置保存和恢复，旧格式按迁移规则处理。"
   },
   {
     "cve_id": "CVE-2026-115819",
@@ -962,6 +1042,22 @@
     "regression_tests": "数据库更新清单与批准的维护计划一致，例行业务查询结果正常。"
   },
   {
+    "cve_id": "CVE-2026-128988",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
+    "affected_component": "PHP 的多字节字符转义",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://github.com/php/php-src/security/advisories/GHSA-8w5p-3fr7-83xp",
+    "root_cause": "字符处理未能可靠区分数据和命令。",
+    "fix_summary": "PHP 变更记录列出 8.2.37、8.3.38、8.4.29、8.5.14 和 8.6.1 的修正。",
+    "security_principle": "文本编码与参数边界应明确。",
+    "prevention": "统一字符编码策略，优先使用结构化的参数接口。",
+    "regression_tests": "标准多语言任务按预期完成，字符内容保持一致。"
+  },
+  {
     "cve_id": "CVE-2026-129093",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -1050,6 +1146,23 @@
     "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
   },
   {
+    "cve_id": "CVE-2026-129289",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-11-22",
+    "affected_component": "PHP-FPM 请求处理",
+    "cwe": [
+      "CWE-444",
+      "CWE-670"
+    ],
+    "advisory": "https://github.com/php/php-src/security/advisories/GHSA-qc49-hpvq-g2w6",
+    "root_cause": "请求边界解释与流程控制不一致。",
+    "fix_summary": "PHP 登记列出的历史修复版本为 8.2.36、8.3.37、8.4.28 和 8.5.13。",
+    "security_principle": "前端服务器和后端应对请求边界有相同理解。",
+    "prevention": "联合维护 Web 服务器与 PHP-FPM 配置和版本清单。",
+    "regression_tests": "正常业务请求与处理记录逐项对应，服务状态稳定。"
+  },
+  {
     "cve_id": "CVE-2026-130526",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -1068,8 +1181,8 @@
   {
     "cve_id": "CVE-2026-131524",
     "learning_status": "registry_checked",
-    "checked_on": "2026-12-17",
-    "registry_updated": "2026-12-16",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
     "affected_component": "Cisco Secure Firewall ASA / FTD",
     "cwe": [
       "CWE-122"
@@ -1648,6 +1761,22 @@
     "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
   },
   {
+    "cve_id": "CVE-2026-138268",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Plesk for Linux（RHEL 系列）",
+    "cwe": [
+      "CWE-610"
+    ],
+    "advisory": "https://support.plesk.com/hc/en-us/articles/45699802187927",
+    "root_cause": "资源引用受外部影响。",
+    "fix_summary": "Plesk 公告列出 18.0.82.7 和 18.0.83.1 两个分支的更新。",
+    "security_principle": "订阅数据应限于所属用户的权限范围。",
+    "prevention": "按操作系统和 Plesk 分支核对更新清单。",
+    "regression_tests": "更新凭证完整，订阅文件权限清单与批准范围相符。"
+  },
+  {
     "cve_id": "CVE-2026-138296",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -2172,15 +2301,15 @@
   {
     "cve_id": "CVE-2026-142383",
     "learning_status": "registry_checked",
-    "checked_on": "2026-12-16",
-    "registry_updated": "2026-12-14",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
     "affected_component": "FortiWeb",
     "cwe": [
       "CWE-22"
     ],
     "advisory": "https://fortiguard.fortinet.com/psirt/FG-IR-26-280",
     "root_cause": "资源边界。",
-    "fix_summary": "登记包含解决方案。厂商公告正文暂未取得，具体更新要求待核。",
+    "fix_summary": "Fortinet 提交的公开登记列出 8.0.6、7.6.10、7.4.14、7.2.13 或同分支更高版本。厂商公告页暂未取得。",
     "security_principle": "文件和服务应有明确的允许访问范围。",
     "prevention": "区分本地部署和云服务，分别核对维护公告及更新凭证。",
     "regression_tests": "示例工作流使用的资源与审批清单一致。"
@@ -2205,8 +2334,8 @@
   {
     "cve_id": "CVE-2026-142748",
     "learning_status": "registry_checked",
-    "checked_on": "2026-12-16",
-    "registry_updated": "2026-12-15",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
     "affected_component": "Microsoft .NET Framework",
     "cwe": [
       "CWE-94"
@@ -2309,6 +2438,22 @@
     "regression_tests": "正常更新包的来源、签名或摘要与发布方记录相符。"
   },
   {
+    "cve_id": "CVE-2026-143945",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Node.js 26 的 V8 JSON 解析组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+    "root_cause": "释放后仍使用对象。",
+    "fix_summary": "Node.js 公告要求 26 系列升级至 26.15.1 或更高版本。",
+    "security_principle": "解析期间必须保持相关对象有效。",
+    "prevention": "核对运行时和容器镜像的版本，安排服务重启。",
+    "regression_tests": "重启后各实例报告目标版本，常用 JSON 样例的处理结果与基线一致。"
+  },
+  {
     "cve_id": "CVE-2026-143948",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -2343,8 +2488,8 @@
   {
     "cve_id": "CVE-2026-145705",
     "learning_status": "registry_checked",
-    "checked_on": "2026-12-16",
-    "registry_updated": "2026-12-15",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
     "affected_component": "Windows HTTP.sys",
     "cwe": [
       "CWE-125"
@@ -2528,6 +2673,91 @@
     "regression_tests": "示例工作流使用的资源与审批清单一致。"
   },
   {
+    "cve_id": "CVE-2026-150185",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
+    "affected_component": "PHP 线程安全构建的多字节字符处理",
+    "cwe": [
+      "CWE-459",
+      "CWE-835"
+    ],
+    "advisory": "https://github.com/php/php-src/security/advisories/GHSA-m3cg-vcm6-v2vc",
+    "root_cause": "状态清理不完整，循环可能无法正常结束。",
+    "fix_summary": "PHP 变更记录列出 8.2.37、8.3.38、8.4.29、8.5.14 和 8.6.1 的修正。",
+    "security_principle": "字符处理状态应与当前任务绑定。",
+    "prevention": "在升级清单中记录线程安全构建类型和语言环境。",
+    "regression_tests": "例行多语言任务在预期时间内完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-150630",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
+    "affected_component": "PHP 的 Apache 模块（脚本中止处理）",
+    "cwe": [
+      "CWE-416",
+      "CWE-460"
+    ],
+    "advisory": "https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r",
+    "root_cause": "异常退出时资源清理不当，存在释放后使用。",
+    "fix_summary": "PHP 变更记录列出 8.2.37、8.3.38、8.4.29、8.5.14 和 8.6.1 的修正。",
+    "security_principle": "异常结束与正常结束都应有明确的清理顺序。",
+    "prevention": "同步维护 Apache 加载的 PHP 模块和运行时。",
+    "regression_tests": "模块版本符合清单，例行维护重启后页面正常呈现。"
+  },
+  {
+    "cve_id": "CVE-2026-150691",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
+    "affected_component": "PHP OPcache 的 JIT 编译",
+    "cwe": [
+      "CWE-459",
+      "CWE-825"
+    ],
+    "advisory": "https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m",
+    "root_cause": "中断清理不完整，可能引用失效对象。",
+    "fix_summary": "PHP 变更记录列出 8.2.37、8.3.38、8.4.29、8.5.14 和 8.6.1 的修正。",
+    "security_principle": "共享缓存只能发布完整有效的编译结果。",
+    "prevention": "更新时按发布流程刷新缓存并核对进程版本。",
+    "regression_tests": "正常启动后缓存状态健康，应用输出与升级前基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-150739",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
+    "affected_component": "PHP DateTimeZone 时区转换信息查询",
+    "cwe": [
+      "CWE-770",
+      "CWE-834"
+    ],
+    "advisory": "https://github.com/php/php-src/security/advisories/GHSA-2cjx-4p9f-p5vq",
+    "root_cause": "迭代和资源消耗缺少合理限制。",
+    "fix_summary": "PHP 变更记录列出 8.2.37、8.3.38、8.4.29、8.5.14 和 8.6.1 的修正。",
+    "security_principle": "时间范围和计算工作量都应有上限。",
+    "prevention": "为日期查询维护合理的时间范围与资源预算。",
+    "regression_tests": "正常时区转换记录与日历基准一致，处理时间在预算内。"
+  },
+  {
+    "cve_id": "CVE-2026-151070",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
+    "affected_component": "PHP 的 MySQL 字符串处理",
+    "cwe": [
+      "CWE-116",
+      "CWE-89"
+    ],
+    "advisory": "https://github.com/php/php-src/security/advisories/GHSA-2pc2-jj6q-5rph",
+    "root_cause": "编码与数据库语句边界处理不当。",
+    "fix_summary": "PHP 变更记录列出 8.2.37、8.3.38、8.4.29、8.5.14 和 8.6.1 的修正。",
+    "security_principle": "查询结构与文本值应分开处理。",
+    "prevention": "统一数据库连接字符集设置，检查参数化查询规范。",
+    "regression_tests": "正常多语言文本往返后保持原值，连接编码与配置一致。"
+  },
+  {
     "cve_id": "CVE-2026-151084",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-17",
@@ -2542,6 +2772,88 @@
     "security_principle": "主应用和独立安装的依赖都应有版本记录。",
     "prevention": "分别记录 GitLab 与实际使用的 ExifTool 的更新状态。",
     "regression_tests": "维护后，示例图片的正常上传与元数据展示符合基线。"
+  },
+  {
+    "cve_id": "CVE-2026-151113",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
+    "affected_component": "PHP 的 Apache 模块（内部重定向）",
+    "cwe": [
+      "CWE-1265",
+      "CWE-416"
+    ],
+    "advisory": "https://github.com/php/php-src/security/advisories/GHSA-6mvj-rw88-vq2q",
+    "root_cause": "嵌套处理中的对象生命周期管理不当。",
+    "fix_summary": "PHP 变更记录列出 8.2.37、8.3.38、8.4.29、8.5.14 和 8.6.1 的修正。",
+    "security_principle": "每个请求应有独立且有效的上下文。",
+    "prevention": "在发行记录中注明 Web 服务器模块与 PHP 的配套版本。",
+    "regression_tests": "站点既有页面跳转结果符合预期，常规访问日志完整。"
+  },
+  {
+    "cve_id": "CVE-2026-151754",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Barracuda Email Security Gateway",
+    "cwe": [
+      "CWE-306",
+      "CWE-78"
+    ],
+    "advisory": "https://trust.barracuda.com/security/cve-2026-151754",
+    "root_cause": "身份验证和命令处理边界不充分。",
+    "fix_summary": "Barracuda 公告要求 ESG 更新至固件 9.4.0.033。",
+    "security_principle": "日志内容应作为数据处理，管理操作应核验身份。",
+    "prevention": "逐台核对 ESG 固件，单独保存本次维护凭证。",
+    "regression_tests": "设备上报的固件与公告要求相符，常规邮件处理和日志归档正常。"
+  },
+  {
+    "cve_id": "CVE-2026-154269",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Drupal 核心 JSON:API 模块",
+    "cwe": [
+      "CWE-863"
+    ],
+    "advisory": "https://www.drupal.org/sa-core-2026-020",
+    "root_cause": "访问授权检查不正确。",
+    "fix_summary": "Drupal 核心公告列出 10.6.24、11.4.15、11.5.1 和 12.0.1，旧分支另核对支持状态。",
+    "security_principle": "不同内容接口应遵守同一套读取权限。",
+    "prevention": "核对核心维护分支和已启用的内容接口。",
+    "regression_tests": "内容可见范围符合批准的角色矩阵，核心版本有更新凭证。"
+  },
+  {
+    "cve_id": "CVE-2026-154271",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Drupal GraphQL 扩展",
+    "cwe": [
+      "CWE-863"
+    ],
+    "advisory": "https://www.drupal.org/sa-contrib-2026-0416",
+    "root_cause": "实体查询的访问控制不完整。",
+    "fix_summary": "扩展公告列出 8.x-3.10、8.x-4.16 和 5.3.0，另建议同步更新核心。",
+    "security_principle": "查询层应保留底层实体的授权约束。",
+    "prevention": "按扩展主版本检查更新要求与支持周期。",
+    "regression_tests": "正常查询返回的字段范围符合角色清单，升级记录标明扩展分支。"
+  },
+  {
+    "cve_id": "CVE-2026-154272",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Drupal 扩展 JSON:API Resources",
+    "cwe": [
+      "CWE-863"
+    ],
+    "advisory": "https://www.drupal.org/sa-contrib-2026-0417",
+    "root_cause": "扩展资源授权判断不正确。",
+    "fix_summary": "扩展公告要求更新到 8.x-1.10，同时应用 Drupal 核心公告 SA-CORE-2026-020。",
+    "security_principle": "扩展提供的资源应继承核心权限规则。",
+    "prevention": "将核心和扩展作为两个维护条目核对。",
+    "regression_tests": "两项更新均有凭证，资源可见性与站点权限配置一致。"
   },
   {
     "cve_id": "CVE-2026-16549",
@@ -2903,6 +3215,22 @@
     "regression_tests": "部署验收记录中的服务身份与审批清单一致。"
   },
   {
+    "cve_id": "CVE-2026-41940",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-09-30",
+    "affected_component": "cPanel 与 WHM",
+    "cwe": [
+      "CWE-306"
+    ],
+    "advisory": "https://support.cpanel.net/hc/en-us/articles/40073787579671-cPanel-WHM-Security-Update-04-28-2026",
+    "root_cause": "关键操作的身份核验缺失。",
+    "fix_summary": "厂商 4 月 28 日公告按分支列出 cPanel、WHM 及 WP Squared 的更新要求。",
+    "security_principle": "登录流程的每一步都应保持一致的身份状态。",
+    "prevention": "分产品核对版本与配套更新公告，保留变更记录。",
+    "regression_tests": "各面板的版本凭证齐全，正常登录与退出状态符合文档。"
+  },
+  {
     "cve_id": "CVE-2026-49998",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-15",
@@ -2933,6 +3261,22 @@
     "security_principle": "可编辑字段应由业务规则明确指定。",
     "prevention": "将用户可编辑字段和系统管理字段分开定义。",
     "regression_tests": "正常编辑示例内容后，仅预期的业务字段发生变化。"
+  },
+  {
+    "cve_id": "CVE-2026-51936",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-18",
+    "registry_updated": "2026-10-02",
+    "affected_component": "SQLCipher 数据库组件",
+    "cwe": [
+      "CWE-89"
+    ],
+    "advisory": "https://www.zetetic.net/blog/2026/04/28/sqlcipher-4.15.0-release/",
+    "root_cause": "数据库语句与数据边界处理不当。",
+    "fix_summary": "SQLCipher 4.15.0 发布说明列有导出功能修正。该版本号仅适用于组件。",
+    "security_principle": "上游库与下游应用的更新进度应分别记录。",
+    "prevention": "对照依赖清单，核实应用实际随附的SQLCipher 版本。",
+    "regression_tests": "依赖版本可追溯，常规导出数据与原始样例一致。"
   },
   {
     "cve_id": "CVE-2026-57591",
