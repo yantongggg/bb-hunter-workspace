@@ -14,6 +14,54 @@
     "regression_tests": "历史修复与本轮更新在版本台账中分开列示。"
   },
   {
+    "cve_id": "CVE-2022-0342",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Zyxel USG、ZyWALL、USG FLEX、ATP、VPN 和 NSG 防火墙",
+    "cwe": [
+      "CWE-287"
+    ],
+    "advisory": "https://www.zyxel.com/support/Zyxel-security-advisory-for-authentication-bypass-vulnerability-of-firewalls.shtml",
+    "root_cause": "身份核验不充分。",
+    "fix_summary": "Zyxel 按产品列出不同固件，例如 USG FLEX 和 ATP 的 ZLD V5.21 Patch 1。其他型号需分别核对。",
+    "security_principle": "各入口应遵循一致的身份确认要求。",
+    "prevention": "按发行分支核对维护公告和身份配置。",
+    "regression_tests": "例行登录流程和角色映射符合现行策略。"
+  },
+  {
+    "cve_id": "CVE-2022-26771",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Apple watchOS、tvOS、iOS 和 iPadOS",
+    "cwe": [
+      "CWE-787"
+    ],
+    "advisory": "https://support.apple.com/en-us/HT213258",
+    "root_cause": "内存写入范围检查不足。",
+    "fix_summary": "Apple 登记列出 watchOS 8.6、tvOS 15.5、iOS 和 iPadOS 15.5 的历史修复。",
+    "security_principle": "写入长度必须受可用空间限制。",
+    "prevention": "核对组件所属系统的安全更新与构建号。",
+    "regression_tests": "各设备的系统版本与维护记录一致，常规显示正常。"
+  },
+  {
+    "cve_id": "CVE-2022-32793",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Apple macOS Monterey、watchOS、tvOS、iOS 和 iPadOS",
+    "cwe": [
+      "CWE-787"
+    ],
+    "advisory": "https://support.apple.com/en-us/HT213345",
+    "root_cause": "内存写入范围检查不足。",
+    "fix_summary": "Apple 登记列出 macOS Monterey 12.5、watchOS 8.7、tvOS 15.6、iOS 和 iPadOS 15.6 的历史修复。",
+    "security_principle": "写入长度必须受可用空间限制。",
+    "prevention": "核对组件所属系统的安全更新与构建号。",
+    "regression_tests": "版本符合维护清单，日常图形显示结果符合基线。"
+  },
+  {
     "cve_id": "CVE-2023-34939",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-17",
@@ -26,6 +74,38 @@
     "security_principle": "组件历史与套件版本应分开维护。",
     "prevention": "依据组件变更日志核对历史维护状态。",
     "regression_tests": "历史更新记录具有独立的组件名、版本和出处。"
+  },
+  {
+    "cve_id": "CVE-2023-45648",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Apache Tomcat",
+    "cwe": [
+      "CWE-20"
+    ],
+    "advisory": "https://lists.apache.org/thread/2pv8yz1pyp088tsxfb7ogltk9msk0jdp",
+    "root_cause": "输入约束不完整。",
+    "fix_summary": "Apache 登记列出 8.5.94、9.0.81、10.1.14、11.0.0-M12 等历史修订，现行版本另核对支持周期。",
+    "security_principle": "业务字段应有明确的允许范围。",
+    "prevention": "维护受支持的输入格式及字段清单。",
+    "regression_tests": "标准表单与接口样例按约定处理。"
+  },
+  {
+    "cve_id": "CVE-2023-4762",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2025-10-21",
+    "affected_component": "Google Chrome",
+    "cwe": [
+      "CWE-843"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2023/09/stable-channel-update-for-desktop.html",
+    "root_cause": "数据类型处理不一致。",
+    "fix_summary": "Chrome 桌面稳定版公告列出 116.0.5845.179 和 116.0.5845.180 的历史更新。",
+    "security_principle": "组件间应遵守清晰的数据类型约定。",
+    "prevention": "核对浏览器发行渠道和更新状态。",
+    "regression_tests": "标准样例的字段类型与预期显示结果一致。"
   },
   {
     "cve_id": "CVE-2023-48788",
@@ -60,6 +140,71 @@
     "regression_tests": "历史维护单与当前维护单各自对应正确的公告和版本。"
   },
   {
+    "cve_id": "CVE-2024-25608",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Liferay Portal 与 DXP",
+    "cwe": [
+      "CWE-601"
+    ],
+    "advisory": "https://liferay.dev/portal/security/known-vulnerabilities/-/asset_publisher/jekt/content/cve-2024-25608",
+    "root_cause": "跳转目的地限制不充分。",
+    "fix_summary": "Liferay 公告列明 Portal 7.4.3.19 和 DXP 7.4 Update 19 等分支修正。",
+    "security_principle": "跳转位置应受应用配置约束。",
+    "prevention": "维护获批的站点和跳转目标清单。",
+    "regression_tests": "正常页面导航指向文档列明的位置。"
+  },
+  {
+    "cve_id": "CVE-2024-3157",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Google Chrome 合成组件",
+    "cwe": [
+      "CWE-787"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2024/04/stable-channel-update-for-desktop_10.html",
+    "root_cause": "内存写入范围检查不足。",
+    "fix_summary": "Chrome 桌面稳定版公告列出 123.0.6312.122 系列更新，构建号按平台核对。",
+    "security_principle": "写入长度必须受可用空间限制。",
+    "prevention": "核对组件所属系统的安全更新与构建号。",
+    "regression_tests": "版本符合维护清单，日常图形显示结果符合基线。"
+  },
+  {
+    "cve_id": "CVE-2024-37152",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Argo CD",
+    "cwe": [
+      "CWE-287",
+      "CWE-306"
+    ],
+    "advisory": "https://github.com/argoproj/argo-cd/security/advisories/GHSA-87p9-x75h-p4j2",
+    "root_cause": "身份验证缺失或不充分。",
+    "fix_summary": "项目公告列出 2.9.17、2.10.12 和 2.11.3 的历史修复。",
+    "security_principle": "各入口应遵循一致的身份确认要求。",
+    "prevention": "按发行分支核对维护公告和身份配置。",
+    "regression_tests": "例行登录流程和角色映射符合现行策略。"
+  },
+  {
+    "cve_id": "CVE-2024-38474",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Apache HTTP Server",
+    "cwe": [
+      "CWE-116"
+    ],
+    "advisory": "https://httpd.apache.org/security/vulnerabilities_24.html",
+    "root_cause": "输出编码与使用环境不匹配。",
+    "fix_summary": "Apache 的 2.4 分支公告将此项列在 2.4.60 修正中。",
+    "security_principle": "文本编码应符合接收组件的约定。",
+    "prevention": "同步检查字符处理设置和组件版本。",
+    "regression_tests": "标准多语言样例与标点保留预期含义。"
+  },
+  {
     "cve_id": "CVE-2024-4577",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-18",
@@ -90,6 +235,22 @@
     "security_principle": "同一状态变化只能生效一次。",
     "prevention": "统一维护登录流程的状态计数规则。",
     "regression_tests": "用合成事件做单元测试，核对一次事件只产生一次状态变化。"
+  },
+  {
+    "cve_id": "CVE-2024-4671",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2025-10-21",
+    "affected_component": "Google Chrome",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2024/05/stable-channel-update-for-desktop_9.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 桌面稳定版公告列出 124.0.6367.201 系列的历史更新。",
+    "security_principle": "对象的有效期应覆盖其使用过程。",
+    "prevention": "按平台核对浏览器更新并保留版本凭证。",
+    "regression_tests": "常用页面在正常打开和关闭后运行稳定。"
   },
   {
     "cve_id": "CVE-2024-51567",
@@ -205,6 +366,23 @@
     "regression_tests": "维护记录中每个产品都有独立版本凭证和健康检查结果。"
   },
   {
+    "cve_id": "CVE-2025-4123",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Grafana",
+    "cwe": [
+      "CWE-601",
+      "CWE-79"
+    ],
+    "advisory": "https://grafana.com/security/security-advisories/cve-2025-4123/",
+    "root_cause": "页面输出处理与跳转目的地约束不足。",
+    "fix_summary": "Grafana 公告按发行分支列出安全构建，需核实具体版本及安全更新后缀。",
+    "security_principle": "展示文本应和页面结构分开处理。",
+    "prevention": "核对模板与默认输出编码配置。",
+    "regression_tests": "标准页面按预期显示多语言文本和标点。"
+  },
+  {
     "cve_id": "CVE-2025-42884",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-17",
@@ -219,6 +397,70 @@
     "security_principle": "不同产品的维护状态应分别确认。",
     "prevention": "将门户组件的更新凭证单独归档。",
     "regression_tests": "门户应用版本与对应维护记录一致，标准页面正常显示。"
+  },
+  {
+    "cve_id": "CVE-2025-4388",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Liferay Portal 与 DXP",
+    "cwe": [
+      "CWE-79"
+    ],
+    "advisory": "https://liferay.dev/portal/security/known-vulnerabilities/-/asset_publisher/jekt/content/CVE-2025-4388",
+    "root_cause": "页面内容与显示上下文隔离不充分。",
+    "fix_summary": "厂商列出 Portal 7.4.3.132 和 DXP 2024.Q1.13 等修复版本。",
+    "security_principle": "展示文本应和页面结构分开处理。",
+    "prevention": "核对模板与默认输出编码配置。",
+    "regression_tests": "标准页面按预期显示多语言文本和标点。"
+  },
+  {
+    "cve_id": "CVE-2025-4576",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Liferay Portal 与 DXP",
+    "cwe": [
+      "CWE-79"
+    ],
+    "advisory": "https://liferay.dev/portal/security/known-vulnerabilities/-/asset_publisher/jekt/content/CVE-2025-4576",
+    "root_cause": "页面内容与显示上下文隔离不充分。",
+    "fix_summary": "公告列出 Portal 主分支修正以及 DXP 2025.Q2.0、2025.Q1.5 和 2024.Q1.16。",
+    "security_principle": "展示文本应和页面结构分开处理。",
+    "prevention": "核对模板与默认输出编码配置。",
+    "regression_tests": "标准页面按预期显示多语言文本和标点。"
+  },
+  {
+    "cve_id": "CVE-2025-46337",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "ADOdb",
+    "cwe": [
+      "CWE-89"
+    ],
+    "advisory": "https://github.com/ADOdb/ADOdb/security/advisories/GHSA-8x27-jwjr-8545",
+    "root_cause": "数据库指令和数据未充分分离。",
+    "fix_summary": "项目安全公告列出的修复版本为 5.22.9。",
+    "security_principle": "查询结构和数据值应由独立接口管理。",
+    "prevention": "维护参数化查询规范与依赖版本清单。",
+    "regression_tests": "带标点的标准名称能正常保存和读取。"
+  },
+  {
+    "cve_id": "CVE-2025-54249",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Adobe Experience Manager",
+    "cwe": [
+      "CWE-918"
+    ],
+    "advisory": "https://helpx.adobe.com/security/products/experience-manager/apsb25-90.html",
+    "root_cause": "服务端请求的目的地约束不充分。",
+    "fix_summary": "Adobe 在 APSB25-90 中按云服务和本地产品分别列出更新要求。",
+    "security_principle": "外部连接应限于批准的服务范围。",
+    "prevention": "审核外部集成清单并记录配置变更。",
+    "regression_tests": "日常同步记录对应已批准的服务。"
   },
   {
     "cve_id": "CVE-2025-65107",
@@ -1163,6 +1405,22 @@
     "regression_tests": "正常业务请求与处理记录逐项对应，服务状态稳定。"
   },
   {
+    "cve_id": "CVE-2026-129922",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "ServiceNow AI Platform",
+    "cwe": [
+      "CWE-79"
+    ],
+    "advisory": "https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB3241765",
+    "root_cause": "页面内容与显示上下文隔离不充分。",
+    "fix_summary": "登记指向 KB3241765，列出 Australia Patch 5a 等维护版本，需按分支核对。",
+    "security_principle": "展示文本应和页面结构分开处理。",
+    "prevention": "核对模板与默认输出编码配置。",
+    "regression_tests": "标准页面按预期显示多语言文本和标点。"
+  },
+  {
     "cve_id": "CVE-2026-130526",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -1323,6 +1581,22 @@
     "regression_tests": "示例工作流使用的资源与审批清单一致。"
   },
   {
+    "cve_id": "CVE-2026-133146",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Ping Identity PingAM",
+    "cwe": [
+      "CWE-184"
+    ],
+    "advisory": "https://support.pingidentity.com/s/article/SECADV202609-Privilege-Escalation-through-Self-Service-Registration-in-PingAM-and-ForgeOps-Platform-deployments",
+    "root_cause": "注册输入的禁止项清单不完整。",
+    "fix_summary": "公开登记按版本列出影响范围，并引用 SECADV202609。具体补丁需按公告核实。",
+    "security_principle": "业务字段应有明确的允许范围。",
+    "prevention": "维护受支持的输入格式及字段清单。",
+    "regression_tests": "标准表单与接口样例按约定处理。"
+  },
+  {
     "cve_id": "CVE-2026-133164",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -1437,6 +1711,22 @@
     "security_principle": "数据类型和格式应由清楚的接口契约定义。",
     "prevention": "核对 mcp-konnect 所属发行渠道的公告，保留对应的更新凭证。",
     "regression_tests": "标准数据样例经过转换后，字段类型与约定一致。"
+  },
+  {
+    "cve_id": "CVE-2026-133518",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "ServiceNow AI Platform",
+    "cwe": [
+      "CWE-306"
+    ],
+    "advisory": "https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB3241765",
+    "root_cause": "关键功能缺少身份验证。",
+    "fix_summary": "登记指向 KB3241765，列出 Yokohama Patch 13 Hot Fix 5a 等版本，需按分支核对。",
+    "security_principle": "关键功能应遵循统一的身份确认要求。",
+    "prevention": "维护身份策略清单，按发行分支复核更新。",
+    "regression_tests": "常规登录和操作记录能够对应到已确认的账户。"
   },
   {
     "cve_id": "CVE-2026-134021",
@@ -1791,6 +2081,22 @@
     "security_principle": "数据长度与对象生命周期都应有清晰约束。",
     "prevention": "分别核对 7-Zip 与发行版所含 p7zip 的维护记录。",
     "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-138442",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "ServiceNow AI Platform",
+    "cwe": [
+      "CWE-470"
+    ],
+    "advisory": "https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB3241765",
+    "root_cause": "代码选择受到外部数据影响。",
+    "fix_summary": "KB3241765 对应的登记按 Yokohama、Zurich 和 Australia 分支列出维护版本。",
+    "security_principle": "业务输入与可执行组件选择应分离。",
+    "prevention": "维护批准的组件目录并核实平台补丁。",
+    "regression_tests": "正常业务流程仅调用批准的组件。"
   },
   {
     "cve_id": "CVE-2026-138697",
@@ -2553,16 +2859,96 @@
   {
     "cve_id": "CVE-2026-145930",
     "learning_status": "registry_checked",
-    "checked_on": "2026-12-17",
-    "registry_updated": "2026-12-17",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
     "affected_component": "Linux 内核",
     "cwe": [],
-    "advisory": "https://cveawg.mitre.org/api/cve/CVE-2026-145930",
+    "advisory": "https://security-tracker.debian.org/tracker/CVE-2026-145930",
     "root_cause": null,
-    "fix_summary": "Linux 公开登记列出多个稳定分支的修订记录。",
+    "fix_summary": "Linux 上游登记列有修订。Debian 安全跟踪页列出 bookworm 6.1.195-1 与 trixie 6.12.122-1，其他发行版另核对。",
     "security_principle": "上游修订和发行版交付分别记录。",
     "prevention": "按所用发行版核对更新来源，记录安装版本与实际运行版本。",
     "regression_tests": "维护后，运行内核版本与维护单一致，常用服务健康记录完整。"
+  },
+  {
+    "cve_id": "CVE-2026-146857",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-19",
+    "affected_component": "Mitel MiCollab 音视频会议组件（AWV）",
+    "cwe": [
+      "CWE-89"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+    "root_cause": "数据库指令和数据未充分分离。",
+    "fix_summary": "Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。",
+    "security_principle": "查询结构和数据值应由独立接口管理。",
+    "prevention": "维护参数化查询规范与依赖版本清单。",
+    "regression_tests": "带标点的标准名称能正常保存和读取。"
+  },
+  {
+    "cve_id": "CVE-2026-146859",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-19",
+    "affected_component": "Mitel MiCollab 音视频会议组件（AWV）",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+    "root_cause": "系统操作和外部数据的边界处理不当。",
+    "fix_summary": "Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。",
+    "security_principle": "业务数据与系统命令应分开管理。",
+    "prevention": "维护允许的系统操作清单并记录变更。",
+    "regression_tests": "常规任务产生的操作记录与预定清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-146868",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-19",
+    "affected_component": "Mitel MiCollab Client Service 与 MiVB SVI",
+    "cwe": [
+      "CWE-434"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+    "root_cause": "文件类型限制不充分。",
+    "fix_summary": "Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。MiVB SVI 分支另列 R2.1.0.9-6 或更高版本。",
+    "security_principle": "文件处理范围应与业务用途一致。",
+    "prevention": "按产品核对文件策略与更新版本。",
+    "regression_tests": "获批的示例文档仍可按正常流程使用。"
+  },
+  {
+    "cve_id": "CVE-2026-146879",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-19",
+    "affected_component": "Mitel MiCollab 音视频会议组件（AWV）",
+    "cwe": [
+      "CWE-798"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+    "root_cause": "凭据被硬编码。",
+    "fix_summary": "Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。",
+    "security_principle": "身份凭据应独立管理并可按策略轮换。",
+    "prevention": "按公告核对维护版本与凭据管理责任。",
+    "regression_tests": "版本和轮换审批记录齐全，正常服务可用。"
+  },
+  {
+    "cve_id": "CVE-2026-146888",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-19",
+    "affected_component": "Mitel MiCollab 音视频会议组件（AWV）",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+    "root_cause": "系统操作和外部数据的边界处理不当。",
+    "fix_summary": "Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。",
+    "security_principle": "业务数据与系统命令应分开管理。",
+    "prevention": "维护允许的系统操作清单并记录变更。",
+    "regression_tests": "常规任务产生的操作记录与预定清单一致。"
   },
   {
     "cve_id": "CVE-2026-147025",
@@ -2673,6 +3059,102 @@
     "regression_tests": "示例工作流使用的资源与审批清单一致。"
   },
   {
+    "cve_id": "CVE-2026-149556",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "VMware ESX、Workstation、Fusion 及相关套件的 SVGA 组件",
+    "cwe": [
+      "CWE-119"
+    ],
+    "advisory": "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937",
+    "root_cause": "内存容量或访问边界处理不当。",
+    "fix_summary": "Broadcom 公告 VMSA-2026-0012.1 提供了受影响产品与修复版本的对应表，需按产品和发行分支核对。",
+    "security_principle": "组件应遵守分配的内存范围。",
+    "prevention": "按虚拟化产品和构建号复核厂商修复表。",
+    "regression_tests": "常用虚拟设备功能正常，构建号与维护单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-149557",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "VMware Workstation 与 Fusion 的共享文件夹组件",
+    "cwe": [
+      "CWE-122"
+    ],
+    "advisory": "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937",
+    "root_cause": "堆内存容量管理不当。",
+    "fix_summary": "Broadcom 公告 VMSA-2026-0012.1 提供了受影响产品与修复版本的对应表，需按产品和发行分支核对。",
+    "security_principle": "组件应遵守分配的内存范围。",
+    "prevention": "按虚拟化产品和构建号复核厂商修复表。",
+    "regression_tests": "常用虚拟设备功能正常，构建号与维护单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-149558",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "VMware Workstation 与 Fusion 的 VMXNET3 组件",
+    "cwe": [
+      "CWE-787"
+    ],
+    "advisory": "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937",
+    "root_cause": "内存写入范围检查不足。",
+    "fix_summary": "Broadcom 公告 VMSA-2026-0012.1 提供了受影响产品与修复版本的对应表，需按产品和发行分支核对。",
+    "security_principle": "写入长度必须受可用空间限制。",
+    "prevention": "核对组件所属系统的安全更新与构建号。",
+    "regression_tests": "升级后虚拟网卡正常连接，设备版本符合审批清单。"
+  },
+  {
+    "cve_id": "CVE-2026-149559",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "VMware Workstation 的 HGFS 组件",
+    "cwe": [
+      "CWE-59"
+    ],
+    "advisory": "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937",
+    "root_cause": "文件链接的解析边界处理不当。",
+    "fix_summary": "Broadcom 公告 VMSA-2026-0012.1 提供了受影响产品与修复版本的对应表，需按产品和发行分支核对。",
+    "security_principle": "文件访问应限于明确批准的位置。",
+    "prevention": "按产品核对目录映射和更新版本。",
+    "regression_tests": "示例文件的存取位置与批准的配置一致。"
+  },
+  {
+    "cve_id": "CVE-2026-149565",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "VMware vCenter 及相关套件",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937",
+    "root_cause": "系统操作和外部数据的边界处理不当。",
+    "fix_summary": "Broadcom 公告 VMSA-2026-0012.1 提供了受影响产品与修复版本的对应表，需按产品和发行分支核对。",
+    "security_principle": "业务数据与系统命令应分开管理。",
+    "prevention": "维护允许的系统操作清单并记录变更。",
+    "regression_tests": "常规任务产生的操作记录与预定清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-149568",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "VMware Workstation、Fusion 与 Remote Console",
+    "cwe": [
+      "CWE-787"
+    ],
+    "advisory": "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937",
+    "root_cause": "内存写入范围检查不足。",
+    "fix_summary": "Broadcom 公告 VMSA-2026-0012.1 提供了受影响产品与修复版本的对应表，需按产品和发行分支核对。",
+    "security_principle": "写入长度必须受可用空间限制。",
+    "prevention": "核对组件所属系统的安全更新与构建号。",
+    "regression_tests": "各产品更新版本与矩阵一致，常规控制台操作结果符合基线。"
+  },
+  {
     "cve_id": "CVE-2026-150185",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-18",
@@ -2688,6 +3170,102 @@
     "security_principle": "字符处理状态应与当前任务绑定。",
     "prevention": "在升级清单中记录线程安全构建类型和语言环境。",
     "regression_tests": "例行多语言任务在预期时间内完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-150536",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Apache Traffic Server",
+    "cwe": [
+      "CWE-444"
+    ],
+    "advisory": "https://lists.apache.org/thread/cdsdplz88jyroyxxtwsp0c5333tn5xh3",
+    "root_cause": "消息边界在不同处理层的解释不一致。",
+    "fix_summary": "Apache 登记列出 9.2.17 和 10.2.2 两个更新版本。",
+    "security_principle": "相邻组件应使用一致的消息格式。",
+    "prevention": "同步维护接口约定和服务版本。",
+    "regression_tests": "标准业务样例在各层产生一致的消息记录。"
+  },
+  {
+    "cve_id": "CVE-2026-150542",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Apache Traffic Server",
+    "cwe": [
+      "CWE-488"
+    ],
+    "advisory": "https://lists.apache.org/thread/cdsdplz88jyroyxxtwsp0c5333tn5xh3",
+    "root_cause": "不同事务之间未充分隔离连接设置。",
+    "fix_summary": "Apache 登记列出的分支修复版本为 9.2.17 和 10.2.1。",
+    "security_principle": "事务专属设置应随事务结束而清理。",
+    "prevention": "分别记录会话默认配置与临时覆盖规则。",
+    "regression_tests": "常规事务结束后配置回到批准的基线。"
+  },
+  {
+    "cve_id": "CVE-2026-150543",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Apache Traffic Server",
+    "cwe": [
+      "CWE-863"
+    ],
+    "advisory": "https://lists.apache.org/thread/cdsdplz88jyroyxxtwsp0c5333tn5xh3",
+    "root_cause": "资源访问授权判断不正确。",
+    "fix_summary": "Apache 登记列出 10.2.0 和 10.2.1，建议更新至 10.2.2。",
+    "security_principle": "每项操作应符合所属角色与资源范围。",
+    "prevention": "将权限基线与更新记录一并复核。",
+    "regression_tests": "正常操作的可见范围与审批矩阵相符。"
+  },
+  {
+    "cve_id": "CVE-2026-150548",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Apache Traffic Server",
+    "cwe": [
+      "CWE-125"
+    ],
+    "advisory": "https://lists.apache.org/thread/cdsdplz88jyroyxxtwsp0c5333tn5xh3",
+    "root_cause": "内存读取边界检查不足。",
+    "fix_summary": "Apache 登记建议升级至 10.2.1，未列出受影响的 9.x 版本。",
+    "security_principle": "读取范围应受实际数据长度约束。",
+    "prevention": "更新相关模块并核对其启用状态。",
+    "regression_tests": "标准样例处理正常，相关模块版本符合维护清单。"
+  },
+  {
+    "cve_id": "CVE-2026-150577",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Apache Traffic Server",
+    "cwe": [
+      "CWE-444"
+    ],
+    "advisory": "https://lists.apache.org/thread/cdsdplz88jyroyxxtwsp0c5333tn5xh3",
+    "root_cause": "消息边界在不同处理层的解释不一致。",
+    "fix_summary": "Apache 登记建议按分支升级至 9.2.17 或 10.2.2。",
+    "security_principle": "相邻组件应使用一致的消息格式。",
+    "prevention": "同步维护接口约定和服务版本。",
+    "regression_tests": "标准业务样例在各层产生一致的消息记录。"
+  },
+  {
+    "cve_id": "CVE-2026-150582",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Apache Traffic Server",
+    "cwe": [
+      "CWE-863"
+    ],
+    "advisory": "https://lists.apache.org/thread/cdsdplz88jyroyxxtwsp0c5333tn5xh3",
+    "root_cause": "资源访问授权判断不正确。",
+    "fix_summary": "Apache 登记建议按分支升级至 9.2.17 或 10.2.2。",
+    "security_principle": "每项操作应符合所属角色与资源范围。",
+    "prevention": "将权限基线与更新记录一并复核。",
+    "regression_tests": "正常操作的可见范围与审批矩阵相符。"
   },
   {
     "cve_id": "CVE-2026-150630",
@@ -2808,6 +3386,70 @@
     "regression_tests": "设备上报的固件与公告要求相符，常规邮件处理和日志归档正常。"
   },
   {
+    "cve_id": "CVE-2026-152070",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-19",
+    "affected_component": "Acronis Backup 插件（cPanel 与 WHM）",
+    "cwe": [
+      "CWE-863"
+    ],
+    "advisory": "https://security-advisory.acronis.com/advisories/SEC-12765",
+    "root_cause": "资源访问授权判断不正确。",
+    "fix_summary": "登记将 1.9.3.1039 之前的构建列入影响范围，见 SEC-12765。",
+    "security_principle": "每项操作应符合所属角色与资源范围。",
+    "prevention": "将权限基线与更新记录一并复核。",
+    "regression_tests": "正常操作的可见范围与审批矩阵相符。"
+  },
+  {
+    "cve_id": "CVE-2026-152079",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-19",
+    "affected_component": "Acronis Backup 插件（cPanel 与 WHM）",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://security-advisory.acronis.com/advisories/SEC-12778",
+    "root_cause": "系统操作和外部数据的边界处理不当。",
+    "fix_summary": "登记将 1.9.3.1039 之前的构建列入影响范围，见 SEC-12778。",
+    "security_principle": "业务数据与系统命令应分开管理。",
+    "prevention": "维护允许的系统操作清单并记录变更。",
+    "regression_tests": "常规任务产生的操作记录与预定清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-152080",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Acronis Backup 扩展（Plesk）",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://security-advisory.acronis.com/advisories/SEC-12777",
+    "root_cause": "系统操作和外部数据的边界处理不当。",
+    "fix_summary": "Acronis 登记和 SEC-12777 指向 Linux 上的 Plesk 扩展，版本范围为早于 1.8.13.666。",
+    "security_principle": "业务数据与系统命令应分开管理。",
+    "prevention": "维护允许的系统操作清单并记录变更。",
+    "regression_tests": "常规任务产生的操作记录与预定清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-152654",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "SonicWall SMA1000",
+    "cwe": [
+      "CWE-288"
+    ],
+    "advisory": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024",
+    "root_cause": "不同入口的身份核验要求不一致。",
+    "fix_summary": "SonicWall 产品通知列出 12.4.3-04052，适用型号和其他分支以 SNWLID-2026-0024 为准。",
+    "security_principle": "各入口应遵循一致的身份确认要求。",
+    "prevention": "按发行分支核对维护公告和身份配置。",
+    "regression_tests": "例行登录流程和角色映射符合现行策略。"
+  },
+  {
     "cve_id": "CVE-2026-154269",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-18",
@@ -2854,6 +3496,188 @@
     "security_principle": "扩展提供的资源应继承核心权限规则。",
     "prevention": "将核心和扩展作为两个维护条目核对。",
     "regression_tests": "两项更新均有凭证，资源可见性与站点权限配置一致。"
+  },
+  {
+    "cve_id": "CVE-2026-155104",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Mitel MiCollab 音视频会议组件（AWV）",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+    "root_cause": "系统操作和外部数据的边界处理不当。",
+    "fix_summary": "Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。",
+    "security_principle": "业务数据与系统命令应分开管理。",
+    "prevention": "维护允许的系统操作清单并记录变更。",
+    "regression_tests": "常规任务产生的操作记录与预定清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-155111",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-19",
+    "affected_component": "Mitel MiCollab 音视频会议组件（AWV）",
+    "cwe": [
+      "CWE-1188"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+    "root_cause": "登记分类为资源初始化时的默认设置不安全。",
+    "fix_summary": "Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。",
+    "security_principle": "初始配置应满足最小权限要求。",
+    "prevention": "对照厂商指南核对默认配置与审批基线。",
+    "regression_tests": "更新后常规配置快照与批准设置一致。"
+  },
+  {
+    "cve_id": "CVE-2026-155112",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-19",
+    "affected_component": "Mitel MiCollab 音视频会议组件（AWV）",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+    "root_cause": "系统操作和外部数据的边界处理不当。",
+    "fix_summary": "Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。",
+    "security_principle": "业务数据与系统命令应分开管理。",
+    "prevention": "维护允许的系统操作清单并记录变更。",
+    "regression_tests": "常规任务产生的操作记录与预定清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-155114",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Mitel MiCollab 音视频会议组件（AWV）",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+    "root_cause": "系统操作和外部数据的边界处理不当。",
+    "fix_summary": "Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。",
+    "security_principle": "业务数据与系统命令应分开管理。",
+    "prevention": "维护允许的系统操作清单并记录变更。",
+    "regression_tests": "常规任务产生的操作记录与预定清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-155115",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Mitel MiCollab NuPoint 统一消息组件",
+    "cwe": [
+      "CWE-306"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+    "root_cause": "登记将关键功能的身份核验缺失归入 CWE-306，公告所述功能涉及文件处理。",
+    "fix_summary": "Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。",
+    "security_principle": "各入口应遵循一致的身份确认要求。",
+    "prevention": "按发行分支核对维护公告和身份配置。",
+    "regression_tests": "例行登录流程和角色映射符合现行策略。"
+  },
+  {
+    "cve_id": "CVE-2026-155116",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Mitel MiCollab NuPoint 统一消息组件",
+    "cwe": [
+      "CWE-1390"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+    "root_cause": "身份验证强度不足。",
+    "fix_summary": "Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。",
+    "security_principle": "各入口应遵循一致的身份确认要求。",
+    "prevention": "按发行分支核对维护公告和身份配置。",
+    "regression_tests": "例行登录流程和角色映射符合现行策略。"
+  },
+  {
+    "cve_id": "CVE-2026-155117",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-19",
+    "affected_component": "Mitel MiCollab NuPoint 统一消息组件",
+    "cwe": [
+      "CWE-426"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+    "root_cause": "组件查找路径存在信任边界问题。",
+    "fix_summary": "Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。",
+    "security_principle": "运行组件应来自明确受信的目录。",
+    "prevention": "将部署路径和组件来源清单一并归档。",
+    "regression_tests": "正常启动时的组件来源与批准清单相符。"
+  },
+  {
+    "cve_id": "CVE-2026-155119",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Mitel MiCollab NuPoint 统一消息组件",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+    "root_cause": "系统操作和外部数据的边界处理不当。",
+    "fix_summary": "Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。",
+    "security_principle": "业务数据与系统命令应分开管理。",
+    "prevention": "维护允许的系统操作清单并记录变更。",
+    "regression_tests": "常规任务产生的操作记录与预定清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-155120",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Mitel MiCollab NuPoint 统一消息组件",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+    "root_cause": "系统操作和外部数据的边界处理不当。",
+    "fix_summary": "Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。",
+    "security_principle": "业务数据与系统命令应分开管理。",
+    "prevention": "维护允许的系统操作清单并记录变更。",
+    "regression_tests": "常规任务产生的操作记录与预定清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-155121",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Mitel MiCollab NuPoint 统一消息组件",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+    "root_cause": "系统操作和外部数据的边界处理不当。",
+    "fix_summary": "Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。",
+    "security_principle": "业务数据与系统命令应分开管理。",
+    "prevention": "维护允许的系统操作清单并记录变更。",
+    "regression_tests": "常规任务产生的操作记录与预定清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-155513",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-19",
+    "affected_component": "Acronis Backup 插件（cPanel 与 WHM）",
+    "cwe": [
+      "CWE-862"
+    ],
+    "advisory": "https://security-advisory.acronis.com/advisories/SEC-12799",
+    "root_cause": "缺少必要的授权检查。",
+    "fix_summary": "SEC-12799 对应的登记列出早于 1.9.3.1040 的 Linux 插件构建。",
+    "security_principle": "重要功能应具有明确的权限要求。",
+    "prevention": "核对功能目录与角色审批记录。",
+    "regression_tests": "各示例角色的日常功能与授权清单相符。"
+  },
+  {
+    "cve_id": "CVE-2026-155514",
+    "learning_status": "pending",
+    "checked_on": "2026-12-20",
+    "reason": "Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致。公开 CVE 服务与官方列表暂未找到记录，待登记后复核。"
   },
   {
     "cve_id": "CVE-2026-16549",
@@ -3215,6 +4039,22 @@
     "regression_tests": "部署验收记录中的服务身份与审批清单一致。"
   },
   {
+    "cve_id": "CVE-2026-41225",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "F5 BIG-IP",
+    "cwe": [
+      "CWE-648"
+    ],
+    "advisory": "https://my.f5.com/manage/s/article/K000160916",
+    "root_cause": "高权限接口使用不当。",
+    "fix_summary": "登记按分支列出版本范围，引用 F5 公告 K000160916。具体更新需核对产品分支。",
+    "security_principle": "管理组件应遵守最小权限原则。",
+    "prevention": "记录管理角色和高权限操作的责任人。",
+    "regression_tests": "维护操作日志与审批单中的职责分工一致。"
+  },
+  {
     "cve_id": "CVE-2026-41940",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-18",
@@ -3335,6 +4175,38 @@
     "regression_tests": "更新前后分别保存版本凭证，常用功能的验收结果符合维护基线。"
   },
   {
+    "cve_id": "CVE-2026-58072",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Veeam Service Provider Console",
+    "cwe": [
+      "CWE-22"
+    ],
+    "advisory": "https://www.veeam.com/kb4893",
+    "root_cause": "文件路径或链接的边界处理不充分。",
+    "fix_summary": "Veeam 在 KB4893 中列出 9.3.0.35057 的更新说明。",
+    "security_principle": "文件访问应限于明确批准的位置。",
+    "prevention": "按产品核对目录映射和更新版本。",
+    "regression_tests": "示例文件的存取位置与批准的配置一致。"
+  },
+  {
+    "cve_id": "CVE-2026-58073",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Veeam Service Provider Console",
+    "cwe": [
+      "CWE-288"
+    ],
+    "advisory": "https://www.veeam.com/kb4893",
+    "root_cause": "不同入口的身份核验要求不一致。",
+    "fix_summary": "Veeam 在 KB4893 中列出 9.3.0.35057 的更新说明。",
+    "security_principle": "各入口应遵循一致的身份确认要求。",
+    "prevention": "按发行分支核对维护公告和身份配置。",
+    "regression_tests": "例行登录流程和角色映射符合现行策略。"
+  },
+  {
     "cve_id": "CVE-2026-65352",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -3347,6 +4219,38 @@
     "security_principle": "隐私偏好应在版本升级后保持一致。",
     "prevention": "分别记录原有 WebKit 修复与后续报道，等待苹果确认新情况。",
     "regression_tests": "合成配置的隐私设置及正常功能在升级后符合批准基线。"
+  },
+  {
+    "cve_id": "CVE-2026-80325",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Ping Identity PingIDM",
+    "cwe": [
+      "CWE-732"
+    ],
+    "advisory": "https://support.pingidentity.com/s/article/PingIDM-SECADV202607",
+    "root_cause": "默认权限分配不当。",
+    "fix_summary": "公开登记引用 SECADV202607，具体更新要求按 PingIDM 版本核对。",
+    "security_principle": "默认权限仅覆盖必要职责。",
+    "prevention": "为新建资源保存批准的权限基线。",
+    "regression_tests": "新建示例资源的权限符合配置说明。"
+  },
+  {
+    "cve_id": "CVE-2026-80326",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Ping Identity PingIDM",
+    "cwe": [
+      "CWE-281"
+    ],
+    "advisory": "https://support.pingidentity.com/s/article/PingIDM-SECADV202607",
+    "root_cause": "对象变更时的权限保留不当。",
+    "fix_summary": "公开登记引用 SECADV202607，具体更新要求按 PingIDM 版本核对。",
+    "security_principle": "更新对象时应保留已批准的访问范围。",
+    "prevention": "将字段权限纳入变更评审。",
+    "regression_tests": "常规更新前后字段的访问范围符合审批记录。"
   },
   {
     "cve_id": "CVE-2026-84322",
@@ -3400,6 +4304,54 @@
     "security_principle": "重要操作应保留身份及意愿确认。",
     "prevention": "核对 Dimension 所属发行渠道的公告，保留对应的更新凭证。",
     "regression_tests": "正常操作的身份记录与审批流程一致，取消操作不会改变状态。"
+  },
+  {
+    "cve_id": "CVE-2026-86934",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Claris FileMaker Server",
+    "cwe": [
+      "CWE-639"
+    ],
+    "advisory": "https://support.claris.com/s/answerview?anum=000049217&language=en_US",
+    "root_cause": "资源访问授权判断不正确。",
+    "fix_summary": "厂商说明 FileMaker Server 26.0.3 已包含此项修正。",
+    "security_principle": "每项操作应符合所属角色与资源范围。",
+    "prevention": "将权限基线与更新记录一并复核。",
+    "regression_tests": "正常操作的可见范围与审批矩阵相符。"
+  },
+  {
+    "cve_id": "CVE-2026-87886",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-09-18",
+    "affected_component": "Acronis Backup 的 cPanel、Plesk 和 DirectAdmin 组件",
+    "cwe": [
+      "CWE-276"
+    ],
+    "advisory": "https://security-advisory.acronis.com/advisories/SEC-10986",
+    "root_cause": "默认权限分配不当。",
+    "fix_summary": "SEC-10986 涉及多个产品。登记中 cPanel 与 WHM 插件的版本分界是 1.9.3.1021。",
+    "security_principle": "默认权限仅覆盖必要职责。",
+    "prevention": "为新建资源保存批准的权限基线。",
+    "regression_tests": "新建示例资源的权限符合配置说明。"
+  },
+  {
+    "cve_id": "CVE-2026-87887",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-04",
+    "affected_component": "Acronis Backup 的 cPanel 与 Plesk 组件",
+    "cwe": [
+      "CWE-863"
+    ],
+    "advisory": "https://security-advisory.acronis.com/advisories/SEC-12645",
+    "root_cause": "资源访问授权判断不正确。",
+    "fix_summary": "登记列出多个产品的版本范围，cPanel 与 WHM 插件的版本分界是 1.9.3.1031。",
+    "security_principle": "每项操作应符合所属角色与资源范围。",
+    "prevention": "将权限基线与更新记录一并复核。",
+    "regression_tests": "正常操作的可见范围与审批矩阵相符。"
   },
   {
     "cve_id": "CVE-2026-87904",
@@ -3512,5 +4464,19 @@
     "security_principle": "比较值之前应统一类型和表示方式。",
     "prevention": "在数据契约中规定字段类型及比较语义。",
     "regression_tests": "用标准数据样例核对类型转换前后的预期比较结果。"
+  },
+  {
+    "cve_id": "CVE-2026-98432",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-20",
+    "registry_updated": "2026-12-08",
+    "affected_component": "Linux 内核 IPv4 组件",
+    "cwe": [],
+    "advisory": "https://ubuntu.com/security/CVE-2026-98432",
+    "root_cause": "共享对象的释放时机不当。",
+    "fix_summary": "Linux 登记列出上游修订，Ubuntu 按内核系列列出修复情况，其他发行版需另查。",
+    "security_principle": "共享对象应在读者结束使用后释放。",
+    "prevention": "按发行版分别核对安装包与运行内核。",
+    "regression_tests": "维护后内核版本符合维护单，日常联网功能正常。"
   }
 ]

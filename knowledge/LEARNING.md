@@ -2,11 +2,149 @@
 
 [返回统一索引](INDEX.md) · [阅读和维护规则](README.md#learning)
 
-共 **219** 个编号，**218** 个已核对公开登记，**1** 个待核对。
+共 **280** 个编号，**278** 个已核对公开登记，**2** 个待核对。
 
 每张卡先列出登记信息，再给出维护建议。组件名是简写，适用范围和更新要求以对应公告为准。登记分类不能证明具体代码根因，回归标准也不代表已经执行过测试。
 
 阅读后请用自己的话说明一条有出处的事实、一条维护建议和一个仍需核实的问题。新闻中的历史背景与当前公告分开处理。
+
+## CVE-2026-155514
+
+[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-155514) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-155514.json) · 待核对（2026-12-20）
+
+Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致。公开 CVE 服务与官方列表暂未找到记录，待登记后复核。
+
+## CVE-2026-155513
+
+**Acronis Backup 插件（cPanel 与 WHM）** · CWE-862 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-155513) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-155513.json) · [公告](https://security-advisory.acronis.com/advisories/SEC-12799)
+
+登记更新于 2026-12-19，核对于 2026-12-20。
+
+- **原因分类**　缺少必要的授权检查。
+- **更新依据**　SEC-12799 对应的登记列出早于 1.9.3.1040 的 Linux 插件构建。
+- **设计原则**　重要功能应具有明确的权限要求。
+- **维护建议**　核对功能目录与角色审批记录。
+- **验收标准**　各示例角色的日常功能与授权清单相符。
+
+## CVE-2026-155121
+
+**Mitel MiCollab NuPoint 统一消息组件** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-155121) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-155121.json) · [公告](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　系统操作和外部数据的边界处理不当。
+- **更新依据**　Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。
+- **设计原则**　业务数据与系统命令应分开管理。
+- **维护建议**　维护允许的系统操作清单并记录变更。
+- **验收标准**　常规任务产生的操作记录与预定清单一致。
+
+## CVE-2026-155120
+
+**Mitel MiCollab NuPoint 统一消息组件** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-155120) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-155120.json) · [公告](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　系统操作和外部数据的边界处理不当。
+- **更新依据**　Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。
+- **设计原则**　业务数据与系统命令应分开管理。
+- **维护建议**　维护允许的系统操作清单并记录变更。
+- **验收标准**　常规任务产生的操作记录与预定清单一致。
+
+## CVE-2026-155119
+
+**Mitel MiCollab NuPoint 统一消息组件** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-155119) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-155119.json) · [公告](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　系统操作和外部数据的边界处理不当。
+- **更新依据**　Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。
+- **设计原则**　业务数据与系统命令应分开管理。
+- **维护建议**　维护允许的系统操作清单并记录变更。
+- **验收标准**　常规任务产生的操作记录与预定清单一致。
+
+## CVE-2026-155117
+
+**Mitel MiCollab NuPoint 统一消息组件** · CWE-426 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-155117) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-155117.json) · [公告](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015)
+
+登记更新于 2026-12-19，核对于 2026-12-20。
+
+- **原因分类**　组件查找路径存在信任边界问题。
+- **更新依据**　Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。
+- **设计原则**　运行组件应来自明确受信的目录。
+- **维护建议**　将部署路径和组件来源清单一并归档。
+- **验收标准**　正常启动时的组件来源与批准清单相符。
+
+## CVE-2026-155116
+
+**Mitel MiCollab NuPoint 统一消息组件** · CWE-1390 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-155116) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-155116.json) · [公告](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　身份验证强度不足。
+- **更新依据**　Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。
+- **设计原则**　各入口应遵循一致的身份确认要求。
+- **维护建议**　按发行分支核对维护公告和身份配置。
+- **验收标准**　例行登录流程和角色映射符合现行策略。
+
+## CVE-2026-155115
+
+**Mitel MiCollab NuPoint 统一消息组件** · CWE-306 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-155115) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-155115.json) · [公告](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　登记将关键功能的身份核验缺失归入 CWE-306，公告所述功能涉及文件处理。
+- **更新依据**　Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。
+- **设计原则**　各入口应遵循一致的身份确认要求。
+- **维护建议**　按发行分支核对维护公告和身份配置。
+- **验收标准**　例行登录流程和角色映射符合现行策略。
+
+## CVE-2026-155114
+
+**Mitel MiCollab 音视频会议组件（AWV）** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-155114) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-155114.json) · [公告](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　系统操作和外部数据的边界处理不当。
+- **更新依据**　Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。
+- **设计原则**　业务数据与系统命令应分开管理。
+- **维护建议**　维护允许的系统操作清单并记录变更。
+- **验收标准**　常规任务产生的操作记录与预定清单一致。
+
+## CVE-2026-155112
+
+**Mitel MiCollab 音视频会议组件（AWV）** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-155112) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-155112.json) · [公告](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015)
+
+登记更新于 2026-12-19，核对于 2026-12-20。
+
+- **原因分类**　系统操作和外部数据的边界处理不当。
+- **更新依据**　Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。
+- **设计原则**　业务数据与系统命令应分开管理。
+- **维护建议**　维护允许的系统操作清单并记录变更。
+- **验收标准**　常规任务产生的操作记录与预定清单一致。
+
+## CVE-2026-155111
+
+**Mitel MiCollab 音视频会议组件（AWV）** · CWE-1188 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-155111) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-155111.json) · [公告](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015)
+
+登记更新于 2026-12-19，核对于 2026-12-20。
+
+- **原因分类**　登记分类为资源初始化时的默认设置不安全。
+- **更新依据**　Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。
+- **设计原则**　初始配置应满足最小权限要求。
+- **维护建议**　对照厂商指南核对默认配置与审批基线。
+- **验收标准**　更新后常规配置快照与批准设置一致。
+
+## CVE-2026-155104
+
+**Mitel MiCollab 音视频会议组件（AWV）** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-155104) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-155104.json) · [公告](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　系统操作和外部数据的边界处理不当。
+- **更新依据**　Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。
+- **设计原则**　业务数据与系统命令应分开管理。
+- **维护建议**　维护允许的系统操作清单并记录变更。
+- **验收标准**　常规任务产生的操作记录与预定清单一致。
 
 ## CVE-2026-154272
 
@@ -43,6 +181,54 @@
 - **设计原则**　不同内容接口应遵守同一套读取权限。
 - **维护建议**　核对核心维护分支和已启用的内容接口。
 - **验收标准**　内容可见范围符合批准的角色矩阵，核心版本有更新凭证。
+
+## CVE-2026-152654
+
+**SonicWall SMA1000** · CWE-288 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-152654) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-152654.json) · [公告](https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　不同入口的身份核验要求不一致。
+- **更新依据**　SonicWall 产品通知列出 12.4.3-04052，适用型号和其他分支以 SNWLID-2026-0024 为准。
+- **设计原则**　各入口应遵循一致的身份确认要求。
+- **维护建议**　按发行分支核对维护公告和身份配置。
+- **验收标准**　例行登录流程和角色映射符合现行策略。
+
+## CVE-2026-152080
+
+**Acronis Backup 扩展（Plesk）** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-152080) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-152080.json) · [公告](https://security-advisory.acronis.com/advisories/SEC-12777)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　系统操作和外部数据的边界处理不当。
+- **更新依据**　Acronis 登记和 SEC-12777 指向 Linux 上的 Plesk 扩展，版本范围为早于 1.8.13.666。
+- **设计原则**　业务数据与系统命令应分开管理。
+- **维护建议**　维护允许的系统操作清单并记录变更。
+- **验收标准**　常规任务产生的操作记录与预定清单一致。
+
+## CVE-2026-152079
+
+**Acronis Backup 插件（cPanel 与 WHM）** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-152079) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-152079.json) · [公告](https://security-advisory.acronis.com/advisories/SEC-12778)
+
+登记更新于 2026-12-19，核对于 2026-12-20。
+
+- **原因分类**　系统操作和外部数据的边界处理不当。
+- **更新依据**　登记将 1.9.3.1039 之前的构建列入影响范围，见 SEC-12778。
+- **设计原则**　业务数据与系统命令应分开管理。
+- **维护建议**　维护允许的系统操作清单并记录变更。
+- **验收标准**　常规任务产生的操作记录与预定清单一致。
+
+## CVE-2026-152070
+
+**Acronis Backup 插件（cPanel 与 WHM）** · CWE-863 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-152070) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-152070.json) · [公告](https://security-advisory.acronis.com/advisories/SEC-12765)
+
+登记更新于 2026-12-19，核对于 2026-12-20。
+
+- **原因分类**　资源访问授权判断不正确。
+- **更新依据**　登记将 1.9.3.1039 之前的构建列入影响范围，见 SEC-12765。
+- **设计原则**　每项操作应符合所属角色与资源范围。
+- **维护建议**　将权限基线与更新记录一并复核。
+- **验收标准**　正常操作的可见范围与审批矩阵相符。
 
 ## CVE-2026-151754
 
@@ -128,6 +314,78 @@
 - **维护建议**　同步维护 Apache 加载的 PHP 模块和运行时。
 - **验收标准**　模块版本符合清单，例行维护重启后页面正常呈现。
 
+## CVE-2026-150582
+
+**Apache Traffic Server** · CWE-863 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-150582) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-150582.json) · [公告](https://lists.apache.org/thread/cdsdplz88jyroyxxtwsp0c5333tn5xh3)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　资源访问授权判断不正确。
+- **更新依据**　Apache 登记建议按分支升级至 9.2.17 或 10.2.2。
+- **设计原则**　每项操作应符合所属角色与资源范围。
+- **维护建议**　将权限基线与更新记录一并复核。
+- **验收标准**　正常操作的可见范围与审批矩阵相符。
+
+## CVE-2026-150577
+
+**Apache Traffic Server** · CWE-444 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-150577) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-150577.json) · [公告](https://lists.apache.org/thread/cdsdplz88jyroyxxtwsp0c5333tn5xh3)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　消息边界在不同处理层的解释不一致。
+- **更新依据**　Apache 登记建议按分支升级至 9.2.17 或 10.2.2。
+- **设计原则**　相邻组件应使用一致的消息格式。
+- **维护建议**　同步维护接口约定和服务版本。
+- **验收标准**　标准业务样例在各层产生一致的消息记录。
+
+## CVE-2026-150548
+
+**Apache Traffic Server** · CWE-125 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-150548) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-150548.json) · [公告](https://lists.apache.org/thread/cdsdplz88jyroyxxtwsp0c5333tn5xh3)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　内存读取边界检查不足。
+- **更新依据**　Apache 登记建议升级至 10.2.1，未列出受影响的 9.x 版本。
+- **设计原则**　读取范围应受实际数据长度约束。
+- **维护建议**　更新相关模块并核对其启用状态。
+- **验收标准**　标准样例处理正常，相关模块版本符合维护清单。
+
+## CVE-2026-150543
+
+**Apache Traffic Server** · CWE-863 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-150543) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-150543.json) · [公告](https://lists.apache.org/thread/cdsdplz88jyroyxxtwsp0c5333tn5xh3)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　资源访问授权判断不正确。
+- **更新依据**　Apache 登记列出 10.2.0 和 10.2.1，建议更新至 10.2.2。
+- **设计原则**　每项操作应符合所属角色与资源范围。
+- **维护建议**　将权限基线与更新记录一并复核。
+- **验收标准**　正常操作的可见范围与审批矩阵相符。
+
+## CVE-2026-150542
+
+**Apache Traffic Server** · CWE-488 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-150542) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-150542.json) · [公告](https://lists.apache.org/thread/cdsdplz88jyroyxxtwsp0c5333tn5xh3)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　不同事务之间未充分隔离连接设置。
+- **更新依据**　Apache 登记列出的分支修复版本为 9.2.17 和 10.2.1。
+- **设计原则**　事务专属设置应随事务结束而清理。
+- **维护建议**　分别记录会话默认配置与临时覆盖规则。
+- **验收标准**　常规事务结束后配置回到批准的基线。
+
+## CVE-2026-150536
+
+**Apache Traffic Server** · CWE-444 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-150536) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-150536.json) · [公告](https://lists.apache.org/thread/cdsdplz88jyroyxxtwsp0c5333tn5xh3)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　消息边界在不同处理层的解释不一致。
+- **更新依据**　Apache 登记列出 9.2.17 和 10.2.2 两个更新版本。
+- **设计原则**　相邻组件应使用一致的消息格式。
+- **维护建议**　同步维护接口约定和服务版本。
+- **验收标准**　标准业务样例在各层产生一致的消息记录。
+
 ## CVE-2026-150185
 
 **PHP 线程安全构建的多字节字符处理** · CWE-459、CWE-835 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-150185) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-150185.json) · [公告](https://github.com/php/php-src/security/advisories/GHSA-m3cg-vcm6-v2vc)
@@ -139,6 +397,78 @@
 - **设计原则**　字符处理状态应与当前任务绑定。
 - **维护建议**　在升级清单中记录线程安全构建类型和语言环境。
 - **验收标准**　例行多语言任务在预期时间内完成，结果与基线一致。
+
+## CVE-2026-149568
+
+**VMware Workstation、Fusion 与 Remote Console** · CWE-787 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-149568) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-149568.json) · [公告](https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　内存写入范围检查不足。
+- **更新依据**　Broadcom 公告 VMSA-2026-0012.1 提供了受影响产品与修复版本的对应表，需按产品和发行分支核对。
+- **设计原则**　写入长度必须受可用空间限制。
+- **维护建议**　核对组件所属系统的安全更新与构建号。
+- **验收标准**　各产品更新版本与矩阵一致，常规控制台操作结果符合基线。
+
+## CVE-2026-149565
+
+**VMware vCenter 及相关套件** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-149565) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-149565.json) · [公告](https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　系统操作和外部数据的边界处理不当。
+- **更新依据**　Broadcom 公告 VMSA-2026-0012.1 提供了受影响产品与修复版本的对应表，需按产品和发行分支核对。
+- **设计原则**　业务数据与系统命令应分开管理。
+- **维护建议**　维护允许的系统操作清单并记录变更。
+- **验收标准**　常规任务产生的操作记录与预定清单一致。
+
+## CVE-2026-149559
+
+**VMware Workstation 的 HGFS 组件** · CWE-59 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-149559) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-149559.json) · [公告](https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　文件链接的解析边界处理不当。
+- **更新依据**　Broadcom 公告 VMSA-2026-0012.1 提供了受影响产品与修复版本的对应表，需按产品和发行分支核对。
+- **设计原则**　文件访问应限于明确批准的位置。
+- **维护建议**　按产品核对目录映射和更新版本。
+- **验收标准**　示例文件的存取位置与批准的配置一致。
+
+## CVE-2026-149558
+
+**VMware Workstation 与 Fusion 的 VMXNET3 组件** · CWE-787 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-149558) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-149558.json) · [公告](https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　内存写入范围检查不足。
+- **更新依据**　Broadcom 公告 VMSA-2026-0012.1 提供了受影响产品与修复版本的对应表，需按产品和发行分支核对。
+- **设计原则**　写入长度必须受可用空间限制。
+- **维护建议**　核对组件所属系统的安全更新与构建号。
+- **验收标准**　升级后虚拟网卡正常连接，设备版本符合审批清单。
+
+## CVE-2026-149557
+
+**VMware Workstation 与 Fusion 的共享文件夹组件** · CWE-122 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-149557) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-149557.json) · [公告](https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　堆内存容量管理不当。
+- **更新依据**　Broadcom 公告 VMSA-2026-0012.1 提供了受影响产品与修复版本的对应表，需按产品和发行分支核对。
+- **设计原则**　组件应遵守分配的内存范围。
+- **维护建议**　按虚拟化产品和构建号复核厂商修复表。
+- **验收标准**　常用虚拟设备功能正常，构建号与维护单一致。
+
+## CVE-2026-149556
+
+**VMware ESX、Workstation、Fusion 及相关套件的 SVGA 组件** · CWE-119 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-149556) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-149556.json) · [公告](https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　内存容量或访问边界处理不当。
+- **更新依据**　Broadcom 公告 VMSA-2026-0012.1 提供了受影响产品与修复版本的对应表，需按产品和发行分支核对。
+- **设计原则**　组件应遵守分配的内存范围。
+- **维护建议**　按虚拟化产品和构建号复核厂商修复表。
+- **验收标准**　常用虚拟设备功能正常，构建号与维护单一致。
 
 ## CVE-2026-149137
 
@@ -224,14 +554,74 @@
 - **维护建议**　分别查阅 Firefox 与 Thunderbird 对应渠道的更新说明。
 - **验收标准**　升级后，常用浏览功能的正常样例通过，版本记录与批准的发行渠道一致。
 
+## CVE-2026-146888
+
+**Mitel MiCollab 音视频会议组件（AWV）** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-146888) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-146888.json) · [公告](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015)
+
+登记更新于 2026-12-19，核对于 2026-12-20。
+
+- **原因分类**　系统操作和外部数据的边界处理不当。
+- **更新依据**　Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。
+- **设计原则**　业务数据与系统命令应分开管理。
+- **维护建议**　维护允许的系统操作清单并记录变更。
+- **验收标准**　常规任务产生的操作记录与预定清单一致。
+
+## CVE-2026-146879
+
+**Mitel MiCollab 音视频会议组件（AWV）** · CWE-798 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-146879) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-146879.json) · [公告](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015)
+
+登记更新于 2026-12-19，核对于 2026-12-20。
+
+- **原因分类**　凭据被硬编码。
+- **更新依据**　Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。
+- **设计原则**　身份凭据应独立管理并可按策略轮换。
+- **维护建议**　按公告核对维护版本与凭据管理责任。
+- **验收标准**　版本和轮换审批记录齐全，正常服务可用。
+
+## CVE-2026-146868
+
+**Mitel MiCollab Client Service 与 MiVB SVI** · CWE-434 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-146868) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-146868.json) · [公告](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015)
+
+登记更新于 2026-12-19，核对于 2026-12-20。
+
+- **原因分类**　文件类型限制不充分。
+- **更新依据**　Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。MiVB SVI 分支另列 R2.1.0.9-6 或更高版本。
+- **设计原则**　文件处理范围应与业务用途一致。
+- **维护建议**　按产品核对文件策略与更新版本。
+- **验收标准**　获批的示例文档仍可按正常流程使用。
+
+## CVE-2026-146859
+
+**Mitel MiCollab 音视频会议组件（AWV）** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-146859) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-146859.json) · [公告](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015)
+
+登记更新于 2026-12-19，核对于 2026-12-20。
+
+- **原因分类**　系统操作和外部数据的边界处理不当。
+- **更新依据**　Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。
+- **设计原则**　业务数据与系统命令应分开管理。
+- **维护建议**　维护允许的系统操作清单并记录变更。
+- **验收标准**　常规任务产生的操作记录与预定清单一致。
+
+## CVE-2026-146857
+
+**Mitel MiCollab 音视频会议组件（AWV）** · CWE-89 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-146857) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-146857.json) · [公告](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015)
+
+登记更新于 2026-12-19，核对于 2026-12-20。
+
+- **原因分类**　数据库指令和数据未充分分离。
+- **更新依据**　Mitel 在 MISA-2026-0015 中列出 MiCollab 10.3 HF1（10.3.0.105）或更高版本。
+- **设计原则**　查询结构和数据值应由独立接口管理。
+- **维护建议**　维护参数化查询规范与依赖版本清单。
+- **验收标准**　带标点的标准名称能正常保存和读取。
+
 ## CVE-2026-145930
 
-**Linux 内核** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-145930) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-145930.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2026-145930)
+**Linux 内核** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-145930) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-145930.json) · [公告](https://security-tracker.debian.org/tracker/CVE-2026-145930)
 
-登记更新于 2026-12-17，核对于 2026-12-17。
+登记更新于 2026-12-18，核对于 2026-12-20。
 
 - **原因分类**　未确认，见登记分类。
-- **更新依据**　Linux 公开登记列出多个稳定分支的修订记录。
+- **更新依据**　Linux 上游登记列有修订。Debian 安全跟踪页列出 bookworm 6.1.195-1 与 trixie 6.12.122-1，其他发行版另核对。
 - **设计原则**　上游修订和发行版交付分别记录。
 - **维护建议**　按所用发行版核对更新来源，记录安装版本与实际运行版本。
 - **验收标准**　维护后，运行内核版本与维护单一致，常用服务健康记录完整。
@@ -800,6 +1190,18 @@
 - **维护建议**　核对 Endpoint Security 所属发行渠道的公告，保留对应的更新凭证。
 - **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
 
+## CVE-2026-138442
+
+**ServiceNow AI Platform** · CWE-470 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-138442) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-138442.json) · [公告](https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB3241765)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　代码选择受到外部数据影响。
+- **更新依据**　KB3241765 对应的登记按 Yokohama、Zurich 和 Australia 分支列出维护版本。
+- **设计原则**　业务输入与可执行组件选择应分离。
+- **维护建议**　维护批准的组件目录并核实平台补丁。
+- **验收标准**　正常业务流程仅调用批准的组件。
+
 ## CVE-2026-138296
 
 **7-Zip、p7zip** · CWE-122 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-138296) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-138296.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2026-138296)
@@ -1052,6 +1454,18 @@
 - **维护建议**　为数据接收流程规定完整性检查责任。
 - **验收标准**　标准样例的来源和审批记录在导入后仍可追溯。
 
+## CVE-2026-133518
+
+**ServiceNow AI Platform** · CWE-306 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-133518) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-133518.json) · [公告](https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB3241765)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　关键功能缺少身份验证。
+- **更新依据**　登记指向 KB3241765，列出 Yokohama Patch 13 Hot Fix 5a 等版本，需按分支核对。
+- **设计原则**　关键功能应遵循统一的身份确认要求。
+- **维护建议**　维护身份策略清单，按发行分支复核更新。
+- **验收标准**　常规登录和操作记录能够对应到已确认的账户。
+
 ## CVE-2026-133324
 
 **Mitel MiCollab** · CWE-636 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-133324) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-133324.json) · [公告](https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0012)
@@ -1123,6 +1537,18 @@
 - **设计原则**　数据长度与对象生命周期都应有清晰约束。
 - **维护建议**　核对 Fireware OS 所属发行渠道的公告，保留对应的更新凭证。
 - **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
+
+## CVE-2026-133146
+
+**Ping Identity PingAM** · CWE-184 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-133146) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-133146.json) · [公告](https://support.pingidentity.com/s/article/SECADV202609-Privilege-Escalation-through-Self-Service-Registration-in-PingAM-and-ForgeOps-Platform-deployments)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　注册输入的禁止项清单不完整。
+- **更新依据**　公开登记按版本列出影响范围，并引用 SECADV202609。具体补丁需按公告核实。
+- **设计原则**　业务字段应有明确的允许范围。
+- **维护建议**　维护受支持的输入格式及字段清单。
+- **验收标准**　标准表单与接口样例按约定处理。
 
 ## CVE-2026-132874
 
@@ -1243,6 +1669,18 @@
 - **设计原则**　数据类型和格式应由清楚的接口契约定义。
 - **维护建议**　按产品和订阅渠道核对公告适用范围。
 - **验收标准**　标准数据样例经过转换后，字段类型与约定一致。
+
+## CVE-2026-129922
+
+**ServiceNow AI Platform** · CWE-79 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-129922) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-129922.json) · [公告](https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB3241765)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　页面内容与显示上下文隔离不充分。
+- **更新依据**　登记指向 KB3241765，列出 Australia Patch 5a 等维护版本，需按分支核对。
+- **设计原则**　展示文本应和页面结构分开处理。
+- **维护建议**　核对模板与默认输出编码配置。
+- **验收标准**　标准页面按预期显示多语言文本和标点。
 
 ## CVE-2026-129289
 
@@ -1910,6 +2348,18 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **维护建议**　核对操作系统维护方的回补说明，区分上游及发行版版本。
 - **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
 
+## CVE-2026-98432
+
+**Linux 内核 IPv4 组件** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-98432) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-98432.json) · [公告](https://ubuntu.com/security/CVE-2026-98432)
+
+登记更新于 2026-12-08，核对于 2026-12-20。
+
+- **原因分类**　共享对象的释放时机不当。
+- **更新依据**　Linux 登记列出上游修订，Ubuntu 按内核系列列出修复情况，其他发行版需另查。
+- **设计原则**　共享对象应在读者结束使用后释放。
+- **维护建议**　按发行版分别核对安装包与运行内核。
+- **验收标准**　维护后内核版本符合维护单，日常联网功能正常。
+
 ## CVE-2026-93887
 
 **Fireware OS** · CWE-122、CWE-191、CWE-787 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-93887) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-93887.json) · [公告](https://psirt.watchguard.com/CVE-2026-93887)
@@ -1970,6 +2420,42 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **维护建议**　核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。
 - **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
 
+## CVE-2026-87887
+
+**Acronis Backup 的 cPanel 与 Plesk 组件** · CWE-863 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-87887) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-87887.json) · [公告](https://security-advisory.acronis.com/advisories/SEC-12645)
+
+登记更新于 2026-12-04，核对于 2026-12-20。
+
+- **原因分类**　资源访问授权判断不正确。
+- **更新依据**　登记列出多个产品的版本范围，cPanel 与 WHM 插件的版本分界是 1.9.3.1031。
+- **设计原则**　每项操作应符合所属角色与资源范围。
+- **维护建议**　将权限基线与更新记录一并复核。
+- **验收标准**　正常操作的可见范围与审批矩阵相符。
+
+## CVE-2026-87886
+
+**Acronis Backup 的 cPanel、Plesk 和 DirectAdmin 组件** · CWE-276 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-87886) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-87886.json) · [公告](https://security-advisory.acronis.com/advisories/SEC-10986)
+
+登记更新于 2026-09-18，核对于 2026-12-20。
+
+- **原因分类**　默认权限分配不当。
+- **更新依据**　SEC-10986 涉及多个产品。登记中 cPanel 与 WHM 插件的版本分界是 1.9.3.1021。
+- **设计原则**　默认权限仅覆盖必要职责。
+- **维护建议**　为新建资源保存批准的权限基线。
+- **验收标准**　新建示例资源的权限符合配置说明。
+
+## CVE-2026-86934
+
+**Claris FileMaker Server** · CWE-639 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-86934) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-86934.json) · [公告](https://support.claris.com/s/answerview?anum=000049217&language=en_US)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　资源访问授权判断不正确。
+- **更新依据**　厂商说明 FileMaker Server 26.0.3 已包含此项修正。
+- **设计原则**　每项操作应符合所属角色与资源范围。
+- **维护建议**　将权限基线与更新记录一并复核。
+- **验收标准**　正常操作的可见范围与审批矩阵相符。
+
 ## CVE-2026-86130
 
 **Dimension** · CWE-306、CWE-441、CWE-502 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-86130) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-86130.json) · [公告](https://psirt.watchguard.com/CVE-2026-86130)
@@ -2006,6 +2492,30 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **维护建议**　核对 Dimension 所属发行渠道的公告，保留对应的更新凭证。
 - **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
 
+## CVE-2026-80326
+
+**Ping Identity PingIDM** · CWE-281 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-80326) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-80326.json) · [公告](https://support.pingidentity.com/s/article/PingIDM-SECADV202607)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　对象变更时的权限保留不当。
+- **更新依据**　公开登记引用 SECADV202607，具体更新要求按 PingIDM 版本核对。
+- **设计原则**　更新对象时应保留已批准的访问范围。
+- **维护建议**　将字段权限纳入变更评审。
+- **验收标准**　常规更新前后字段的访问范围符合审批记录。
+
+## CVE-2026-80325
+
+**Ping Identity PingIDM** · CWE-732 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-80325) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-80325.json) · [公告](https://support.pingidentity.com/s/article/PingIDM-SECADV202607)
+
+登记更新于 2026-12-18，核对于 2026-12-20。
+
+- **原因分类**　默认权限分配不当。
+- **更新依据**　公开登记引用 SECADV202607，具体更新要求按 PingIDM 版本核对。
+- **设计原则**　默认权限仅覆盖必要职责。
+- **维护建议**　为新建资源保存批准的权限基线。
+- **验收标准**　新建示例资源的权限符合配置说明。
+
 ## CVE-2026-65352
 
 **Apple WebKit（iOS、iPadOS、macOS、visionOS）** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-65352) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-65352.json) · [公告](https://support.apple.com/en-us/148282)
@@ -2017,6 +2527,30 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **设计原则**　隐私偏好应在版本升级后保持一致。
 - **维护建议**　分别记录原有 WebKit 修复与后续报道，等待苹果确认新情况。
 - **验收标准**　合成配置的隐私设置及正常功能在升级后符合批准基线。
+
+## CVE-2026-58073
+
+**Veeam Service Provider Console** · CWE-288 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-58073) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-58073.json) · [公告](https://www.veeam.com/kb4893)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　不同入口的身份核验要求不一致。
+- **更新依据**　Veeam 在 KB4893 中列出 9.3.0.35057 的更新说明。
+- **设计原则**　各入口应遵循一致的身份确认要求。
+- **维护建议**　按发行分支核对维护公告和身份配置。
+- **验收标准**　例行登录流程和角色映射符合现行策略。
+
+## CVE-2026-58072
+
+**Veeam Service Provider Console** · CWE-22 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-58072) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-58072.json) · [公告](https://www.veeam.com/kb4893)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　文件路径或链接的边界处理不充分。
+- **更新依据**　Veeam 在 KB4893 中列出 9.3.0.35057 的更新说明。
+- **设计原则**　文件访问应限于明确批准的位置。
+- **维护建议**　按产品核对目录映射和更新版本。
+- **验收标准**　示例文件的存取位置与批准的配置一致。
 
 ## CVE-2026-57594
 
@@ -2113,6 +2647,18 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **设计原则**　登录流程的每一步都应保持一致的身份状态。
 - **维护建议**　分产品核对版本与配套更新公告，保留变更记录。
 - **验收标准**　各面板的版本凭证齐全，正常登录与退出状态符合文档。
+
+## CVE-2026-41225
+
+**F5 BIG-IP** · CWE-648 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-41225) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-41225.json) · [公告](https://my.f5.com/manage/s/article/K000160916)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　高权限接口使用不当。
+- **更新依据**　登记按分支列出版本范围，引用 F5 公告 K000160916。具体更新需核对产品分支。
+- **设计原则**　管理组件应遵守最小权限原则。
+- **维护建议**　记录管理角色和高权限操作的责任人。
+- **验收标准**　维护操作日志与审批单中的职责分工一致。
 
 ## CVE-2026-40910
 
@@ -2462,6 +3008,30 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **维护建议**　为重要设置变更保留确认和审计记录。
 - **验收标准**　正常保存和取消操作在审计记录中可以清楚区分。
 
+## CVE-2025-54249
+
+**Adobe Experience Manager** · CWE-918 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2025-54249) · [新闻正文](layer1-sources/SRC-THN-CVE-2025-54249.json) · [公告](https://helpx.adobe.com/security/products/experience-manager/apsb25-90.html)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　服务端请求的目的地约束不充分。
+- **更新依据**　Adobe 在 APSB25-90 中按云服务和本地产品分别列出更新要求。
+- **设计原则**　外部连接应限于批准的服务范围。
+- **维护建议**　审核外部集成清单并记录配置变更。
+- **验收标准**　日常同步记录对应已批准的服务。
+
+## CVE-2025-46337
+
+**ADOdb** · CWE-89 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2025-46337) · [新闻正文](layer1-sources/SRC-THN-CVE-2025-46337.json) · [公告](https://github.com/ADOdb/ADOdb/security/advisories/GHSA-8x27-jwjr-8545)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　数据库指令和数据未充分分离。
+- **更新依据**　项目安全公告列出的修复版本为 5.22.9。
+- **设计原则**　查询结构和数据值应由独立接口管理。
+- **维护建议**　维护参数化查询规范与依赖版本清单。
+- **验收标准**　带标点的标准名称能正常保存和读取。
+
 ## CVE-2025-42884
 
 **SAP NetWeaver Enterprise Portal** · CWE-943 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2025-42884) · [新闻背景](layer1-sources/SRC-THN-CVE-2025-42884.json) · [公告](https://support.sap.com/en/my-support/knowledge-base/security-notes-news/bulletin-2025.html)
@@ -2488,7 +3058,7 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 
 ## CVE-2025-29927
 
-**Next.js** · CWE-285 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2025-29927) · [公告](https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw)
+**Next.js** · CWE-285 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2025-29927) · [新闻正文](layer1-sources/SRC-THN-CVE-2025-29927.json) · [公告](https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw)
 
 登记更新于 2025-04-08，核对于 2026-12-15。
 
@@ -2510,6 +3080,42 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **维护建议**　依赖升级时复核应用自身的角色规则。
 - **验收标准**　示例角色的菜单和可用功能与已审批权限表一致。
 
+## CVE-2025-4576
+
+**Liferay Portal 与 DXP** · CWE-79 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2025-4576) · [新闻正文](layer1-sources/SRC-THN-CVE-2025-4576.json) · [公告](https://liferay.dev/portal/security/known-vulnerabilities/-/asset_publisher/jekt/content/CVE-2025-4576)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　页面内容与显示上下文隔离不充分。
+- **更新依据**　公告列出 Portal 主分支修正以及 DXP 2025.Q2.0、2025.Q1.5 和 2024.Q1.16。
+- **设计原则**　展示文本应和页面结构分开处理。
+- **维护建议**　核对模板与默认输出编码配置。
+- **验收标准**　标准页面按预期显示多语言文本和标点。
+
+## CVE-2025-4388
+
+**Liferay Portal 与 DXP** · CWE-79 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2025-4388) · [新闻正文](layer1-sources/SRC-THN-CVE-2025-4388.json) · [公告](https://liferay.dev/portal/security/known-vulnerabilities/-/asset_publisher/jekt/content/CVE-2025-4388)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　页面内容与显示上下文隔离不充分。
+- **更新依据**　厂商列出 Portal 7.4.3.132 和 DXP 2024.Q1.13 等修复版本。
+- **设计原则**　展示文本应和页面结构分开处理。
+- **维护建议**　核对模板与默认输出编码配置。
+- **验收标准**　标准页面按预期显示多语言文本和标点。
+
+## CVE-2025-4123
+
+**Grafana** · CWE-601、CWE-79 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2025-4123) · [新闻正文](layer1-sources/SRC-THN-CVE-2025-4123.json) · [公告](https://grafana.com/security/security-advisories/cve-2025-4123/)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　页面输出处理与跳转目的地约束不足。
+- **更新依据**　Grafana 公告按发行分支列出安全构建，需核实具体版本及安全更新后缀。
+- **设计原则**　展示文本应和页面结构分开处理。
+- **维护建议**　核对模板与默认输出编码配置。
+- **验收标准**　标准页面按预期显示多语言文本和标点。
+
 ## CVE-2024-51567
 
 **CyberPanel** · CWE-306 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2024-51567) · [新闻背景](layer1-sources/SRC-THN-CVE-2024-51567.json) · [公告](https://cyberpanel.net/blog/detials-and-fix-of-recent-security-issue-and-patch-of-cyberpanel)
@@ -2521,6 +3127,42 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **设计原则**　管理功能应统一核验操作人身份。
 - **维护建议**　保留面板更新记录和管理员角色审批记录。
 - **验收标准**　安装包来源、补丁标识及管理角色清单均可追溯。
+
+## CVE-2024-38474
+
+**Apache HTTP Server** · CWE-116 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2024-38474) · [新闻正文](layer1-sources/SRC-THN-CVE-2024-38474.json) · [公告](https://httpd.apache.org/security/vulnerabilities_24.html)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　输出编码与使用环境不匹配。
+- **更新依据**　Apache 的 2.4 分支公告将此项列在 2.4.60 修正中。
+- **设计原则**　文本编码应符合接收组件的约定。
+- **维护建议**　同步检查字符处理设置和组件版本。
+- **验收标准**　标准多语言样例与标点保留预期含义。
+
+## CVE-2024-37152
+
+**Argo CD** · CWE-287、CWE-306 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2024-37152) · [新闻正文](layer1-sources/SRC-THN-CVE-2024-37152.json) · [公告](https://github.com/argoproj/argo-cd/security/advisories/GHSA-87p9-x75h-p4j2)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　身份验证缺失或不充分。
+- **更新依据**　项目公告列出 2.9.17、2.10.12 和 2.11.3 的历史修复。
+- **设计原则**　各入口应遵循一致的身份确认要求。
+- **维护建议**　按发行分支核对维护公告和身份配置。
+- **验收标准**　例行登录流程和角色映射符合现行策略。
+
+## CVE-2024-25608
+
+**Liferay Portal 与 DXP** · CWE-601 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2024-25608) · [新闻正文](layer1-sources/SRC-THN-CVE-2024-25608.json) · [公告](https://liferay.dev/portal/security/known-vulnerabilities/-/asset_publisher/jekt/content/cve-2024-25608)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　跳转目的地限制不充分。
+- **更新依据**　Liferay 公告列明 Portal 7.4.3.19 和 DXP 7.4 Update 19 等分支修正。
+- **设计原则**　跳转位置应受应用配置约束。
+- **维护建议**　维护获批的站点和跳转目标清单。
+- **验收标准**　正常页面导航指向文档列明的位置。
 
 ## CVE-2024-8928
 
@@ -2558,6 +3200,18 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **维护建议**　对历史公告与当前版本分别留档，保留原始发布日期。
 - **验收标准**　标准数据样例经过转换后，字段类型与约定一致。
 
+## CVE-2024-4671
+
+**Google Chrome** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2024-4671) · [新闻背景](layer1-sources/SRC-THN-CVE-2024-4671.json) · [公告](https://chromereleases.googleblog.com/2024/05/stable-channel-update-for-desktop_9.html)
+
+登记更新于 2025-10-21，核对于 2026-12-20。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 桌面稳定版公告列出 124.0.6367.201 系列的历史更新。
+- **设计原则**　对象的有效期应覆盖其使用过程。
+- **维护建议**　按平台核对浏览器更新并保留版本凭证。
+- **验收标准**　常用页面在正常打开和关闭后运行稳定。
+
 ## CVE-2024-4629
 
 **Keycloak** · CWE-837 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2024-4629) · [公告](https://access.redhat.com/security/cve/CVE-2024-4629)
@@ -2581,6 +3235,18 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **设计原则**　参数含义应在不同字符编码下保持一致。
 - **维护建议**　核对 Windows 主机的 PHP 运行方式及维护分支。
 - **验收标准**　部署清单标明运行方式，标准多语言页面的输出符合预期。
+
+## CVE-2024-3157
+
+**Google Chrome 合成组件** · CWE-787 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2024-3157) · [新闻正文](layer1-sources/SRC-THN-CVE-2024-3157.json) · [公告](https://chromereleases.googleblog.com/2024/04/stable-channel-update-for-desktop_10.html)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　内存写入范围检查不足。
+- **更新依据**　Chrome 桌面稳定版公告列出 123.0.6312.122 系列更新，构建号按平台核对。
+- **设计原则**　写入长度必须受可用空间限制。
+- **维护建议**　核对组件所属系统的安全更新与构建号。
+- **验收标准**　版本符合维护清单，日常图形显示结果符合基线。
 
 ## CVE-2024-0646
 
@@ -2606,6 +3272,18 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **维护建议**　将服务端管理组件单独纳入更新清单。
 - **验收标准**　更新后，标准报表仍能正确显示带标点的样例名称。
 
+## CVE-2023-45648
+
+**Apache Tomcat** · CWE-20 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2023-45648) · [新闻正文](layer1-sources/SRC-THN-CVE-2023-45648.json) · [公告](https://lists.apache.org/thread/2pv8yz1pyp088tsxfb7ogltk9msk0jdp)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　输入约束不完整。
+- **更新依据**　Apache 登记列出 8.5.94、9.0.81、10.1.14、11.0.0-M12 等历史修订，现行版本另核对支持周期。
+- **设计原则**　业务字段应有明确的允许范围。
+- **维护建议**　维护受支持的输入格式及字段清单。
+- **验收标准**　标准表单与接口样例按约定处理。
+
 ## CVE-2023-34939
 
 **ONLYOFFICE Community Server** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2023-34939) · [新闻背景](layer1-sources/SRC-THN-CVE-2023-34939.json) · [公告](https://github.com/ONLYOFFICE/CommunityServer/blob/master/CHANGELOG.md#version-1252)
@@ -2617,6 +3295,54 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **设计原则**　组件历史与套件版本应分开维护。
 - **维护建议**　依据组件变更日志核对历史维护状态。
 - **验收标准**　历史更新记录具有独立的组件名、版本和出处。
+
+## CVE-2023-4762
+
+**Google Chrome** · CWE-843 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2023-4762) · [新闻背景](layer1-sources/SRC-THN-CVE-2023-4762.json) · [公告](https://chromereleases.googleblog.com/2023/09/stable-channel-update-for-desktop.html)
+
+登记更新于 2025-10-21，核对于 2026-12-20。
+
+- **原因分类**　数据类型处理不一致。
+- **更新依据**　Chrome 桌面稳定版公告列出 116.0.5845.179 和 116.0.5845.180 的历史更新。
+- **设计原则**　组件间应遵守清晰的数据类型约定。
+- **维护建议**　核对浏览器发行渠道和更新状态。
+- **验收标准**　标准样例的字段类型与预期显示结果一致。
+
+## CVE-2022-32793
+
+**Apple macOS Monterey、watchOS、tvOS、iOS 和 iPadOS** · CWE-787 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2022-32793) · [新闻正文](layer1-sources/SRC-THN-CVE-2022-32793.json) · [公告](https://support.apple.com/en-us/HT213345)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　内存写入范围检查不足。
+- **更新依据**　Apple 登记列出 macOS Monterey 12.5、watchOS 8.7、tvOS 15.6、iOS 和 iPadOS 15.6 的历史修复。
+- **设计原则**　写入长度必须受可用空间限制。
+- **维护建议**　核对组件所属系统的安全更新与构建号。
+- **验收标准**　版本符合维护清单，日常图形显示结果符合基线。
+
+## CVE-2022-26771
+
+**Apple watchOS、tvOS、iOS 和 iPadOS** · CWE-787 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2022-26771) · [新闻正文](layer1-sources/SRC-THN-CVE-2022-26771.json) · [公告](https://support.apple.com/en-us/HT213258)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　内存写入范围检查不足。
+- **更新依据**　Apple 登记列出 watchOS 8.6、tvOS 15.5、iOS 和 iPadOS 15.5 的历史修复。
+- **设计原则**　写入长度必须受可用空间限制。
+- **维护建议**　核对组件所属系统的安全更新与构建号。
+- **验收标准**　各设备的系统版本与维护记录一致，常规显示正常。
+
+## CVE-2022-0342
+
+**Zyxel USG、ZyWALL、USG FLEX、ATP、VPN 和 NSG 防火墙** · CWE-287 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2022-0342) · [新闻正文](layer1-sources/SRC-THN-CVE-2022-0342.json) · [公告](https://www.zyxel.com/support/Zyxel-security-advisory-for-authentication-bypass-vulnerability-of-firewalls.shtml)
+
+登记更新于 2026-12-17，核对于 2026-12-20。
+
+- **原因分类**　身份核验不充分。
+- **更新依据**　Zyxel 按产品列出不同固件，例如 USG FLEX 和 ATP 的 ZLD V5.21 Patch 1。其他型号需分别核对。
+- **设计原则**　各入口应遵循一致的身份确认要求。
+- **维护建议**　按发行分支核对维护公告和身份配置。
+- **验收标准**　例行登录流程和角色映射符合现行策略。
 
 ## CVE-2008-2051
 
