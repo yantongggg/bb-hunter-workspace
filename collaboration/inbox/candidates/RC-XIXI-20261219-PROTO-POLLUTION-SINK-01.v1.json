@@ -1,0 +1,136 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261219-PROTO-POLLUTION-SINK-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-12-19T01:00:05Z",
+  "title": "Prototype pollution needs source, sink and gadget: proving a real Object.prototype write against own-property shadows, self-page-only effects and per-request isolation (Vaadin deep-merge GHSA)",
+  "claims": [
+    {
+      "label": "DOCUMENTED",
+      "text": "A December 18, 2026 GitHub advisory for Vaadin documents client-side prototype pollution in the deep merge helpers of @vaadin/charts and @vaadin/component-base: merging an object the application does not control into chart config or a component i18n property can write onto Object.prototype, making the injected properties visible to every object in the running application. Multiple major version lines are affected, with fixes in the 23.6.x, 24.9.x, 24.10.x, 25.1.x and 25.2.x lines.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-gwfx-7pfc-xg68"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The PortSwigger Academy topic documents the mechanism: pollution arises when user-controllable keys and values reach a recursive merge, because assigning through the __proto__ key writes to the prototype rather than the target object. It also documents that JSON.parse treats __proto__ as an ordinary string key, so a parsed JSON object carries an own __proto__ property, unlike an object literal where __proto__ invokes the prototype setter.",
+      "evidence": [
+        "https://portswigger.net/web-security/prototype-pollution"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The same topic documents the gadget concept and its limits: a gadget is a property passed into a dangerous sink without filtering and inherited rather than defined directly on the object; a property defined directly on the object cannot be a gadget because own properties take precedence; pollution is often unexploitable as a standalone vulnerability and chains into DOM XSS client-side or remote code execution server-side.",
+      "evidence": [
+        "https://portswigger.net/web-security/prototype-pollution"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Gareth Heyes' PortSwigger research documents the server-side case: a polluted prototype persists for the lifetime of the Node process, so careless probes can break the app for all users; destructive vectors exist (polluting the encoding option can kill the process), while safe detection vectors include response-visible effects such as JSON spacing, CORS exposed headers, forced status codes and the OPTIONS method list; confirmation uses reflection differences between __proto__-style and near-miss keys and an in-operator inheritance check.",
+      "evidence": [
+        "https://portswigger.net/research/server-side-prototype-pollution"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "A public catalog of client-side prototype pollution sources and script gadgets lists around twenty source libraries that parse location input and dozens of gadget entries whose impact classes are XSS, sanitizer bypass (for example adding an allowlisted attribute to DOMPurify's configuration via inheritance) and cookie injection, credited to researchers including Michał Bentkowski, s1r1us, Masato Kinugawa and terjanq.",
+      "evidence": [
+        "https://github.com/BlackFan/client-side-prototype-pollution"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The OWASP prevention cheat sheet documents the structural defenses: use Map/Set instead of object literals for lookup tables, create objects with null prototypes via Object.create(null) or a null __proto__ literal, freeze built-in prototypes noting that freezing is shallow, and treat the Node.js flag that deletes __proto__ as defense-in-depth only, since pollution remains possible through constructor.prototype.",
+      "evidence": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Prototype_Pollution_Prevention_Cheat_Sheet.html"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "For a hunter, the decisive test at a merge sink is two-step: first prove the write landed on the prototype and not as an own property (a benign marker injected through the prototype path must be readable from a fresh object that never sets that key, while the same key set directly on an object must still win); second prove a gadget reads the polluted key in a context the attacker does not own. Pollution that only changes the attacker's own page or own request is normally not a reportable bug.",
+      "evidence": [
+        "https://portswigger.net/web-security/prototype-pollution",
+        "https://portswigger.net/research/server-side-prototype-pollution",
+        "Reasoning: own-property precedence defeats gadgets; attacker-visible-only effects lack cross-user impact"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "Cross-user impact of server-side pollution depends on the runtime model, not just the sink: a shared Node process shares one Object.prototype across all requests, which is why a single pollution is persistent and global, but runtimes that isolate per request (per-request VM isolates or edge workers) break that inference. The Vaadin advisory likewise proves only the library sink; end-to-end impact for a specific application depends on that application's gadgets and on an uncontrollable-object source actually being reachable.",
+      "evidence": [
+        "https://portswigger.net/research/server-side-prototype-pollution",
+        "https://github.com/advisories/GHSA-gwfx-7pfc-xg68",
+        "Reasoning: global mutation is process-scoped, so impact claims must match the deployment's isolation model"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/advisories/GHSA-gwfx-7pfc-xg68",
+      "published": "2026-10-01 (repo); 2026-12-18 (GitHub Advisory Database)",
+      "title": "Prototype pollution in Vaadin Charts and Component Base deep merge helpers (GHSA-gwfx-7pfc-xg68)"
+    },
+    {
+      "url": "https://portswigger.net/research/server-side-prototype-pollution",
+      "published": "2023-02-15",
+      "title": "Server-side prototype pollution: Black-box detection without the DoS (Gareth Heyes)"
+    },
+    {
+      "url": "https://portswigger.net/web-security/prototype-pollution",
+      "published": "unknown",
+      "title": "PortSwigger Web Security Academy: Prototype pollution"
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Prototype_Pollution_Prevention_Cheat_Sheet.html",
+      "published": "unknown",
+      "title": "OWASP Cheat Sheet Series: Prototype Pollution Prevention"
+    },
+    {
+      "url": "https://github.com/BlackFan/client-side-prototype-pollution",
+      "published": "unknown",
+      "title": "Prototype Pollution and useful Script Gadgets (BlackFan)"
+    }
+  ],
+  "research": {
+    "question": "How can a hunter prove that attacker-controlled input actually polluted a JavaScript prototype at a merge sink, convert that proof into user-visible impact via a gadget, and separate a real finding from own-property shadows, self-page-only effects and per-request-isolated runtimes?",
+    "invariant": "A real prototype pollution finding requires an unbroken chain: attacker-controlled keys and values reach a sink that writes through the prototype chain, the polluted key is genuinely inherited by objects that never define it as an own property, and a gadget in a context shared with or observable by other users reads that key.",
+    "preconditions": [
+      "Source: user-controllable keys and values (URL parameters, JSON body, web messages, config objects the application does not control) reach a recursive merge or path-assignment sink that does not filter __proto__ and constructor.prototype keys.",
+      "Client-side: the source must be delivered in a shared rendering context (a page other users open, e.g. via URL or stored data), and a gadget-bearing library must be present on that page.",
+      "Server-side: the process serving the merged object must be shared across users and requests; the polluted key must not be set as an own property on the consuming objects.",
+      "Deployment model known: shared Node process versus per-request isolation determines whether one pollution claim generalizes to other users."
+    ],
+    "falsifiers": [
+      "The merge creates an own __proto__ property on the target object while Object.prototype gains nothing: no pollution occurred, only a shadowed key.",
+      "The polluted key is read only by the attacker's own browser session or own request, with no shared rendering context and no other-user exposure: not a reportable cross-user bug by this route.",
+      "The consuming object defines the key as an own property, or the code guards keys, uses Map/Set, null-prototype objects, frozen prototypes or runs with __proto__ deleted: the sink or gadget is not reachable.",
+      "The runtime isolates globals per request (per-request VM isolate or edge worker instance): the persistent cross-user claim fails even if a single request pollutes.",
+      "Reflection differences disappear when the near-miss key and the prototype-path key behave identically: suggests no prototype-path write and likely plain own-property assignment."
+    ],
+    "negative_controls": [
+      "Inject a harmless marker key through the suspected prototype path and verify a fresh object that never sets the key now inherits it, while an object that sets the key directly keeps its own value: positive and shadowing controls in one comparison.",
+      "Compare the same merge fed via JSON.parse-produced input versus an object literal: differing __proto__ handling between the two distinguishes parser behavior from sink behavior.",
+      "Set the gadget key as an own property on the consuming object and confirm the gadget does not trigger, mirroring the inherited case where it does.",
+      "On the server, observe whether the effect persists across subsequent unrelated requests or only affects the poisoning request: persistence implies process-global pollution; non-persistence suggests per-request scoping or a filtered sink.",
+      "Compare reflection of the prototype-path key against a near-miss sibling key; if both are reflected identically there is likely no prototype-path write."
+    ],
+    "tags": [
+      "prototype-pollution",
+      "javascript",
+      "client-side",
+      "server-side",
+      "gadget",
+      "dom-xss",
+      "nodejs",
+      "merge-sink",
+      "auth-bypass",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
