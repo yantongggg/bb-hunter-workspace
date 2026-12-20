@@ -1,0 +1,168 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261220-WEBSOCKET-HANDSHAKE-AUTHZ-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-12-20T01:00:01Z",
+  "title": "The WebSocket handshake is a separate authorization boundary: missing, default-passing and deliberately disabled Origin checks, and SameSite as the deciding factor for whether cross-site hijacking is real",
+  "claims": [
+    {
+      "label": "DOCUMENTED",
+      "text": "Shiny for R before 1.16.0 'does not validate the Origin header during the handshake'; when shiny.sharedSecret is unset, 'a connection without a Shiny-Shared-Secret header also passes the shared-secret check'; and 'each accepted connection receives a fresh ShinySession without requiring a session cookie'. From 1.16.0 mismatched Origins are refused with HTTP 403.",
+      "evidence": [
+        "https://docs.posit.co/announcements/posts/PSA-2026-0005.html"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Shiny Server's SockJS WebSocket and HTTP fallback transports carry three separate weaknesses: SockJS 'reflects the supplied Origin header with credentialed CORS', the iframe bootstrap 'has no parent-origin restriction', and the JSONP and script transports 'can omit Origin entirely'.",
+      "evidence": [
+        "https://docs.posit.co/announcements/posts/PSA-2026-0007.html"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "Spring for GraphQL (CVE-2026-41700) is vulnerable only when all three hold: the GraphQL WebSocket transport is enabled, the application 'relies on cookie-based session authentication', and there is 'no custom Spring Security WebSocket-level Origin enforcement' — then an attacker who tricks an authenticated user into visiting a malicious page can 'execute arbitrary GraphQL operations with the victim's credentials'.",
+      "evidence": [
+        "https://spring.io/security/cve-2026-41700",
+        "https://github.com/advisories/ghsa-m39w-hqxx-3r48"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "SiYuan's admin-only /ws/network/proxy endpoint 'explicitly overrides CheckOrigin to unconditionally return true', disabling gorilla/websocket's default origin check; because 'WebSocket handshake requests are not subject to CORS preflight at all', a malicious page could hijack the connection and use the proxy as 'effectively an authenticated SSRF/network-pivot primitive' against LAN/localhost services.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-3cc2-h3v6-rqpq"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "PortSwigger defines cross-site WebSocket hijacking as CSRF 'on a WebSocket handshake': it arises 'when the WebSocket handshake request relies solely on HTTP cookies for session handling' with no unpredictable values; the Sec-WebSocket-Key header 'is not used for authentication or session handling purposes'; and unlike classic CSRF the attacker gains 'two-way interaction' — sending crafted messages and reading the victim's data from responses.",
+      "evidence": [
+        "https://portswigger.net/web-security/websockets/cross-site-websocket-hijacking",
+        "https://portswigger.net/web-security/websockets"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "SameSite decides delivery, so many reported CSWSHs are false positives: MDN states Lax cookies are excluded from cross-site subresource requests (naming fetch(), img/script subresources and iframe navigations), and a WebSocket handshake initiated by script on a cross-origin page is such a subresource request. A Lax-default session cookie therefore does not accompany the handshake. The attack remains real when the cookie is SameSite=None, or when the attacker already runs code same-site (sibling-subdomain takeover or XSS on the same registrable domain).",
+      "evidence": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie",
+        "https://web.dev/articles/samesite-cookies-explained",
+        "https://portswigger.net/web-security/websockets/cross-site-websocket-hijacking",
+        "Reasoning: the WS handshake is a credentialed cross-origin subresource request initiated by script, so the documented Lax exclusion applies; this WS-specific application is my inference from the cited rules."
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "The advisories show three distinct root-cause shapes: (a) no origin validation at all (Shiny for R/Python handshakes), (b) a check that defaults to pass or is deliberately bypassed (Shiny's shared-secret that passes when unset; SiYuan's `return true` override), and (c) origin enforcement simply never configured at the WebSocket layer because the HTTP security stack never sees the handshake (Spring for GraphQL). In all three the handshake is the missing authorization decision — no HTTP-layer control retroactively covers it.",
+      "evidence": [
+        "https://docs.posit.co/announcements/posts/PSA-2026-0005.html",
+        "https://docs.posit.co/announcements/posts/PSA-2026-0007.html",
+        "https://spring.io/security/cve-2026-41700",
+        "https://github.com/advisories/GHSA-3cc2-h3v6-rqpq"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "Impact discriminator: cross-origin connectability is only a bug if the handshake conveys authority the attacker lacks. The Posit advisories name that authority explicitly — 'the victim's network access and any cookies the browser attaches to the handshake' — and note apps behind Posit Connect are not affected because it already blocks cross-origin requests, and that loopback-bound apps 'additionally require DNS rebinding and knowledge of the port'. An anonymous socket with no cookies, no sensitive messages and no intranet reach is cross-origin-connectable by design.",
+      "evidence": [
+        "https://docs.posit.co/announcements/posts/PSA-2026-0005.html",
+        "https://docs.posit.co/announcements/posts/PSA-2026-0006.html",
+        "https://portswigger.net/web-security/websockets/cross-site-websocket-hijacking"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://docs.posit.co/announcements/posts/PSA-2026-0005.html",
+      "published": "2026-12-14",
+      "title": "PSA-2026-0005: Cross-site WebSocket Hijacking in Shiny for R"
+    },
+    {
+      "url": "https://docs.posit.co/announcements/posts/PSA-2026-0006.html",
+      "published": "2026-12-03",
+      "title": "PSA-2026-0006: Cross-site WebSocket Hijacking in Shiny for Python"
+    },
+    {
+      "url": "https://docs.posit.co/announcements/posts/PSA-2026-0007.html",
+      "published": "2026-12-03",
+      "title": "PSA-2026-0007: Cross-site WebSocket Hijacking in Shiny Server (SockJS transports)"
+    },
+    {
+      "url": "https://spring.io/security/cve-2026-41700",
+      "published": "2026-06-10",
+      "title": "Spring for GraphQL: Cross-Site WebSocket Hijacking (CVE-2026-41700)"
+    },
+    {
+      "url": "https://github.com/advisories/ghsa-m39w-hqxx-3r48",
+      "published": "2026-06-11",
+      "title": "GHSA-m39w-hqxx-3r48: Spring for GraphQL Cross-Site WebSocket Hijacking"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-3cc2-h3v6-rqpq",
+      "published": "2026-08-03",
+      "title": "SiYuan: Cross-Site WebSocket Hijacking on the admin-only network proxy endpoint via explicit CheckOrigin bypass"
+    },
+    {
+      "url": "https://portswigger.net/web-security/websockets",
+      "published": "unknown",
+      "title": "PortSwigger Web Security Academy: WebSockets"
+    },
+    {
+      "url": "https://portswigger.net/web-security/websockets/cross-site-websocket-hijacking",
+      "published": "unknown",
+      "title": "PortSwigger Web Security Academy: Cross-site WebSocket hijacking"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie",
+      "published": "unknown",
+      "title": "MDN: Set-Cookie (SameSite attribute)"
+    },
+    {
+      "url": "https://web.dev/articles/samesite-cookies-explained",
+      "published": "unknown",
+      "title": "web.dev: SameSite cookies explained"
+    }
+  ],
+  "research": {
+    "question": "When does a WebSocket endpoint that accepts cross-origin handshakes constitute a real, exploitable bug, and what evidence distinguishes it from an unexploitable cross-origin-connectable socket?",
+    "invariant": "Every WebSocket connection must be bound to an authenticated principal at upgrade time — Origin validated against the request's own host or an explicit allowlist, plus a credential or secret that cannot default to pass-when-unset — and privileged operations on the connection must re-check that binding; a handshake that conveys no authority beyond what an anonymous attacker already has is cross-origin-connectable by design, not a bug.",
+    "preconditions": [
+      "The WS endpoint performs sensitive actions or returns user-specific data in its messages.",
+      "The handshake authenticates only via ambient credentials (cookies), or via a check that passes when unset (empty shared secret, unconditional CheckOrigin override).",
+      "Delivery: the session cookie is SameSite=None, or the attacker already executes code same-site (sibling-subdomain takeover or XSS on the same registrable domain) — Lax cookies are withheld from cross-site subresource requests including the handshake.",
+      "No WebSocket-level origin enforcement, or an origin check that is absent, defaults to true, or is applied at the wrong layer (HTTP middleware instead of the upgrade handler).",
+      "Victim interaction: the handshake is triggered by a page the victim visits."
+    ],
+    "falsifiers": [
+      "An upgrade request with a foreign Origin is refused with HTTP 403 on the current build — falsifies 'no origin validation'.",
+      "The handshake requires and validates a CSRF token or one-time nonce bound to the session — falsifies the cookie-only handshake pattern.",
+      "The session cookie is SameSite=Lax/Strict and no same-site attacker position exists — falsifies cross-site delivery and reduces the finding to a misclassification.",
+      "Messages sent over the established connection are rejected per-operation for the connection's principal — falsifies 'handshake identity authorizes all later messages'.",
+      "The endpoint is anonymous by design, exchanges no sensitive data, and reaches nothing the attacker cannot reach directly — falsifies impact."
+    ],
+    "negative_controls": [
+      "Replay the same handshake with an attacker Origin against a patched build: it must be refused (403); against the vulnerable build it succeeds — same request, different decision is the discrepancy evidence.",
+      "From a real cross-origin browser context against a Lax-cookie app, observe that no Cookie header accompanies the handshake request — the classic CSWSH proof disappears.",
+      "Compare default-off configuration (secret unset, CheckOrigin overridden) with the hardened configuration (secret required, allowlisted origins): under the default-off build a privileged operation must still be rejected if per-message authorization exists.",
+      "Anonymous loopback-bound app with no cookies: confirm the attacker cannot reach the loopback target without DNS rebinding (Posit states loopback additionally requires DNS rebinding and port knowledge) — no authority gained, not a bug.",
+      "After logout or token revocation on an established connection, a re-authorized socket must stop serving privileged messages if per-message authorization exists; if it continues, that is a separate connection-lifecycle bug, not proof the handshake was exploitable."
+    ],
+    "tags": [
+      "websocket",
+      "cswsh",
+      "origin-validation",
+      "handshake-authorization",
+      "csrf",
+      "samesite",
+      "connection-vs-message-authz",
+      "sockjs-fallback-transports",
+      "ssrf-pivot",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
