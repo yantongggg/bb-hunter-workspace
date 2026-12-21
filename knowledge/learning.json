@@ -2640,8 +2640,8 @@
   {
     "cve_id": "CVE-2026-142748",
     "learning_status": "registry_checked",
-    "checked_on": "2026-12-18",
-    "registry_updated": "2026-12-17",
+    "checked_on": "2026-12-21",
+    "registry_updated": "2026-12-18",
     "affected_component": "Microsoft .NET Framework",
     "cwe": [
       "CWE-94"
@@ -3496,6 +3496,22 @@
     "security_principle": "扩展提供的资源应继承核心权限规则。",
     "prevention": "将核心和扩展作为两个维护条目核对。",
     "regression_tests": "两项更新均有凭证，资源可见性与站点权限配置一致。"
+  },
+  {
+    "cve_id": "CVE-2026-154961",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-21",
+    "registry_updated": "2026-12-17",
+    "affected_component": "XWiki Platform 附件组件",
+    "cwe": [
+      "CWE-95"
+    ],
+    "advisory": "https://github.com/xwiki/xwiki-platform/security/advisories/GHSA-5h3w-2vfr-q9vr",
+    "root_cause": "动态求值时未充分区分数据与指令。",
+    "fix_summary": "XWiki 公告列出的稳定修复版本包括 16.10.18、17.10.9 和 18.4.0。公告另列候选版本 18.5.0-rc-1。",
+    "security_principle": "界面配置值应只作为数据处理。",
+    "prevention": "按发行分支核对平台与附件组件的版本，保留更新记录。",
+    "regression_tests": "维护记录中的组件版本符合对应分支的公告，示例页面可正常选择和显示附件。"
   },
   {
     "cve_id": "CVE-2026-155104",

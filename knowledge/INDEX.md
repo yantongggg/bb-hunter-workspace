@@ -2,7 +2,7 @@
 
 [中文学习手册](LEARNING.md) · [Guide](README.md) · [CVE register](#cve-register) · [Other sources](#other-sources)
 
-**270 source records** · **280 distinct CVE IDs** (87 primary, 165 background, 28 reference only)
+**271 source records** · **281 distinct CVE IDs** (88 primary, 165 background, 28 reference only)
 
 ## CVE register
 
@@ -24,6 +24,7 @@ The reference column covers 48 branch tips as of 2026-12-15. It records where an
 | [CVE-2026-155112](https://www.cve.org/CVERecord?id=CVE-2026-155112) | Primary | Mitel MiCollab 音视频会议组件（AWV） | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2026-155112.json) | — | [学习卡](LEARNING.md#cve-2026-155112) |
 | [CVE-2026-155111](https://www.cve.org/CVERecord?id=CVE-2026-155111) | Primary | Mitel MiCollab 音视频会议组件（AWV） | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2026-155111.json) | — | [学习卡](LEARNING.md#cve-2026-155111) |
 | [CVE-2026-155104](https://www.cve.org/CVERecord?id=CVE-2026-155104) | Primary | Mitel MiCollab 音视频会议组件（AWV） | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2026-155104.json) | — | [学习卡](LEARNING.md#cve-2026-155104) |
+| [CVE-2026-154961](https://www.cve.org/CVERecord?id=CVE-2026-154961) | Primary | XWiki Platform 附件组件 | 2026-12 | [Open](layer1-sources/SRC-THN-CVE-2026-154961.json) | — | [学习卡](LEARNING.md#cve-2026-154961) |
 | [CVE-2026-154272](https://www.cve.org/CVERecord?id=CVE-2026-154272) | Primary | Drupal 扩展 JSON:API Resources | 2026-12-17 | [Open](layer1-sources/SRC-THN-CVE-2026-154272.json) | — | [学习卡](LEARNING.md#cve-2026-154272) |
 | [CVE-2026-154271](https://www.cve.org/CVERecord?id=CVE-2026-154271) | Primary | Drupal GraphQL 扩展 | 2026-12-17 | [Open](layer1-sources/SRC-THN-CVE-2026-154271.json) | — | [学习卡](LEARNING.md#cve-2026-154271) |
 | [CVE-2026-154269](https://www.cve.org/CVERecord?id=CVE-2026-154269) | Primary | Drupal 核心 JSON:API 模块 | 2026-12-17 | [Open](layer1-sources/SRC-THN-CVE-2026-154269.json) | — | [学习卡](LEARNING.md#cve-2026-154269) |
