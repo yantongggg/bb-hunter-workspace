@@ -1,0 +1,151 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261221-RESPONSE-HEADER-INJECTION-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-12-21T01:00:02Z",
+  "title": "One attacker-controlled response header is a browser API: bare-LF splitting, Clear-Site-Data fixation, No-Vary-Search poisoning, reporting exfiltration and Content-Encoding XSS, and how to separate exploitable injection from harmless reflection",
+  "claims": [
+    {
+      "text": "RFC 9110 field-value syntax makes CR, LF and NUL invalid: field values containing them are called 'invalid and dangerous' and a recipient MUST either reject the message or replace each of those characters with SP. Conformance of the parser is therefore not, by itself, a reason to call a header-value reflection harmless.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://www.rfc-editor.org/rfc/rfc9110"
+      ]
+    },
+    {
+      "text": "PortSwigger research (Gareth Heyes, 2026-12-17) documents that Firefox splits header lines on a bare LF without a preceding CR and skips malformed lines rather than failing, so a filter that blocks only CRLF still permits header splitting on HTTP/1.1; HTTP/2 and HTTP/3 reject newlines in field values, making newline gadgets protocol-version dependent.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://portswigger.net/research/response-header-injection"
+      ]
+    },
+    {
+      "text": "The same research demonstrates one-header gadgets, each bound to a specific browser: CSS injection via a Link header with a data: URL stylesheet (Firefox); session fixation via Clear-Site-Data in Safari (honours the header only over HTTPS with quoted values, wipes victim cookies, then an attacker session is planted); reflected-to-stored XSS via No-Vary-Search params plus Cache-Control max-age in Chrome, where one response serves any query string on the path and survives browser restarts, with the caveat that the cache key includes whether navigation was cross-site; exfiltration via Reporting-Endpoints (CSP report-only with report-sample exposes the first 40 characters of inline scripts, Trusted Types report-only captures strings reaching DOM sinks, Connection-Allowlist-Report-Only reports connection URLs); a persistent request logger via NEL with max_age 2147483647 (about 68 years, the largest value Chrome accepts); and XSS through correctly escaped output via an injected Content-Encoding, because Chrome's gzip decoder never checks the CRC or length footer, brotli has no magic bytes or checksum, and deflate falls back to raw deflate when the zlib header is absent.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://portswigger.net/research/response-header-injection"
+      ]
+    },
+    {
+      "text": "MDN documents the supporting header semantics: Clear-Site-Data is available only in secure contexts (HTTPS) and a directive that does not include double quotes is invalid, with its cookies directive clearing cookies for the entire registered domain including subdomains; No-Vary-Search is a response header telling the browser which query parameters to ignore for cache matching (params, except, key-order), specified in draft-ietf-httpbis-no-vary-search.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Clear-Site-Data",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/No-Vary-Search"
+      ]
+    },
+    {
+      "text": "The class is proven in disclosed real-world cases, not just lab demos: GitLab CVE-2025-1908, NEL header injection in the Maven dependency proxy, 'Allows Browser Activity Monitoring' and 'potentially leading to full account take-over', high severity CVSS 7.7, reported by joaxcar through HackerOne and fixed in April 2025; and PortSwigger's 2026-12-12 writeup shows S3/Wasabi response-* query overrides letting clients rewrite response headers, which with a Varnish cache key excluding the override parameters produced stored XSS via cache poisoning, with Wasabi reflecting any response-* header also enabling open redirects.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://docs.gitlab.com/releases/patches/patch-release-gitlab-17-11-1-released",
+        "https://portswigger.net/research/pwned-as-intended"
+      ]
+    },
+    {
+      "text": "An exploitability verdict for header-value reflection must be argued per browser, per protocol version and per feature precondition, not from the RFC alone: RFC-conformant rejection is exactly what Firefox does not do on HTTP/1.1 (bare LF splits), HTTP/2+ rejects newlines everywhere, and several gadgets additionally require HTTPS, quoted directive values, a cross-site navigation hit, or attacker input at the very start of the body with escaping that preserves high bytes.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://portswigger.net/research/response-header-injection",
+        "https://www.rfc-editor.org/rfc/rfc9110",
+        "reasoning: cross-referencing the research's browser-specific caveats with RFC 9110's mandatory reject-or-replace rule shows spec conformance and deployed browser behavior diverge in both directions"
+      ]
+    },
+    {
+      "text": "Distinguishing a real response-header injection from a false positive needs stack-level evidence: frameworks, reverse proxies and CDNs commonly strip or replace control characters, so the injection only counts if a real HTTP/1.1 client sees two separate header lines; NEL and reporting exfiltration additionally require an attacker HTTPS collector with a valid certificate reachable cross-origin; cache-based gadgets must be re-fetched from a different site and after a restart to prove a cross-user stored effect rather than a self cache hit.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://portswigger.net/research/response-header-injection",
+        "https://docs.gitlab.com/releases/patches/patch-release-gitlab-17-11-1-released",
+        "reasoning: each kill condition (value stripped upstream, HTTP/2-only path, no valid HTTPS collector, cache key still including the query) independently turns the claimed gadget into an inert reflection"
+      ]
+    },
+    {
+      "text": "Prevalence of exploitable response-header injection in current targets is unknown: the public record shows one 2025 disclosed case (GitLab NEL) and one 2026 CDN/storage writeup (S3/Wasabi overrides), which proves the class pays but does not establish how often bare-LF splitting or reporting-header gadgets survive a modern deployed stack end to end.",
+      "label": "UNKNOWN",
+      "evidence": [
+        "https://portswigger.net/research/response-header-injection",
+        "https://portswigger.net/research/pwned-as-intended",
+        "https://docs.gitlab.com/releases/patches/patch-release-gitlab-17-11-1-released"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://portswigger.net/research/response-header-injection",
+      "published": "2026-12-17",
+      "title": "What damage can you do with response header injection? (Gareth Heyes, PortSwigger Research)"
+    },
+    {
+      "url": "https://portswigger.net/research/pwned-as-intended",
+      "published": "2026-12-12",
+      "title": "Pwned as intended: weaponizing documentation at scale (Zakhar Fedotkin, PortSwigger Research)"
+    },
+    {
+      "url": "https://docs.gitlab.com/releases/patches/patch-release-gitlab-17-11-1-released",
+      "published": "2025-04-23",
+      "title": "GitLab Patch Release: 17.11.1, 17.10.5, 17.9.7 (CVE-2025-1908, NEL header injection in Maven Dependency Proxy)"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110",
+      "published": "2022-06",
+      "title": "RFC 9110: HTTP Semantics (field-value syntax, CR/LF/NUL invalid and dangerous)"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Clear-Site-Data",
+      "published": "unknown",
+      "title": "Clear-Site-Data - HTTP | MDN"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/No-Vary-Search",
+      "published": "2026-09-21",
+      "title": "No-Vary-Search - HTTP | MDN"
+    }
+  ],
+  "research": {
+    "question": "When attacker-controlled data lands in a response header value (redirect assembly, reflected parameters, storage response-* overrides), which security-relevant response headers turn that into concrete impact in each deployed browser and protocol version, and what observed evidence distinguishes an exploitable injection from a stripped, allowlisted or protocol-mismatched reflection?",
+    "invariant": "A string the server copies into a response header must be treated as attacker-writable response metadata: in every deployed browser/protocol combination it must not be able to inject an additional header line (newline handling), set security-relevant headers the server did not intend (Set-Cookie, Clear-Site-Data, No-Vary-Search, Content-Encoding, Link, Reporting-Endpoints/Report-To/NEL), or change cache matching so a response authored for one request serves another.",
+    "preconditions": [
+      "Attacker data reaches a response header value: redirect parameter concatenated into Location or similar, reflected value echoed into a response header, storage/service response-* override parameters, or a proxy that copies client input into response metadata.",
+      "Newline injection survives at least one deployed client: full CRLF passes the app and all intermediate proxies, or only CR is filtered while a bare LF passes, since Firefox splits header lines on bare LF on HTTP/1.1.",
+      "Per-browser gadget preconditions: Firefox for Link-header CSS and bare-LF splitting; Safari for Clear-Site-Data fixation (HTTPS only, quoted directive values); Chrome for No-Vary-Search cache poisoning (one path shared across queries, navigation from another site) and for Content-Encoding decompression (reflection at body start, escaping that preserves high bytes).",
+      "Reporting/NEL exfiltration requires an attacker HTTPS collector with a valid certificate, reachable cross-origin with CORS preflight; without it the reporting gadgets die.",
+      "HTTP/1.1 for all newline gadgets; HTTP/2 and HTTP/3 reject newlines in field values."
+    ],
+    "falsifiers": [
+      "The deployed stack (framework, reverse proxy, CDN) replaces or strips CR and LF from header values, verified by observing one header line rather than two on the wire: the injection claim is false.",
+      "The header value comes from a server-side allowlist, enum or template constant rather than attacker input: no injection exists.",
+      "All reachable clients reject the injected line (HTTP/2+ deployment, or a strict HTTP/1.1 parser between attacker and browser): the claimed gadget cannot fire even though the reflection exists.",
+      "The cache key still includes the full query string (no effective No-Vary-Search, Vary rules unchanged): the reflected-to-stored XSS claim is false, since a response never reused for another request is just a reflected bug.",
+      "Escaping substitutes high bytes (PHP htmlspecialchars-style) or the reflection does not start the body: the brotli Content-Encoding gadget dies; a deflate gadget that loses bit alignment dies with it.",
+      "No valid HTTPS collector is reachable cross-origin: reporting/NEL exfiltration and the two-response Clear-Site-Data fixation fail regardless of header control."
+    ],
+    "negative_controls": [
+      "Inject the same value with no newline: it must remain a single inert header value; any claimed impact without header-line injection is speculation.",
+      "Send LF-only and CR-only variants through the full deployed chain and compare what an HTTP/1.1 Firefox client sees against an HTTP/2 client: isolates parser discrepancy from app-level filtering.",
+      "For cache poisoning, fetch the target path from a different site (cross-site navigation) and after a browser restart, versus the same-site hit: distinguishes real cross-user stored effect from your own cache hit.",
+      "For Clear-Site-Data fixation, verify the unquoted form is ignored and HTTP responses are ignored, and that victim cookies actually disappear before the attacker session is planted.",
+      "For Content-Encoding, inject an invalid stream and confirm the body is unchanged before crediting the gadget; a server that rejects unknown encodings or re-encodes kills it.",
+      "Load the same page without attacker headers and confirm no reports are emitted to attacker endpoints: reporting headers must only add exfiltration of data the page already contains."
+    ],
+    "tags": [
+      "response-header-injection",
+      "crlf",
+      "header-splitting",
+      "browser-behavior",
+      "cache-poisoning",
+      "no-vary-search",
+      "clear-site-data",
+      "session-fixation",
+      "content-encoding",
+      "xss",
+      "network-error-logging",
+      "exfiltration",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
