@@ -2,11 +2,23 @@
 
 [返回统一索引](INDEX.md) · [阅读和维护规则](README.md#learning)
 
-共 **281** 个编号，**279** 个已核对公开登记，**2** 个待核对。
+共 **347** 个编号，**332** 个已核对公开登记，**15** 个待核对。
 
 每张卡先列出登记信息，再给出维护建议。组件名是简写，适用范围和更新要求以对应公告为准。登记分类不能证明具体代码根因，回归标准也不代表已经执行过测试。
 
 阅读后请用自己的话说明一条有出处的事实、一条维护建议和一个仍需核实的问题。新闻中的历史背景与当前公告分开处理。
+
+## CVE-2026-155756
+
+**ConnectWise R1Soft 与 Continuity Backup 代理** · CWE-337 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-155756) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-155756.json) · [公告](https://www.connectwise.com/company/trust/security-bulletins/2026-12-18-r1soft-vulnerability-bulletin)
+
+登记更新于 2026-12-21，核对于 2026-12-22。
+
+- **原因分类**　身份认证使用的随机值可预测。
+- **更新依据**　ConnectWise 要求 R1Soft 先更新管理器至 6.18.8.275，再更新代理，Linux 至少为 6.18.8.275，Windows 至少为 6.18.8.274。Continuity Backup 由厂商部署。
+- **设计原则**　认证所用随机值应不可预测。
+- **维护建议**　区分托管和自行维护的产品，分别记录服务端与代理更新。
+- **验收标准**　管理器和代理版本有维护凭证，日常备份任务完成并留有记录。
 
 ## CVE-2026-155514
 
@@ -18,7 +30,7 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 
 **Acronis Backup 插件（cPanel 与 WHM）** · CWE-862 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-155513) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-155513.json) · [公告](https://security-advisory.acronis.com/advisories/SEC-12799)
 
-登记更新于 2026-12-19，核对于 2026-12-20。
+登记更新于 2026-12-21，核对于 2026-12-22。
 
 - **原因分类**　缺少必要的授权检查。
 - **更新依据**　SEC-12799 对应的登记列出早于 1.9.3.1040 的 Linux 插件构建。
@@ -186,7 +198,7 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 
 **Drupal 核心 JSON:API 模块** · CWE-863 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-154269) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-154269.json) · [公告](https://www.drupal.org/sa-core-2026-020)
 
-登记更新于 2026-12-17，核对于 2026-12-18。
+登记更新于 2026-12-18，核对于 2026-12-22。
 
 - **原因分类**　访问授权检查不正确。
 - **更新依据**　Drupal 核心公告列出 10.6.24、11.4.15、11.5.1 和 12.0.1，旧分支另核对支持状态。
@@ -194,11 +206,275 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 - **维护建议**　核对核心维护分支和已启用的内容接口。
 - **验收标准**　内容可见范围符合批准的角色矩阵，核心版本有更新凭证。
 
+## CVE-2026-153324
+
+**Android 版 Chrome 的 Tint 组件** · CWE-843 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153324) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153324.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象类型判断不一致。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。登记注明 Android，所引公告为桌面版，移动端构建需另核对。
+- **设计原则**　使用对象前应确认实际类型。
+- **维护建议**　按平台核对浏览器更新记录，保留 Tint 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153315
+
+**Google Chrome 的 Paint 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153315) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153315.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 Paint 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153299
+
+**Android 版 Chrome 的 Tint 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153299) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153299.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。登记注明 Android，所引公告为桌面版，移动端构建需另核对。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 Tint 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153285
+
+**Google Chrome 的 Navigation 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153285) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153285.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 Navigation 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153284
+
+**Google Chrome 的 SiteIsolation 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153284) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153284.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 SiteIsolation 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153281
+
+**Google Chrome 的 Navigation 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153281) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153281.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 Navigation 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153280
+
+**Google Chrome 的 BFCache 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153280) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153280.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 BFCache 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153270
+
+**Google Chrome 的 SVG 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153270) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153270.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 SVG 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153268
+
+**Google Chrome 的 Network 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153268) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153268.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 Network 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153260
+
+**Google Chrome 的 Core 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153260) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153260.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 Core 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153241
+
+**Android 版 Chrome 的 Tint 组件** · CWE-122 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153241) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153241.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　堆缓冲区的边界检查不足。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。登记注明 Android，所引公告为桌面版，移动端构建需另核对。
+- **设计原则**　写入应受堆缓冲区容量限制。
+- **维护建议**　按平台核对浏览器更新记录，保留 Tint 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153227
+
+**Android 版 Chrome 的 Tint 组件** · CWE-825 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153227) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153227.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　使用了已失效的指针。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。登记注明 Android，所引公告为桌面版，移动端构建需另核对。
+- **设计原则**　对象访问应限制在有效生命周期内。
+- **维护建议**　按平台核对浏览器更新记录，保留 Tint 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153226
+
+**Android 版 Chrome 的 Dawn 组件** · CWE-121 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153226) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153226.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　栈缓冲区的边界检查不足。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。登记注明 Android，所引公告为桌面版，移动端构建需另核对。
+- **设计原则**　写入应受栈缓冲区容量限制。
+- **维护建议**　按平台核对浏览器更新记录，保留 Dawn 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153207
+
+**Android 版 Chrome 的 Tint 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153207) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153207.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-16，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。登记注明 Android，所引公告为桌面版，移动端构建需另核对。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 Tint 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153172
+
+**Google Chrome 的 Navigation 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153172) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153172.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 Navigation 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153134
+
+**Android 版 Chrome 的 Tint 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153134) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153134.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-16，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。登记注明 Android，所引公告为桌面版，移动端构建需另核对。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 Tint 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153124
+
+**Google Chrome 的 Layout 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153124) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153124.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 Layout 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153119
+
+**Google Chrome 的 Navigation 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153119) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153119.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 Navigation 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153117
+
+**Google Chrome 的 WebAppInstalls 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153117) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153117.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 WebAppInstalls 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153115
+
+**Google Chrome 的 Views 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153115) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153115.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 Views 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153102
+
+**Google Chrome 的 Contextual Tasks 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153102) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153102.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 Contextual Tasks 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
+## CVE-2026-153100
+
+**Google Chrome 的 BFCache 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-153100) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-153100.json) · [公告](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。
+- **设计原则**　对象访问应在资源释放前结束。
+- **维护建议**　按平台核对浏览器更新记录，保留 BFCache 相关版本依据。
+- **验收标准**　重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。
+
 ## CVE-2026-152654
 
 **SonicWall SMA1000** · CWE-288 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-152654) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-152654.json) · [公告](https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024)
 
-登记更新于 2026-12-18，核对于 2026-12-20。
+登记更新于 2026-12-19，核对于 2026-12-22。
 
 - **原因分类**　不同入口的身份核验要求不一致。
 - **更新依据**　SonicWall 产品通知列出 12.4.3-04052，适用型号和其他分支以 SNWLID-2026-0024 为准。
@@ -230,6 +506,90 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 - **维护建议**　维护允许的系统操作清单并记录变更。
 - **验收标准**　常规任务产生的操作记录与预定清单一致。
 
+## CVE-2026-152078
+
+**Acronis Backup 插件（cPanel 与 WHM）** · CWE-61 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-152078) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-152078.json) · [公告](https://security-advisory.acronis.com/advisories/SEC-12785)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　文件写入时对符号链接的处理不充分。
+- **更新依据**　Acronis 登记将早于 1.9.3.1039 的构建列入影响范围，详见 SEC-12785。
+- **设计原则**　写入位置应受目录边界约束。
+- **维护建议**　核对备份输出位置和目录所有权。
+- **验收标准**　常规任务生成的文件清单与批准的目录一致。
+
+## CVE-2026-152077
+
+**Acronis Backup 扩展（Plesk）** · CWE-79 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-152077) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-152077.json) · [公告](https://security-advisory.acronis.com/advisories/SEC-12776)
+
+登记更新于 2026-12-18，核对于 2026-12-22。
+
+- **原因分类**　文件管理器对展示内容的处理不充分。
+- **更新依据**　Acronis 登记将早于 1.8.13.666 的构建列入影响范围，详见 SEC-12776。
+- **设计原则**　文件名应按文本显示。
+- **维护建议**　维护展示模板的输出编码规则。
+- **验收标准**　样例文件名中的标点与多语言字符能正常显示。
+
+## CVE-2026-152076
+
+**Acronis Backup 扩展（Plesk）** · CWE-863 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-152076) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-152076.json) · [公告](https://security-advisory.acronis.com/advisories/SEC-12784)
+
+登记更新于 2026-12-18，核对于 2026-12-22。
+
+- **原因分类**　文件下载的授权判断不正确。
+- **更新依据**　Acronis 登记将早于 1.8.13.666 的构建列入影响范围，详见 SEC-12784。
+- **设计原则**　读取备份信息前应核对资源归属。
+- **维护建议**　核对备份角色及文件的可下载范围。
+- **验收标准**　示例角色可下载的文件清单符合权限矩阵。
+
+## CVE-2026-152075
+
+**Acronis Backup 插件（cPanel 与 WHM）** · CWE-639 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-152075) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-152075.json) · [公告](https://security-advisory.acronis.com/advisories/SEC-12783)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　操作结果的访问授权不充分。
+- **更新依据**　Acronis 登记将早于 1.9.3.1039 的构建列入影响范围，详见 SEC-12783。
+- **设计原则**　操作结果的可见范围应由资源归属决定。
+- **维护建议**　按角色核对操作结果的展示范围。
+- **验收标准**　各示例角色可见的操作结果符合审批清单。
+
+## CVE-2026-152074
+
+**Acronis Backup 插件（cPanel 与 WHM）** · CWE-61 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-152074) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-152074.json) · [公告](https://security-advisory.acronis.com/advisories/SEC-12738)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　符号链接处理影响了操作权限边界。
+- **更新依据**　Acronis 登记将早于 1.9.3.1039 的构建列入影响范围，详见 SEC-12738。
+- **设计原则**　文件操作应始终遵守调用者的权限。
+- **维护建议**　核对维护任务的角色和目录归属。
+- **验收标准**　正常任务的操作身份与目录记录一致。
+
+## CVE-2026-152073
+
+**Acronis Backup 扩展（Plesk）** · CWE-61 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-152073) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-152073.json) · [公告](https://security-advisory.acronis.com/advisories/SEC-12737)
+
+登记更新于 2026-12-18，核对于 2026-12-22。
+
+- **原因分类**　文件读取时对符号链接处理不充分。
+- **更新依据**　Acronis 登记将早于 1.8.13.666 的构建列入影响范围，详见 SEC-12737。
+- **设计原则**　文件读取应限于获准位置。
+- **维护建议**　核对备份来源目录与映射记录。
+- **验收标准**　常规备份样本均来自批准的目录。
+
+## CVE-2026-152072
+
+**Acronis Backup 插件（cPanel 与 WHM）** · CWE-276 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-152072) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-152072.json) · [公告](https://security-advisory.acronis.com/advisories/SEC-12787)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　目录的默认权限范围过宽。
+- **更新依据**　Acronis 登记将早于 1.9.3.1039 的构建列入影响范围，详见 SEC-12787。
+- **设计原则**　存储目录应遵守最小权限原则。
+- **维护建议**　核对备份目录权限基线。
+- **验收标准**　备份目录的访问清单与角色审批一致。
+
 ## CVE-2026-152070
 
 **Acronis Backup 插件（cPanel 与 WHM）** · CWE-863 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-152070) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-152070.json) · [公告](https://security-advisory.acronis.com/advisories/SEC-12765)
@@ -246,7 +606,7 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 
 **Barracuda Email Security Gateway** · CWE-306、CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-151754) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-151754.json) · [公告](https://trust.barracuda.com/security/cve-2026-151754)
 
-登记更新于 2026-12-17，核对于 2026-12-18。
+登记更新于 2026-12-18，核对于 2026-12-22。
 
 - **原因分类**　身份验证和命令处理边界不充分。
 - **更新依据**　Barracuda 公告要求 ESG 更新至固件 9.4.0.033。
@@ -398,6 +758,30 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 - **维护建议**　同步维护接口约定和服务版本。
 - **验收标准**　标准业务样例在各层产生一致的消息记录。
 
+## CVE-2026-150291
+
+**AWS Defect Detection Application 的 Edge CV Portal 角色管理** · CWE-807、CWE-1188 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-150291) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-150291.json) · [公告](https://aws.amazon.com/security/security-bulletins/2026-216-aws/)
+
+登记更新于 2026-12-15，核对于 2026-12-22。
+
+- **原因分类**　可变的账户属性参与了管理权限判断。
+- **更新依据**　AWS 公告 2026-216-AWS 列出修订 d02a182b。应核对实际部署版本是否包含该修订。
+- **设计原则**　管理权限应由独立审批记录决定。
+- **维护建议**　复核管理角色的分配与变更流程。
+- **验收标准**　管理角色清单与审批记录一致。
+
+## CVE-2026-150290
+
+**AWS Defect Detection Application 的 Edge CV Portal 模型编译** · CWE-807、CWE-862 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-150290) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-150290.json) · [公告](https://aws.amazon.com/security/security-bulletins/2026-216-aws/)
+
+登记更新于 2026-12-15，核对于 2026-12-22。
+
+- **原因分类**　编译授权依据包含不可信的请求数据。
+- **更新依据**　AWS 公告 2026-216-AWS 列出修订 69b8cb32。应核对实际部署版本是否包含该修订。
+- **设计原则**　操作权限应由服务端确认。
+- **维护建议**　维护编译任务与角色权限的对应关系。
+- **验收标准**　日常编译任务可追溯到获批的操作者。
+
 ## CVE-2026-150185
 
 **PHP 线程安全构建的多字节字符处理** · CWE-459、CWE-835 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-150185) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-150185.json) · [公告](https://github.com/php/php-src/security/advisories/GHSA-m3cg-vcm6-v2vc)
@@ -409,6 +793,18 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 - **设计原则**　字符处理状态应与当前任务绑定。
 - **维护建议**　在升级清单中记录线程安全构建类型和语言环境。
 - **验收标准**　例行多语言任务在预期时间内完成，结果与基线一致。
+
+## CVE-2026-150126
+
+**AWS Defect Detection Application 的 Edge CV Portal 存储访问** · CWE-639、CWE-862 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-150126) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-150126.json) · [公告](https://aws.amazon.com/security/security-bulletins/2026-216-aws/)
+
+登记更新于 2026-12-15，核对于 2026-12-22。
+
+- **原因分类**　资源选择与访问授权未充分分离。
+- **更新依据**　AWS 公告 2026-216-AWS 列出修订 d02a182b。应核对实际部署版本是否包含该修订。
+- **设计原则**　访问权限应依据受信任的资源归属。
+- **维护建议**　核对资源归属清单和授权记录。
+- **验收标准**　示例账户的存储范围符合批准清单。
 
 ## CVE-2026-149568
 
@@ -630,7 +1026,7 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 
 **Linux 内核** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-145930) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-145930.json) · [公告](https://security-tracker.debian.org/tracker/CVE-2026-145930)
 
-登记更新于 2026-12-18，核对于 2026-12-20。
+登记更新于 2026-12-21，核对于 2026-12-22。
 
 - **原因分类**　未确认，见登记分类。
 - **更新依据**　Linux 上游登记列有修订。Debian 安全跟踪页列出 bookworm 6.1.195-1 与 trixie 6.12.122-1，其他发行版另核对。
@@ -1598,6 +1994,138 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 - **维护建议**　按产品和订阅渠道核对公告适用范围。
 - **验收标准**　标准数据样例经过转换后，字段类型与约定一致。
 
+## CVE-2026-132192
+
+**ADTRAN SmartOS** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-132192) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-132192.json) · [公告](https://kb.cert.org/vuls/id/368168)
+
+登记更新于 2026-12-15，核对于 2026-12-22。
+
+- **原因分类**　系统命令和配置数据未充分隔离。
+- **更新依据**　CERT/CC 建议更新到 26.11.4.1，旧 SRG 系列无补丁。厂商对 SDG 另列 26.6.10.1，与登记的版本边界有差异，需按型号确认。
+- **设计原则**　配置值不应改变管理操作的含义。
+- **维护建议**　区分 SDG 和旧 SRG 系列，记录支持状态。
+- **验收标准**　固件版本有分支依据，缺少支持的型号有后续计划。
+
+## CVE-2026-132191
+
+**ADTRAN SmartOS** · CWE-321、CWE-916、CWE-328 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-132191) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-132191.json) · [公告](https://kb.cert.org/vuls/id/690630)
+
+登记更新于 2026-12-15，核对于 2026-12-22。
+
+- **原因分类**　固件使用固定密钥，登记还列出散列相关分类。
+- **更新依据**　CERT/CC 收录的 ADTRAN 声明表示不计划修复此项。
+- **设计原则**　设备维护应有可持续的密钥管理安排。
+- **维护建议**　保留厂商声明，复核固件来源与设备支持周期。
+- **验收标准**　固件来源有凭证，未修复事项有明确的处置记录。
+
+## CVE-2026-132190
+
+**ADTRAN SmartOS** · CWE-22、CWE-552、CWE-200 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-132190) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-132190.json) · [公告](https://kb.cert.org/vuls/id/690630)
+
+登记更新于 2026-12-15，核对于 2026-12-22。
+
+- **原因分类**　文件路径与可见范围控制不足。
+- **更新依据**　CERT/CC 收录的 ADTRAN 声明列出 SmartOS 12.2.2.1 为该项修复版本。具体型号需另核对。
+- **设计原则**　文件访问应符合明确的授权范围。
+- **维护建议**　按角色复核可见目录。
+- **验收标准**　正常管理界面展示的目录与权限清单一致。
+
+## CVE-2026-132189
+
+**ADTRAN SmartOS** · CWE-78、CWE-269 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-132189) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-132189.json) · [公告](https://kb.cert.org/vuls/id/690630)
+
+登记更新于 2026-12-15，核对于 2026-12-22。
+
+- **原因分类**　管理功能的权限和命令边界不充分。
+- **更新依据**　CERT/CC 收录的 ADTRAN 声明列出 SmartOS 11.2.5.1 为该项修复版本。具体型号需另核对。
+- **设计原则**　管理操作应遵守最小权限原则。
+- **维护建议**　维护管理角色和操作审批清单。
+- **验收标准**　常规操作的执行角色与审批记录相符。
+
+## CVE-2026-132188
+
+**ADTRAN SmartOS** · CWE-1391、CWE-330 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-132188) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-132188.json) · [公告](https://kb.cert.org/vuls/id/690630)
+
+登记更新于 2026-12-15，核对于 2026-12-22。
+
+- **原因分类**　默认无线凭据的随机性不足。
+- **更新依据**　CERT/CC 收录的 ADTRAN 声明列出 SmartOS 11.1 为该项修复版本。具体型号需另核对。
+- **设计原则**　各设备应使用独立的安全初始配置。
+- **维护建议**　按设备维护初始化和配置变更记录。
+- **验收标准**　设备初始化记录完整，配置符合批准的策略。
+
+## CVE-2026-132187
+
+**ADTRAN SmartOS** · CWE-400、CWE-770 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-132187) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-132187.json) · [公告](https://kb.cert.org/vuls/id/690630)
+
+登记更新于 2026-12-15，核对于 2026-12-22。
+
+- **原因分类**　无线配置状态处理缺少资源约束。
+- **更新依据**　CERT/CC 收录的 ADTRAN 声明列出 SmartOS 26.6.10.1 为该项修复版本。具体型号需另核对。
+- **设计原则**　状态查询应有明确的资源预算。
+- **维护建议**　记录配置服务的正常资源用量。
+- **验收标准**　常规无线配置完成后资源用量回到基线。
+
+## CVE-2026-132186
+
+**ADTRAN SmartOS** · CWE-400、CWE-770 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-132186) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-132186.json) · [公告](https://kb.cert.org/vuls/id/690630)
+
+登记更新于 2026-12-15，核对于 2026-12-22。
+
+- **原因分类**　列表处理缺少资源用量约束。
+- **更新依据**　CERT/CC 收录的 ADTRAN 声明列出 SmartOS 26.11.4.1 为该项修复版本。具体型号需另核对。
+- **设计原则**　批量操作应有资源上限。
+- **维护建议**　维护列表功能的容量基线。
+- **验收标准**　常规列表操作的资源用量符合基线。
+
+## CVE-2026-132184
+
+**ADTRAN SmartOS** · CWE-22、CWE-200 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-132184) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-132184.json) · [公告](https://kb.cert.org/vuls/id/690630)
+
+登记更新于 2026-12-15，核对于 2026-12-22。
+
+- **原因分类**　文件读取范围受路径处理影响。
+- **更新依据**　CERT/CC 收录的 ADTRAN 声明列出 SmartOS 12.6.1.1 为该项修复版本。具体型号需另核对。
+- **设计原则**　可下载文件应有明确的目录边界。
+- **维护建议**　记录允许导出的文件类型和目录。
+- **验收标准**　正常导出的样本与批准清单一致。
+
+## CVE-2026-132183
+
+**ADTRAN SmartOS** · CWE-200、CWE-306 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-132183) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-132183.json) · [公告](https://kb.cert.org/vuls/id/690630)
+
+登记更新于 2026-12-15，核对于 2026-12-22。
+
+- **原因分类**　状态信息展示缺少必要的身份核验。
+- **更新依据**　CERT/CC 收录的 ADTRAN 声明列出 SmartOS 26.11.4.1 为该项修复版本。具体型号需另核对。
+- **设计原则**　信息展示应遵守最小披露原则。
+- **维护建议**　按管理角色复核可见字段。
+- **验收标准**　示例角色的状态页只包含获批字段。
+
+## CVE-2026-132179
+
+**ADTRAN SmartOS** · CWE-434、CWE-73 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-132179) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-132179.json) · [公告](https://kb.cert.org/vuls/id/690630)
+
+登记更新于 2026-12-15，核对于 2026-12-22。
+
+- **原因分类**　文件类型和写入位置约束不足。
+- **更新依据**　CERT/CC 收录的 ADTRAN 声明列出 SmartOS 12.6.1.1 为该项修复版本。具体型号需另核对。
+- **设计原则**　保存文件时应限制类型和目的目录。
+- **维护建议**　维护可接受文件类型与存储位置清单。
+- **验收标准**　标准配置文件的格式和存放位置符合清单。
+
+## CVE-2026-132152
+
+**ADTRAN SmartOS** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-132152) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-132152.json) · [公告](https://kb.cert.org/vuls/id/690630)
+
+登记更新于 2026-12-15，核对于 2026-12-22。
+
+- **原因分类**　命令处理未充分隔离数据。
+- **更新依据**　CERT/CC 收录的 ADTRAN 声明列出 SmartOS 26.6.10.1 为该项修复版本。具体型号需另核对。
+- **设计原则**　配置值应仅作为数据处理。
+- **维护建议**　对照批准的配置项核对固件版本。
+- **验收标准**　日常配置变更仅影响预定设置。
+
 ## CVE-2026-131530
 
 **Cisco Secure Email** · CWE-95 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-131530) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-131530.json) · [公告](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-code-inj-8zUTerfW)
@@ -1778,6 +2306,30 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 - **维护建议**　统一字符编码策略，优先使用结构化的参数接口。
 - **验收标准**　标准多语言任务按预期完成，字符内容保持一致。
 
+## CVE-2026-128955
+
+[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-128955) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-128955.json) · 待核对（2026-12-22）
+
+Dell System Update 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。
+
+## CVE-2026-128953
+
+[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-128953) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-128953.json) · 待核对（2026-12-22）
+
+Dell System Update 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。
+
+## CVE-2026-127508
+
+**Oracle Database Server 的 XML Database 组件** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-127508) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-127508.json) · [公告](https://www.oracle.com/security-alerts/cspudec2026.html)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　未确认，见登记分类。
+- **更新依据**　Oracle 12 月公告和 Amazon RDS for Oracle 公告均列出此编号。登记列出的受影响版本为 23.4.0 至 23.26.4。
+- **设计原则**　组件维护范围应与实际数据库发行版一致。
+- **维护建议**　区分托管服务与自管数据库的更新记录。
+- **验收标准**　维护清单中的版本与实际实例一致，常规 XML 查询结果符合基线。
+
 ## CVE-2026-127507
 
 **Oracle Database Server** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-127507) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-127507.json) · [公告](https://www.oracle.com/security-alerts/cspudec2026.html)
@@ -1801,6 +2353,18 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 - **设计原则**　同批发布的更新可能对应不同组件。
 - **维护建议**　分别记录数据库服务器与文本组件的维护状态。
 - **验收标准**　正常的示例文本检索结果与升级前的预期一致。
+
+## CVE-2026-127227
+
+**Red Hat build of Keycloak** · CWE-841 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-127227) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-127227.json) · [公告](https://access.redhat.com/security/cve/CVE-2026-127227)
+
+登记更新于 2026-12-21，核对于 2026-12-22。
+
+- **原因分类**　身份代理登录流程的状态转换约束不足。
+- **更新依据**　Red Hat 登记列出多份发行版勘误，应按实际版本核对适用的维护包。
+- **设计原则**　身份确认流程应有明确且唯一的完成状态。
+- **维护建议**　将身份代理配置和发行版维护记录一并审核。
+- **验收标准**　正常登录记录包含完整的批准步骤和唯一的完成记录。
 
 ## CVE-2026-127033
 
@@ -1910,6 +2474,18 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 - **维护建议**　核对 IT Service Management、Ivanti IT Service Management (On-Prem) 所属发行渠道的公告，保留对应的更新凭证。
 - **验收标准**　标准数据样例经过转换后，字段类型与约定一致。
 
+## CVE-2026-125350
+
+**Google Chrome 的 XML 组件** · CWE-416 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-125350) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-125350.json) · [公告](https://chromereleases.googleblog.com/2026/11/stable-channel-update-for-desktop_018223192.html)
+
+登记更新于 2026-11-11，核对于 2026-12-22。
+
+- **原因分类**　对象释放后仍被使用。
+- **更新依据**　Google 登记列出早于 157.0.8103.50 的 Chrome。周报列在 Apple 项下，无法据此确认 Apple 产品的适用性。
+- **设计原则**　对象释放后不应再被访问。
+- **维护建议**　按浏览器和操作系统分别核对厂商公告。
+- **验收标准**　浏览器版本记录与更新公告一致，示例 XML 文档可正常显示。
+
 ## CVE-2026-124275
 
 **kube-apiserver、client-go** · CWE-362 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-124275) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-124275.json) · [公告](https://groups.google.com/g/kubernetes-security-announce/c/h0JlheCtCpk)
@@ -1946,6 +2522,12 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 - **维护建议**　按产品清单核对更新与目录服务的维护记录。
 - **验收标准**　例行登录和角色映射与审批记录一致。
 
+## CVE-2026-123897
+
+[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-123897) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-123897.json) · 待核对（2026-12-22）
+
+Spring Framework 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。
+
 ## CVE-2026-123890
 
 **VMware vCenter** · CWE-288 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-123890) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-123890.json) · [公告](https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39495)
@@ -1957,6 +2539,30 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 - **设计原则**　同一身份应在不同服务中遵循统一策略。
 - **维护建议**　按照原始公告保留历史维护凭证。
 - **验收标准**　历次公告编号和版本在维护记录中可以独立追溯。
+
+## CVE-2026-123886
+
+**Spring Data Elasticsearch** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-123886) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-123886.json) · [公告](https://spring.io/security/cve-2026-123886)
+
+登记更新于 2026-11-24，核对于 2026-12-22。
+
+- **原因分类**　字符串查询中的参数与表达式未充分隔离。
+- **更新依据**　Spring 公告列出开源修复版本 6.1.3 和 6.0.9，其他分支另核对。
+- **设计原则**　查询模板与参数值应分开处理。
+- **维护建议**　核对数据访问组件的直接和间接依赖版本。
+- **验收标准**　样例查询按预期返回结果，含标点的参数保留原义。
+
+## CVE-2026-123883
+
+[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-123883) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-123883.json) · 待核对（2026-12-22）
+
+Spring Cloud Commons 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。
+
+## CVE-2026-123882
+
+[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-123882) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-123882.json) · 待核对（2026-12-22）
+
+Spring Integration 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。
 
 ## CVE-2026-123457
 
@@ -2528,6 +3134,18 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **维护建议**　为新建资源保存批准的权限基线。
 - **验收标准**　新建示例资源的权限符合配置说明。
 
+## CVE-2026-79062
+
+**MediaTek 无线网络组件** · CWE-122 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-79062) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-79062.json) · [公告](https://www.mediatek.com/product-security-bulletin/December-2026)
+
+登记更新于 2026-12-19，核对于 2026-12-22。
+
+- **原因分类**　写入前的边界检查不足。
+- **更新依据**　MediaTek 12 月公告和登记对应补丁 WCNCR00549997，整机固件版本需向设备厂商核对。
+- **设计原则**　写入长度不得超出已分配容量。
+- **维护建议**　按芯片型号和设备型号分别核对固件公告。
+- **验收标准**　固件清单包含适用补丁的厂商依据，常规无线连接正常。
+
 ## CVE-2026-65352
 
 **Apple WebKit（iOS、iPadOS、macOS、visionOS）** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-65352) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-65352.json) · [公告](https://support.apple.com/en-us/148282)
@@ -2539,6 +3157,66 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **设计原则**　隐私偏好应在版本升级后保持一致。
 - **维护建议**　分别记录原有 WebKit 修复与后续报道，等待苹果确认新情况。
 - **验收标准**　合成配置的隐私设置及正常功能在升级后符合批准基线。
+
+## CVE-2026-65320
+
+**fastcore 归档文件处理** · CWE-22 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-65320) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-65320.json) · [公告](https://github.com/AnswerDotAI/fastcore/pull/973)
+
+登记更新于 2026-12-17，核对于 2026-12-22。
+
+- **原因分类**　文件路径未充分限制在指定目录内。
+- **更新依据**　登记列出截至 2.3.20 的受影响版本。项目已合并第 973 号修订，首次包含修订的发行版待确认。
+- **设计原则**　解包结果应位于指定目录内。
+- **维护建议**　核对发布记录与项目修订的对应关系。
+- **验收标准**　示例归档的文件清单和保存位置符合预期。
+
+## CVE-2026-59497
+
+[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-59497) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-59497.json) · 待核对（2026-12-22）
+
+Spring Integration 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。
+
+## CVE-2026-59493
+
+[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-59493) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-59493.json) · 待核对（2026-12-22）
+
+Spring AI 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。
+
+## CVE-2026-59491
+
+[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-59491) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-59491.json) · 待核对（2026-12-22）
+
+Spring AI 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。
+
+## CVE-2026-59490
+
+[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-59490) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-59490.json) · 待核对（2026-12-22）
+
+Spring AI 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。
+
+## CVE-2026-59486
+
+[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-59486) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-59486.json) · 待核对（2026-12-22）
+
+Spring Cloud Gateway 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。
+
+## CVE-2026-59484
+
+[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-59484) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-59484.json) · 待核对（2026-12-22）
+
+Spring LDAP 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。
+
+## CVE-2026-59469
+
+[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-59469) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-59469.json) · 待核对（2026-12-22）
+
+Spring LDAP 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。
+
+## CVE-2026-59455
+
+[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-59455) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-59455.json) · 待核对（2026-12-22）
+
+Spring LDAP 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。
 
 ## CVE-2026-58073
 
@@ -2647,6 +3325,30 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **设计原则**　消息可信度取决于正确的签名校验。
 - **维护建议**　对签名配置实施版本管理并保留变更审核。
 - **验收标准**　离线签名测试样例的验证结果与官方说明一致。
+
+## CVE-2026-43499
+
+**Linux 内核实时互斥锁组件** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-43499) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-43499.json) · [公告](https://ubuntu.com/security/CVE-2026-43499)
+
+登记更新于 2026-12-08，核对于 2026-12-22。
+
+- **原因分类**　等待队列清理时使用的任务上下文不正确。
+- **更新依据**　Linux 登记已列出上游修订，Ubuntu 按内核系列列出维护状态。移动设备的补丁状态需另查设备公告。
+- **设计原则**　队列操作应与对应任务的生命周期一致。
+- **维护建议**　分别核对内核分支和设备厂商更新记录。
+- **验收标准**　运行内核与维护记录相符，常规任务调度正常。
+
+## CVE-2026-43284
+
+**Linux 内核 XFRM 网络组件** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-43284) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-43284.json) · [公告](https://ubuntu.com/security/CVE-2026-43284)
+
+登记更新于 2026-10-15，核对于 2026-12-22。
+
+- **原因分类**　网络处理过程中共享数据的可写范围控制不足。
+- **更新依据**　Linux 登记列出上游修订，发行版有各自的更新记录。无法据此确认具体移动设备的修复状态。
+- **设计原则**　共享数据的修改应有明确的所有权。
+- **维护建议**　区分上游修订、发行版回补和设备更新。
+- **验收标准**　运行版本有对应的维护凭证，日常网络通信正常。
 
 ## CVE-2026-41940
 
@@ -3043,6 +3745,18 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **设计原则**　查询结构和数据值应由独立接口管理。
 - **维护建议**　维护参数化查询规范与依赖版本清单。
 - **验收标准**　带标点的标准名称能正常保存和读取。
+
+## CVE-2025-43520
+
+**Apple iOS、iPadOS 等系统的内核组件** · 未列出 CWE · [公开登记](https://www.cve.org/CVERecord?id=CVE-2025-43520) · [新闻背景](layer1-sources/SRC-THN-CVE-2025-43520.json) · [公告](https://support.apple.com/en-us/125632)
+
+登记更新于 2026-09-21，核对于 2026-12-22。
+
+- **原因分类**　内存管理不当。
+- **更新依据**　Apple 登记列出的修复版本包括 iOS 和 iPadOS 18.7.2、26.1，其他系统需分别核对。
+- **设计原则**　内存使用应符合对象的生命周期。
+- **维护建议**　按设备型号和系统分支保存更新记录。
+- **验收标准**　系统版本与适用公告相符，设备重启后常规应用可正常使用。
 
 ## CVE-2025-42884
 

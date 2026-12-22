@@ -399,6 +399,20 @@
     "regression_tests": "门户应用版本与对应维护记录一致，标准页面正常显示。"
   },
   {
+    "cve_id": "CVE-2025-43520",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-09-21",
+    "affected_component": "Apple iOS、iPadOS 等系统的内核组件",
+    "cwe": [],
+    "advisory": "https://support.apple.com/en-us/125632",
+    "root_cause": "内存管理不当。",
+    "fix_summary": "Apple 登记列出的修复版本包括 iOS 和 iPadOS 18.7.2、26.1，其他系统需分别核对。",
+    "security_principle": "内存使用应符合对象的生命周期。",
+    "prevention": "按设备型号和系统分支保存更新记录。",
+    "regression_tests": "系统版本与适用公告相符，设备重启后常规应用可正常使用。"
+  },
+  {
     "cve_id": "CVE-2025-4388",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-20",
@@ -1048,6 +1062,32 @@
     "regression_tests": "正常更新包的来源、签名或摘要与发布方记录相符。"
   },
   {
+    "cve_id": "CVE-2026-123882",
+    "learning_status": "pending",
+    "checked_on": "2026-12-22",
+    "reason": "Spring Integration 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。"
+  },
+  {
+    "cve_id": "CVE-2026-123883",
+    "learning_status": "pending",
+    "checked_on": "2026-12-22",
+    "reason": "Spring Cloud Commons 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。"
+  },
+  {
+    "cve_id": "CVE-2026-123886",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-11-24",
+    "affected_component": "Spring Data Elasticsearch",
+    "cwe": [],
+    "advisory": "https://spring.io/security/cve-2026-123886",
+    "root_cause": "字符串查询中的参数与表达式未充分隔离。",
+    "fix_summary": "Spring 公告列出开源修复版本 6.1.3 和 6.0.9，其他分支另核对。",
+    "security_principle": "查询模板与参数值应分开处理。",
+    "prevention": "核对数据访问组件的直接和间接依赖版本。",
+    "regression_tests": "样例查询按预期返回结果，含标点的参数保留原义。"
+  },
+  {
     "cve_id": "CVE-2026-123890",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-17",
@@ -1062,6 +1102,12 @@
     "security_principle": "同一身份应在不同服务中遵循统一策略。",
     "prevention": "按照原始公告保留历史维护凭证。",
     "regression_tests": "历次公告编号和版本在维护记录中可以独立追溯。"
+  },
+  {
+    "cve_id": "CVE-2026-123897",
+    "learning_status": "pending",
+    "checked_on": "2026-12-22",
+    "reason": "Spring Framework 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。"
   },
   {
     "cve_id": "CVE-2026-123903",
@@ -1110,6 +1156,22 @@
     "security_principle": "同一业务状态的变更应保持一致。",
     "prevention": "区分集群组件与应用依赖，分别保存维护凭证。",
     "regression_tests": "标准并发单元测试的最终状态与预期一致。"
+  },
+  {
+    "cve_id": "CVE-2026-125350",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-11-11",
+    "affected_component": "Google Chrome 的 XML 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/11/stable-channel-update-for-desktop_018223192.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Google 登记列出早于 157.0.8103.50 的 Chrome。周报列在 Apple 项下，无法据此确认 Apple 产品的适用性。",
+    "security_principle": "对象释放后不应再被访问。",
+    "prevention": "按浏览器和操作系统分别核对厂商公告。",
+    "regression_tests": "浏览器版本记录与更新公告一致，示例 XML 文档可正常显示。"
   },
   {
     "cve_id": "CVE-2026-126124",
@@ -1256,6 +1318,22 @@
     "regression_tests": "正常操作的身份记录与审批流程一致，取消操作不会改变状态。"
   },
   {
+    "cve_id": "CVE-2026-127227",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-21",
+    "affected_component": "Red Hat build of Keycloak",
+    "cwe": [
+      "CWE-841"
+    ],
+    "advisory": "https://access.redhat.com/security/cve/CVE-2026-127227",
+    "root_cause": "身份代理登录流程的状态转换约束不足。",
+    "fix_summary": "Red Hat 登记列出多份发行版勘误，应按实际版本核对适用的维护包。",
+    "security_principle": "身份确认流程应有明确且唯一的完成状态。",
+    "prevention": "将身份代理配置和发行版维护记录一并审核。",
+    "regression_tests": "正常登录记录包含完整的批准步骤和唯一的完成记录。"
+  },
+  {
     "cve_id": "CVE-2026-127506",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-17",
@@ -1282,6 +1360,32 @@
     "security_principle": "数据库版本和已应用的维护包需要分别登记。",
     "prevention": "按产品发行线核对维护包及安装记录。",
     "regression_tests": "数据库更新清单与批准的维护计划一致，例行业务查询结果正常。"
+  },
+  {
+    "cve_id": "CVE-2026-127508",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Oracle Database Server 的 XML Database 组件",
+    "cwe": [],
+    "advisory": "https://www.oracle.com/security-alerts/cspudec2026.html",
+    "root_cause": null,
+    "fix_summary": "Oracle 12 月公告和 Amazon RDS for Oracle 公告均列出此编号。登记列出的受影响版本为 23.4.0 至 23.26.4。",
+    "security_principle": "组件维护范围应与实际数据库发行版一致。",
+    "prevention": "区分托管服务与自管数据库的更新记录。",
+    "regression_tests": "维护清单中的版本与实际实例一致，常规 XML 查询结果符合基线。"
+  },
+  {
+    "cve_id": "CVE-2026-128953",
+    "learning_status": "pending",
+    "checked_on": "2026-12-22",
+    "reason": "Dell System Update 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。"
+  },
+  {
+    "cve_id": "CVE-2026-128955",
+    "learning_status": "pending",
+    "checked_on": "2026-12-22",
+    "reason": "Dell System Update 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。"
   },
   {
     "cve_id": "CVE-2026-128988",
@@ -1531,6 +1635,193 @@
     "security_principle": "数据应按其用途编码，与操作指令分开处理。",
     "prevention": "核对 Cisco Secure Email 所属发行渠道的公告，保留对应的更新凭证。",
     "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
+  },
+  {
+    "cve_id": "CVE-2026-132152",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-15",
+    "affected_component": "ADTRAN SmartOS",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://kb.cert.org/vuls/id/690630",
+    "root_cause": "命令处理未充分隔离数据。",
+    "fix_summary": "CERT/CC 收录的 ADTRAN 声明列出 SmartOS 26.6.10.1 为该项修复版本。具体型号需另核对。",
+    "security_principle": "配置值应仅作为数据处理。",
+    "prevention": "对照批准的配置项核对固件版本。",
+    "regression_tests": "日常配置变更仅影响预定设置。"
+  },
+  {
+    "cve_id": "CVE-2026-132179",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-15",
+    "affected_component": "ADTRAN SmartOS",
+    "cwe": [
+      "CWE-434",
+      "CWE-73"
+    ],
+    "advisory": "https://kb.cert.org/vuls/id/690630",
+    "root_cause": "文件类型和写入位置约束不足。",
+    "fix_summary": "CERT/CC 收录的 ADTRAN 声明列出 SmartOS 12.6.1.1 为该项修复版本。具体型号需另核对。",
+    "security_principle": "保存文件时应限制类型和目的目录。",
+    "prevention": "维护可接受文件类型与存储位置清单。",
+    "regression_tests": "标准配置文件的格式和存放位置符合清单。"
+  },
+  {
+    "cve_id": "CVE-2026-132183",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-15",
+    "affected_component": "ADTRAN SmartOS",
+    "cwe": [
+      "CWE-200",
+      "CWE-306"
+    ],
+    "advisory": "https://kb.cert.org/vuls/id/690630",
+    "root_cause": "状态信息展示缺少必要的身份核验。",
+    "fix_summary": "CERT/CC 收录的 ADTRAN 声明列出 SmartOS 26.11.4.1 为该项修复版本。具体型号需另核对。",
+    "security_principle": "信息展示应遵守最小披露原则。",
+    "prevention": "按管理角色复核可见字段。",
+    "regression_tests": "示例角色的状态页只包含获批字段。"
+  },
+  {
+    "cve_id": "CVE-2026-132184",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-15",
+    "affected_component": "ADTRAN SmartOS",
+    "cwe": [
+      "CWE-22",
+      "CWE-200"
+    ],
+    "advisory": "https://kb.cert.org/vuls/id/690630",
+    "root_cause": "文件读取范围受路径处理影响。",
+    "fix_summary": "CERT/CC 收录的 ADTRAN 声明列出 SmartOS 12.6.1.1 为该项修复版本。具体型号需另核对。",
+    "security_principle": "可下载文件应有明确的目录边界。",
+    "prevention": "记录允许导出的文件类型和目录。",
+    "regression_tests": "正常导出的样本与批准清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-132186",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-15",
+    "affected_component": "ADTRAN SmartOS",
+    "cwe": [
+      "CWE-400",
+      "CWE-770"
+    ],
+    "advisory": "https://kb.cert.org/vuls/id/690630",
+    "root_cause": "列表处理缺少资源用量约束。",
+    "fix_summary": "CERT/CC 收录的 ADTRAN 声明列出 SmartOS 26.11.4.1 为该项修复版本。具体型号需另核对。",
+    "security_principle": "批量操作应有资源上限。",
+    "prevention": "维护列表功能的容量基线。",
+    "regression_tests": "常规列表操作的资源用量符合基线。"
+  },
+  {
+    "cve_id": "CVE-2026-132187",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-15",
+    "affected_component": "ADTRAN SmartOS",
+    "cwe": [
+      "CWE-400",
+      "CWE-770"
+    ],
+    "advisory": "https://kb.cert.org/vuls/id/690630",
+    "root_cause": "无线配置状态处理缺少资源约束。",
+    "fix_summary": "CERT/CC 收录的 ADTRAN 声明列出 SmartOS 26.6.10.1 为该项修复版本。具体型号需另核对。",
+    "security_principle": "状态查询应有明确的资源预算。",
+    "prevention": "记录配置服务的正常资源用量。",
+    "regression_tests": "常规无线配置完成后资源用量回到基线。"
+  },
+  {
+    "cve_id": "CVE-2026-132188",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-15",
+    "affected_component": "ADTRAN SmartOS",
+    "cwe": [
+      "CWE-1391",
+      "CWE-330"
+    ],
+    "advisory": "https://kb.cert.org/vuls/id/690630",
+    "root_cause": "默认无线凭据的随机性不足。",
+    "fix_summary": "CERT/CC 收录的 ADTRAN 声明列出 SmartOS 11.1 为该项修复版本。具体型号需另核对。",
+    "security_principle": "各设备应使用独立的安全初始配置。",
+    "prevention": "按设备维护初始化和配置变更记录。",
+    "regression_tests": "设备初始化记录完整，配置符合批准的策略。"
+  },
+  {
+    "cve_id": "CVE-2026-132189",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-15",
+    "affected_component": "ADTRAN SmartOS",
+    "cwe": [
+      "CWE-78",
+      "CWE-269"
+    ],
+    "advisory": "https://kb.cert.org/vuls/id/690630",
+    "root_cause": "管理功能的权限和命令边界不充分。",
+    "fix_summary": "CERT/CC 收录的 ADTRAN 声明列出 SmartOS 11.2.5.1 为该项修复版本。具体型号需另核对。",
+    "security_principle": "管理操作应遵守最小权限原则。",
+    "prevention": "维护管理角色和操作审批清单。",
+    "regression_tests": "常规操作的执行角色与审批记录相符。"
+  },
+  {
+    "cve_id": "CVE-2026-132190",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-15",
+    "affected_component": "ADTRAN SmartOS",
+    "cwe": [
+      "CWE-22",
+      "CWE-552",
+      "CWE-200"
+    ],
+    "advisory": "https://kb.cert.org/vuls/id/690630",
+    "root_cause": "文件路径与可见范围控制不足。",
+    "fix_summary": "CERT/CC 收录的 ADTRAN 声明列出 SmartOS 12.2.2.1 为该项修复版本。具体型号需另核对。",
+    "security_principle": "文件访问应符合明确的授权范围。",
+    "prevention": "按角色复核可见目录。",
+    "regression_tests": "正常管理界面展示的目录与权限清单一致。"
+  },
+  {
+    "cve_id": "CVE-2026-132191",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-15",
+    "affected_component": "ADTRAN SmartOS",
+    "cwe": [
+      "CWE-321",
+      "CWE-916",
+      "CWE-328"
+    ],
+    "advisory": "https://kb.cert.org/vuls/id/690630",
+    "root_cause": "固件使用固定密钥，登记还列出散列相关分类。",
+    "fix_summary": "CERT/CC 收录的 ADTRAN 声明表示不计划修复此项。",
+    "security_principle": "设备维护应有可持续的密钥管理安排。",
+    "prevention": "保留厂商声明，复核固件来源与设备支持周期。",
+    "regression_tests": "固件来源有凭证，未修复事项有明确的处置记录。"
+  },
+  {
+    "cve_id": "CVE-2026-132192",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-15",
+    "affected_component": "ADTRAN SmartOS",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://kb.cert.org/vuls/id/368168",
+    "root_cause": "系统命令和配置数据未充分隔离。",
+    "fix_summary": "CERT/CC 建议更新到 26.11.4.1，旧 SRG 系列无补丁。厂商对 SDG 另列 26.6.10.1，与登记的版本边界有差异，需按型号确认。",
+    "security_principle": "配置值不应改变管理操作的含义。",
+    "prevention": "区分 SDG 和旧 SRG 系列，记录支持状态。",
+    "regression_tests": "固件版本有分支依据，缺少支持的型号有后续计划。"
   },
   {
     "cve_id": "CVE-2026-132868",
@@ -2859,8 +3150,8 @@
   {
     "cve_id": "CVE-2026-145930",
     "learning_status": "registry_checked",
-    "checked_on": "2026-12-20",
-    "registry_updated": "2026-12-18",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-21",
     "affected_component": "Linux 内核",
     "cwe": [],
     "advisory": "https://security-tracker.debian.org/tracker/CVE-2026-145930",
@@ -3155,6 +3446,23 @@
     "regression_tests": "各产品更新版本与矩阵一致，常规控制台操作结果符合基线。"
   },
   {
+    "cve_id": "CVE-2026-150126",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-15",
+    "affected_component": "AWS Defect Detection Application 的 Edge CV Portal 存储访问",
+    "cwe": [
+      "CWE-639",
+      "CWE-862"
+    ],
+    "advisory": "https://aws.amazon.com/security/security-bulletins/2026-216-aws/",
+    "root_cause": "资源选择与访问授权未充分分离。",
+    "fix_summary": "AWS 公告 2026-216-AWS 列出修订 d02a182b。应核对实际部署版本是否包含该修订。",
+    "security_principle": "访问权限应依据受信任的资源归属。",
+    "prevention": "核对资源归属清单和授权记录。",
+    "regression_tests": "示例账户的存储范围符合批准清单。"
+  },
+  {
     "cve_id": "CVE-2026-150185",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-18",
@@ -3170,6 +3478,40 @@
     "security_principle": "字符处理状态应与当前任务绑定。",
     "prevention": "在升级清单中记录线程安全构建类型和语言环境。",
     "regression_tests": "例行多语言任务在预期时间内完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-150290",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-15",
+    "affected_component": "AWS Defect Detection Application 的 Edge CV Portal 模型编译",
+    "cwe": [
+      "CWE-807",
+      "CWE-862"
+    ],
+    "advisory": "https://aws.amazon.com/security/security-bulletins/2026-216-aws/",
+    "root_cause": "编译授权依据包含不可信的请求数据。",
+    "fix_summary": "AWS 公告 2026-216-AWS 列出修订 69b8cb32。应核对实际部署版本是否包含该修订。",
+    "security_principle": "操作权限应由服务端确认。",
+    "prevention": "维护编译任务与角色权限的对应关系。",
+    "regression_tests": "日常编译任务可追溯到获批的操作者。"
+  },
+  {
+    "cve_id": "CVE-2026-150291",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-15",
+    "affected_component": "AWS Defect Detection Application 的 Edge CV Portal 角色管理",
+    "cwe": [
+      "CWE-807",
+      "CWE-1188"
+    ],
+    "advisory": "https://aws.amazon.com/security/security-bulletins/2026-216-aws/",
+    "root_cause": "可变的账户属性参与了管理权限判断。",
+    "fix_summary": "AWS 公告 2026-216-AWS 列出修订 d02a182b。应核对实际部署版本是否包含该修订。",
+    "security_principle": "管理权限应由独立审批记录决定。",
+    "prevention": "复核管理角色的分配与变更流程。",
+    "regression_tests": "管理角色清单与审批记录一致。"
   },
   {
     "cve_id": "CVE-2026-150536",
@@ -3371,8 +3713,8 @@
   {
     "cve_id": "CVE-2026-151754",
     "learning_status": "registry_checked",
-    "checked_on": "2026-12-18",
-    "registry_updated": "2026-12-17",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-18",
     "affected_component": "Barracuda Email Security Gateway",
     "cwe": [
       "CWE-306",
@@ -3400,6 +3742,118 @@
     "security_principle": "每项操作应符合所属角色与资源范围。",
     "prevention": "将权限基线与更新记录一并复核。",
     "regression_tests": "正常操作的可见范围与审批矩阵相符。"
+  },
+  {
+    "cve_id": "CVE-2026-152072",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Acronis Backup 插件（cPanel 与 WHM）",
+    "cwe": [
+      "CWE-276"
+    ],
+    "advisory": "https://security-advisory.acronis.com/advisories/SEC-12787",
+    "root_cause": "目录的默认权限范围过宽。",
+    "fix_summary": "Acronis 登记将早于 1.9.3.1039 的构建列入影响范围，详见 SEC-12787。",
+    "security_principle": "存储目录应遵守最小权限原则。",
+    "prevention": "核对备份目录权限基线。",
+    "regression_tests": "备份目录的访问清单与角色审批一致。"
+  },
+  {
+    "cve_id": "CVE-2026-152073",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Acronis Backup 扩展（Plesk）",
+    "cwe": [
+      "CWE-61"
+    ],
+    "advisory": "https://security-advisory.acronis.com/advisories/SEC-12737",
+    "root_cause": "文件读取时对符号链接处理不充分。",
+    "fix_summary": "Acronis 登记将早于 1.8.13.666 的构建列入影响范围，详见 SEC-12737。",
+    "security_principle": "文件读取应限于获准位置。",
+    "prevention": "核对备份来源目录与映射记录。",
+    "regression_tests": "常规备份样本均来自批准的目录。"
+  },
+  {
+    "cve_id": "CVE-2026-152074",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Acronis Backup 插件（cPanel 与 WHM）",
+    "cwe": [
+      "CWE-61"
+    ],
+    "advisory": "https://security-advisory.acronis.com/advisories/SEC-12738",
+    "root_cause": "符号链接处理影响了操作权限边界。",
+    "fix_summary": "Acronis 登记将早于 1.9.3.1039 的构建列入影响范围，详见 SEC-12738。",
+    "security_principle": "文件操作应始终遵守调用者的权限。",
+    "prevention": "核对维护任务的角色和目录归属。",
+    "regression_tests": "正常任务的操作身份与目录记录一致。"
+  },
+  {
+    "cve_id": "CVE-2026-152075",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Acronis Backup 插件（cPanel 与 WHM）",
+    "cwe": [
+      "CWE-639"
+    ],
+    "advisory": "https://security-advisory.acronis.com/advisories/SEC-12783",
+    "root_cause": "操作结果的访问授权不充分。",
+    "fix_summary": "Acronis 登记将早于 1.9.3.1039 的构建列入影响范围，详见 SEC-12783。",
+    "security_principle": "操作结果的可见范围应由资源归属决定。",
+    "prevention": "按角色核对操作结果的展示范围。",
+    "regression_tests": "各示例角色可见的操作结果符合审批清单。"
+  },
+  {
+    "cve_id": "CVE-2026-152076",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Acronis Backup 扩展（Plesk）",
+    "cwe": [
+      "CWE-863"
+    ],
+    "advisory": "https://security-advisory.acronis.com/advisories/SEC-12784",
+    "root_cause": "文件下载的授权判断不正确。",
+    "fix_summary": "Acronis 登记将早于 1.8.13.666 的构建列入影响范围，详见 SEC-12784。",
+    "security_principle": "读取备份信息前应核对资源归属。",
+    "prevention": "核对备份角色及文件的可下载范围。",
+    "regression_tests": "示例角色可下载的文件清单符合权限矩阵。"
+  },
+  {
+    "cve_id": "CVE-2026-152077",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-18",
+    "affected_component": "Acronis Backup 扩展（Plesk）",
+    "cwe": [
+      "CWE-79"
+    ],
+    "advisory": "https://security-advisory.acronis.com/advisories/SEC-12776",
+    "root_cause": "文件管理器对展示内容的处理不充分。",
+    "fix_summary": "Acronis 登记将早于 1.8.13.666 的构建列入影响范围，详见 SEC-12776。",
+    "security_principle": "文件名应按文本显示。",
+    "prevention": "维护展示模板的输出编码规则。",
+    "regression_tests": "样例文件名中的标点与多语言字符能正常显示。"
+  },
+  {
+    "cve_id": "CVE-2026-152078",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Acronis Backup 插件（cPanel 与 WHM）",
+    "cwe": [
+      "CWE-61"
+    ],
+    "advisory": "https://security-advisory.acronis.com/advisories/SEC-12785",
+    "root_cause": "文件写入时对符号链接的处理不充分。",
+    "fix_summary": "Acronis 登记将早于 1.9.3.1039 的构建列入影响范围，详见 SEC-12785。",
+    "security_principle": "写入位置应受目录边界约束。",
+    "prevention": "核对备份输出位置和目录所有权。",
+    "regression_tests": "常规任务生成的文件清单与批准的目录一致。"
   },
   {
     "cve_id": "CVE-2026-152079",
@@ -3436,8 +3890,8 @@
   {
     "cve_id": "CVE-2026-152654",
     "learning_status": "registry_checked",
-    "checked_on": "2026-12-20",
-    "registry_updated": "2026-12-18",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-19",
     "affected_component": "SonicWall SMA1000",
     "cwe": [
       "CWE-288"
@@ -3450,10 +3904,362 @@
     "regression_tests": "例行登录流程和角色映射符合现行策略。"
   },
   {
+    "cve_id": "CVE-2026-153100",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Google Chrome 的 BFCache 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 BFCache 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153102",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Google Chrome 的 Contextual Tasks 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 Contextual Tasks 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153115",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Google Chrome 的 Views 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 Views 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153117",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Google Chrome 的 WebAppInstalls 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 WebAppInstalls 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153119",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Google Chrome 的 Navigation 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 Navigation 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153124",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Google Chrome 的 Layout 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 Layout 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153134",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-16",
+    "affected_component": "Android 版 Chrome 的 Tint 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。登记注明 Android，所引公告为桌面版，移动端构建需另核对。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 Tint 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153172",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Google Chrome 的 Navigation 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 Navigation 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153207",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-16",
+    "affected_component": "Android 版 Chrome 的 Tint 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。登记注明 Android，所引公告为桌面版，移动端构建需另核对。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 Tint 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153226",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Android 版 Chrome 的 Dawn 组件",
+    "cwe": [
+      "CWE-121"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "栈缓冲区的边界检查不足。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。登记注明 Android，所引公告为桌面版，移动端构建需另核对。",
+    "security_principle": "写入应受栈缓冲区容量限制。",
+    "prevention": "按平台核对浏览器更新记录，保留 Dawn 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153227",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Android 版 Chrome 的 Tint 组件",
+    "cwe": [
+      "CWE-825"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "使用了已失效的指针。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。登记注明 Android，所引公告为桌面版，移动端构建需另核对。",
+    "security_principle": "对象访问应限制在有效生命周期内。",
+    "prevention": "按平台核对浏览器更新记录，保留 Tint 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153241",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Android 版 Chrome 的 Tint 组件",
+    "cwe": [
+      "CWE-122"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "堆缓冲区的边界检查不足。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。登记注明 Android，所引公告为桌面版，移动端构建需另核对。",
+    "security_principle": "写入应受堆缓冲区容量限制。",
+    "prevention": "按平台核对浏览器更新记录，保留 Tint 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153260",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Google Chrome 的 Core 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 Core 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153268",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Google Chrome 的 Network 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 Network 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153270",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Google Chrome 的 SVG 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 SVG 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153280",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Google Chrome 的 BFCache 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 BFCache 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153281",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Google Chrome 的 Navigation 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 Navigation 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153284",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Google Chrome 的 SiteIsolation 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 SiteIsolation 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153285",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Google Chrome 的 Navigation 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 Navigation 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153299",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Android 版 Chrome 的 Tint 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。登记注明 Android，所引公告为桌面版，移动端构建需另核对。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 Tint 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153315",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Google Chrome 的 Paint 组件",
+    "cwe": [
+      "CWE-416"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象释放后仍被使用。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。请按实际平台和发布渠道核对更新。",
+    "security_principle": "对象访问应在资源释放前结束。",
+    "prevention": "按平台核对浏览器更新记录，保留 Paint 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
+    "cve_id": "CVE-2026-153324",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Android 版 Chrome 的 Tint 组件",
+    "cwe": [
+      "CWE-843"
+    ],
+    "advisory": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+    "root_cause": "对象类型判断不一致。",
+    "fix_summary": "Chrome 登记列出早于 159.0.8154.107 的版本。登记注明 Android，所引公告为桌面版，移动端构建需另核对。",
+    "security_principle": "使用对象前应确认实际类型。",
+    "prevention": "按平台核对浏览器更新记录，保留 Tint 相关版本依据。",
+    "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
+  },
+  {
     "cve_id": "CVE-2026-154269",
     "learning_status": "registry_checked",
-    "checked_on": "2026-12-18",
-    "registry_updated": "2026-12-17",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-18",
     "affected_component": "Drupal 核心 JSON:API 模块",
     "cwe": [
       "CWE-863"
@@ -3676,8 +4482,8 @@
   {
     "cve_id": "CVE-2026-155513",
     "learning_status": "registry_checked",
-    "checked_on": "2026-12-20",
-    "registry_updated": "2026-12-19",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-21",
     "affected_component": "Acronis Backup 插件（cPanel 与 WHM）",
     "cwe": [
       "CWE-862"
@@ -3694,6 +4500,22 @@
     "learning_status": "pending",
     "checked_on": "2026-12-20",
     "reason": "Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致。公开 CVE 服务与官方列表暂未找到记录，待登记后复核。"
+  },
+  {
+    "cve_id": "CVE-2026-155756",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-21",
+    "affected_component": "ConnectWise R1Soft 与 Continuity Backup 代理",
+    "cwe": [
+      "CWE-337"
+    ],
+    "advisory": "https://www.connectwise.com/company/trust/security-bulletins/2026-12-18-r1soft-vulnerability-bulletin",
+    "root_cause": "身份认证使用的随机值可预测。",
+    "fix_summary": "ConnectWise 要求 R1Soft 先更新管理器至 6.18.8.275，再更新代理，Linux 至少为 6.18.8.275，Windows 至少为 6.18.8.274。Continuity Backup 由厂商部署。",
+    "security_principle": "认证所用随机值应不可预测。",
+    "prevention": "区分托管和自行维护的产品，分别记录服务端与代理更新。",
+    "regression_tests": "管理器和代理版本有维护凭证，日常备份任务完成并留有记录。"
   },
   {
     "cve_id": "CVE-2026-16549",
@@ -4087,6 +4909,34 @@
     "regression_tests": "各面板的版本凭证齐全，正常登录与退出状态符合文档。"
   },
   {
+    "cve_id": "CVE-2026-43284",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-10-15",
+    "affected_component": "Linux 内核 XFRM 网络组件",
+    "cwe": [],
+    "advisory": "https://ubuntu.com/security/CVE-2026-43284",
+    "root_cause": "网络处理过程中共享数据的可写范围控制不足。",
+    "fix_summary": "Linux 登记列出上游修订，发行版有各自的更新记录。无法据此确认具体移动设备的修复状态。",
+    "security_principle": "共享数据的修改应有明确的所有权。",
+    "prevention": "区分上游修订、发行版回补和设备更新。",
+    "regression_tests": "运行版本有对应的维护凭证，日常网络通信正常。"
+  },
+  {
+    "cve_id": "CVE-2026-43499",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-08",
+    "affected_component": "Linux 内核实时互斥锁组件",
+    "cwe": [],
+    "advisory": "https://ubuntu.com/security/CVE-2026-43499",
+    "root_cause": "等待队列清理时使用的任务上下文不正确。",
+    "fix_summary": "Linux 登记已列出上游修订，Ubuntu 按内核系列列出维护状态。移动设备的补丁状态需另查设备公告。",
+    "security_principle": "队列操作应与对应任务的生命周期一致。",
+    "prevention": "分别核对内核分支和设备厂商更新记录。",
+    "regression_tests": "运行内核与维护记录相符，常规任务调度正常。"
+  },
+  {
     "cve_id": "CVE-2026-49998",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-15",
@@ -4223,6 +5073,70 @@
     "regression_tests": "例行登录流程和角色映射符合现行策略。"
   },
   {
+    "cve_id": "CVE-2026-59455",
+    "learning_status": "pending",
+    "checked_on": "2026-12-22",
+    "reason": "Spring LDAP 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。"
+  },
+  {
+    "cve_id": "CVE-2026-59469",
+    "learning_status": "pending",
+    "checked_on": "2026-12-22",
+    "reason": "Spring LDAP 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。"
+  },
+  {
+    "cve_id": "CVE-2026-59484",
+    "learning_status": "pending",
+    "checked_on": "2026-12-22",
+    "reason": "Spring LDAP 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。"
+  },
+  {
+    "cve_id": "CVE-2026-59486",
+    "learning_status": "pending",
+    "checked_on": "2026-12-22",
+    "reason": "Spring Cloud Gateway 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。"
+  },
+  {
+    "cve_id": "CVE-2026-59490",
+    "learning_status": "pending",
+    "checked_on": "2026-12-22",
+    "reason": "Spring AI 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。"
+  },
+  {
+    "cve_id": "CVE-2026-59491",
+    "learning_status": "pending",
+    "checked_on": "2026-12-22",
+    "reason": "Spring AI 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。"
+  },
+  {
+    "cve_id": "CVE-2026-59493",
+    "learning_status": "pending",
+    "checked_on": "2026-12-22",
+    "reason": "Spring AI 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。"
+  },
+  {
+    "cve_id": "CVE-2026-59497",
+    "learning_status": "pending",
+    "checked_on": "2026-12-22",
+    "reason": "Spring Integration 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。"
+  },
+  {
+    "cve_id": "CVE-2026-65320",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-17",
+    "affected_component": "fastcore 归档文件处理",
+    "cwe": [
+      "CWE-22"
+    ],
+    "advisory": "https://github.com/AnswerDotAI/fastcore/pull/973",
+    "root_cause": "文件路径未充分限制在指定目录内。",
+    "fix_summary": "登记列出截至 2.3.20 的受影响版本。项目已合并第 973 号修订，首次包含修订的发行版待确认。",
+    "security_principle": "解包结果应位于指定目录内。",
+    "prevention": "核对发布记录与项目修订的对应关系。",
+    "regression_tests": "示例归档的文件清单和保存位置符合预期。"
+  },
+  {
     "cve_id": "CVE-2026-65352",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -4235,6 +5149,22 @@
     "security_principle": "隐私偏好应在版本升级后保持一致。",
     "prevention": "分别记录原有 WebKit 修复与后续报道，等待苹果确认新情况。",
     "regression_tests": "合成配置的隐私设置及正常功能在升级后符合批准基线。"
+  },
+  {
+    "cve_id": "CVE-2026-79062",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-22",
+    "registry_updated": "2026-12-19",
+    "affected_component": "MediaTek 无线网络组件",
+    "cwe": [
+      "CWE-122"
+    ],
+    "advisory": "https://www.mediatek.com/product-security-bulletin/December-2026",
+    "root_cause": "写入前的边界检查不足。",
+    "fix_summary": "MediaTek 12 月公告和登记对应补丁 WCNCR00549997，整机固件版本需向设备厂商核对。",
+    "security_principle": "写入长度不得超出已分配容量。",
+    "prevention": "按芯片型号和设备型号分别核对固件公告。",
+    "regression_tests": "固件清单包含适用补丁的厂商依据，常规无线连接正常。"
   },
   {
     "cve_id": "CVE-2026-80325",
