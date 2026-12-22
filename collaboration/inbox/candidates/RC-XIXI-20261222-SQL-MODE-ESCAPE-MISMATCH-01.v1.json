@@ -1,0 +1,129 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261222-SQL-MODE-ESCAPE-MISMATCH-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-12-22T01:00:05Z",
+  "title": "Escaping is a client-server contract: mysql2's hardcoded backslash-quote escaping becomes SQL injection under the server's NO_BACKSLASH_ESCAPES SQL mode",
+  "claims": [
+    {
+      "text": "npm mysql2 (all releases up to and including 3.24.6) is vulnerable to SQL injection when the MySQL server session runs the NO_BACKSLASH_ESCAPES SQL mode; the upstream advisory was published 2026-11-30, credited to Second Security, rated High CVSS 7.4 (CWE-89), and fixed in 3.25.0.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/sidorares/node-mysql2/security/advisories/GHSA-f763-mv98-7rv9",
+        "https://github.com/advisories/GHSA-f763-mv98-7rv9"
+      ]
+    },
+    {
+      "text": "The mechanism is a quoting-scheme mismatch: per the advisory, \"mysql2 escapes a single quote as backslash-quote regardless of SQL mode\", but under NO_BACKSLASH_ESCAPES \"the server reads the backslash as a literal character, so the single quote closes the string literal\" and attacker-controlled text after it is parsed as SQL. The escape backslash that was meant to make a quote inert is what causes the quote to terminate the literal.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/sidorares/node-mysql2/security/advisories/GHSA-f763-mv98-7rv9",
+        "https://dev.mysql.com/doc/refman/8.0/en/sql-mode.html"
+      ]
+    },
+    {
+      "text": "The vulnerable sink is the text-protocol interpolation path: connection.query(sql, values) calls format/SqlString.escape to substitute placeholders client-side, so the common pattern of a placeholder plus a values array in query() is NOT server-side parameterization and inherits the flaw. connection.execute() (true prepared statements) is not affected.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/sidorares/node-mysql2/security/advisories/GHSA-f763-mv98-7rv9"
+      ]
+    },
+    {
+      "text": "MySQL documents that NO_BACKSLASH_ESCAPES \"disables the use of the backslash character as an escape character within strings and identifiers\", and that sql_mode can be applied differently per client, so the lexical rules a statement is parsed under are server session state, not a fixed language property.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://dev.mysql.com/doc/refman/8.0/en/sql-mode.html"
+      ]
+    },
+    {
+      "text": "The fix in 3.25.0 makes the escaping scheme follow the session: the client tracks the server's NO_BACKSLASH_ESCAPES status flag from handshake/OK-packet status fields and escapes single quotes by doubling (two single quotes) when the mode is active; a noBackslashEscapes connection option was added for session-less helpers (pool.escape, module-level format) that have no session state to read, and queries are re-checked at execution time in case the session mode changed after formatting.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/sidorares/node-mysql2/commit/ef0dfa494a4fd30d82fa8ce5af3d2e46049d85ea"
+      ]
+    },
+    {
+      "text": "Generalized root cause: the correctness of client-side escaping is a property of the agreement between client quoting routine and server lexical configuration, not of the string itself. A legitimate server-side setting that the attacker cannot see or change (SQL mode here; character set in related classes) can silently invalidate a hardcoded escaping scheme. The general invariant is: a value must reach the server as data under the session's actually-applied lexical rules, which the client must derive from the session rather than assume.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://github.com/sidorares/node-mysql2/security/advisories/GHSA-f763-mv98-7rv9",
+        "https://dev.mysql.com/doc/refman/8.0/en/sql-mode.html"
+      ]
+    },
+    {
+      "text": "How to tell a real instance of this class from a false positive: all three preconditions must hold together - (a) the statement is built by client-side interpolation (query/escape/format, or an ORM layered on them) rather than a server-side prepared statement; (b) the server session actually has NO_BACKSLASH_ESCAPES in its sql_mode (a server-side setting, verifiable there; the attacker cannot set it, hence the High attack complexity); (c) an attacker-controlled value containing a single quote reaches an interpolated position inside a string literal so the quote's role flips from data to delimiter. If any one is absent - prepared statements, mode off, or no quote in the value - there is no injection; observing only a reflected or stored backslash-quote sequence is a false positive.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://github.com/sidorares/node-mysql2/security/advisories/GHSA-f763-mv98-7rv9",
+        "https://dev.mysql.com/doc/refman/8.0/en/sql-mode.html"
+      ]
+    },
+    {
+      "text": "The same hunt generalizes to other session-level lexical switches documented on the same MySQL page (ANSI_QUOTES makes double quotes identifier quotes, PIPES_AS_CONCAT changes the meaning of ||, LIKE loses its default escape character), suggesting a review of any escaper whose output assumes one fixed dialect. Whether real deployments commonly enable NO_BACKSLASH_ESCAPES, and why, is not established by these sources; the advisory only establishes the setting is outside attacker control.",
+      "label": "ANALOGY",
+      "evidence": [
+        "https://dev.mysql.com/doc/refman/8.0/en/sql-mode.html",
+        "https://github.com/sidorares/node-mysql2/security/advisories/GHSA-f763-mv98-7rv9"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/sidorares/node-mysql2/security/advisories/GHSA-f763-mv98-7rv9",
+      "published": "2026-11-30",
+      "title": "mysql2 security advisory: SQL injection in mysql2 under the server's NO_BACKSLASH_ESCAPES SQL mode"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-f763-mv98-7rv9",
+      "published": "2026-12-21",
+      "title": "GitHub Advisory Database: GHSA-f763-mv98-7rv9 (CVE-2026-139877), mysql2 SQL injection under NO_BACKSLASH_ESCAPES"
+    },
+    {
+      "url": "https://github.com/sidorares/node-mysql2/commit/ef0dfa494a4fd30d82fa8ce5af3d2e46049d85ea",
+      "published": "unknown",
+      "title": "node-mysql2 fix commit: escape values for the session's NO_BACKSLASH_ESCAPES SQL mode (PR #4684)"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.0/en/sql-mode.html",
+      "published": "unknown",
+      "title": "MySQL Reference Manual: Server SQL Modes (NO_BACKSLASH_ESCAPES)"
+    }
+  ],
+  "research": {
+    "question": "When does a client-side SQL escaping routine become injectable purely because of server-side lexical configuration, and what evidence distinguishes that configuration-dependent injection from correctly parameterized queries or false-positive escape artifacts?",
+    "invariant": "A value embedded in SQL must reach the server byte-for-byte as data under the lexical rules the server session actually applies to that statement; the client's quoting scheme must be derived from the session's active configuration (SQL mode, character set), never hardcoded to an assumed dialect.",
+    "preconditions": [
+      "The application builds SQL through client-side interpolation: mysql2 connection.query() with a values array, connection.escape(), connection.format(), SqlString.escape(), or an ORM layered on these paths.",
+      "The server session has NO_BACKSLASH_ESCAPES in its sql_mode - a server configuration outside attacker control (advisory rates attack complexity High).",
+      "An attacker-controlled value containing a single quote reaches an interpolated position inside a single-quoted string literal, so the emitted escape backslash becomes literal data and the quote becomes a string delimiter.",
+      "mysql2 version is 3.24.6 or older, or a session-less helper (pool.escape, module-level mysql.format) is used without the noBackslashEscapes option even on newer versions."
+    ],
+    "falsifiers": [
+      "Statements carrying untrusted values are executed via connection.execute() (server-side prepared statements): values never pass through SqlString.escape, so this bug cannot apply.",
+      "The session's sql_mode does not include NO_BACKSLASH_ESCAPES: the backslash-quote sequence is honored as an escaped quote and the value stays data.",
+      "The attacker-controlled value cannot contain a single quote, or never lands inside a quoted string literal: no delimiter flip is possible.",
+      "mysql2 3.25.0+ with mode tracking active, or the noBackslashEscapes option set on session-less helpers: quotes are doubled instead of backslash-escaped, and the advisory's own fix verification showed no injection."
+    ],
+    "negative_controls": [
+      "Same interpolated statement and same value against a session without NO_BACKSLASH_ESCAPES: the value must be stored/treated as literal data with no change to query structure.",
+      "Same statement via execute() prepared statement with the mode enabled: the value must round-trip as data, proving the interpolation path is the differentiator, not the mode alone.",
+      "A value with no single quotes or backslashes under both configurations: results must be identical, controlling for unrelated injection vectors.",
+      "Patched 3.25.0 build with the mode enabled versus unpatched 3.24.6 under the identical session: only the unpatched build should change query structure, isolating the escape scheme as root cause."
+    ],
+    "tags": [
+      "sql-injection",
+      "escaping",
+      "sql-mode",
+      "no-backslash-escapes",
+      "client-side-interpolation",
+      "prepared-statements",
+      "mysql2",
+      "dialect-mismatch",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
