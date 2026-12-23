@@ -1,0 +1,140 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261223-ADDR-FORM-MISMATCH-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-12-23T01:00:04Z",
+  "title": "The form you classify is not the address you dial: destination guards evaluated on non-canonical views — alternative IPv4 notation (EspoCRM), IPv6 transition addresses (OpenAM/OpenDJ) and double-parsed URI strings (Guzzle)",
+  "claims": [
+    {
+      "text": "EspoCRM 9.3.3's HostCheck::isNotInternalHost() treats a host as an IP literal only when filter_var(FILTER_VALIDATE_IP) passes; alternative IPv4 notations such as octal octets fail that filter, then dns_get_record() returns no records and the function returns 'safe', while cURL normalizes the notation and connects to the loopback destination; patched in 9.3.4. Distinct from the earlier redirect-based CVE-2023-46736.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/espocrm/espocrm/security/advisories/GHSA-h7gx-8gwv-7g73"
+      ]
+    },
+    {
+      "text": "OpenAM fixed an unauthenticated SSRF (open dynamic client registration) that fetched the client-supplied sector_identifier_uri without any scheme/host/address validation (CVE-2026-63467, fixed 16.1.2), then the 16.1.2 validator's address check itself was found incomplete: a crafted URL passes validation while OpenAM still connects to internal, loopback or link-local destinations via IPv6 transition addresses (NAT64/6to4/Teredo); fixed 16.1.3.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/advisories/GHSA-7c7p-4mff-c9vg",
+        "https://github.com/advisories/GHSA-xq25-2x9w-94w9"
+      ]
+    },
+    {
+      "text": "OpenDJ's DSMLv2 gateway (5.1.2 to before 5.2.0) refuses dereferenced anyURI values whose host resolves to loopback, link-local, private or reserved addresses, but 'some IPv6 address forms that carry an IPv4 address inside them are not recognized as internal'; the fetched content is stored as the attribute value so a client that can read the entry back retrieves the response. Reaching an internal target additionally requires a route that translates or tunnels those IPv6 addresses; 5.2.0 extends the check and adds a NAT64-prefix configuration parameter.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/advisories/GHSA-97x5-8pm7-xfp7"
+      ]
+    },
+    {
+      "text": "Guzzle 8.x can parse a URI string twice (introduced in 8.0.0 with the uri_factory option): a third-party PSR-7 URI can hold a host that is not a valid URI host and the second parse can read another host or port, which is where the request is sent. This defeats denylists, IP-literal checks, port restrictions and suffix/pattern allowlists (IDN conversion maps fullwidth characters to URI delimiters; a parse_url-based library misreads an extra colon so a blocked port survives); 8.5.5 rejects invalid hosts before re-parsing, and exact host allowlists fail closed.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/advisories/GHSA-2g6w-c7gx-fxj8"
+      ]
+    },
+    {
+      "text": "OWASP's SSRF Prevention Cheat Sheet encodes the correct pattern: denylists are bypass-prone, prefer allowlists; unmap or canonicalize an address to its native IPv4/IPv6 form before range comparison (IPv4-mapped and NAT64 forms reach the same host but 'slip past a check that only matches IPv4-shaped strings or compares against IPv4 CIDRs'); compare the vetted library's output value string-strictly; treat parser disagreement as a rejection; connect only to the validated IP.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+      ]
+    },
+    {
+      "text": "All four vendor bugs violate one invariant: the guard's decision was computed on a view of the destination that differs from the view the outbound client actually uses — EspoCRM classified a string that cURL re-normalizes before dialing; OpenAM/OpenDJ classified only IPv4-shaped/native families while the socket target was an equivalent IPv6 transition form; Guzzle validated the first parse while the request went to the second parse. None involve DNS re-resolution, redirects or a server-supplied follow-up URL, so this is a sibling class to the check-then-use TOCTOU family, divergent within a single check-use moment.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://github.com/espocrm/espocrm/security/advisories/GHSA-h7gx-8gwv-7g73",
+        "https://github.com/advisories/GHSA-xq25-2x9w-94w9",
+        "https://github.com/advisories/GHSA-97x5-8pm7-xfp7",
+        "https://github.com/advisories/GHSA-2g6w-c7gx-fxj8"
+      ]
+    },
+    {
+      "text": "Lab recipe (mechanism level): for any server-side fetch behind a guard, compare the guard's verdict against the actual socket destination across forms of one semantic address — dotted IPv4 versus integer/octet/hex notations, IPv4-mapped IPv6, NAT64 and other transition prefixes, compressed versus expanded IPv6 text — and for string-built requests run the same URL through every parser in the request pipeline and require agreement. Real bug: verdict 'allowed' plus a connection landing on a destination the guard was meant to deny. False positive: the guard's exact allowlist failing closed, or no translating route existing so the crafted form cannot reach anything.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+        "https://github.com/advisories/GHSA-97x5-8pm7-xfp7",
+        "https://github.com/advisories/GHSA-2g6w-c7gx-fxj8"
+      ]
+    },
+    {
+      "text": "OpenAM's exact bypass details are withheld by the advisory until 16.1.3 ships, the affected OpenDJ deployments are only those with anyURI dereferencing enabled and a translation route present, and whether any given product canonicalizes internally is only determinable per target — so impact claims must be established per deployment, not assumed from the advisory.",
+      "label": "UNKNOWN",
+      "evidence": [
+        "https://github.com/advisories/GHSA-xq25-2x9w-94w9",
+        "https://github.com/advisories/GHSA-97x5-8pm7-xfp7"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/espocrm/espocrm/security/advisories/GHSA-h7gx-8gwv-7g73",
+      "published": "2026-04-13",
+      "title": "EspoCRM: authenticated SSRF via internal-host validation bypass using alternative IPv4 notation (CVE-2026-33534)"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-7c7p-4mff-c9vg",
+      "published": "2026-07-24",
+      "title": "OpenAM: SSRF in OIDC dynamic client registration via sector_identifier_uri (CVE-2026-63467)"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-xq25-2x9w-94w9",
+      "published": "2026-09-18",
+      "title": "OpenAM: incomplete SSRF validator — bypass via IPv6 transition addresses NAT64/6to4/Teredo (CVE-2026-102689)"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-97x5-8pm7-xfp7",
+      "published": "2026-10-21",
+      "title": "OpenDJ DSMLv2 gateway: isInternalAddress misses IPv6 forms carrying an IPv4 address (CVE-2026-102648)"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-2g6w-c7gx-fxj8",
+      "published": "2026-11-21",
+      "title": "Guzzle: reparsed URI string can bypass host-based checks (CVE-2026-147643)"
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "published": "unknown",
+      "title": "OWASP SSRF Prevention Cheat Sheet"
+    }
+  ],
+  "research": {
+    "question": "When does a destination guard's 'allowed' verdict authorize a connection to a destination different from the one it classified, and how does a hunter distinguish canonical-form/view divergence from TOCTOU re-resolution and redirect bypasses?",
+    "invariant": "The guard's decision must be computed from the exact canonical identity the outbound client will use: same parse view as the request builder, address unmapped and canonicalized to native IPv4/IPv6 form before range comparison, and every parser in the pipeline reading the same host and port — otherwise an equivalent form of one address (alternative IPv4 notation, IPv4-mapped or transition IPv6) or a second parse yields a different connection than the one classified.",
+    "preconditions": [
+      "Server-side code fetches an attacker-influenced URL or host behind a validation guard (webhook or callback configuration, import-by-URL or attachment-from-URL, sector_identifier_uri in dynamic client registration, DSML anyURI, entitlement listener registration).",
+      "The guard classifies a non-canonical view: it tests the raw string or a filtered variant while the client re-normalizes, re-parses or connects on a different form; or its range check covers only IPv4-shaped or native families and misses transition address forms.",
+      "A route exists from the server to the denied destination through the crafted form (loopback stack, NAT64 gateway with a network-specific prefix, dual-stack IPv6, or a fail-open default when DNS returns no records).",
+      "For string-view divergence, a second parse participates: a third-party URI implementation via uri_factory or base_uri objects, or a parse_url-based path in the client, so the parsed view handed to validation differs from the wire target."
+    ],
+    "falsifiers": [
+      "If the guard canonicalizes before classifying — unmaps IPv4-mapped, expands transition forms, parses to a validated address object and connects to that exact object — equivalent-form inputs receive the same verdict as the canonical form and the bypass class is falsified for that guard.",
+      "If observed divergence requires enabling redirects, a second DNS lookup, or a server-supplied follow-up URL, the observation belongs to the check-use TOCTOU family, not canonical-view mismatch.",
+      "If the crafted form is accepted by the guard but no connection occurs because no translating route exists (no NAT64 prefix configured, IPv4-only stack), reaching the internal target is impossible — as OpenDJ documents — and the finding is deployment-hypothetical.",
+      "If an exact-host allowlist is in force and rejects every alternative form (fail closed), there is no bypass; per the Guzzle advisory exact allowlists are unaffected by view divergence."
+    ],
+    "negative_controls": [
+      "Canonicalization control: feed the guard the canonical dotted form and each equivalent form of the same loopback or private address against a lab listener; a correctly implemented guard rejects all forms identically, and the listener stays silent in the negative cases.",
+      "Divergence control: repeat with redirects disabled and the connection pinned to the validated IP; any success that survives must come from form/view difference, not re-resolution or redirect, and should disappear when canonicalization is enabled.",
+      "Parser-agreement control: run the same URL string through every parser in the request pipeline; if all agree on host and port, no view divergence exists — disagreement alone is a rejection signal, not proof of SSRF.",
+      "Route control: establish whether a translating route exists before claiming impact; a guard-accepted form that cannot connect demonstrates the network layer held, separating deployment-hypothetical from real bypass."
+    ],
+    "tags": [
+      "ssrf",
+      "canonicalization",
+      "ipv6-transition",
+      "parser-discrepancy",
+      "url-validation",
+      "allowlist-vs-blocklist",
+      "url-parser",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
