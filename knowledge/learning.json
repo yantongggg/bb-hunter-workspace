@@ -14,6 +14,48 @@
     "regression_tests": "历史修复与本轮更新在版本台账中分开列示。"
   },
   {
+    "cve_id": "CVE-2010-1802",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-23",
+    "registry_updated": "2024-09-16",
+    "affected_component": "Apple Mac OS X 的 libsecurity",
+    "cwe": [],
+    "advisory": "https://support.apple.com/kb/HT4312",
+    "root_cause": "证书主机名比较不完整。",
+    "fix_summary": "Apple 的 Security Update 2010-005 列出此项，涉及当时的 Mac OS X 及 Server 10.5.8、10.6.4。",
+    "security_principle": "证书名称核验应覆盖完整主机名。",
+    "prevention": "按产品和年份保存历史公告，单独核对当前系统的支持状态。",
+    "regression_tests": "档案中的系统版本与历史公告一致，当前系统的更新另有对应凭证。"
+  },
+  {
+    "cve_id": "CVE-2011-0228",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-23",
+    "registry_updated": "2024-08-06",
+    "affected_component": "Apple iOS 的证书链验证组件",
+    "cwe": [],
+    "advisory": "https://support.apple.com/kb/HT4824",
+    "root_cause": "证书链验证未完整检查证书的基本约束。",
+    "fix_summary": "Apple 历史公告列出 iOS 4.3.5，登记还列出 4.2.10 对应的分支。",
+    "security_principle": "证书链中每一层的授权范围都应得到核实。",
+    "prevention": "将历史证书更新与具体系统分支对应归档。",
+    "regression_tests": "旧版系统的维护档案引用正确的分支和公告，当前系统的证书策略有独立记录。"
+  },
+  {
+    "cve_id": "CVE-2014-1266",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-23",
+    "registry_updated": "2024-08-06",
+    "affected_component": "Apple Secure Transport",
+    "cwe": [],
+    "advisory": "https://support.apple.com/kb/HT6147",
+    "root_cause": "连接真实性验证缺少必要步骤。",
+    "fix_summary": "Apple 在 iOS 7.0.6 的历史公告中说明已恢复缺失的验证步骤。其他受影响分支需核对各自公告。",
+    "security_principle": "只有完成全部必需的身份检查才能认定连接可信。",
+    "prevention": "按组件区分历史 Secure Transport 记录和后续系统更新。",
+    "regression_tests": "维护档案中的组件、系统版本和公告相互对应，历史修复与当前维护各有凭证。"
+  },
+  {
     "cve_id": "CVE-2022-0342",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-20",
@@ -751,6 +793,20 @@
     "security_principle": "数据长度与对象生命周期都应有清晰约束。",
     "prevention": "核对依赖锁文件中的 orjson 发行记录，等待维护方给出明确修复说明。",
     "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-114015",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-23",
+    "registry_updated": "2026-12-22",
+    "affected_component": "Apple 平台的 BoringSSL",
+    "cwe": [],
+    "advisory": "https://support.apple.com/en-us/150281",
+    "root_cause": "证书有效性检查不充分。",
+    "fix_summary": "Apple 改进了证书验证。登记列出的版本包括 iOS 和 iPadOS 18.7.13、27.3.1 及 Safari 27.3.1，其他产品另有版本记录。",
+    "security_principle": "连接身份应由完整的证书验证流程确认。",
+    "prevention": "按系统分支和应用版本记录更新，保留证书信任策略的审批依据。",
+    "regression_tests": "各平台的维护记录与适用版本相符，常规连接的证书状态符合批准的信任策略。"
   },
   {
     "cve_id": "CVE-2026-115560",
@@ -3083,6 +3139,34 @@
     "regression_tests": "示例工作流使用的资源与审批清单一致。"
   },
   {
+    "cve_id": "CVE-2026-145443",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-23",
+    "registry_updated": "2026-12-21",
+    "affected_component": "Apple WebKit",
+    "cwe": [],
+    "advisory": "https://support.apple.com/en-us/150281",
+    "root_cause": "隐私相关状态管理不当可能导致信息披露。",
+    "fix_summary": "Apple 登记列出 iOS、iPadOS、macOS Golden Gate、Safari、visionOS 和 HomeView Software 的 27.3.1 更新。",
+    "security_principle": "隐私设置应在浏览状态变化时持续生效。",
+    "prevention": "分开保存系统和浏览器的版本记录，复核已批准的隐私设置。",
+    "regression_tests": "更新后系统和浏览器版本均有记录，日常浏览时的隐私设置与批准基线相符。"
+  },
+  {
+    "cve_id": "CVE-2026-145459",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-23",
+    "registry_updated": "2026-12-22",
+    "affected_component": "Apple iOS 和 iPadOS 的 MobileBackup",
+    "cwe": [],
+    "advisory": "https://support.apple.com/en-us/150281",
+    "root_cause": "备份流程处理数据库时，目录范围限制不足。",
+    "fix_summary": "Apple 在 iOS 和 iPadOS 27.3.1 中限制了备份期间处理 SQLite 数据库的目录。",
+    "security_principle": "备份组件应只处理获准目录中的数据。",
+    "prevention": "按设备型号核对系统更新记录，并维护备份数据范围清单。",
+    "regression_tests": "设备系统版本与公告适用范围相符，常规备份和恢复记录中的数据范围符合清单。"
+  },
+  {
     "cve_id": "CVE-2026-145705",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-18",
@@ -4983,6 +5067,22 @@
     "security_principle": "上游库与下游应用的更新进度应分别记录。",
     "prevention": "对照依赖清单，核实应用实际随附的SQLCipher 版本。",
     "regression_tests": "依赖版本可追溯，常规导出数据与原始样例一致。"
+  },
+  {
+    "cve_id": "CVE-2026-53921",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-23",
+    "registry_updated": "2026-10-29",
+    "affected_component": "OpenWrt odhcpd",
+    "cwe": [
+      "CWE-121"
+    ],
+    "advisory": "https://github.com/openwrt/odhcpd/security/advisories/GHSA-7fwx-hhrg-3496",
+    "root_cause": "生成 DHCPv6 响应时对栈缓冲区的容量检查不足。",
+    "fix_summary": "OpenWrt 25.12.5 和 24.10.8 的历史发行公告均列出该项修复。组件公告未单列修复版本，当前维护应另查分支支持状态。",
+    "security_principle": "序列化输出应受可用缓冲区容量限制。",
+    "prevention": "分开记录固件发行分支、odhcpd 包版本与管理界面更新。",
+    "regression_tests": "运行固件与组件清单一致，日常 IPv6 地址分配和续期记录正常。"
   },
   {
     "cve_id": "CVE-2026-57591",
