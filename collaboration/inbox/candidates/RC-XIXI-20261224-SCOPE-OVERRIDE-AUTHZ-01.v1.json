@@ -1,0 +1,143 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261224-SCOPE-OVERRIDE-AUTHZ-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-12-24T01:00:05Z",
+  "title": "Credentials scoped to a child scope can reach sibling-scope data when an endpoint takes the scope as a caller-supplied parameter and validates it only against the parent scope (Novu GHSA-f37j-mqhm-fvh9)",
+  "claims": [
+    {
+      "text": "Novu documents that API keys are scoped to a single environment and that requests authenticated with a secret key only access resources in that environment; each environment has its own secret key.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://docs.novu.co/api-reference/authentication"
+      ]
+    },
+    {
+      "text": "The Novu repository advisory GHSA-f37j-mqhm-fvh9 (published 2026-07-08, fixed in 3.18.0) states an environment-scoped API key can read a workflow belonging to a different environment of the same organization by supplying that environment's id as a query parameter on GET /v2/workflows/:workflowId; the override flows through resolveEnvironmentId, which validates the target only via environmentRepository.findByIdAndOrganization — an organization-membership check with no environment-scope or auth-scheme check — and because API keys are granted ALL_PERMISSIONS, the capability check passes.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/novuhq/novu/security/advisories/GHSA-f37j-mqhm-fvh9"
+      ]
+    },
+    {
+      "text": "Per the same advisory, sibling environment ids are discoverable because GET /v1/environments returns every environment in the organization with its _id (only apiKeys are blanked), the diff endpoint POST /v2/environments/:targetEnvironmentId/diff shares the same organization-only check and leaks sibling workflow metadata, the 3.17.0 hardening applied assertEnvironmentScopedAccess to integrations, environment variables and environments endpoints but missed the workflows read and the diff, and the advisory's PoC reports the cross-environment workflow read returning HTTP 200 with the sibling workflow while the equivalent integrations call returns 403.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/novuhq/novu/security/advisories/GHSA-f37j-mqhm-fvh9"
+      ]
+    },
+    {
+      "text": "The two database rows for the same GHSA disagree on version bookkeeping: the GitHub Advisory Database entry for npm @novu/application-generic lists affected versions '<= 0.24.2' with no patched version, while the repository advisory lists affected '<= 3.17.0' with 3.18.0 patched.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/advisories/GHSA-f37j-mqhm-fvh9",
+        "https://github.com/novuhq/novu/security/advisories/GHSA-f37j-mqhm-fvh9"
+      ]
+    },
+    {
+      "text": "The generalizable mechanism: every request makes three decisions that must agree — (a) which scope the credential is bound to, (b) which effective scope the request resolves to after any caller-supplied scope parameter, and (c) the predicate tying (a) to (b). The bug class arises when (b) can be redirected by a parameter while (c) only checks membership of the effective scope in a parent container instead of the credential's own binding. Capability strings such as ALL_PERMISSIONS express which operations a scheme may perform, not which scopes it may address, so a passing permission check is not evidence of scope authorization.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://github.com/novuhq/novu/security/advisories/GHSA-f37j-mqhm-fvh9",
+        "https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/",
+        "Reasoning from the advisory's described root cause and Novu's documented scoping model"
+      ]
+    },
+    {
+      "text": "The same shape recurs across products: Novu's GHSA-jh6r-hjhp-wh2h describes integration endpoints that looked up records by _id and _organizationId without the _environmentId filter, so a Development API key could delete a Production integration; phpMyFAQ GHSA-g6v9-9w5x-p4pv describes language-scoped FAQ_DELETE admins passing an in-scope language value attached to a FAQ id outside their language scope on DELETE /admin/api/faq/delete. In both, the caller supplies a scope-like or object-like key and the check validates the wrong relation.",
+      "label": "ANALOGY",
+      "evidence": [
+        "https://github.com/novuhq/novu/security/advisories/GHSA-jh6r-hjhp-wh2h",
+        "https://github.com/advisories/GHSA-g6v9-9w5x-p4pv",
+        "https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/"
+      ]
+    },
+    {
+      "text": "Telling a real scope-override bug from intended design or a false positive: (i) intended cross-scope access is a documented capability of the credential class, so first establish what the credential's scheme may address — a scheme-aware guard returning 403 for the same cross-scope request on a sibling endpoint while another endpoint returns 200 is a discriminating oracle that the guard is endpoint-scoped rather than a product-wide policy; (ii) confirm the response content is unique to the sibling scope to exclude cached or own-scope responses; (iii) never read a passing capability check as scope authorization when the scheme holds ALL_PERMISSIONS.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://github.com/novuhq/novu/security/advisories/GHSA-f37j-mqhm-fvh9",
+        "https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/",
+        "Reasoning from the advisory's 200/403 differential and Novu's documented scoping model"
+      ]
+    },
+    {
+      "text": "Whether the npm @novu/application-generic GHAD row means that published package shipped without the fix, and whether any endpoints beyond the workflows read and the environments diff remained guard-free after 3.18.0, are unknown from public sources; the advisory states the two named paths were still guard-free on the main branch at report time.",
+      "label": "UNKNOWN",
+      "evidence": [
+        "https://github.com/advisories/GHSA-f37j-mqhm-fvh9",
+        "https://github.com/novuhq/novu/security/advisories/GHSA-f37j-mqhm-fvh9"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/novuhq/novu/security/advisories/GHSA-f37j-mqhm-fvh9",
+      "published": "2026-07-08",
+      "title": "Novu: Environment-scoped API key can read a sibling environment's workflow via a caller-supplied environmentId"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-f37j-mqhm-fvh9",
+      "published": "2026-12-23",
+      "title": "GitHub Advisory Database entry GHSA-f37j-mqhm-fvh9 (npm @novu/application-generic)"
+    },
+    {
+      "url": "https://docs.novu.co/api-reference/authentication",
+      "published": "unknown",
+      "title": "Authentication - Novu Documentation"
+    },
+    {
+      "url": "https://github.com/novuhq/novu/security/advisories/GHSA-jh6r-hjhp-wh2h",
+      "published": "2026-07-08",
+      "title": "Novu: Cross-Environment Integration Manipulation (IDOR)"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-g6v9-9w5x-p4pv",
+      "published": "2026-11-17",
+      "title": "phpMyFAQ: language-scoped FAQ_DELETE admins bypass their language scope on DELETE /admin/api/faq/delete"
+    },
+    {
+      "url": "https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/",
+      "published": "unknown",
+      "title": "OWASP API1:2023 Broken Object Level Authorization"
+    }
+  ],
+  "research": {
+    "question": "When a product binds credentials to a child scope (environment/tenant/workspace/language) but endpoints accept that scope or its objects as caller-supplied parameters, which requests prove the credential's scope binding is not enforced on the effective target scope, and how do you distinguish that from intended cross-scope capability?",
+    "invariant": "For every endpoint that resolves resources under an effective scope (credential default, path element, or query override), the authorization decision must compare the credential's bound scope with the effective scope using a scheme-aware rule or an explicit higher-trust grant; membership of the effective scope in a parent container, and capability strings, are not substitutes.",
+    "preconditions": [
+      "Hierarchical scopes exist (organization to environment/tenant/workspace/language) and credentials such as API keys or scoped tokens are bound to a child scope.",
+      "At least one endpoint accepts the scope or object identifier as a caller-supplied parameter or path element and resolves resources under it after applying an override.",
+      "The endpoint's authorization validates membership of the target scope in the parent container and/or capability strings, and never consults the credential's scope binding or auth scheme.",
+      "Sibling scope identifiers are enumerable or predictable without secrets (listing endpoints, sequential or guessable ids)."
+    ],
+    "falsifiers": [
+      "Documented policy grants this credential class explicit cross-scope read capability: the observed cross-scope read is intended, not a bug.",
+      "A scheme-aware guard fires on the same endpoint (403/404 for the same credential and parameter): the override is enforced there; retest sibling endpoints but do not claim a bug on guarded ones.",
+      "The response contains only data already accessible to the credential within its own scope, or content that exists identically in both scopes: no cross-scope leak is proven.",
+      "A credential from a different parent scope (different organization) is rejected for an otherwise identical request: the parent-scope check does fire, and the issue is confined to sibling-scope reads within one parent, changing severity and framing."
+    ],
+    "negative_controls": [
+      "Same request without the override parameter, and with the credential's own scope id: expect own-scope behavior (200 with own data or 404), never sibling data.",
+      "Same cross-scope request against a guarded sibling endpoint in the same product (for example integrations or config endpoints): expect 403; a 200/403 differential between sibling endpoints isolates the missing guard from product-wide policy.",
+      "Second credential from a different parent scope with the same request: expect rejection everywhere, proving the parent-scope predicate works and the leak is cross-scope, not cross-org.",
+      "Higher-trust credential (for example an org-admin user token) performing the same cross-scope read: documents the intended shape and shows the API-key path deviates from it.",
+      "Marker-based content check: set a value unique to the sibling scope in a lab, confirm it appears in the response, and repeat the request to exclude cache artifacts."
+    ],
+    "tags": [
+      "credential-scoping",
+      "scope-override",
+      "tenant-isolation",
+      "environment-scoping",
+      "authorization",
+      "bola",
+      "api-keys",
+      "partial-fix-inconsistency",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
