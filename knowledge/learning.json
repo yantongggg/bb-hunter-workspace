@@ -72,6 +72,22 @@
     "regression_tests": "例行登录流程和角色映射符合现行策略。"
   },
   {
+    "cve_id": "CVE-2022-0434",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2024-08-02",
+    "affected_component": "WordPress 的 Page View Count 插件",
+    "cwe": [
+      "CWE-89"
+    ],
+    "advisory": "https://nvd.nist.gov/vuln/detail/CVE-2022-0434",
+    "root_cause": "数据库查询结构与输入值未充分分离。",
+    "fix_summary": "公开登记列出的影响范围为早于 2.4.15 的插件版本，当前维护版本需按发布渠道核对。",
+    "security_principle": "统计查询应使用固定结构处理数据。",
+    "prevention": "将统计插件的版本与数据访问规范一并复核。",
+    "regression_tests": "示例文章的浏览统计与预期汇总一致，插件版本有维护凭证。"
+  },
+  {
     "cve_id": "CVE-2022-26771",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-20",
@@ -376,6 +392,55 @@
     "regression_tests": "示例角色的菜单和可用功能与已审批权限表一致。"
   },
   {
+    "cve_id": "CVE-2025-2746",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-02-26",
+    "affected_component": "Kentico Xperience 13 的内容同步服务",
+    "cwe": [
+      "CWE-288"
+    ],
+    "advisory": "https://devnet.kentico.com/download/hotfixes",
+    "root_cause": "同步服务的身份检查存在不一致。",
+    "fix_summary": "登记列出截至 13.0.172 的版本。Kentico 的修补记录列出 13.0.173。",
+    "security_principle": "同步服务应遵循一致的身份确认要求。",
+    "prevention": "对照同步服务配置核实产品修补记录。",
+    "regression_tests": "例行同步记录对应已批准的服务身份和维护版本。"
+  },
+  {
+    "cve_id": "CVE-2025-2747",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-02-26",
+    "affected_component": "Kentico Xperience 13 的同步身份验证",
+    "cwe": [
+      "CWE-288"
+    ],
+    "advisory": "https://devnet.kentico.com/download/hotfixes",
+    "root_cause": "不同身份验证路径的要求不一致。",
+    "fix_summary": "Kentico 将 13.0.178 列为修复版本，公开登记仍将该版本列入影响范围。需向厂商核实适用的后续修补包。",
+    "security_principle": "身份策略应在所有同步流程中一致生效。",
+    "prevention": "保留版本差异说明，并核对厂商最新修补记录。",
+    "regression_tests": "维护档案含厂商对版本范围的确认，同步账户配置与审批记录一致。"
+  },
+  {
+    "cve_id": "CVE-2025-2749",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-04-21",
+    "affected_component": "Kentico Xperience 13 的媒体文件同步",
+    "cwe": [
+      "CWE-22",
+      "CWE-434"
+    ],
+    "advisory": "https://devnet.kentico.com/download/hotfixes",
+    "root_cause": "媒体文件的类型和保存路径限制不充分。",
+    "fix_summary": "登记列出截至 13.0.178 的受影响版本，具体修复版本仍需核对厂商公告。",
+    "security_principle": "文件同步应遵守批准的类型与目录规则。",
+    "prevention": "按文件类别维护同步目录清单，记录适用的修补包。",
+    "regression_tests": "正常媒体样本同步后，文件类型与保存位置符合清单。"
+  },
+  {
     "cve_id": "CVE-2025-29927",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-15",
@@ -650,6 +715,24 @@
     "regression_tests": "升级后，文档中列出的正常链接仍指向预期资源。"
   },
   {
+    "cve_id": "CVE-2026-107509",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-11-17",
+    "affected_component": "Grafana SQL Expressions 的内存分配",
+    "cwe": [
+      "CWE-789",
+      "CWE-1284",
+      "CWE-400"
+    ],
+    "advisory": "https://grafana.com/security/security-advisories/cve-2026-107509",
+    "root_cause": "资源分配缺少合理的容量限制。",
+    "fix_summary": "Grafana 11 月公告列出 13.1.10、13.2.6、13.3.1 等修复版本。",
+    "security_principle": "计算任务应设定明确的资源预算。",
+    "prevention": "分别保存各次公告对应的版本和资源使用基线。",
+    "regression_tests": "常规报表计算结果符合预期，资源用量在维护预算内。"
+  },
+  {
     "cve_id": "CVE-2026-107846",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -746,6 +829,23 @@
     "regression_tests": "标准样例中的引号、标点和多语言文本均按预期保留。"
   },
   {
+    "cve_id": "CVE-2026-111006",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-12-09",
+    "affected_component": "Grafana 预安装插件配置",
+    "cwe": [
+      "CWE-201",
+      "CWE-200"
+    ],
+    "advisory": "https://grafana.com/security/security-advisories/cve-2026-111006",
+    "root_cause": "插件地址中的敏感信息被包含在对外展示的数据中。",
+    "fix_summary": "Grafana 公告按分支列出修复版本，包括 13.3.3、13.2.8 和 13.1.12。",
+    "security_principle": "面向用户的配置摘要只应包含批准公开的字段。",
+    "prevention": "将插件来源和敏感配置分开管理。",
+    "regression_tests": "示例配置摘要的字段和内容均符合公开清单。"
+  },
+  {
     "cve_id": "CVE-2026-111182",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -840,6 +940,22 @@
     "security_principle": "数据长度与对象生命周期都应有清晰约束。",
     "prevention": "核对操作系统维护方的回补说明，区分上游及发行版版本。",
     "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
+  },
+  {
+    "cve_id": "CVE-2026-11721",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-07-22",
+    "affected_component": "ISC BIND 9",
+    "cwe": [
+      "CWE-1284"
+    ],
+    "advisory": "https://kb.isc.org/docs/cve-2026-11721",
+    "root_cause": "记录中数量字段的一致性校验不足。",
+    "fix_summary": "ISC 公告列出的维护版本包括 9.20.26、9.21.24 和 9.20.26-S1。",
+    "security_principle": "记录的计数应与所描述的数据一致。",
+    "prevention": "按发行渠道记录软件版本和配置变更。",
+    "regression_tests": "例行解析结果符合标准样本，运行版本与所选渠道公告一致。"
   },
   {
     "cve_id": "CVE-2026-11800",
@@ -1230,6 +1346,22 @@
     "regression_tests": "浏览器版本记录与更新公告一致，示例 XML 文档可正常显示。"
   },
   {
+    "cve_id": "CVE-2026-125812",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-11-27",
+    "affected_component": "WordPress 的 WP Rocket 插件",
+    "cwe": [
+      "CWE-22"
+    ],
+    "advisory": "https://wp-rocket.me/changelog/",
+    "root_cause": "缓存文件的路径约束不足。",
+    "fix_summary": "WP Rocket 的 3.24.2 更新记录列出缓存文件校验修正。",
+    "security_principle": "缓存文件应限制在受管理的存储范围内。",
+    "prevention": "按插件版本核对缓存目录和维护记录。",
+    "regression_tests": "常规页面缓存文件位于批准目录，页面资源加载正常。"
+  },
+  {
     "cve_id": "CVE-2026-126124",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -1579,6 +1711,41 @@
     "security_principle": "展示文本应和页面结构分开处理。",
     "prevention": "核对模板与默认输出编码配置。",
     "regression_tests": "标准页面按预期显示多语言文本和标点。"
+  },
+  {
+    "cve_id": "CVE-2026-130388",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-12-23",
+    "affected_component": "Grafana 仪表盘权限继承",
+    "cwe": [
+      "CWE-863",
+      "CWE-269"
+    ],
+    "advisory": "https://grafana.com/security/security-advisories/cve-2026-130388",
+    "root_cause": "仪表盘位置变化时的权限继承判断不当。",
+    "fix_summary": "Grafana 发行记录列出 12.4.18、13.0.16、13.1.13、13.2.9、13.3.4 和 13.4.1 的修正。",
+    "security_principle": "内容位置变化应保留既定的管理权限边界。",
+    "prevention": "为文件夹迁移保留角色清单与变更审批记录。",
+    "regression_tests": "迁移后的仪表盘权限与获批的角色矩阵一致。"
+  },
+  {
+    "cve_id": "CVE-2026-130389",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-12-22",
+    "affected_component": "Grafana Explore 的 Node Graph 视图",
+    "cwe": [
+      "CWE-79",
+      "CWE-20",
+      "CWE-116"
+    ],
+    "advisory": "https://grafana.com/security/security-advisories/cve-2026-130389",
+    "root_cause": "图标输入的校验与输出编码不足。",
+    "fix_summary": "Grafana 发行记录列出 12.4.18、13.0.16、13.1.13、13.2.9、13.3.4 和 13.4.1 的修正。",
+    "security_principle": "展示数据与页面结构应分开处理。",
+    "prevention": "维护图标资源清单，核对视图的显示规则。",
+    "regression_tests": "示例图表正常显示，节点图标与批准的资源清单相符。"
   },
   {
     "cve_id": "CVE-2026-130526",
@@ -2985,6 +3152,22 @@
     "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
   },
   {
+    "cve_id": "CVE-2026-142621",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-12-23",
+    "affected_component": "Grafana SQL Expressions",
+    "cwe": [
+      "CWE-362"
+    ],
+    "advisory": "https://grafana.com/security/security-advisories/cve-2026-142621",
+    "root_cause": "并发操作对共享状态的协调不足。",
+    "fix_summary": "Grafana 发行记录列出 12.4.18、13.0.16、13.1.13、13.2.9、13.3.4 和 13.4.1 的修正。",
+    "security_principle": "并发任务应隔离各自的工作状态。",
+    "prevention": "记录表达式功能的启用情况与对应的维护版本。",
+    "regression_tests": "相同示例数据的例行计算结果符合基线，运行版本与变更单一致。"
+  },
+  {
     "cve_id": "CVE-2026-142748",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-21",
@@ -3244,6 +3427,34 @@
     "security_principle": "上游修订和发行版交付分别记录。",
     "prevention": "按所用发行版核对更新来源，记录安装版本与实际运行版本。",
     "regression_tests": "维护后，运行内核版本与维护单一致，常用服务健康记录完整。"
+  },
+  {
+    "cve_id": "CVE-2026-146388",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-12-22",
+    "affected_component": "Linux 内核 TUN 驱动",
+    "cwe": [],
+    "advisory": "https://lists.openwall.net/linux-cve-announce/2026/12/22/142",
+    "root_cause": "释放对象时仍有引用未清理。",
+    "fix_summary": "Linux 上游公告列出的修复版本包括 6.12.123 和 6.18.69，发行版回补情况需另核对。",
+    "security_principle": "对象释放时应同步清理相关引用。",
+    "prevention": "分别核对 TUN 驱动对应的内核版本和发行版回补记录。",
+    "regression_tests": "维护后运行内核与变更单一致，常用虚拟网络接口正常启停。"
+  },
+  {
+    "cve_id": "CVE-2026-146391",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-12-22",
+    "affected_component": "Linux 内核 TAP 驱动",
+    "cwe": [],
+    "advisory": "https://lists.openwall.net/linux-cve-announce/2026/12/22/143",
+    "root_cause": "对象生命周期结束后仍保留旧引用。",
+    "fix_summary": "Linux 上游公告列出的修复版本包括 6.12.123 和 6.18.69，发行版回补情况需另核对。",
+    "security_principle": "驱动资源的使用期限应与对象生命周期一致。",
+    "prevention": "将 TAP 驱动维护记录与发行版内核公告对应。",
+    "regression_tests": "常规虚拟网络设备的启动与关闭记录完整，版本与维护清单一致。"
   },
   {
     "cve_id": "CVE-2026-146857",
@@ -4404,6 +4615,22 @@
     "regression_tests": "维护记录中的组件版本符合对应分支的公告，示例页面可正常选择和显示附件。"
   },
   {
+    "cve_id": "CVE-2026-155101",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-12-24",
+    "affected_component": "MongoDB Ops Manager",
+    "cwe": [
+      "CWE-178"
+    ],
+    "advisory": "https://www.mongodb.com/docs/ops-manager/current/release-notes/application/#ops-manager-server-903",
+    "root_cause": "账户标识的 Unicode 大小写处理不一致。",
+    "fix_summary": "MongoDB 的 9.0.3 和 8.0.29 更新日志均列出此项修复。",
+    "security_principle": "同一账户在不同流程中的标识规则应一致。",
+    "prevention": "统一记录注册与恢复流程的账户标识规范，按分支核对版本。",
+    "regression_tests": "示例账户的注册与恢复记录均对应同一账户标识，版本与维护单一致。"
+  },
+  {
     "cve_id": "CVE-2026-155104",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-20",
@@ -4600,6 +4827,34 @@
     "security_principle": "认证所用随机值应不可预测。",
     "prevention": "区分托管和自行维护的产品，分别记录服务端与代理更新。",
     "regression_tests": "管理器和代理版本有维护凭证，日常备份任务完成并留有记录。"
+  },
+  {
+    "cve_id": "CVE-2026-157425",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-12-22",
+    "affected_component": "Linux 内核 iSCSI 目标组件",
+    "cwe": [],
+    "advisory": "https://lists.openwall.net/linux-cve-announce/2026/12/22/273",
+    "root_cause": "并发任务的调度与资源状态同步不足。",
+    "fix_summary": "Linux 上游公告列出的修复版本包括 6.12.123 和 6.18.69，发行版回补情况需另核对。",
+    "security_principle": "异步任务与资源释放应遵循明确的时序。",
+    "prevention": "按系统维护窗口核对存储服务与运行内核版本。",
+    "regression_tests": "常规存储服务的启动、连接与退出记录符合运维基线。"
+  },
+  {
+    "cve_id": "CVE-2026-157519",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-12-22",
+    "affected_component": "Linux 内核 perf 事件过滤组件",
+    "cwe": [],
+    "advisory": "https://lists.openwall.net/linux-cve-announce/2026/12/22/366",
+    "root_cause": "跟踪数据的读取范围限制不足。",
+    "fix_summary": "Linux 上游公告列出的修复版本包括 6.12.123 和 6.18.69，发行版回补情况需另核对。",
+    "security_principle": "性能指标的采集范围应符合批准的数据策略。",
+    "prevention": "按角色记录性能数据的采集范围和内核版本。",
+    "regression_tests": "例行性能报表只包含获准采集的字段，版本与维护记录一致。"
   },
   {
     "cve_id": "CVE-2026-16549",
@@ -5021,6 +5276,22 @@
     "regression_tests": "运行内核与维护记录相符，常规任务调度正常。"
   },
   {
+    "cve_id": "CVE-2026-44690",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-07-22",
+    "affected_component": "NLnet Labs Unbound",
+    "cwe": [
+      "CWE-345"
+    ],
+    "advisory": "https://www.nlnetlabs.nl/downloads/unbound/CVE-2026-44690.txt",
+    "root_cause": "缓存数据的归属与来源检查不充分。",
+    "fix_summary": "NLnet Labs 公告说明 Unbound 1.25.2 包含修复。",
+    "security_principle": "缓存记录应保留清晰的数据归属。",
+    "prevention": "维护解析服务的版本清单与配置基线。",
+    "regression_tests": "正常解析样例的结果与基线一致，更新记录可追溯。"
+  },
+  {
     "cve_id": "CVE-2026-49998",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-15",
@@ -5067,6 +5338,20 @@
     "security_principle": "上游库与下游应用的更新进度应分别记录。",
     "prevention": "对照依赖清单，核实应用实际随附的SQLCipher 版本。",
     "regression_tests": "依赖版本可追溯，常规导出数据与原始样例一致。"
+  },
+  {
+    "cve_id": "CVE-2026-52688",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-24",
+    "registry_updated": "2026-07-23",
+    "affected_component": "PowerDNS Recursor",
+    "cwe": [],
+    "advisory": "https://doc.powerdns.com/recursor/security-advisories/powerdns-advisory-2026-10.html",
+    "root_cause": "记录数量与所属范围的一致性检查不足。",
+    "fix_summary": "PowerDNS 公告列出 5.2.12、5.3.9 和 5.4.4。",
+    "security_principle": "解析服务应只接受符合记录格式与范围要求的数据。",
+    "prevention": "按 Recursor 分支核对部署版本，保留更新记录。",
+    "regression_tests": "运行版本符合维护计划，标准域名样例的解析记录与预期一致。"
   },
   {
     "cve_id": "CVE-2026-53921",

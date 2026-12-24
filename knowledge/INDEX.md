@@ -2,7 +2,7 @@
 
 [中文学习手册](LEARNING.md) · [Guide](README.md) · [CVE register](#cve-register) · [Other sources](#other-sources)
 
-**344 source records** · **354 distinct CVE IDs** (91 primary, 235 background, 28 reference only)
+**362 source records** · **372 distinct CVE IDs** (102 primary, 242 background, 28 reference only)
 
 ## CVE register
 
@@ -12,6 +12,8 @@ The reference column covers 48 branch tips as of 2026-12-15. It records where an
 
 | CVE | Coverage | News product | Article date | KB record | Reference scope | Learning |
 |---|---|---|---|---|---|---|
+| [CVE-2026-157519](https://www.cve.org/CVERecord?id=CVE-2026-157519) | Primary | Linux 内核 perf 事件过滤组件 | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2026-157519.json) | — | [学习卡](LEARNING.md#cve-2026-157519) |
+| [CVE-2026-157425](https://www.cve.org/CVERecord?id=CVE-2026-157425) | Primary | Linux 内核 iSCSI 目标组件 | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2026-157425.json) | — | [学习卡](LEARNING.md#cve-2026-157425) |
 | [CVE-2026-155514](https://www.cve.org/CVERecord?id=CVE-2026-155514) | Primary | Acronis Backup 插件（cPanel 与 WHM） | 2026-12-19 | [Open](layer1-sources/SRC-THN-CVE-2026-155514.json) | — | [学习卡](LEARNING.md#cve-2026-155514) |
 | [CVE-2026-155513](https://www.cve.org/CVERecord?id=CVE-2026-155513) | Primary | Acronis Backup 插件（cPanel 与 WHM） | 2026-12-19 | [Open](layer1-sources/SRC-THN-CVE-2026-155513.json) | — | [学习卡](LEARNING.md#cve-2026-155513) |
 | [CVE-2026-155121](https://www.cve.org/CVERecord?id=CVE-2026-155121) | Primary | Mitel MiCollab NuPoint 统一消息组件 | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2026-155121.json) | — | [学习卡](LEARNING.md#cve-2026-155121) |
@@ -24,6 +26,7 @@ The reference column covers 48 branch tips as of 2026-12-15. It records where an
 | [CVE-2026-155112](https://www.cve.org/CVERecord?id=CVE-2026-155112) | Primary | Mitel MiCollab 音视频会议组件（AWV） | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2026-155112.json) | — | [学习卡](LEARNING.md#cve-2026-155112) |
 | [CVE-2026-155111](https://www.cve.org/CVERecord?id=CVE-2026-155111) | Primary | Mitel MiCollab 音视频会议组件（AWV） | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2026-155111.json) | — | [学习卡](LEARNING.md#cve-2026-155111) |
 | [CVE-2026-155104](https://www.cve.org/CVERecord?id=CVE-2026-155104) | Primary | Mitel MiCollab 音视频会议组件（AWV） | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2026-155104.json) | — | [学习卡](LEARNING.md#cve-2026-155104) |
+| [CVE-2026-155101](https://www.cve.org/CVERecord?id=CVE-2026-155101) | Primary | MongoDB Ops Manager | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2026-155101.json) | — | [学习卡](LEARNING.md#cve-2026-155101) |
 | [CVE-2026-154961](https://www.cve.org/CVERecord?id=CVE-2026-154961) | Primary | XWiki Platform 附件组件 | 2026-12 | [Open](layer1-sources/SRC-THN-CVE-2026-154961.json) | — | [学习卡](LEARNING.md#cve-2026-154961) |
 | [CVE-2026-154272](https://www.cve.org/CVERecord?id=CVE-2026-154272) | Primary | Drupal 扩展 JSON:API Resources | 2026-12-17 | [Open](layer1-sources/SRC-THN-CVE-2026-154272.json) | — | [学习卡](LEARNING.md#cve-2026-154272) |
 | [CVE-2026-154271](https://www.cve.org/CVERecord?id=CVE-2026-154271) | Primary | Drupal GraphQL 扩展 | 2026-12-17 | [Open](layer1-sources/SRC-THN-CVE-2026-154271.json) | — | [学习卡](LEARNING.md#cve-2026-154271) |
@@ -56,12 +59,15 @@ The reference column covers 48 branch tips as of 2026-12-15. It records where an
 | [CVE-2026-146868](https://www.cve.org/CVERecord?id=CVE-2026-146868) | Primary | Mitel MiCollab Client Service 与 MiVB SVI | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2026-146868.json) | — | [学习卡](LEARNING.md#cve-2026-146868) |
 | [CVE-2026-146859](https://www.cve.org/CVERecord?id=CVE-2026-146859) | Primary | Mitel MiCollab 音视频会议组件（AWV） | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2026-146859.json) | — | [学习卡](LEARNING.md#cve-2026-146859) |
 | [CVE-2026-146857](https://www.cve.org/CVERecord?id=CVE-2026-146857) | Primary | Mitel MiCollab 音视频会议组件（AWV） | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2026-146857.json) | — | [学习卡](LEARNING.md#cve-2026-146857) |
+| [CVE-2026-146391](https://www.cve.org/CVERecord?id=CVE-2026-146391) | Primary | Linux 内核 TAP 驱动 | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2026-146391.json) | — | [学习卡](LEARNING.md#cve-2026-146391) |
+| [CVE-2026-146388](https://www.cve.org/CVERecord?id=CVE-2026-146388) | Primary | Linux 内核 TUN 驱动 | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2026-146388.json) | — | [学习卡](LEARNING.md#cve-2026-146388) |
 | [CVE-2026-145930](https://www.cve.org/CVERecord?id=CVE-2026-145930) | Primary | Linux 内核 | 2026-12-16 | [Open](layer1-sources/SRC-THN-CVE-2026-145930.json) | — | [学习卡](LEARNING.md#cve-2026-145930) |
 | [CVE-2026-145705](https://www.cve.org/CVERecord?id=CVE-2026-145705) | Primary | Microsoft IIS | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-145705.json) | — | [学习卡](LEARNING.md#cve-2026-145705) |
 | [CVE-2026-145459](https://www.cve.org/CVERecord?id=CVE-2026-145459) | Primary | Apple iOS 和 iPadOS 的 MobileBackup | 2026-12-22 | [Open](layer1-sources/SRC-THN-CVE-2026-145459.json) | — | [学习卡](LEARNING.md#cve-2026-145459) |
 | [CVE-2026-145443](https://www.cve.org/CVERecord?id=CVE-2026-145443) | Primary | Apple WebKit | 2026-12-22 | [Open](layer1-sources/SRC-THN-CVE-2026-145443.json) | — | [学习卡](LEARNING.md#cve-2026-145443) |
 | [CVE-2026-143945](https://www.cve.org/CVERecord?id=CVE-2026-143945) | Primary | Node.js 26 的 V8 JSON 解析组件 | 2026-12-17 | [Open](layer1-sources/SRC-THN-CVE-2026-143945.json) | — | [学习卡](LEARNING.md#cve-2026-143945) |
 | [CVE-2026-142748](https://www.cve.org/CVERecord?id=CVE-2026-142748) | Primary | Microsoft ASP.NET | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-142748.json) | — | [学习卡](LEARNING.md#cve-2026-142748) |
+| [CVE-2026-142621](https://www.cve.org/CVERecord?id=CVE-2026-142621) | Primary | Grafana SQL Expressions | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2026-142621.json) | — | [学习卡](LEARNING.md#cve-2026-142621) |
 | [CVE-2026-142383](https://www.cve.org/CVERecord?id=CVE-2026-142383) | Primary | FortiWeb | 2026-12-17 | [Open](layer1-sources/SRC-THN-CVE-2026-142383.json) | — | [学习卡](LEARNING.md#cve-2026-142383) |
 | [CVE-2026-142119](https://www.cve.org/CVERecord?id=CVE-2026-142119) | Primary | ONLYOFFICE Workspace | 2026-12-16 | [Open](layer1-sources/SRC-THN-CVE-2026-142119.json) | — | [学习卡](LEARNING.md#cve-2026-142119) |
 | [CVE-2026-141110](https://www.cve.org/CVERecord?id=CVE-2026-141110) | Primary | Citrix NetScaler SVM | 2026-12-15 | [Open](layer1-sources/SRC-THN-CVE-2026-141110.json) | — | [学习卡](LEARNING.md#cve-2026-141110) |
@@ -75,6 +81,8 @@ The reference column covers 48 branch tips as of 2026-12-15. It records where an
 | [CVE-2026-131526](https://www.cve.org/CVERecord?id=CVE-2026-131526) | Primary | Cisco Secure Firewall ASA / FTD | 2026-12-16 | [Open](layer1-sources/SRC-THN-CVE-2026-131526.json) | — | [学习卡](LEARNING.md#cve-2026-131526) |
 | [CVE-2026-131525](https://www.cve.org/CVERecord?id=CVE-2026-131525) | Primary | Cisco Secure Firewall ASA / FTD | 2026-12-16 | [Open](layer1-sources/SRC-THN-CVE-2026-131525.json) | — | [学习卡](LEARNING.md#cve-2026-131525) |
 | [CVE-2026-131524](https://www.cve.org/CVERecord?id=CVE-2026-131524) | Primary | Cisco Secure Firewall ASA / FTD | 2026-12-16 | [Open](layer1-sources/SRC-THN-CVE-2026-131524.json) | — | [学习卡](LEARNING.md#cve-2026-131524) |
+| [CVE-2026-130389](https://www.cve.org/CVERecord?id=CVE-2026-130389) | Primary | Grafana Explore 的 Node Graph 视图 | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2026-130389.json) | — | [学习卡](LEARNING.md#cve-2026-130389) |
+| [CVE-2026-130388](https://www.cve.org/CVERecord?id=CVE-2026-130388) | Primary | Grafana 仪表盘权限继承 | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2026-130388.json) | — | [学习卡](LEARNING.md#cve-2026-130388) |
 | [CVE-2026-129922](https://www.cve.org/CVERecord?id=CVE-2026-129922) | Primary | ServiceNow AI Platform | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2026-129922.json) | — | [学习卡](LEARNING.md#cve-2026-129922) |
 | [CVE-2026-128988](https://www.cve.org/CVERecord?id=CVE-2026-128988) | Primary | PHP 的多字节字符转义 | 2026-12-17 | [Open](layer1-sources/SRC-THN-CVE-2026-128988.json) | — | [学习卡](LEARNING.md#cve-2026-128988) |
 | [CVE-2026-127507](https://www.cve.org/CVERecord?id=CVE-2026-127507) | Primary | Oracle Database Server | 2026-12-16 | [Open](layer1-sources/SRC-THN-CVE-2026-127507.json) | — | [学习卡](LEARNING.md#cve-2026-127507) |
@@ -87,7 +95,10 @@ The reference column covers 48 branch tips as of 2026-12-15. It records where an
 | [CVE-2026-86934](https://www.cve.org/CVERecord?id=CVE-2026-86934) | Primary | Claris FileMaker Server | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2026-86934.json) | — | [学习卡](LEARNING.md#cve-2026-86934) |
 | [CVE-2026-58073](https://www.cve.org/CVERecord?id=CVE-2026-58073) | Primary | Veeam Service Provider Console | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2026-58073.json) | — | [学习卡](LEARNING.md#cve-2026-58073) |
 | [CVE-2026-58072](https://www.cve.org/CVERecord?id=CVE-2026-58072) | Primary | Veeam Service Provider Console | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2026-58072.json) | — | [学习卡](LEARNING.md#cve-2026-58072) |
+| [CVE-2026-52688](https://www.cve.org/CVERecord?id=CVE-2026-52688) | Primary | PowerDNS Recursor | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2026-52688.json) | — | [学习卡](LEARNING.md#cve-2026-52688) |
+| [CVE-2026-44690](https://www.cve.org/CVERecord?id=CVE-2026-44690) | Primary | NLnet Labs Unbound | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2026-44690.json) | — | [学习卡](LEARNING.md#cve-2026-44690) |
 | [CVE-2026-41225](https://www.cve.org/CVERecord?id=CVE-2026-41225) | Primary | F5 BIG-IP | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2026-41225.json) | — | [学习卡](LEARNING.md#cve-2026-41225) |
+| [CVE-2026-11721](https://www.cve.org/CVERecord?id=CVE-2026-11721) | Primary | ISC BIND 9 | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2026-11721.json) | — | [学习卡](LEARNING.md#cve-2026-11721) |
 | [CVE-2025-54249](https://www.cve.org/CVERecord?id=CVE-2025-54249) | Primary | Adobe Experience Manager | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2025-54249.json) | — | [学习卡](LEARNING.md#cve-2025-54249) |
 | [CVE-2025-46337](https://www.cve.org/CVERecord?id=CVE-2025-46337) | Primary | ADOdb | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2025-46337.json) | — | [学习卡](LEARNING.md#cve-2025-46337) |
 | [CVE-2025-29927](https://www.cve.org/CVERecord?id=CVE-2025-29927) | Primary | Next.js | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2025-29927.json) | main | [学习卡](LEARNING.md#cve-2025-29927) |
@@ -242,6 +253,7 @@ The reference column covers 48 branch tips as of 2026-12-15. It records where an
 | [CVE-2026-126126](https://www.cve.org/CVERecord?id=CVE-2026-126126) | Background | IT Service Management、Ivanti IT Service Management (On-Prem) | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-126126.json) | — | [学习卡](LEARNING.md#cve-2026-126126) |
 | [CVE-2026-126125](https://www.cve.org/CVERecord?id=CVE-2026-126125) | Background | IT Service Management、Ivanti IT Service Management (On-Prem) | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-126125.json) | — | [学习卡](LEARNING.md#cve-2026-126125) |
 | [CVE-2026-126124](https://www.cve.org/CVERecord?id=CVE-2026-126124) | Background | IT Service Management、Ivanti IT Service Management (On-Prem) | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-126124.json) | — | [学习卡](LEARNING.md#cve-2026-126124) |
+| [CVE-2026-125812](https://www.cve.org/CVERecord?id=CVE-2026-125812) | Background | WordPress 的 WP Rocket 插件 | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2026-125812.json) | — | [学习卡](LEARNING.md#cve-2026-125812) |
 | [CVE-2026-125350](https://www.cve.org/CVERecord?id=CVE-2026-125350) | Background | Apple 平台（周报归类，登记为 Google Chrome） | 2026-12-21 | [Open](layer1-sources/SRC-THN-CVE-2026-125350.json) | — | [学习卡](LEARNING.md#cve-2026-125350) |
 | [CVE-2026-124275](https://www.cve.org/CVERecord?id=CVE-2026-124275) | Background | kube-apiserver、client-go | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-124275.json) | — | [学习卡](LEARNING.md#cve-2026-124275) |
 | [CVE-2026-124024](https://www.cve.org/CVERecord?id=CVE-2026-124024) | Background | glibc | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-124024.json) | — | [学习卡](LEARNING.md#cve-2026-124024) |
@@ -271,11 +283,13 @@ The reference column covers 48 branch tips as of 2026-12-15. It records where an
 | [CVE-2026-111189](https://www.cve.org/CVERecord?id=CVE-2026-111189) | Background | orjson | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-111189.json) | — | [学习卡](LEARNING.md#cve-2026-111189) |
 | [CVE-2026-111186](https://www.cve.org/CVERecord?id=CVE-2026-111186) | Background | orjson | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-111186.json) | — | [学习卡](LEARNING.md#cve-2026-111186) |
 | [CVE-2026-111182](https://www.cve.org/CVERecord?id=CVE-2026-111182) | Background | orjson | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-111182.json) | — | [学习卡](LEARNING.md#cve-2026-111182) |
+| [CVE-2026-111006](https://www.cve.org/CVERecord?id=CVE-2026-111006) | Background | Grafana 预安装插件配置 | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2026-111006.json) | — | [学习卡](LEARNING.md#cve-2026-111006) |
 | [CVE-2026-109795](https://www.cve.org/CVERecord?id=CVE-2026-109795) | Background | S4CRM | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-109795.json) | — | [学习卡](LEARNING.md#cve-2026-109795) |
 | [CVE-2026-108145](https://www.cve.org/CVERecord?id=CVE-2026-108145) | Background | Veeam Backup & Replication | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-108145.json) | — | [学习卡](LEARNING.md#cve-2026-108145) |
 | [CVE-2026-108144](https://www.cve.org/CVERecord?id=CVE-2026-108144) | Background | Veeam Backup & Replication | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-108144.json) | — | [学习卡](LEARNING.md#cve-2026-108144) |
 | [CVE-2026-108142](https://www.cve.org/CVERecord?id=CVE-2026-108142) | Background | Veeam Backup & Replication | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-108142.json) | — | [学习卡](LEARNING.md#cve-2026-108142) |
 | [CVE-2026-107846](https://www.cve.org/CVERecord?id=CVE-2026-107846) | Background | bitcoinjs-lib | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-107846.json) | — | [学习卡](LEARNING.md#cve-2026-107846) |
+| [CVE-2026-107509](https://www.cve.org/CVERecord?id=CVE-2026-107509) | Background | Grafana SQL Expressions 的内存分配 | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2026-107509.json) | — | [学习卡](LEARNING.md#cve-2026-107509) |
 | [CVE-2026-105479](https://www.cve.org/CVERecord?id=CVE-2026-105479) | Background | Veeam Backup & Replication | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-105479.json) | — | [学习卡](LEARNING.md#cve-2026-105479) |
 | [CVE-2026-105134](https://www.cve.org/CVERecord?id=CVE-2026-105134) | Background | AhsayCBS | 2026-12-16 | [Open](layer1-sources/SRC-THN-CVE-2026-105134.json) | — | [学习卡](LEARNING.md#cve-2026-105134) |
 | [CVE-2026-105133](https://www.cve.org/CVERecord?id=CVE-2026-105133) | Background | AhsayCBS | 2026-12-16 | [Open](layer1-sources/SRC-THN-CVE-2026-105133.json) | — | [学习卡](LEARNING.md#cve-2026-105133) |
@@ -327,6 +341,9 @@ The reference column covers 48 branch tips as of 2026-12-15. It records where an
 | [CVE-2026-0342](https://www.cve.org/CVERecord?id=CVE-2026-0342) | Background | Cloud NGFW、PAN-OS、Prisma Access | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2026-0342.json) | — | [学习卡](LEARNING.md#cve-2026-0342) |
 | [CVE-2025-43520](https://www.cve.org/CVERecord?id=CVE-2025-43520) | Background | Apple iOS 内核 | 2026-12-21 | [Open](layer1-sources/SRC-THN-CVE-2025-43520.json) | — | [学习卡](LEARNING.md#cve-2025-43520) |
 | [CVE-2025-42884](https://www.cve.org/CVERecord?id=CVE-2025-42884) | Background | SAP NetWeaver Enterprise Portal | 2026-12-16 | [Open](layer1-sources/SRC-THN-CVE-2025-42884.json) | — | [学习卡](LEARNING.md#cve-2025-42884) |
+| [CVE-2025-2749](https://www.cve.org/CVERecord?id=CVE-2025-2749) | Background | Kentico Xperience 13 的媒体文件同步 | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2025-2749.json) | — | [学习卡](LEARNING.md#cve-2025-2749) |
+| [CVE-2025-2747](https://www.cve.org/CVERecord?id=CVE-2025-2747) | Background | Kentico Xperience 13 的同步身份验证 | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2025-2747.json) | — | [学习卡](LEARNING.md#cve-2025-2747) |
+| [CVE-2025-2746](https://www.cve.org/CVERecord?id=CVE-2025-2746) | Background | Kentico Xperience 13 的内容同步服务 | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2025-2746.json) | — | [学习卡](LEARNING.md#cve-2025-2746) |
 | [CVE-2024-51567](https://www.cve.org/CVERecord?id=CVE-2024-51567) | Background | CyberPanel | 2026-12-17 | [Open](layer1-sources/SRC-THN-CVE-2024-51567.json) | — | [学习卡](LEARNING.md#cve-2024-51567) |
 | [CVE-2024-5436](https://www.cve.org/CVERecord?id=CVE-2024-5436) | Background | Snapchat Lenscore | 2026-12-14 | [Open](layer1-sources/SRC-THN-CVE-2024-5436.json) | — | [学习卡](LEARNING.md#cve-2024-5436) |
 | [CVE-2024-4671](https://www.cve.org/CVERecord?id=CVE-2024-4671) | Background | Google Chrome | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2024-4671.json) | — | [学习卡](LEARNING.md#cve-2024-4671) |
@@ -334,6 +351,7 @@ The reference column covers 48 branch tips as of 2026-12-15. It records where an
 | [CVE-2024-0646](https://www.cve.org/CVERecord?id=CVE-2024-0646) | Background | Linux 内核（Red Hat Enterprise Linux） | 2026-12-16 | [Open](layer1-sources/SRC-THN-CVE-2024-0646.json) | — | [学习卡](LEARNING.md#cve-2024-0646) |
 | [CVE-2023-34939](https://www.cve.org/CVERecord?id=CVE-2023-34939) | Background | ONLYOFFICE Community Server | 2026-12-16 | [Open](layer1-sources/SRC-THN-CVE-2023-34939.json) | — | [学习卡](LEARNING.md#cve-2023-34939) |
 | [CVE-2023-4762](https://www.cve.org/CVERecord?id=CVE-2023-4762) | Background | Google Chrome | 2026-12-18 | [Open](layer1-sources/SRC-THN-CVE-2023-4762.json) | — | [学习卡](LEARNING.md#cve-2023-4762) |
+| [CVE-2022-0434](https://www.cve.org/CVERecord?id=CVE-2022-0434) | Background | WordPress 的 Page View Count 插件 | 2026-12-23 | [Open](layer1-sources/SRC-THN-CVE-2022-0434.json) | — | [学习卡](LEARNING.md#cve-2022-0434) |
 | [CVE-2014-1266](https://www.cve.org/CVERecord?id=CVE-2014-1266) | Background | Apple Secure Transport | 2026-12-22 | [Open](layer1-sources/SRC-THN-CVE-2014-1266.json) | — | [学习卡](LEARNING.md#cve-2014-1266) |
 | [CVE-2011-0228](https://www.cve.org/CVERecord?id=CVE-2011-0228) | Background | Apple iOS 的证书链验证组件 | 2026-12-22 | [Open](layer1-sources/SRC-THN-CVE-2011-0228.json) | — | [学习卡](LEARNING.md#cve-2011-0228) |
 | [CVE-2010-1802](https://www.cve.org/CVERecord?id=CVE-2010-1802) | Background | Apple Mac OS X 的 libsecurity | 2026-12-22 | [Open](layer1-sources/SRC-THN-CVE-2010-1802.json) | — | [学习卡](LEARNING.md#cve-2010-1802) |
