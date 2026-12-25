@@ -1,0 +1,138 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261225-SIG-ELEMENT-BINDING-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-12-25T01:00:02Z",
+  "title": "Verified signature, wrong element: XML signature wrapping as an element-binding gap between what verification covers and what the application processes (zeep CVE-2026-150361, with ruby-saml and SAML-ecosystem parallels)",
+  "claims": [
+    {
+      "label": "DOCUMENTED",
+      "text": "zeep (python SOAP client, GHSA-26xg-pprf-xrpv / CVE-2026-150361, high, fixed 5.0.0): WS-Security verification checked that the signature was cryptographically valid for the elements it referenced, but not that those elements were the ones the application processes; it resolved the first element anywhere in the document with a matching wsu:Id, never checked that the SOAP Body was among the signed elements, and never checked wsu:Id uniqueness, so a relocated signed Body plus an injected unsigned Body passes verification; any message signed with the same trusted key provides the signed material.",
+      "evidence": [
+        "https://github.com/advisories/GHSA-26xg-pprf-xrpv"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "The zeep fix (commit c0b66a4, released as breaking 5.0.0) turns element binding into explicit checks: same-document references only, exactly one element may carry each referenced id (zero = dangling, more than one = ambiguous), ids that clash are refused, exactly one Body must exist and it must be among the signed nodes compared by identity, additional required elements must be entirely signed, and services signing only headers now fail verification.",
+      "evidence": [
+        "https://github.com/mvantellingen/python-zeep/commit/c0b66a4",
+        "https://github.com/advisories/GHSA-26xg-pprf-xrpv"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "ruby-saml (GHSL writeup, CVE-2025-25291/-25292, fixed 1.18.0): the same verify-and-process split exists across components, not just within one lookup - the assertion is extracted and canonicalized with Nokogiri while the DigestValue and SignatureValue compared against it are read with REXML, so a crafted document makes each check pass in isolation with no connection between them; one valid IdP signature (from any unprivileged user or public metadata) enabled login as any user, found via GitHub's private bug bounty engagement on ruby-saml.",
+      "evidence": [
+        "https://blog.github.com/security/sign-in-as-anyone-bypassing-saml-sso-authentication-with-parser-differentials"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "PortSwigger research (The Fragile Lock, Dec 2025) shows the class endures at scale in Ruby/PHP SAML stacks: both parsers locate signatures with the broad //ds:Signature query, libxml2/REXML attribute lookups ignore namespaces so ID selection depends on attribute order, and canonicalization failures silently yield an empty digest that makes a known empty-string signature validate arbitrary content; signed raw material is obtainable from metadata endpoints (e.g. ?sign=true), signed error responses and WS-Federation metadata, and Okta declined to change signing behavior.",
+      "evidence": [
+        "https://portswigger.net/research/the-fragile-lock"
+      ]
+    },
+    {
+      "label": "DOCUMENTED",
+      "text": "OWASP's SAML cheat sheet prescribes the binding side of the fix: schema-validate first with local hardened schemas, ignore in-document KeyInfo via a static key selector, select elements with absolute XPath rather than getElementsByTagName, verify the ds:Reference URI resolves to the exact Assertion or Response used for authentication, and reject assertions outside the validated signed content.",
+      "evidence": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/SAML_Security_Cheat_Sheet.html"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "The shared root cause across these cases is a missing element-binding invariant: the set of elements consumed for security decisions must equal, by node identity, the set covered by references of a signature that verified under one trusted key. Three recurring implementations of the gap: resolution by first-match lookup with non-unique IDs (zeep), verification split across parsers or components with no link between the checked values (ruby-saml), and acceptance of signatures that cover a different element than the consumed one, including empty-digest canonicalization paths (Fragile Lock).",
+      "evidence": [
+        "https://github.com/advisories/GHSA-26xg-pprf-xrpv",
+        "https://blog.github.com/security/sign-in-as-anyone-bypassing-saml-sso-authentication-with-parser-differentials",
+        "https://portswigger.net/research/the-fragile-lock"
+      ]
+    },
+    {
+      "label": "INFERRED",
+      "text": "Distinguishing a real element-binding bug from a false positive: a real bug means an envelope whose attacker-controlled Body/assertion is unsigned still passes verification and the application acts on it, while the same material fails once IDs are deduplicated or coverage checks are added; false positives include rejections that are schema or parse noise (no forged values accepted), verifiers that already resolve consumed elements uniquely and check coverage, systems that require a full-envelope signature with no relocatable elements, and targets whose SSO path never accepts attacker-delivered XML. Exploitability also requires obtainable signed material from the same trusted key.",
+      "evidence": [
+        "https://github.com/mvantellingen/python-zeep/commit/c0b66a4",
+        "https://cheatsheetseries.owasp.org/cheatsheets/SAML_Security_Cheat_Sheet.html"
+      ]
+    },
+    {
+      "label": "ANALOGY",
+      "text": "The binding invariant transfers beyond XML to any signed-message system: wherever a verifier validates one serialized blob while a separate code path selects what to trust - webhook signature over one header pair while another copy is parsed, or attestation validated for one audience and accepted for another - the same verify-vs-consume divergence applies, but each such case needs its own element-selection evidence before claiming the bug.",
+      "evidence": [
+        "https://portswigger.net/research/the-fragile-lock",
+        "https://cheatsheetseries.owasp.org/cheatsheets/SAML_Security_Cheat_Sheet.html"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/advisories/GHSA-26xg-pprf-xrpv",
+      "published": "2026-12-11 (published in project repo); 2026-12-22 (reviewed in GitHub Advisory Database)",
+      "title": "zeep: XML Signature Wrapping in WS-Security verification (CVE-2026-150361)"
+    },
+    {
+      "url": "https://github.com/mvantellingen/python-zeep/commit/c0b66a4",
+      "published": "unknown",
+      "title": "zeep fix commit c0b66a4: enforce WS-Security signature element binding (5.0.0)"
+    },
+    {
+      "url": "https://portswigger.net/research/the-fragile-lock",
+      "published": "2025-12-10 (updated 2026-01-21)",
+      "title": "The Fragile Lock: Novel Bypasses For SAML Authentication"
+    },
+    {
+      "url": "https://blog.github.com/security/sign-in-as-anyone-bypassing-saml-sso-authentication-with-parser-differentials",
+      "published": "2025-03-12",
+      "title": "Sign in as anyone: Bypassing SAML SSO authentication with parser differentials (GitHub Security Lab)"
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SAML_Security_Cheat_Sheet.html",
+      "published": "unknown",
+      "title": "OWASP SAML Security Cheat Sheet"
+    }
+  ],
+  "research": {
+    "question": "In systems that verify XML signatures (SAML responses, WS-Security envelopes), what minimal evidence proves a real element-binding gap - the verified references cover different elements than the ones the application processes - rather than correct verification, schema noise, or intended relaxed signing?",
+    "invariant": "Every element consumed for a security decision must be the same node instance that a cryptographically verified signature covers: each ds:Reference resolves to exactly one element (unique wsu:Id), resolution and consumption use one parser, and the consumed set (Body, Assertion) is a subset of the signed set under one trusted key.",
+    "preconditions": [
+      "The verifier trusts an asymmetric key and resolves signature references by lookup without uniqueness enforcement or coverage checks for consumed elements.",
+      "The attacker can obtain at least one message legitimately signed by that key: their own login assertion, public metadata, or a signed error response.",
+      "The attacker can deliver or modify the envelope at the trust boundary before the consuming code parses it (e.g. an SSO assertion POST the service provider accepts).",
+      "Schema validation, duplicate-ID rejection or coverage checks are absent or bypassable, so a duplicated ID or an unsigned consumed copy is accepted."
+    ],
+    "falsifiers": [
+      "Verification rejects an envelope with a duplicated wsu:Id, a dangling reference, or a consumed Body outside the signed set: the binding invariant holds and wrapping via that vector fails.",
+      "The system requires a signature covering the entire envelope with no relocatable element (or signs responses AND assertions with strict schema): classic XSW does not apply.",
+      "No message signed by the trusted key is attacker-accessible (no self-service assertion, no public metadata, no signed errors): the attack lacks raw material even if resolution is weak.",
+      "Application rejects attacker-controlled values after verification despite the envelope verifying: the gap is post-verification, not element binding; conversely, forged values being accepted as the logged-in identity is direct evidence of the bug.",
+      "Failure on modified envelopes reproduces identically with no attacker-controlled element at all: the rejection is schema/parse noise, not proof of a closed binding check."
+    ],
+    "negative_controls": [
+      "Positive control: an unmodified legitimately signed message must verify and authenticate - otherwise the harness or schema handling is broken and nothing else is meaningful.",
+      "Crypto negative control: flip one byte inside the signed element - verification must fail, proving the verifier actually checks digests before binding is tested.",
+      "Binding negative control: a benign envelope carrying a duplicated ID must be rejected; if it verifies, resolution is first-match lookup and the binding invariant is demonstrably absent.",
+      "Substitution negative control: an envelope with the unsigned copy processed instead of the signed element must produce a distinct verification failure (not silent success); silent success with attacker-chosen values is the real-bug signal.",
+      "Same-key sourcing control: use a legitimately signed message with different content (e.g. metadata or another user's assertion) as the signed material - success proves the 'any message with the same key' precondition rather than dependence on one specific message."
+    ],
+    "tags": [
+      "xml-signature-wrapping",
+      "xsw",
+      "signature-verification",
+      "element-binding",
+      "parser-differential",
+      "saml",
+      "ws-security",
+      "canonicalization",
+      "authentication",
+      "sso",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
