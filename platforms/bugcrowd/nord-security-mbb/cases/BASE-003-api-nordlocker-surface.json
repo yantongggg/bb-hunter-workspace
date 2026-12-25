@@ -1,0 +1,59 @@
+{
+  "id": "BASE-003",
+  "title": "NordLocker backend API surface — api.nordlocker.com (from JS bundle analysis)",
+  "category": "api-surface-mapper",
+  "status": "confirmed",
+  "actor": "unauthenticated",
+  "host": "api.nordlocker.com",
+  "preconditions": "No credentials. Surface discovered by analyzing NordLocker SPA JS bundles (v5.10.3).",
+  "invariant": "Confirm REST API backend exists at api.nordlocker.com and document all accessible paths.",
+  "api_surface": {
+    "auth": {
+      "oauth_token_exchange": "POST /v2/users/oauth/token {attempt, verifier, exchange_token}",
+      "note": "PKCE flow: exchange_token from nordaccount.com + verifier (hex) → NordLocker JWT"
+    },
+    "users": {
+      "self": "GET /v2/users/self",
+      "request_folders": "GET /v2/users/self/request-folders",
+      "trial": "POST /v2/users/self/trial",
+      "subscriptions": "GET /v2/users/self/subscriptions"
+    },
+    "vaults_and_nodes": {
+      "vaults_list": "GET /v2/vaults",
+      "vault_items": "GET /v2/vaults/{vaultId}",
+      "nodes": "GET /v2/nodes/{nodeId}",
+      "node_journal": "GET /v2/nodes/{nodeId}/journal"
+    },
+    "sharing": {
+      "shares": "GET /v2/shares",
+      "share_detail": "GET /v2/shares/{shareId}",
+      "share_links": "GET /v2/shares/{shareId}/links",
+      "drop_link_unlock": "POST /v2/drop-links/{dropLinkId}/unlock",
+      "drop_link_receive": "GET /v2/drop-links/{dropLinkId}/receive"
+    },
+    "keys": {
+      "user_keys": "GET /v2/users/self/keys",
+      "vault_keys": "GET /v2/vaults/{vaultId}/keys"
+    },
+    "other_services": {
+      "analytics": "https://applytics.nordlocker.com",
+      "activity_log": "https://api.activity-log.global.nordlocker.com",
+      "content_storage": "https://content-storage.nordlocker.com",
+      "web_viewer": "https://api.webviewer-license.us.nordlocker.com",
+      "cdn": "https://downloads.nordlocker.com"
+    }
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/users/self",
+    "headers": {
+      "Authorization": "Bearer ${BB_NORDLOCKER_TOKEN_A}",
+      "Accept": "application/json",
+      "User-Agent": "BB-Hunter-Workspace/1.0"
+    },
+    "body": null
+  },
+  "assert": {"status": 200, "body_contains": ["id", "email"]},
+  "notes": "JS source: FileViewService.5.10.3-pkTSOTMA6Ruv9nzI5hEM.js (nl_view_svc.js). E2E encryption via Rust/WASM NLCore — file content is encrypted before upload. Metadata (file names, sizes, sharing state) is NOT encrypted and may leak via IDOR.",
+  "utc_discovered": "2026-11-20T00:00:00Z"
+}
