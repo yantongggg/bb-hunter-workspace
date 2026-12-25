@@ -2,7 +2,7 @@
 
 [返回统一索引](INDEX.md) · [阅读和维护规则](README.md#learning)
 
-共 **372** 个编号，**357** 个已核对公开登记，**15** 个待核对。
+共 **388** 个编号，**375** 个已核对公开登记，**13** 个待核对。
 
 每张卡先列出登记信息，再给出维护建议。组件名是简写，适用范围和更新要求以对应公告为准。登记分类不能证明具体代码根因，回归标准也不代表已经执行过测试。
 
@@ -31,6 +31,30 @@
 - **设计原则**　异步任务与资源释放应遵循明确的时序。
 - **维护建议**　按系统维护窗口核对存储服务与运行内核版本。
 - **验收标准**　常规存储服务的启动、连接与退出记录符合运维基线。
+
+## CVE-2026-156442
+
+**Quantum CatDV Server** · CWE-89 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-156442) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-156442.json) · [公告](https://www.quantum.com/en/service-support/security-bulletins/december-2026-zero-day-catdv-vulnerability)
+
+登记更新于 2026-12-24，核对于 2026-12-25。
+
+- **原因分类**　数据库指令与业务数据之间缺少明确的边界。
+- **更新依据**　Quantum 公告确认 CatDV Server 10.8.1 包含修复。
+- **设计原则**　查询结构应与业务数据分离。
+- **维护建议**　在代码评审中核对参数化查询的使用情况。
+- **验收标准**　版本记录与厂商修复公告对应，常规资料检索结果完整。
+
+## CVE-2026-156441
+
+**Quantum CatDV Server** · CWE-306 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-156441) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-156441.json) · [公告](https://www.quantum.com/en/service-support/security-bulletins/december-2026-zero-day-catdv-vulnerability)
+
+登记更新于 2026-12-24，核对于 2026-12-25。
+
+- **原因分类**　创建账户时缺少必要的身份核验。
+- **更新依据**　Quantum 公告确认 CatDV Server 10.8.1 包含修复。
+- **设计原则**　账户创建应由已核准的管理员执行。
+- **维护建议**　定期复核开户审批流程和管理角色。
+- **验收标准**　例行开户记录均有经办人、审批记录和对应的维护版本。
 
 ## CVE-2026-155756
 
@@ -241,6 +265,18 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 - **设计原则**　不同内容接口应遵守同一套读取权限。
 - **维护建议**　核对核心维护分支和已启用的内容接口。
 - **验收标准**　内容可见范围符合批准的角色矩阵，核心版本有更新凭证。
+
+## CVE-2026-154040
+
+**Movable Type 内容字段列表** · CWE-89 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-154040) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-154040.json) · [公告](https://movabletype.org/news/2026/12/mt-933-released.html)
+
+登记更新于 2026-12-23，核对于 2026-12-25。
+
+- **原因分类**　字段列表的查询结构与数据未充分分离。
+- **更新依据**　Movable Type 官方发布说明列出 9.3.3、9.0.13 和 8.8.9 的修复。
+- **设计原则**　内容字段值应作为查询参数处理。
+- **维护建议**　在维护评审中检查数据访问层的参数绑定。
+- **验收标准**　字段列表的日常筛选结果与预期一致，查询评审有记录。
 
 ## CVE-2026-153324
 
@@ -794,6 +830,18 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 - **维护建议**　同步维护接口约定和服务版本。
 - **验收标准**　标准业务样例在各层产生一致的消息记录。
 
+## CVE-2026-150519
+
+**Movable Type Data API 密码重置邮件** · CWE-116 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-150519) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-150519.json) · [公告](https://movabletype.org/news/2026/12/mt-933-released.html)
+
+登记更新于 2026-12-23，核对于 2026-12-25。
+
+- **原因分类**　生成邮件时未充分按输出格式编码数据。
+- **更新依据**　Movable Type 官方发布说明列出 9.3.3、9.0.13 和 8.8.9 的修复。
+- **设计原则**　邮件模板应按内容所在位置编码动态文本。
+- **维护建议**　为邮件模板维护格式规范与发布审核记录。
+- **验收标准**　标准通知邮件的文字和版式与批准的模板一致，模板更新有记录。
+
 ## CVE-2026-150291
 
 **AWS Defect Detection Application 的 Edge CV Portal 角色管理** · CWE-807、CWE-1188 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-150291) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-150291.json) · [公告](https://aws.amazon.com/security/security-bulletins/2026-216-aws/)
@@ -1165,6 +1213,18 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 - **设计原则**　隐私设置应在浏览状态变化时持续生效。
 - **维护建议**　分开保存系统和浏览器的版本记录，复核已批准的隐私设置。
 - **验收标准**　更新后系统和浏览器版本均有记录，日常浏览时的隐私设置与批准基线相符。
+
+## CVE-2026-144980
+
+**Movable Type Data API** · CWE-203 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-144980) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-144980.json) · [公告](https://movabletype.org/news/2026/12/mt-933-released.html)
+
+登记更新于 2026-12-24，核对于 2026-12-25。
+
+- **原因分类**　Data API 对不同数据状态的展示存在差异。
+- **更新依据**　Movable Type 官方发布说明列出 9.3.3、9.0.13 和 8.8.9 的修复。尚未据此确认 PowerCMS 的修复版本。
+- **设计原则**　响应内容应遵守用户的数据可见范围。
+- **维护建议**　为各角色维护可见字段清单。
+- **验收标准**　常规数据展示符合各角色批准的字段范围，版本记录与发布说明一致。
 
 ## CVE-2026-144435
 
@@ -1561,6 +1621,18 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 - **设计原则**　工作量应与业务需求和运行预算相符。
 - **维护建议**　核对 react-router 所属发行渠道的公告，保留对应的更新凭证。
 - **验收标准**　固定样本的运行时间与资源占用符合预设预算。
+
+## CVE-2026-139968
+
+**Movable Type 列表框架** · CWE-94 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-139968) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-139968.json) · [公告](https://movabletype.org/news/2026/12/mt-933-released.html)
+
+登记更新于 2026-12-23，核对于 2026-12-25。
+
+- **原因分类**　列表框架未充分隔离内容与程序逻辑。
+- **更新依据**　Movable Type 官方发布说明列出 9.3.3、9.0.13 和 8.8.9 的修复。
+- **设计原则**　展示内容与处理逻辑应分离。
+- **维护建议**　对列表模板和内容处理规则分别进行变更审核。
+- **验收标准**　正常列表内容按已审批的模板展示，模板版本与维护记录相符。
 
 ## CVE-2026-139951
 
@@ -2428,15 +2500,27 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 
 ## CVE-2026-128955
 
-[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-128955) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-128955.json) · 待核对（2026-12-22）
+**Dell System Update** · CWE-121 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-128955) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-128955.json) · [公告](https://www.dell.com/support/kbdoc/en-us/000543474/dsa-2026-553-security-update-for-dell-system-update-dsu-vulnerabilities)
 
-Dell System Update 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。
+登记更新于 2026-12-24，核对于 2026-12-25。
+
+- **原因分类**　栈缓冲区的边界处理不足。
+- **更新依据**　Dell 公告 DSA-2026-553 列出 2.3.0.2 或更高版本，适用于 Dell System Update。
+- **设计原则**　写入长度应受可用空间限制。
+- **维护建议**　核对维护工具及其分发包的版本。
+- **验收标准**　标准维护作业正常完成，工具和分发包的版本均有更新记录。
 
 ## CVE-2026-128953
 
-[公开登记](https://www.cve.org/CVERecord?id=CVE-2026-128953) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-128953.json) · 待核对（2026-12-22）
+**Dell System Update** · CWE-22 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-128953) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-128953.json) · [公告](https://www.dell.com/support/kbdoc/en-us/000543474/dsa-2026-553-security-update-for-dell-system-update-dsu-vulnerabilities)
 
-Dell System Update 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。
+登记更新于 2026-12-24，核对于 2026-12-25。
+
+- **原因分类**　文件路径的范围限制不足。
+- **更新依据**　Dell 公告 DSA-2026-553 列出 2.3.0.2 或更高版本，适用于 Dell System Update。
+- **设计原则**　文件操作应限制在批准的目录内。
+- **维护建议**　按发行渠道记录更新工具版本和工作目录。
+- **验收标准**　常规维护生成的文件均保存在指定目录，运行版本与维护单一致。
 
 ## CVE-2026-127508
 
@@ -2486,6 +2570,30 @@ Dell System Update 的厂商公告已列出该编号。CVE 服务与官方列表
 - **维护建议**　将身份代理配置和发行版维护记录一并审核。
 - **验收标准**　正常登录记录包含完整的批准步骤和唯一的完成记录。
 
+## CVE-2026-127226
+
+**Govee Home 云端账户恢复服务** · CWE-307、CWE-640 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-127226) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-127226.json) · [公告](https://www.vulncheck.com/advisories/govee-home-cloud-api-missing-rate-limiting-on-password-reset-code-verification-allows-account-takeover)
+
+登记更新于 2026-12-17，核对于 2026-12-25。
+
+- **原因分类**　账户恢复流程的频率限制不足。
+- **更新依据**　登记将 2026 年 11 月 16 日之前的云服务列入影响范围。具体部署记录未公开核实。
+- **设计原则**　账户恢复流程应有明确的频率和审批规则。
+- **维护建议**　维护账户恢复服务的限制策略和变更记录。
+- **验收标准**　服务配置与批准的恢复策略一致，日常恢复流程有完整的审计记录。
+
+## CVE-2026-127225
+
+**Govee Home Android 应用及相关云服务** · CWE-321、CWE-798 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-127225) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-127225.json) · [公告](https://www.vulncheck.com/advisories/govee-home-android-app-through-7.6.21-hard-coded-jwt-secret-account-takeover)
+
+登记更新于 2026-12-17，核对于 2026-12-25。
+
+- **原因分类**　应用中存在固定凭据。
+- **更新依据**　登记列出截至 7.6.21 的 Android 应用。厂商公告目录未能确认具体修复版本。
+- **设计原则**　应用分发包与服务凭据应分开管理。
+- **维护建议**　分别保留客户端发布单和云服务配置审核记录。
+- **验收标准**　发行审核记录包含应用版本和凭据管理检查结果。
+
 ## CVE-2026-127033
 
 **AEM Forms JEE 6.5、AEM Forms 6.5 LTS JEE** · CWE-352 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-127033) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-127033.json) · [公告](https://www.adobe.com/trust/security/products/aem-forms/apsb26-106.html)
@@ -2497,6 +2605,18 @@ Dell System Update 的厂商公告已列出该编号。CVE 服务与官方列表
 - **设计原则**　重要操作应保留身份及意愿确认。
 - **维护建议**　按产品和订阅渠道核对公告适用范围。
 - **验收标准**　正常操作的身份记录与审批流程一致，取消操作不会改变状态。
+
+## CVE-2026-126983
+
+**Samba 与相关 Red Hat 发行版（新闻另述 Windows SMB）** · CWE-323 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-126983) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-126983.json) · [公告](https://www.samba.org/samba/security/CVE-2026-126983.html)
+
+登记更新于 2026-12-24，核对于 2026-12-25。
+
+- **原因分类**　公开登记将问题归入 SMB 签名状态管理。
+- **更新依据**　Samba 公告列出 4.23.14、4.24.10 和 4.25.3。Windows 的适用更新须另查微软公告，尚未核实其修复版本。
+- **设计原则**　不同软件实现应各自维护版本与安全策略。
+- **维护建议**　按平台分开记录厂商公告、维护分支和更新凭证。
+- **验收标准**　各平台的运行版本与对应厂商维护单一致，文件共享策略有独立审批记录。
 
 ## CVE-2026-126765
 
@@ -2605,6 +2725,18 @@ Dell System Update 的厂商公告已列出该编号。CVE 服务与官方列表
 - **设计原则**　缓存文件应限制在受管理的存储范围内。
 - **维护建议**　按插件版本核对缓存目录和维护记录。
 - **验收标准**　常规页面缓存文件位于批准目录，页面资源加载正常。
+
+## CVE-2026-125615
+
+**Movable Type 安装向导与 PowerCMS** · CWE-78 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-125615) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-125615.json) · [公告](https://movabletype.org/news/2026/12/mt-932-released.html)
+
+登记更新于 2026-12-24，核对于 2026-12-25。
+
+- **原因分类**　安装配置与系统操作之间缺少隔离。
+- **更新依据**　Movable Type 发布了 9.3.2、9.0.12 和 8.8.8。PowerCMS 的更新版本需核对其独立公告。
+- **设计原则**　安装配置只应表达产品支持的设置。
+- **维护建议**　按产品分别维护安装包清单和配置审批记录。
+- **验收标准**　各产品的安装包与对应公告相符，标准安装流程只应用批准的配置。
 
 ## CVE-2026-125350
 
@@ -3062,6 +3194,30 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **维护建议**　分别保存各次公告对应的版本和资源使用基线。
 - **验收标准**　常规报表计算结果符合预期，资源用量在维护预算内。
 
+## CVE-2026-107105
+
+**Trellix HX Console** · CWE-288 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-107105) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-107105.json) · [公告](https://support.trellix.com/s/article/000015975)
+
+登记更新于 2026-12-15，核对于 2026-12-25。
+
+- **原因分类**　不同入口的身份核验要求不一致。
+- **更新依据**　登记列出 HX Console 10.0.5 及更早版本。Trellix 按设备角色列出安全内容包和热修复要求，需分别核对。
+- **设计原则**　各入口应遵循一致的身份确认策略。
+- **维护建议**　把设备角色与对应的身份策略一并登记。
+- **验收标准**　例行登录流程符合组织策略，各设备的更新记录清晰可查。
+
+## CVE-2026-107101
+
+**Trellix HX Console** · CWE-290 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-107101) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-107101.json) · [公告](https://support.trellix.com/s/article/000015975)
+
+登记更新于 2026-12-15，核对于 2026-12-25。
+
+- **原因分类**　身份来源的真实性检查不足。
+- **更新依据**　登记列出 HX Console 10.0.5 及更早版本。Trellix 按设备角色列出安全内容包和热修复要求，需分别核对。
+- **设计原则**　身份信息应由可信组件确认。
+- **维护建议**　保留身份服务配置和设备维护凭证。
+- **验收标准**　日常管理登录记录能对应到已核准的身份。
+
 ## CVE-2026-105519
 
 **Microsoft IIS** · CWE-41 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-105519) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-105519.json) · [公告](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519)
@@ -3277,6 +3433,30 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **设计原则**　权限分配应遵循已批准的角色及职责范围。
 - **维护建议**　核对 Dimension 所属发行渠道的公告，保留对应的更新凭证。
 - **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-82078
+
+**PaperCut NG/MF 数据库连接器** · CWE-470 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-82078) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-82078.json) · [公告](https://www.papercut.com/kb/Main/security-bulletin-27-aug-2026-urgent-security-advisory/)
+
+登记更新于 2026-09-13，核对于 2026-12-25。
+
+- **原因分类**　动态加载组件时对可选范围的限制不足。
+- **更新依据**　PaperCut 8 月 27 日的公告列出 NG/MF 24.1.10、25.0.13 和 26.0.5 的历史修复。
+- **设计原则**　连接器加载的组件应来自受信任的清单。
+- **维护建议**　按版本留存连接器配置与组件来源清单。
+- **验收标准**　正常启动记录中的组件来源与批准清单一致。
+
+## CVE-2026-81578
+
+**PaperCut NG/MF 管理界面** · CWE-305 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-81578) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-81578.json) · [公告](https://www.papercut.com/kb/Main/security-bulletin-27-aug-2026-urgent-security-advisory/)
+
+登记更新于 2026-09-13，核对于 2026-12-25。
+
+- **原因分类**　身份核验流程未能一致地执行必要检查。
+- **更新依据**　PaperCut 8 月 27 日的公告列出 NG/MF 24.1.10、25.0.13 和 26.0.5 的历史修复。
+- **设计原则**　管理功能应统一核验用户身份。
+- **维护建议**　分别保存历史安全公告和后续维护通知。
+- **验收标准**　管理界面正常登录记录符合身份策略，维护单可追溯到适用的公告。
 
 ## CVE-2026-80326
 
@@ -3854,6 +4034,18 @@ Spring LDAP 的厂商公告已列出该编号。CVE 服务与官方列表均返�
 - **维护建议**　单独核对中央管理套件和 DSM 的更新记录。
 - **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
 
+## CVE-2026-13403
+
+**Trellix HX Console** · CWE-918 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-13403) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-13403.json) · [公告](https://support.trellix.com/s/article/000015975)
+
+登记更新于 2026-12-15，核对于 2026-12-25。
+
+- **原因分类**　服务端连接目的地的约束不足。
+- **更新依据**　登记列出 HX Console 10.0.5 及更早版本。Trellix 按设备角色列出安全内容包和热修复要求，需分别核对。
+- **设计原则**　服务连接应限于获批的业务依赖。
+- **维护建议**　按设备角色维护外部服务清单及更新记录。
+- **验收标准**　常规服务连接配置与审批清单相符，设备维护凭证完整。
+
 ## CVE-2026-13341
 
 **mcp-konnect** · CWE-20 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-13341) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-13341.json) · [公告](https://github.com/Kong/mcp-konnect/security/advisories/GHSA-7767-3m3w-2p44)
@@ -4141,6 +4333,18 @@ Spring LDAP 的厂商公告已列出该编号。CVE 服务与官方列表均返�
 - **设计原则**　跳转位置应受应用配置约束。
 - **维护建议**　维护获批的站点和跳转目标清单。
 - **验收标准**　正常页面导航指向文档列明的位置。
+
+## CVE-2024-23497
+
+**Intel 800 系列以太网控制器的 Linux 驱动** · CWE-787 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2024-23497) · [新闻正文](layer1-sources/SRC-THN-CVE-2024-23497.json) · [公告](https://www.intel.com/content/www/us/en/security-center/advisory/intel-sa-00918.html)
+
+登记更新于 2024-08-16，核对于 2026-12-25。
+
+- **原因分类**　驱动写入时的内存边界检查不足。
+- **更新依据**　Intel 公告 INTEL-SA-00918 建议为适用产品更新至 Ethernet Adapter Complete Driver Pack 28.3 或更高版本。
+- **设计原则**　写入操作应遵守已分配的内存边界。
+- **维护建议**　将网卡型号、驱动包和运行版本分别登记。
+- **验收标准**　运行驱动与适用的维护清单一致，日常网络连接正常。
 
 ## CVE-2024-8928
 

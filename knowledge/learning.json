@@ -198,6 +198,22 @@
     "regression_tests": "历史维护单与当前维护单各自对应正确的公告和版本。"
   },
   {
+    "cve_id": "CVE-2024-23497",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2024-08-16",
+    "affected_component": "Intel 800 系列以太网控制器的 Linux 驱动",
+    "cwe": [
+      "CWE-787"
+    ],
+    "advisory": "https://www.intel.com/content/www/us/en/security-center/advisory/intel-sa-00918.html",
+    "root_cause": "驱动写入时的内存边界检查不足。",
+    "fix_summary": "Intel 公告 INTEL-SA-00918 建议为适用产品更新至 Ethernet Adapter Complete Driver Pack 28.3 或更高版本。",
+    "security_principle": "写入操作应遵守已分配的内存边界。",
+    "prevention": "将网卡型号、驱动包和运行版本分别登记。",
+    "regression_tests": "运行驱动与适用的维护清单一致，日常网络连接正常。"
+  },
+  {
     "cve_id": "CVE-2024-25608",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-20",
@@ -713,6 +729,38 @@
     "security_principle": "同一资源在各处理层应有一致的名称。",
     "prevention": "用同一份规范维护站点资源映射。",
     "regression_tests": "升级后，文档中列出的正常链接仍指向预期资源。"
+  },
+  {
+    "cve_id": "CVE-2026-107101",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-12-15",
+    "affected_component": "Trellix HX Console",
+    "cwe": [
+      "CWE-290"
+    ],
+    "advisory": "https://support.trellix.com/s/article/000015975",
+    "root_cause": "身份来源的真实性检查不足。",
+    "fix_summary": "登记列出 HX Console 10.0.5 及更早版本。Trellix 按设备角色列出安全内容包和热修复要求，需分别核对。",
+    "security_principle": "身份信息应由可信组件确认。",
+    "prevention": "保留身份服务配置和设备维护凭证。",
+    "regression_tests": "日常管理登录记录能对应到已核准的身份。"
+  },
+  {
+    "cve_id": "CVE-2026-107105",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-12-15",
+    "affected_component": "Trellix HX Console",
+    "cwe": [
+      "CWE-288"
+    ],
+    "advisory": "https://support.trellix.com/s/article/000015975",
+    "root_cause": "不同入口的身份核验要求不一致。",
+    "fix_summary": "登记列出 HX Console 10.0.5 及更早版本。Trellix 按设备角色列出安全内容包和热修复要求，需分别核对。",
+    "security_principle": "各入口应遵循一致的身份确认策略。",
+    "prevention": "把设备角色与对应的身份策略一并登记。",
+    "regression_tests": "例行登录流程符合组织策略，各设备的更新记录清晰可查。"
   },
   {
     "cve_id": "CVE-2026-107509",
@@ -1346,6 +1394,22 @@
     "regression_tests": "浏览器版本记录与更新公告一致，示例 XML 文档可正常显示。"
   },
   {
+    "cve_id": "CVE-2026-125615",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-12-24",
+    "affected_component": "Movable Type 安装向导与 PowerCMS",
+    "cwe": [
+      "CWE-78"
+    ],
+    "advisory": "https://movabletype.org/news/2026/12/mt-932-released.html",
+    "root_cause": "安装配置与系统操作之间缺少隔离。",
+    "fix_summary": "Movable Type 发布了 9.3.2、9.0.12 和 8.8.8。PowerCMS 的更新版本需核对其独立公告。",
+    "security_principle": "安装配置只应表达产品支持的设置。",
+    "prevention": "按产品分别维护安装包清单和配置审批记录。",
+    "regression_tests": "各产品的安装包与对应公告相符，标准安装流程只应用批准的配置。"
+  },
+  {
     "cve_id": "CVE-2026-125812",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-24",
@@ -1490,6 +1554,22 @@
     "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
   },
   {
+    "cve_id": "CVE-2026-126983",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-12-24",
+    "affected_component": "Samba 与相关 Red Hat 发行版（新闻另述 Windows SMB）",
+    "cwe": [
+      "CWE-323"
+    ],
+    "advisory": "https://www.samba.org/samba/security/CVE-2026-126983.html",
+    "root_cause": "公开登记将问题归入 SMB 签名状态管理。",
+    "fix_summary": "Samba 公告列出 4.23.14、4.24.10 和 4.25.3。Windows 的适用更新须另查微软公告，尚未核实其修复版本。",
+    "security_principle": "不同软件实现应各自维护版本与安全策略。",
+    "prevention": "按平台分开记录厂商公告、维护分支和更新凭证。",
+    "regression_tests": "各平台的运行版本与对应厂商维护单一致，文件共享策略有独立审批记录。"
+  },
+  {
     "cve_id": "CVE-2026-127033",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -1504,6 +1584,40 @@
     "security_principle": "重要操作应保留身份及意愿确认。",
     "prevention": "按产品和订阅渠道核对公告适用范围。",
     "regression_tests": "正常操作的身份记录与审批流程一致，取消操作不会改变状态。"
+  },
+  {
+    "cve_id": "CVE-2026-127225",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Govee Home Android 应用及相关云服务",
+    "cwe": [
+      "CWE-321",
+      "CWE-798"
+    ],
+    "advisory": "https://www.vulncheck.com/advisories/govee-home-android-app-through-7.6.21-hard-coded-jwt-secret-account-takeover",
+    "root_cause": "应用中存在固定凭据。",
+    "fix_summary": "登记列出截至 7.6.21 的 Android 应用。厂商公告目录未能确认具体修复版本。",
+    "security_principle": "应用分发包与服务凭据应分开管理。",
+    "prevention": "分别保留客户端发布单和云服务配置审核记录。",
+    "regression_tests": "发行审核记录包含应用版本和凭据管理检查结果。"
+  },
+  {
+    "cve_id": "CVE-2026-127226",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-12-17",
+    "affected_component": "Govee Home 云端账户恢复服务",
+    "cwe": [
+      "CWE-307",
+      "CWE-640"
+    ],
+    "advisory": "https://www.vulncheck.com/advisories/govee-home-cloud-api-missing-rate-limiting-on-password-reset-code-verification-allows-account-takeover",
+    "root_cause": "账户恢复流程的频率限制不足。",
+    "fix_summary": "登记将 2026 年 11 月 16 日之前的云服务列入影响范围。具体部署记录未公开核实。",
+    "security_principle": "账户恢复流程应有明确的频率和审批规则。",
+    "prevention": "维护账户恢复服务的限制策略和变更记录。",
+    "regression_tests": "服务配置与批准的恢复策略一致，日常恢复流程有完整的审计记录。"
   },
   {
     "cve_id": "CVE-2026-127227",
@@ -1565,15 +1679,35 @@
   },
   {
     "cve_id": "CVE-2026-128953",
-    "learning_status": "pending",
-    "checked_on": "2026-12-22",
-    "reason": "Dell System Update 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。"
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-12-24",
+    "affected_component": "Dell System Update",
+    "cwe": [
+      "CWE-22"
+    ],
+    "advisory": "https://www.dell.com/support/kbdoc/en-us/000543474/dsa-2026-553-security-update-for-dell-system-update-dsu-vulnerabilities",
+    "root_cause": "文件路径的范围限制不足。",
+    "fix_summary": "Dell 公告 DSA-2026-553 列出 2.3.0.2 或更高版本，适用于 Dell System Update。",
+    "security_principle": "文件操作应限制在批准的目录内。",
+    "prevention": "按发行渠道记录更新工具版本和工作目录。",
+    "regression_tests": "常规维护生成的文件均保存在指定目录，运行版本与维护单一致。"
   },
   {
     "cve_id": "CVE-2026-128955",
-    "learning_status": "pending",
-    "checked_on": "2026-12-22",
-    "reason": "Dell System Update 的厂商公告已列出该编号。CVE 服务与官方列表均返回 404，待登记公开后再核对组件范围和原因分类。"
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-12-24",
+    "affected_component": "Dell System Update",
+    "cwe": [
+      "CWE-121"
+    ],
+    "advisory": "https://www.dell.com/support/kbdoc/en-us/000543474/dsa-2026-553-security-update-for-dell-system-update-dsu-vulnerabilities",
+    "root_cause": "栈缓冲区的边界处理不足。",
+    "fix_summary": "Dell 公告 DSA-2026-553 列出 2.3.0.2 或更高版本，适用于 Dell System Update。",
+    "security_principle": "写入长度应受可用空间限制。",
+    "prevention": "核对维护工具及其分发包的版本。",
+    "regression_tests": "标准维护作业正常完成，工具和分发包的版本均有更新记录。"
   },
   {
     "cve_id": "CVE-2026-128988",
@@ -2259,6 +2393,22 @@
     "regression_tests": "标准样例的来源和审批记录在导入后仍可追溯。"
   },
   {
+    "cve_id": "CVE-2026-13403",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-12-15",
+    "affected_component": "Trellix HX Console",
+    "cwe": [
+      "CWE-918"
+    ],
+    "advisory": "https://support.trellix.com/s/article/000015975",
+    "root_cause": "服务端连接目的地的约束不足。",
+    "fix_summary": "登记列出 HX Console 10.0.5 及更早版本。Trellix 按设备角色列出安全内容包和热修复要求，需分别核对。",
+    "security_principle": "服务连接应限于获批的业务依赖。",
+    "prevention": "按设备角色维护外部服务清单及更新记录。",
+    "regression_tests": "常规服务连接配置与审批清单相符，设备维护凭证完整。"
+  },
+  {
     "cve_id": "CVE-2026-135412",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -2796,6 +2946,22 @@
     "regression_tests": "例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。"
   },
   {
+    "cve_id": "CVE-2026-139968",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-12-23",
+    "affected_component": "Movable Type 列表框架",
+    "cwe": [
+      "CWE-94"
+    ],
+    "advisory": "https://movabletype.org/news/2026/12/mt-933-released.html",
+    "root_cause": "列表框架未充分隔离内容与程序逻辑。",
+    "fix_summary": "Movable Type 官方发布说明列出 9.3.3、9.0.13 和 8.8.9 的修复。",
+    "security_principle": "展示内容与处理逻辑应分离。",
+    "prevention": "对列表模板和内容处理规则分别进行变更审核。",
+    "regression_tests": "正常列表内容按已审批的模板展示，模板版本与维护记录相符。"
+  },
+  {
     "cve_id": "CVE-2026-139995",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -3322,6 +3488,22 @@
     "regression_tests": "示例工作流使用的资源与审批清单一致。"
   },
   {
+    "cve_id": "CVE-2026-144980",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-12-24",
+    "affected_component": "Movable Type Data API",
+    "cwe": [
+      "CWE-203"
+    ],
+    "advisory": "https://movabletype.org/news/2026/12/mt-933-released.html",
+    "root_cause": "Data API 对不同数据状态的展示存在差异。",
+    "fix_summary": "Movable Type 官方发布说明列出 9.3.3、9.0.13 和 8.8.9 的修复。尚未据此确认 PowerCMS 的修复版本。",
+    "security_principle": "响应内容应遵守用户的数据可见范围。",
+    "prevention": "为各角色维护可见字段清单。",
+    "regression_tests": "常规数据展示符合各角色批准的字段范围，版本记录与发布说明一致。"
+  },
+  {
     "cve_id": "CVE-2026-145443",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-23",
@@ -3807,6 +3989,22 @@
     "security_principle": "管理权限应由独立审批记录决定。",
     "prevention": "复核管理角色的分配与变更流程。",
     "regression_tests": "管理角色清单与审批记录一致。"
+  },
+  {
+    "cve_id": "CVE-2026-150519",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-12-23",
+    "affected_component": "Movable Type Data API 密码重置邮件",
+    "cwe": [
+      "CWE-116"
+    ],
+    "advisory": "https://movabletype.org/news/2026/12/mt-933-released.html",
+    "root_cause": "生成邮件时未充分按输出格式编码数据。",
+    "fix_summary": "Movable Type 官方发布说明列出 9.3.3、9.0.13 和 8.8.9 的修复。",
+    "security_principle": "邮件模板应按内容所在位置编码动态文本。",
+    "prevention": "为邮件模板维护格式规范与发布审核记录。",
+    "regression_tests": "标准通知邮件的文字和版式与批准的模板一致，模板更新有记录。"
   },
   {
     "cve_id": "CVE-2026-150536",
@@ -4551,6 +4749,22 @@
     "regression_tests": "重启后浏览器版本符合维护计划，常用示例页面的显示与导航正常。"
   },
   {
+    "cve_id": "CVE-2026-154040",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-12-23",
+    "affected_component": "Movable Type 内容字段列表",
+    "cwe": [
+      "CWE-89"
+    ],
+    "advisory": "https://movabletype.org/news/2026/12/mt-933-released.html",
+    "root_cause": "字段列表的查询结构与数据未充分分离。",
+    "fix_summary": "Movable Type 官方发布说明列出 9.3.3、9.0.13 和 8.8.9 的修复。",
+    "security_principle": "内容字段值应作为查询参数处理。",
+    "prevention": "在维护评审中检查数据访问层的参数绑定。",
+    "regression_tests": "字段列表的日常筛选结果与预期一致，查询评审有记录。"
+  },
+  {
     "cve_id": "CVE-2026-154269",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-22",
@@ -4827,6 +5041,38 @@
     "security_principle": "认证所用随机值应不可预测。",
     "prevention": "区分托管和自行维护的产品，分别记录服务端与代理更新。",
     "regression_tests": "管理器和代理版本有维护凭证，日常备份任务完成并留有记录。"
+  },
+  {
+    "cve_id": "CVE-2026-156441",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-12-24",
+    "affected_component": "Quantum CatDV Server",
+    "cwe": [
+      "CWE-306"
+    ],
+    "advisory": "https://www.quantum.com/en/service-support/security-bulletins/december-2026-zero-day-catdv-vulnerability",
+    "root_cause": "创建账户时缺少必要的身份核验。",
+    "fix_summary": "Quantum 公告确认 CatDV Server 10.8.1 包含修复。",
+    "security_principle": "账户创建应由已核准的管理员执行。",
+    "prevention": "定期复核开户审批流程和管理角色。",
+    "regression_tests": "例行开户记录均有经办人、审批记录和对应的维护版本。"
+  },
+  {
+    "cve_id": "CVE-2026-156442",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-12-24",
+    "affected_component": "Quantum CatDV Server",
+    "cwe": [
+      "CWE-89"
+    ],
+    "advisory": "https://www.quantum.com/en/service-support/security-bulletins/december-2026-zero-day-catdv-vulnerability",
+    "root_cause": "数据库指令与业务数据之间缺少明确的边界。",
+    "fix_summary": "Quantum 公告确认 CatDV Server 10.8.1 包含修复。",
+    "security_principle": "查询结构应与业务数据分离。",
+    "prevention": "在代码评审中核对参数化查询的使用情况。",
+    "regression_tests": "版本记录与厂商修复公告对应，常规资料检索结果完整。"
   },
   {
     "cve_id": "CVE-2026-157425",
@@ -5582,6 +5828,38 @@
     "security_principle": "更新对象时应保留已批准的访问范围。",
     "prevention": "将字段权限纳入变更评审。",
     "regression_tests": "常规更新前后字段的访问范围符合审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-81578",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-09-13",
+    "affected_component": "PaperCut NG/MF 管理界面",
+    "cwe": [
+      "CWE-305"
+    ],
+    "advisory": "https://www.papercut.com/kb/Main/security-bulletin-27-aug-2026-urgent-security-advisory/",
+    "root_cause": "身份核验流程未能一致地执行必要检查。",
+    "fix_summary": "PaperCut 8 月 27 日的公告列出 NG/MF 24.1.10、25.0.13 和 26.0.5 的历史修复。",
+    "security_principle": "管理功能应统一核验用户身份。",
+    "prevention": "分别保存历史安全公告和后续维护通知。",
+    "regression_tests": "管理界面正常登录记录符合身份策略，维护单可追溯到适用的公告。"
+  },
+  {
+    "cve_id": "CVE-2026-82078",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-25",
+    "registry_updated": "2026-09-13",
+    "affected_component": "PaperCut NG/MF 数据库连接器",
+    "cwe": [
+      "CWE-470"
+    ],
+    "advisory": "https://www.papercut.com/kb/Main/security-bulletin-27-aug-2026-urgent-security-advisory/",
+    "root_cause": "动态加载组件时对可选范围的限制不足。",
+    "fix_summary": "PaperCut 8 月 27 日的公告列出 NG/MF 24.1.10、25.0.13 和 26.0.5 的历史修复。",
+    "security_principle": "连接器加载的组件应来自受信任的清单。",
+    "prevention": "按版本留存连接器配置与组件来源清单。",
+    "regression_tests": "正常启动记录中的组件来源与批准清单一致。"
   },
   {
     "cve_id": "CVE-2026-84322",
