@@ -2,11 +2,23 @@
 
 [返回统一索引](INDEX.md) · [阅读和维护规则](README.md#learning)
 
-共 **388** 个编号，**375** 个已核对公开登记，**13** 个待核对。
+共 **403** 个编号，**390** 个已核对公开登记，**13** 个待核对。
 
 每张卡先列出登记信息，再给出维护建议。组件名是简写，适用范围和更新要求以对应公告为准。登记分类不能证明具体代码根因，回归标准也不代表已经执行过测试。
 
 阅读后请用自己的话说明一条有出处的事实、一条维护建议和一个仍需核实的问题。新闻中的历史背景与当前公告分开处理。
+
+## CVE-2026-159651
+
+**Debian 与 Ubuntu 的 anacron 软件包** · CWE-506 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-159651) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-159651.json) · [公告](https://ubuntu.com/security/CVE-2026-159651)
+
+登记更新于 2026-12-25，核对于 2026-12-26。
+
+- **原因分类**　公开登记将问题归类为软件包内含恶意代码。
+- **更新依据**　Ubuntu 公告列出 Debian 修复版本 2.3-53.1 和 Ubuntu 26.10 修复版本 2.3-50ubuntu1.1。
+- **设计原则**　系统软件包应有可追溯的来源和完整性记录。
+- **维护建议**　按发行版分别保留软件源、包版本和更新凭证。
+- **验收标准**　已安装软件包与对应发行版的更新记录一致，例行调度任务按计划完成。
 
 ## CVE-2026-157519
 
@@ -229,6 +241,30 @@ Acronis 公告 SEC-12800 明列此编号，报道内的链接与编号不一致�
 - **设计原则**　界面配置值应只作为数据处理。
 - **维护建议**　按发行分支核对平台与附件组件的版本，保留更新记录。
 - **验收标准**　维护记录中的组件版本符合对应分支的公告，示例页面可正常选择和显示附件。
+
+## CVE-2026-154343
+
+**wolfSSL 连接状态管理** · CWE-457 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-154343) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-154343.json) · [公告](https://www.wolfssl.com/docs/security-vulnerabilities/)
+
+登记更新于 2026-12-20，核对于 2026-12-26。
+
+- **原因分类**　连接状态的初始化不完整。
+- **更新依据**　wolfSSL 公告将该编号列入 5.9.6 的修复清单。
+- **设计原则**　每次使用组件时都应明确初始化所需状态。
+- **维护建议**　维护组件清单和状态管理的发布评审记录。
+- **验收标准**　版本与构建记录一致，例行连接状态符合产品规范。
+
+## CVE-2026-154342
+
+**wolfSSL 客户端身份核验** · CWE-287 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-154342) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-154342.json) · [公告](https://www.wolfssl.com/docs/security-vulnerabilities/)
+
+登记更新于 2026-12-20，核对于 2026-12-26。
+
+- **原因分类**　身份核验流程存在遗漏。
+- **更新依据**　wolfSSL 公告把此项修复列在 5.9.6。
+- **设计原则**　各连接阶段应采用一致的身份策略。
+- **维护建议**　将组件版本及身份策略的审批记录一并归档。
+- **验收标准**　运行组件版本有维护依据，常规连接的身份记录符合组织策略。
 
 ## CVE-2026-154272
 
@@ -3218,6 +3254,18 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **维护建议**　保留身份服务配置和设备维护凭证。
 - **验收标准**　日常管理登录记录能对应到已核准的身份。
 
+## CVE-2026-106125
+
+**Sneeit Framework** · CWE-94 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-106125) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-106125.json) · [公告](https://cveawg.mitre.org/api/cve/CVE-2026-106125)
+
+登记更新于 2026-11-30，核对于 2026-12-26。
+
+- **原因分类**　动态内容与代码处理之间缺少明确隔离。
+- **更新依据**　Wordfence 的公开登记列出截至 8.7 的影响范围。尚未核实厂商修复公告。
+- **设计原则**　业务内容应与程序逻辑分开处理。
+- **维护建议**　保留组件版本及来源，等待维护方明确的修复说明。
+- **验收标准**　维护清单中的版本可追溯到发布方，缺少修复依据时保持待确认状态。
+
 ## CVE-2026-105519
 
 **Microsoft IIS** · CWE-41 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-105519) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-105519.json) · [公告](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519)
@@ -3314,6 +3362,18 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **维护建议**　核对 Fireware OS 所属发行渠道的公告，保留对应的更新凭证。
 - **验收标准**　例行回归中，标准样本的读取、处理与释放均正常完成，结果与基线一致。
 
+## CVE-2026-93304
+
+**wolfSSL TLS 1.2 客户端** · CWE-696 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-93304) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-93304.json) · [公告](https://www.wolfssl.com/docs/security-vulnerabilities/)
+
+登记更新于 2026-12-25，核对于 2026-12-26。
+
+- **原因分类**　客户端处理步骤的顺序约束不足。
+- **更新依据**　wolfSSL 公告列出 5.9.4 为此项修复版本。
+- **设计原则**　组件的状态变更应遵循规定的处理顺序。
+- **维护建议**　按客户端组件版本保留发布记录和兼容性说明。
+- **验收标准**　实际组件与发布清单一致，正常连接的状态记录符合流程规范。
+
 ## CVE-2026-93027
 
 **Veeam Backup & Replication** · CWE-862 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-93027) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-93027.json) · [公告](https://www.veeam.com/kb4948)
@@ -3361,6 +3421,18 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **设计原则**　权限分配应遵循已批准的角色及职责范围。
 - **维护建议**　核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。
 - **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-87902
+
+**WordPress 核心页面模板** · CWE-98 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-87902) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-87902.json) · [公告](https://github.com/WordPress/wordpress-develop/security/advisories/GHSA-7hp8-65ch-5whp)
+
+登记更新于 2026-09-26，核对于 2026-12-26。
+
+- **原因分类**　模板文件的选择范围未受到充分限制。
+- **更新依据**　WordPress 核心安全公告列出 7.1.2 为修复版本。维护旧分支需另核对回补记录。
+- **设计原则**　模板只能从获准的资源范围选取。
+- **维护建议**　核对核心维护分支及主题模板清单。
+- **验收标准**　常规页面使用预期主题模板，核心版本有对应更新记录。
 
 ## CVE-2026-87887
 
@@ -3446,6 +3518,18 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **维护建议**　按版本留存连接器配置与组件来源清单。
 - **验收标准**　正常启动记录中的组件来源与批准清单一致。
 
+## CVE-2026-81780
+
+**Hash Form** · CWE-434 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-81780) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-81780.json) · [公告](https://patchstack.com/database/wordpress/plugin/hash-form/vulnerability/wordpress-hash-form-plugin-1-4-2-arbitrary-file-upload-vulnerability?_s_id=cve)
+
+登记更新于 2026-09-01，核对于 2026-12-26。
+
+- **原因分类**　附件类型限制未在所有配置下生效。
+- **更新依据**　Patchstack 将 1.4.3 列为修复版本，插件变更日志说明了空许可清单的处理规则。
+- **设计原则**　没有获准类型时应默认停止接收附件。
+- **维护建议**　复核每份表单的文件类型清单及配置审批。
+- **验收标准**　配置记录明确列出许可类型，空清单对应停用附件的策略。
+
 ## CVE-2026-81578
 
 **PaperCut NG/MF 管理界面** · CWE-305 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-81578) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-81578.json) · [公告](https://www.papercut.com/kb/Main/security-bulletin-27-aug-2026-urgent-security-advisory/)
@@ -3493,6 +3577,18 @@ CERT/CC 公告 VU#691395 和周报列出了该编号。CVE 服务和官方列表
 - **设计原则**　写入长度不得超出已分配容量。
 - **维护建议**　按芯片型号和设备型号分别核对固件公告。
 - **验收标准**　固件清单包含适用补丁的厂商依据，常规无线连接正常。
+
+## CVE-2026-75604
+
+**Next.js** · CWE-22 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-75604) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-75604.json) · [公告](https://github.com/vercel/next.js/security/advisories/GHSA-p293-qw3h-jr36)
+
+登记更新于 2026-09-04，核对于 2026-12-26。
+
+- **原因分类**　文件路径的范围限制不足。
+- **更新依据**　Next.js 项目公告列出 15.5.24 和 16.3.3 两个修复版本。
+- **设计原则**　文件操作应限定在批准的目录内。
+- **维护建议**　按发行分支维护依赖清单和目录配置。
+- **验收标准**　运行版本与依赖清单一致，常规文件处理使用指定目录。
 
 ## CVE-2026-65352
 
@@ -3818,6 +3914,18 @@ Spring LDAP 的厂商公告已列出该编号。CVE 服务与官方列表均返�
 - **维护建议**　记录组织的退出与有效期策略。
 - **验收标准**　合成时钟测试显示各状态转换与策略时间表一致。
 
+## CVE-2026-32475
+
+**Elementor Pro** · CWE-434 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-32475) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-32475.json) · [公告](https://patchstack.com/database/wordpress/plugin/elementor-pro/vulnerability/wordpress-elementor-pro-plugin-4-2-1-arbitrary-file-upload-vulnerability?_s_id=cve)
+
+登记更新于 2026-08-20，核对于 2026-12-26。
+
+- **原因分类**　文件上传的类型约束不足。
+- **更新依据**　Patchstack 公告给出 4.2.2 或更高版本。厂商变更日志未明确关联此编号。
+- **设计原则**　文件接收规则应与组件的实际用途一致。
+- **维护建议**　在发布记录中区分 Elementor Pro 与附加插件。
+- **验收标准**　主组件及扩展各有对应的更新凭证，常规文件处理符合批准的配置。
+
 ## CVE-2026-27826
 
 **MCP Atlassian** · CWE-918 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-27826) · [公告](https://github.com/sooperset/mcp-atlassian/security/advisories/GHSA-7r34-79r5-rcc9)
@@ -4010,6 +4118,18 @@ Spring LDAP 的厂商公告已列出该编号。CVE 服务与官方列表均返�
 - **维护建议**　核对 GoAnywhere MFT 所属发行渠道的公告，保留对应的更新凭证。
 - **验收标准**　标准样例中的引号、标点和多语言文本均按预期保留。
 
+## CVE-2026-18351
+
+**Drag and Drop File Upload for Elementor Forms** · CWE-434 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-18351) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-18351.json) · [公告](https://www.wordfence.com/threat-intel/vulnerabilities/id/03e853be-510f-4957-a227-17ca9f825b12?source=cve)
+
+登记更新于 2026-09-10，核对于 2026-12-26。
+
+- **原因分类**　上传文件的类型限制不足。
+- **更新依据**　Wordfence 建议更新至 1.6.1 或更高的已修补版本。插件目录的变更日志未单列该版本。
+- **设计原则**　表单应明确各附件字段允许的文件类型。
+- **维护建议**　分别维护拖放扩展和表单组件的更新凭证。
+- **验收标准**　各表单的附件字段配置与审批记录一致，正常附件保存成功。
+
 ## CVE-2026-16549
 
 **Synology Central Management System** · CWE-862 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-16549) · [新闻背景](layer1-sources/SRC-THN-CVE-2026-16549.json) · [公告](https://www.synology.com/en-global/security/advisory/Synology_SA_26_24)
@@ -4021,6 +4141,18 @@ Spring LDAP 的厂商公告已列出该编号。CVE 服务与官方列表均返�
 - **设计原则**　权限分配应遵循已批准的角色及职责范围。
 - **维护建议**　单独核对中央管理套件和 DSM 的更新记录。
 - **验收标准**　升级前后的示例角色与授权清单一致，权限变化均有审批记录。
+
+## CVE-2026-15748
+
+**Forminator Forms** · CWE-434 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-15748) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-15748.json) · [公告](https://www.wordfence.com/threat-intel/vulnerabilities/id/263ac05d-f1ca-46e3-a43e-3b45eb8066d4?source=cve)
+
+登记更新于 2026-08-18，核对于 2026-12-26。
+
+- **原因分类**　表单附件的类型校验不足。
+- **更新依据**　Wordfence 建议更新到 1.56.2 或更高的已修补版本。
+- **设计原则**　表单附件应受统一的接收和存储策略约束。
+- **维护建议**　核对插件维护记录及表单附件策略。
+- **验收标准**　日常附件记录与批准的类型和保存位置一致。
 
 ## CVE-2026-13660
 
@@ -4057,6 +4189,18 @@ Spring LDAP 的厂商公告已列出该编号。CVE 服务与官方列表均返�
 - **设计原则**　数据类型和格式应由清楚的接口契约定义。
 - **维护建议**　核对 mcp-konnect 所属发行渠道的公告，保留对应的更新凭证。
 - **验收标准**　标准数据样例经过转换后，字段类型与约定一致。
+
+## CVE-2026-13001
+
+**Podlove Podcast Publisher** · CWE-20 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-13001) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-13001.json) · [公告](https://www.wordfence.com/threat-intel/vulnerabilities/id/f81a3429-f378-4295-adbe-ad6f1df59701?source=cve)
+
+登记更新于 2026-07-14，核对于 2026-12-26。
+
+- **原因分类**　图片缓存处理中的输入校验不足。
+- **更新依据**　插件发布日志确认 4.5.2 修复此项。
+- **设计原则**　图片资料应符合明确的格式要求。
+- **维护建议**　维护插件版本和媒体缓存配置，按编号核对发布记录。
+- **验收标准**　正常节目封面可以显示，缓存目录和文件格式与配置一致。
 
 ## CVE-2026-11800
 
@@ -4105,6 +4249,30 @@ Spring LDAP 的厂商公告已列出该编号。CVE 服务与官方列表均返�
 - **设计原则**　权限分配应符合角色的最小职责。
 - **维护建议**　按发行版保存角色与权限的审批基线。
 - **验收标准**　更新前后对照权限清单，确认每项调整都有变更记录。
+
+## CVE-2026-5718
+
+**Drag and Drop Multiple File Upload for Contact Form 7** · CWE-434 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-5718) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-5718.json) · [公告](https://www.wordfence.com/threat-intel/vulnerabilities/id/38f95d40-a6d4-429c-9872-9d2531e942eb?source=cve)
+
+登记更新于 2026-05-27，核对于 2026-12-26。
+
+- **原因分类**　上传文件的类型检查不足。
+- **更新依据**　Wordfence 列出 1.3.9.8 为修复版本，扩展的同版日志记录了上传安全修复。
+- **设计原则**　各附件入口应使用统一的类型规则。
+- **维护建议**　将扩展版本及允许的附件类型一并留档。
+- **验收标准**　常规多附件表单的保存结果与批准的文件类型和数量规则一致。
+
+## CVE-2026-0740
+
+**Ninja Forms – File Uploads** · CWE-434 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2026-0740) · [新闻正文](layer1-sources/SRC-THN-CVE-2026-0740.json) · [公告](https://www.wordfence.com/threat-intel/vulnerabilities/id/0b606ded-ab50-486a-9337-97ee9f452f12?source=cve)
+
+登记更新于 2026-04-08，核对于 2026-12-26。
+
+- **原因分类**　上传的文件类型限制不足。
+- **更新依据**　Wordfence 建议更新至 3.3.27 或更高的已修补版本。
+- **设计原则**　仅接收业务明确允许的文件类型。
+- **维护建议**　分别记录表单主插件和文件上传扩展的版本。
+- **验收标准**　扩展更新凭证与实际版本一致，常规附件类型符合表单配置。
 
 ## CVE-2026-0342
 
@@ -4537,6 +4705,18 @@ Spring LDAP 的厂商公告已列出该编号。CVE 服务与官方列表均返�
 - **设计原则**　各入口应遵循一致的身份确认要求。
 - **维护建议**　按发行分支核对维护公告和身份配置。
 - **验收标准**　例行登录流程和角色映射符合现行策略。
+
+## CVE-2021-21311
+
+**Adminer** · CWE-918 · [公开登记](https://www.cve.org/CVERecord?id=CVE-2021-21311) · [新闻背景](layer1-sources/SRC-THN-CVE-2021-21311.json) · [公告](https://github.com/vrana/adminer/security/advisories/GHSA-x5r2-hj5c-8jx6)
+
+登记更新于 2025-10-21，核对于 2026-12-26。
+
+- **原因分类**　服务连接的目的地限制不足。
+- **更新依据**　Adminer 项目公告将 4.7.9 列为本项历史修复版本。
+- **设计原则**　服务连接应限于经批准的依赖。
+- **维护建议**　将历史版本记录与本次发布的更新要求分开维护。
+- **验收标准**　连接配置符合依赖清单，各次更新分别有对应的公告凭证。
 
 ## CVE-2014-1266
 

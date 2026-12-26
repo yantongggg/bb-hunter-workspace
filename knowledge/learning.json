@@ -56,6 +56,22 @@
     "regression_tests": "维护档案中的组件、系统版本和公告相互对应，历史修复与当前维护各有凭证。"
   },
   {
+    "cve_id": "CVE-2021-21311",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-26",
+    "registry_updated": "2025-10-21",
+    "affected_component": "Adminer",
+    "cwe": [
+      "CWE-918"
+    ],
+    "advisory": "https://github.com/vrana/adminer/security/advisories/GHSA-x5r2-hj5c-8jx6",
+    "root_cause": "服务连接的目的地限制不足。",
+    "fix_summary": "Adminer 项目公告将 4.7.9 列为本项历史修复版本。",
+    "security_principle": "服务连接应限于经批准的依赖。",
+    "prevention": "将历史版本记录与本次发布的更新要求分开维护。",
+    "regression_tests": "连接配置符合依赖清单，各次更新分别有对应的公告凭证。"
+  },
+  {
     "cve_id": "CVE-2022-0342",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-20",
@@ -633,6 +649,22 @@
     "regression_tests": "正常更新包的来源、签名或摘要与发布方记录相符。"
   },
   {
+    "cve_id": "CVE-2026-0740",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-26",
+    "registry_updated": "2026-04-08",
+    "affected_component": "Ninja Forms – File Uploads",
+    "cwe": [
+      "CWE-434"
+    ],
+    "advisory": "https://www.wordfence.com/threat-intel/vulnerabilities/id/0b606ded-ab50-486a-9337-97ee9f452f12?source=cve",
+    "root_cause": "上传的文件类型限制不足。",
+    "fix_summary": "Wordfence 建议更新至 3.3.27 或更高的已修补版本。",
+    "security_principle": "仅接收业务明确允许的文件类型。",
+    "prevention": "分别记录表单主插件和文件上传扩展的版本。",
+    "regression_tests": "扩展更新凭证与实际版本一致，常规附件类型符合表单配置。"
+  },
+  {
     "cve_id": "CVE-2026-100290",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -729,6 +761,22 @@
     "security_principle": "同一资源在各处理层应有一致的名称。",
     "prevention": "用同一份规范维护站点资源映射。",
     "regression_tests": "升级后，文档中列出的正常链接仍指向预期资源。"
+  },
+  {
+    "cve_id": "CVE-2026-106125",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-26",
+    "registry_updated": "2026-11-30",
+    "affected_component": "Sneeit Framework",
+    "cwe": [
+      "CWE-94"
+    ],
+    "advisory": "https://cveawg.mitre.org/api/cve/CVE-2026-106125",
+    "root_cause": "动态内容与代码处理之间缺少明确隔离。",
+    "fix_summary": "Wordfence 的公开登记列出截至 8.7 的影响范围。尚未核实厂商修复公告。",
+    "security_principle": "业务内容应与程序逻辑分开处理。",
+    "prevention": "保留组件版本及来源，等待维护方明确的修复说明。",
+    "regression_tests": "维护清单中的版本可追溯到发布方，缺少修复依据时保持待确认状态。"
   },
   {
     "cve_id": "CVE-2026-107101",
@@ -1845,6 +1893,22 @@
     "security_principle": "展示文本应和页面结构分开处理。",
     "prevention": "核对模板与默认输出编码配置。",
     "regression_tests": "标准页面按预期显示多语言文本和标点。"
+  },
+  {
+    "cve_id": "CVE-2026-13001",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-26",
+    "registry_updated": "2026-07-14",
+    "affected_component": "Podlove Podcast Publisher",
+    "cwe": [
+      "CWE-20"
+    ],
+    "advisory": "https://www.wordfence.com/threat-intel/vulnerabilities/id/f81a3429-f378-4295-adbe-ad6f1df59701?source=cve",
+    "root_cause": "图片缓存处理中的输入校验不足。",
+    "fix_summary": "插件发布日志确认 4.5.2 修复此项。",
+    "security_principle": "图片资料应符合明确的格式要求。",
+    "prevention": "维护插件版本和媒体缓存配置，按编号核对发布记录。",
+    "regression_tests": "正常节目封面可以显示，缓存目录和文件格式与配置一致。"
   },
   {
     "cve_id": "CVE-2026-130388",
@@ -4813,6 +4877,38 @@
     "regression_tests": "两项更新均有凭证，资源可见性与站点权限配置一致。"
   },
   {
+    "cve_id": "CVE-2026-154342",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-26",
+    "registry_updated": "2026-12-20",
+    "affected_component": "wolfSSL 客户端身份核验",
+    "cwe": [
+      "CWE-287"
+    ],
+    "advisory": "https://www.wolfssl.com/docs/security-vulnerabilities/",
+    "root_cause": "身份核验流程存在遗漏。",
+    "fix_summary": "wolfSSL 公告把此项修复列在 5.9.6。",
+    "security_principle": "各连接阶段应采用一致的身份策略。",
+    "prevention": "将组件版本及身份策略的审批记录一并归档。",
+    "regression_tests": "运行组件版本有维护依据，常规连接的身份记录符合组织策略。"
+  },
+  {
+    "cve_id": "CVE-2026-154343",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-26",
+    "registry_updated": "2026-12-20",
+    "affected_component": "wolfSSL 连接状态管理",
+    "cwe": [
+      "CWE-457"
+    ],
+    "advisory": "https://www.wolfssl.com/docs/security-vulnerabilities/",
+    "root_cause": "连接状态的初始化不完整。",
+    "fix_summary": "wolfSSL 公告将该编号列入 5.9.6 的修复清单。",
+    "security_principle": "每次使用组件时都应明确初始化所需状态。",
+    "prevention": "维护组件清单和状态管理的发布评审记录。",
+    "regression_tests": "版本与构建记录一致，例行连接状态符合产品规范。"
+  },
+  {
     "cve_id": "CVE-2026-154961",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-21",
@@ -5089,6 +5185,22 @@
     "regression_tests": "常规存储服务的启动、连接与退出记录符合运维基线。"
   },
   {
+    "cve_id": "CVE-2026-15748",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-26",
+    "registry_updated": "2026-08-18",
+    "affected_component": "Forminator Forms",
+    "cwe": [
+      "CWE-434"
+    ],
+    "advisory": "https://www.wordfence.com/threat-intel/vulnerabilities/id/263ac05d-f1ca-46e3-a43e-3b45eb8066d4?source=cve",
+    "root_cause": "表单附件的类型校验不足。",
+    "fix_summary": "Wordfence 建议更新到 1.56.2 或更高的已修补版本。",
+    "security_principle": "表单附件应受统一的接收和存储策略约束。",
+    "prevention": "核对插件维护记录及表单附件策略。",
+    "regression_tests": "日常附件记录与批准的类型和保存位置一致。"
+  },
+  {
     "cve_id": "CVE-2026-157519",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-24",
@@ -5101,6 +5213,22 @@
     "security_principle": "性能指标的采集范围应符合批准的数据策略。",
     "prevention": "按角色记录性能数据的采集范围和内核版本。",
     "regression_tests": "例行性能报表只包含获准采集的字段，版本与维护记录一致。"
+  },
+  {
+    "cve_id": "CVE-2026-159651",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-26",
+    "registry_updated": "2026-12-25",
+    "affected_component": "Debian 与 Ubuntu 的 anacron 软件包",
+    "cwe": [
+      "CWE-506"
+    ],
+    "advisory": "https://ubuntu.com/security/CVE-2026-159651",
+    "root_cause": "公开登记将问题归类为软件包内含恶意代码。",
+    "fix_summary": "Ubuntu 公告列出 Debian 修复版本 2.3-53.1 和 Ubuntu 26.10 修复版本 2.3-50ubuntu1.1。",
+    "security_principle": "系统软件包应有可追溯的来源和完整性记录。",
+    "prevention": "按发行版分别保留软件源、包版本和更新凭证。",
+    "regression_tests": "已安装软件包与对应发行版的更新记录一致，例行调度任务按计划完成。"
   },
   {
     "cve_id": "CVE-2026-16549",
@@ -5117,6 +5245,22 @@
     "security_principle": "权限分配应遵循已批准的角色及职责范围。",
     "prevention": "单独核对中央管理套件和 DSM 的更新记录。",
     "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-18351",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-26",
+    "registry_updated": "2026-09-10",
+    "affected_component": "Drag and Drop File Upload for Elementor Forms",
+    "cwe": [
+      "CWE-434"
+    ],
+    "advisory": "https://www.wordfence.com/threat-intel/vulnerabilities/id/03e853be-510f-4957-a227-17ca9f825b12?source=cve",
+    "root_cause": "上传文件的类型限制不足。",
+    "fix_summary": "Wordfence 建议更新至 1.6.1 或更高的已修补版本。插件目录的变更日志未单列该版本。",
+    "security_principle": "表单应明确各附件字段允许的文件类型。",
+    "prevention": "分别维护拖放扩展和表单组件的更新凭证。",
+    "regression_tests": "各表单的附件字段配置与审批记录一致，正常附件保存成功。"
   },
   {
     "cve_id": "CVE-2026-18543",
@@ -5377,6 +5521,22 @@
     "regression_tests": "离线配置检查确认每项连接都有批准记录。"
   },
   {
+    "cve_id": "CVE-2026-32475",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-26",
+    "registry_updated": "2026-08-20",
+    "affected_component": "Elementor Pro",
+    "cwe": [
+      "CWE-434"
+    ],
+    "advisory": "https://patchstack.com/database/wordpress/plugin/elementor-pro/vulnerability/wordpress-elementor-pro-plugin-4-2-1-arbitrary-file-upload-vulnerability?_s_id=cve",
+    "root_cause": "文件上传的类型约束不足。",
+    "fix_summary": "Patchstack 公告给出 4.2.2 或更高版本。厂商变更日志未明确关联此编号。",
+    "security_principle": "文件接收规则应与组件的实际用途一致。",
+    "prevention": "在发布记录中区分 Elementor Pro 与附加插件。",
+    "regression_tests": "主组件及扩展各有对应的更新凭证，常规文件处理符合批准的配置。"
+  },
+  {
     "cve_id": "CVE-2026-35594",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-15",
@@ -5616,6 +5776,22 @@
     "regression_tests": "运行固件与组件清单一致，日常 IPv6 地址分配和续期记录正常。"
   },
   {
+    "cve_id": "CVE-2026-5718",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-26",
+    "registry_updated": "2026-05-27",
+    "affected_component": "Drag and Drop Multiple File Upload for Contact Form 7",
+    "cwe": [
+      "CWE-434"
+    ],
+    "advisory": "https://www.wordfence.com/threat-intel/vulnerabilities/id/38f95d40-a6d4-429c-9872-9d2531e942eb?source=cve",
+    "root_cause": "上传文件的类型检查不足。",
+    "fix_summary": "Wordfence 列出 1.3.9.8 为修复版本，扩展的同版日志记录了上传安全修复。",
+    "security_principle": "各附件入口应使用统一的类型规则。",
+    "prevention": "将扩展版本及允许的附件类型一并留档。",
+    "regression_tests": "常规多附件表单的保存结果与批准的文件类型和数量规则一致。"
+  },
+  {
     "cve_id": "CVE-2026-57591",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -5782,6 +5958,22 @@
     "regression_tests": "合成配置的隐私设置及正常功能在升级后符合批准基线。"
   },
   {
+    "cve_id": "CVE-2026-75604",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-26",
+    "registry_updated": "2026-09-04",
+    "affected_component": "Next.js",
+    "cwe": [
+      "CWE-22"
+    ],
+    "advisory": "https://github.com/vercel/next.js/security/advisories/GHSA-p293-qw3h-jr36",
+    "root_cause": "文件路径的范围限制不足。",
+    "fix_summary": "Next.js 项目公告列出 15.5.24 和 16.3.3 两个修复版本。",
+    "security_principle": "文件操作应限定在批准的目录内。",
+    "prevention": "按发行分支维护依赖清单和目录配置。",
+    "regression_tests": "运行版本与依赖清单一致，常规文件处理使用指定目录。"
+  },
+  {
     "cve_id": "CVE-2026-79062",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-22",
@@ -5844,6 +6036,22 @@
     "security_principle": "管理功能应统一核验用户身份。",
     "prevention": "分别保存历史安全公告和后续维护通知。",
     "regression_tests": "管理界面正常登录记录符合身份策略，维护单可追溯到适用的公告。"
+  },
+  {
+    "cve_id": "CVE-2026-81780",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-26",
+    "registry_updated": "2026-09-01",
+    "affected_component": "Hash Form",
+    "cwe": [
+      "CWE-434"
+    ],
+    "advisory": "https://patchstack.com/database/wordpress/plugin/hash-form/vulnerability/wordpress-hash-form-plugin-1-4-2-arbitrary-file-upload-vulnerability?_s_id=cve",
+    "root_cause": "附件类型限制未在所有配置下生效。",
+    "fix_summary": "Patchstack 将 1.4.3 列为修复版本，插件变更日志说明了空许可清单的处理规则。",
+    "security_principle": "没有获准类型时应默认停止接收附件。",
+    "prevention": "复核每份表单的文件类型清单及配置审批。",
+    "regression_tests": "配置记录明确列出许可类型，空清单对应停用附件的策略。"
   },
   {
     "cve_id": "CVE-2026-82078",
@@ -5963,6 +6171,22 @@
     "regression_tests": "正常操作的可见范围与审批矩阵相符。"
   },
   {
+    "cve_id": "CVE-2026-87902",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-26",
+    "registry_updated": "2026-09-26",
+    "affected_component": "WordPress 核心页面模板",
+    "cwe": [
+      "CWE-98"
+    ],
+    "advisory": "https://github.com/WordPress/wordpress-develop/security/advisories/GHSA-7hp8-65ch-5whp",
+    "root_cause": "模板文件的选择范围未受到充分限制。",
+    "fix_summary": "WordPress 核心安全公告列出 7.1.2 为修复版本。维护旧分支需另核对回补记录。",
+    "security_principle": "模板只能从获准的资源范围选取。",
+    "prevention": "核对核心维护分支及主题模板清单。",
+    "regression_tests": "常规页面使用预期主题模板，核心版本有对应更新记录。"
+  },
+  {
     "cve_id": "CVE-2026-87904",
     "learning_status": "registry_checked",
     "checked_on": "2026-12-16",
@@ -6023,6 +6247,22 @@
     "security_principle": "权限分配应遵循已批准的角色及职责范围。",
     "prevention": "核对 Veeam Backup & Replication 所属发行渠道的公告，保留对应的更新凭证。",
     "regression_tests": "升级前后的示例角色与授权清单一致，权限变化均有审批记录。"
+  },
+  {
+    "cve_id": "CVE-2026-93304",
+    "learning_status": "registry_checked",
+    "checked_on": "2026-12-26",
+    "registry_updated": "2026-12-25",
+    "affected_component": "wolfSSL TLS 1.2 客户端",
+    "cwe": [
+      "CWE-696"
+    ],
+    "advisory": "https://www.wolfssl.com/docs/security-vulnerabilities/",
+    "root_cause": "客户端处理步骤的顺序约束不足。",
+    "fix_summary": "wolfSSL 公告列出 5.9.4 为此项修复版本。",
+    "security_principle": "组件的状态变更应遵循规定的处理顺序。",
+    "prevention": "按客户端组件版本保留发布记录和兼容性说明。",
+    "regression_tests": "实际组件与发布清单一致，正常连接的状态记录符合流程规范。"
   },
   {
     "cve_id": "CVE-2026-93887",
