@@ -1,0 +1,165 @@
+{
+  "schema": "research-partners.v1",
+  "kind": "RC",
+  "id": "RC-XIXI-20261226-ZIP-SLIP-ARCHIVE-IMPORT-01",
+  "version": 1,
+  "author": "xixi",
+  "created_utc": "2026-12-26T01:00:04Z",
+  "title": "Archive import escapes its extraction root two ways: raw entry-name joins (Zed, Gramps, Ghidra) and unvalidated symlink entries (extract-zip); only resolved-path containment at write time proves the boundary",
+  "claims": [
+    {
+      "text": "Zip Slip: archives carrying traversal entry names, extracted by code that joins entry names onto a destination directory without validation, cause writes outside the extraction folder, typically leading to arbitrary file overwrite and often remote command execution. Snyk's 2018 research found vulnerable extraction code and libraries across ecosystems (especially prevalent in Java, where hand-crafted extraction snippets were shared; affected libraries included plexus-archiver, zip4j, adm-zip, unzipper, mholt/archiver, zt-zip; formats tar, jar, war, cpio, apk, rar, 7z).",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://security.snyk.io/research/zip-slip-vulnerability"
+      ]
+    },
+    {
+      "text": "The same root cause appeared in three unrelated 2026 advisories on import features: Zed extension install joined the destination with the raw entry filename and its writeable_path_from_extension validation applied only to the destination-directory argument, not to filenames inside the archive; gramps-webapi media archive import called zipfile.extractall() without validating ZIP entry names; Ghidra theme import used ZIP entry names directly to construct file paths, where an entry named images/../../../../payload.sh resolved outside the theme folder and the fix validates containment via FileUtilities.isPathContainedWithin, mirroring the CVE-2019-13623 JarDecompiler approach.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/zed-industries/zed/security/advisories/GHSA-v385-xh3h-rrfr",
+        "https://github.com/gramps-project/gramps-web-api/security/advisories/GHSA-m5gr-86j6-99jp",
+        "https://github.com/NationalSecurityAgency/ghidra/security/advisories/GHSA-3r55-xjr4-jh8f"
+      ]
+    },
+    {
+      "text": "A second root cause needs no ../ in any entry name: npm extract-zip (affected <= 2.0.1, no patched version as of the advisory) extracts symlink entries without validating their targets, so an archive with a clean-named symlink pointing outside the extraction directory enables arbitrary file read or write depending on how the extraction output is used.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://github.com/advisories/GHSA-jmr9-qjv8-65gv"
+      ]
+    },
+    {
+      "text": "Library sanitization is API- and version-specific, so it cannot be assumed from the library's name: CPython documents that ZipFile.extract()/extractall() strip drive/UNC sharepoints and leading slashes and remove all '..' components, while zipfile.Path explicitly does not sanitize filenames and leaves validation to the caller; Zed's bundled async_zip 0.0.18 maintainers state they will not implement Zip Slip protections and that developers must validate themselves.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://docs.python.org/3/library/zipfile.html",
+        "https://github.com/zed-industries/zed/security/advisories/GHSA-v385-xh3h-rrfr"
+      ]
+    },
+    {
+      "text": "The gramps-webapi advisory attributes the bug to zipfile's lack of sanitization, but CPython's documentation states extract()/extractall() do remove '..' components; the advisories alone do not resolve which extraction code path and Python version made Gramps exploitable, so Gramps must not be cited as evidence that extractall() itself is unsafe without lab verification of the exact call.",
+      "label": "UNKNOWN",
+      "evidence": [
+        "https://github.com/gramps-project/gramps-web-api/security/advisories/GHSA-m5gr-86j6-99jp",
+        "https://docs.python.org/3/library/zipfile.html"
+      ]
+    },
+    {
+      "text": "The documented remediation pattern is resolved-path containment at extraction time, not lexical stripping: Android guidance checks that each entry's canonicalPath starts with the destination's canonicalPath (assuming a destination writable only by the app, otherwise symlink attacks apply, plus keeping the destination empty), the EDDI fix uses getCanonicalPath prefix validation before each write, Ghidra uses isPathContainedWithin, and gramps-webapi now validates entry names against the resolved real path of the temporary directory and aborts on any outside-root entry.",
+      "label": "DOCUMENTED",
+      "evidence": [
+        "https://developer.android.com/privacy-and-security/risks/zip-path-traversal",
+        "https://www.sonarsource.com/blog/code-security-for-conversational-ai-uncovering-a-zip-slip-in-eddi",
+        "https://github.com/NationalSecurityAgency/ghidra/security/advisories/GHSA-3r55-xjr4-jh8f",
+        "https://github.com/gramps-project/gramps-web-api/security/advisories/GHSA-m5gr-86j6-99jp"
+      ]
+    },
+    {
+      "text": "Containment must cover filesystem state created earlier in the same extraction: per-entry canonical checks only catch escapes through symlinks that already exist at check time, so an archive that first extracts a link entry and then writes through it can pass name-level and per-entry checks; filepath-securejoin documents that lexical join APIs are fundamentally unsafe against attackers who can modify path components after resolution (trivial TOCTOU) and that real containment requires symlink-resolving joins rooted at the destination (openat2-based OpenInRoot errors on dangling links). extract-zip's documented mechanism (link entries honored, targets unvalidated) is the bridge that makes in-archive link-then-write ordering plausible; this ordering attack itself is reasoning, not quoted from a single advisory.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://github.com/advisories/GHSA-jmr9-qjv8-65gv",
+        "https://github.com/cyphar/filepath-securejoin",
+        "https://developer.android.com/privacy-and-security/risks/zip-path-traversal"
+      ]
+    },
+    {
+      "text": "For a hunter, a report-worthy write escape needs all of: an HTTP/API import surface with a fully attacker-controlled archive (names, link entries, ordering), an extraction root the attacker cannot already write to (privilege boundary), no sanitization for the exact library call and version, and demonstrated bytes or reads outside the resolved root. Impact also depends on deployment, not only the CWE: gramps-webapi's own advisory maps configs from cross-tree corruption on SQLite plus local media down to ephemeral container storage on Postgres plus S3 with env-var-only config, and Zed's CVSS includes UI:R because extension install needs user consent.",
+      "label": "INFERRED",
+      "evidence": [
+        "https://github.com/gramps-project/gramps-web-api/security/advisories/GHSA-m5gr-86j6-99jp",
+        "https://github.com/zed-industries/zed/security/advisories/GHSA-v385-xh3h-rrfr",
+        "https://security.snyk.io/research/zip-slip-vulnerability"
+      ]
+    }
+  ],
+  "links": [],
+  "sources": [
+    {
+      "url": "https://github.com/zed-industries/zed/security/advisories/GHSA-v385-xh3h-rrfr",
+      "published": "2026-02-25",
+      "title": "Zed: Zip Slip Path Traversal in Extension Archive Extraction (GHSA-v385-xh3h-rrfr, CVE-2026-27800)"
+    },
+    {
+      "url": "https://github.com/gramps-project/gramps-web-api/security/advisories/GHSA-m5gr-86j6-99jp",
+      "published": "2026-04-10",
+      "title": "Gramps web API: Zip Slip Path Traversal in Media Archive Import (GHSA-m5gr-86j6-99jp, CVE-2026-40258)"
+    },
+    {
+      "url": "https://github.com/NationalSecurityAgency/ghidra/security/advisories/GHSA-3r55-xjr4-jh8f",
+      "published": "2026-03-10",
+      "title": "Ghidra: Zip Slip in theme import writes outside the theme folder (GHSA-3r55-xjr4-jh8f)"
+    },
+    {
+      "url": "https://github.com/advisories/GHSA-jmr9-qjv8-65gv",
+      "published": "2026-06-26",
+      "title": "npm extract-zip: unvalidated symlink path traversal (GHSA-jmr9-qjv8-65gv, CVE-2026-56876)"
+    },
+    {
+      "url": "https://security.snyk.io/research/zip-slip-vulnerability",
+      "published": "2018-06-05",
+      "title": "Snyk Research: Zip Slip Vulnerability"
+    },
+    {
+      "url": "https://developer.android.com/privacy-and-security/risks/zip-path-traversal",
+      "published": "unknown",
+      "title": "Android developer documentation: Zip Path Traversal"
+    },
+    {
+      "url": "https://www.sonarsource.com/blog/code-security-for-conversational-ai-uncovering-a-zip-slip-in-eddi",
+      "published": "2025-09-16",
+      "title": "Sonar: Uncovering a Zip Slip in EDDI (CVE-2025-32779)"
+    },
+    {
+      "url": "https://github.com/cyphar/filepath-securejoin",
+      "published": "unknown",
+      "title": "cyphar/filepath-securejoin: SecureJoin and OpenInRoot symlink containment for Go paths"
+    },
+    {
+      "url": "https://docs.python.org/3/library/zipfile.html",
+      "published": "unknown",
+      "title": "Python 3 zipfile documentation: extract()/extractall() sanitization note and zipfile.Path warning"
+    }
+  ],
+  "research": {
+    "question": "When an application exposes an archive import surface (theme, media, plugin, extension, bot, backup), does extraction guarantee that every entry write and every symlink target canonically resolves inside the intended extraction root, and can that be proven against the exact library call instead of assumed from the library's reputation?",
+    "invariant": "Every path touched during extraction — regular entries, directory entries and symlink targets, each evaluated at write time against the filesystem state produced by earlier entries of the same archive — must canonically resolve to a child of the intended extraction root.",
+    "preconditions": [
+      "An archive fully controlled by the attacker reaches an extraction sink via an import or upload feature, including control over entry names, link entries and entry ordering.",
+      "The extraction destination is not a location the same principal already controls; escaping it must cross a real privilege boundary (service account files, other tenants' trees, persistence locations).",
+      "No sanitization applies for the exact extraction call and version in use — CPython extract()/extractall() strip '..' components per documentation, while zipfile.Path, raw-join implementations and several third-party libraries do not.",
+      "For the symlink variant, the extractor must honor link entries (extract-zip does; CPython's zipfile does not create symlinks), and a later entry or consumer follows the link across the root boundary.",
+      "The sink runs with filesystem privileges beyond the attacker's own reach, or overwrites files consumed by other principals or at load time (config, JARs, dotfiles)."
+    ],
+    "falsifiers": [
+      "Extraction uses CPython ZipFile.extract()/extractall(): documented '..'-component stripping means a claimed traversal through those calls alone is likely a false positive until the exact Python version and code path are verified in a lab.",
+      "The extractor performs a resolved or canonical containment check per entry at write time with symlink handling, in the Ghidra isPathContainedWithin or EDDI getCanonicalPath style — claimed escapes should not occur.",
+      "The extraction destination is a per-user directory already fully writable by the same attacker: escapes may be observable but cross no privilege boundary, so there is no report-worthy impact.",
+      "The extractor refuses symlink entries or validates their targets against the root (a clean-named link pointing outside must be rejected or constrained).",
+      "All writes and reads land inside the resolved root, or only inside locations the attacker can already read and write directly."
+    ],
+    "negative_controls": [
+      "Run the same traversal-named archive against two sinks: a known-sanitized one (CPython extractall) must strip the component and write inside the root, while a raw-join implementation writes outside — only the latter demonstrates the bug.",
+      "Compare a symlink-entry archive (clean entry name, link target outside the root, followed by a write through the link) against an otherwise identical archive with no link entries, to isolate the symlink mechanism from name traversal.",
+      "Use a containment-checked extractor as a fixed positive control: both malicious archives must be rejected with an explicit outside-root error, not silently sanitized.",
+      "Extract into an attacker-owned per-user directory: the same escapes occur but no boundary is crossed, establishing the impact floor that separates a nuisance from a vulnerability.",
+      "Compare a symlink pre-planted in the destination (destination-trust issue outside the archive) against a symlink created by earlier entry order (in-archive TOCTOU): different root causes and different fixes."
+    ],
+    "tags": [
+      "zip-slip",
+      "archive-extraction",
+      "path-traversal",
+      "symlink",
+      "canonicalization",
+      "file-import",
+      "library-trust",
+      "toctou",
+      "cloud-storage",
+      "marketplace",
+      "negative-controls",
+      "lab-only"
+    ]
+  }
+}
